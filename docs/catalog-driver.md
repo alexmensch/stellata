@@ -1037,8 +1037,8 @@ test fixture:
    Every cell a record ships otherwise than the last release did is a row of
    `data/membership/release-changes.tsv` or `release-rekeys.tsv`
    ([The two lists](/scripts/catalog/membership/release-baseline/README.md#the-two-lists)),
-   the COMPLETE delta: `release-baseline.test.ts` holds every SID canonical key
-   it removes to another record, a same-as bridge or a retirement, gate (i)
+   the COMPLETE delta: `release-baseline.test.ts` holds every SID key it
+   removes to another name of the same star or a retirement, gate (i)
    holds the manifest to the release and (iii) the built catalogue to the
    manifest, and that chain is what keeps "every SID is preserved by
    construction" checkable.

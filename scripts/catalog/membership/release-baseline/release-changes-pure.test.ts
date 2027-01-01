@@ -45,9 +45,9 @@ describe('releaseDiff', () => {
   it('lists each cell a record ships otherwise, with both values', () => {
     const moved = record('i259:1-1-1', { tyc: '1-1-1', hip: '10', hd: '101', gaia_source_id: '5' });
     expect(diffOf(table([sirius, vega]), [moved, vega])).toEqual({
-      changes: ['cell i259:1-1-1 gaia_source_id  5', 'cell i259:1-1-1 hd 100 101'],
+      changes: ['cell i259:1-1-1 gaia_source_id  5', 'cell i259:1-1-1 hd 100 101', 'designation-gone  hd:100 i259:1-1-1'],
       rekeys: [],
-      counts: { 'release.cell.hd': 1, 'release.cell.gaia_source_id': 1 },
+      counts: { 'release.cell.hd': 1, 'release.cell.gaia_source_id': 1, 'release.designation-gone.hd': 1 },
     });
   });
 
@@ -68,15 +68,15 @@ describe('releaseDiff', () => {
 
   it('lists a record that came and one that went', () => {
     const diff = diffOf(table([sirius, faint]), [sirius, vega]);
-    expect(diff.changes).toEqual(['added i259:2-2-1', 'dropped gaia-dr3:7']);
+    expect(diff.changes).toEqual(['added i259:2-2-1', 'designation-gone  gaia_dr3:7 gaia-dr3:7', 'dropped gaia-dr3:7']);
   });
 
   it('drops a record whose star an unchanged or a changed record now answers for', () => {
     const twin = record('v70a:1', { gl: 'Gl 1' });
     const named = record('i259:1-1-1', { tyc: '1-1-1', hip: '10', hd: '100', gl: 'Gl 1' });
-    expect(diffOf(table([sirius, twin]), [named]).changes).toEqual(['cell i259:1-1-1 gl  Gl 1', 'dropped v70a:1']);
+    expect(diffOf(table([sirius, twin]), [named]).changes).toEqual(['cell i259:1-1-1 gl  Gl 1', 'designation-moved  gl:Gl_1 v70a:1 i259:1-1-1', 'dropped v70a:1']);
     const bridge = [{ a: 'gl:Gl_1', b: 'hip:10' }];
-    expect(diffOf(table([sirius, twin]), [sirius], bridge).changes).toEqual(['dropped v70a:1']);
+    expect(diffOf(table([sirius, twin]), [sirius], bridge).changes).toEqual(['designation-gone  gl:Gl_1 v70a:1', 'dropped v70a:1']);
   });
 
   it('keys on no designation an unchanged record shares, as SID allocation does', () => {
@@ -89,7 +89,16 @@ describe('releaseDiff', () => {
   it('names a column one side lacks once, and still compares the rest', () => {
     const before = table([sirius], [...MANIFEST_COLUMNS.filter((c) => c !== 'routes'), 'proper'], { proper: 'Sirius' });
     const moved = record('i259:1-1-1', { tyc: '1-1-1', hip: '10', hd: '101', routes: 'hd:iv25' });
-    expect(diffOf(before, [moved]).changes).toEqual(['cell i259:1-1-1 hd 100 101', 'column-added  routes', 'column-dropped  proper']);
+    expect(diffOf(before, [moved]).changes).toEqual(['cell i259:1-1-1 hd 100 101', 'column-added  routes', 'column-dropped  proper', 'designation-gone  hd:100 i259:1-1-1']);
+  });
+
+  it('names a designation another record takes, or comes to share, under the keys its holders have now', () => {
+    const freed = record('iv25:1-1-1', { tyc: '1-1-1', hip: '10' });
+    const taker = record('i259:2-2-1', { tyc: '2-2-1', hip: '20', hd: '200', hd_alt: '100' });
+    const moves = (after: readonly ManifestRecord[]) => diffOf(table([sirius, vega]), after).changes.filter((c) => c.startsWith('designation'));
+    expect(moves([freed, taker])).toEqual(['designation-moved  hd:100 iv25:1-1-1 i259:2-2-1']);
+    expect(moves([sirius, taker])).toEqual(['designation-moved  hd:100 i259:1-1-1 i259:1-1-1|i259:2-2-1']);
+    expect(moves([record('iv25:1-1-1', { tyc: '1-1-1', hip: '10', hd: '100' }), taker])).toEqual(['designation-moved  hd:100 iv25:1-1-1 i259:2-2-1|iv25:1-1-1']);
   });
 
   it('round-trips the change list', () => {

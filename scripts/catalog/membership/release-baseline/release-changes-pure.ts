@@ -1,6 +1,7 @@
 // What the manifest holds otherwise than the last release's, and the check that the written lists account for all of it. See README.md.
 
 import type { SameasEdge } from '../../../sid/sid-pure';
+import { pushTo } from '../../../util/map-buckets-pure';
 import { RECORD_KEY_COLUMNS, type IdentityCells } from '../../lineage/identity/identity-pure';
 import {
   manifestDesignations, manifestIdentity, MANIFEST_COLUMNS, MEMBERSHIP_MANIFEST, type ManifestColumn, type ManifestRecord,
@@ -15,10 +16,10 @@ export interface ManifestTable {
   readonly rows: Iterable<ManifestCells>;
 }
 
-export const RELEASE_CHANGES = ['added', 'dropped', 'cell', 'column-added', 'column-dropped'] as const;
+export const RELEASE_CHANGES = ['added', 'dropped', 'cell', 'designation-gone', 'designation-moved', 'column-added', 'column-dropped'] as const;
 export type ReleaseChangeKind = (typeof RELEASE_CHANGES)[number];
 
-/** `cell` names the column a `cell` or `column-*` change is on; `was` and `now` are a `cell` change's values. A dropped record states the baseline's cells. */
+/** see README.md#the-two-lists */
 export interface ReleaseChange extends IdentityCells {
   readonly change: ReleaseChangeKind;
   readonly origin_key: string;
@@ -39,6 +40,7 @@ export interface ReleaseDiff {
 }
 
 const KEY = 'origin_key' satisfies ManifestColumn;
+const HOLDER_SEPARATOR = '|';
 const cellsOf: (record: ManifestRecord) => ManifestCells = MEMBERSHIP_MANIFEST.encode;
 
 export function designationsOf(cells: ManifestCells): string[] {
@@ -64,7 +66,26 @@ function reachable(of: Iterable<string>, edges: readonly SameasEdge[]): Set<stri
   return out;
 }
 
-/** Holds neither side's cells beyond the records that differ: build:membership runs this near its heap cap. */
+interface Holder {
+  readonly key: string;
+  readonly designations: readonly string[];
+}
+
+/** Every designation `before` holds that `after` holds nowhere, or on other records: each record under its key now. */
+function designationMoves(before: readonly Holder[], after: readonly Holder[]): ReleaseChange[] {
+  const was = new Map<string, string[]>();
+  const now = new Map<string, string[]>();
+  for (const { key, designations } of before) for (const d of designations) pushTo(was, d, key);
+  for (const { key, designations } of after) for (const d of designations) if (was.has(d)) pushTo(now, d, key);
+  const keys = (held: readonly string[]): string => [...held].sort().join(HOLDER_SEPARATOR);
+  return [...was].flatMap(([d, held]) => {
+    const holds = now.get(d);
+    if (holds === undefined) return [changeOf('designation-gone', {}, d, keys(held))];
+    return keys(holds) === keys(held) ? [] : [changeOf('designation-moved', {}, d, keys(held), keys(holds))];
+  });
+}
+
+/** Holds neither side's cells beyond the records that differ: build:membership runs this under a heap cap. */
 export function releaseDiff(before: ManifestTable, after: readonly ManifestRecord[], storedEdges: readonly SameasEdge[]): ReleaseDiff {
   const shared = sharedColumns(before);
   const byKey = new Map(after.map((record, i) => [record.originKey, i]));
@@ -85,14 +106,18 @@ export function releaseDiff(before: ManifestTable, after: readonly ManifestRecor
   const context = near.size === 0 ? [] : after.flatMap((record, i) => {
     if (!unchanged.has(i)) return [];
     const designations = manifestDesignations(record);
-    return designations.some((d) => near.has(d)) ? [designations] : [];
+    return designations.some((d) => near.has(d)) ? [{ key: record.originKey, designations }] : [];
   });
-  const { pairs, dropped, added } = pairRecords(beforeSets, [...restSets, ...context], storedEdges);
+  const { pairs, dropped, added } = pairRecords(beforeSets, [...restSets, ...context.map((c) => c.designations)], storedEdges);
   const changes: ReleaseChange[] = [
     ...without(before.columns, MANIFEST_COLUMNS).map((c) => changeOf('column-dropped', {}, c)),
     ...without(MANIFEST_COLUMNS, before.columns).map((c) => changeOf('column-added', {}, c)),
     ...dropped.map((i) => changeOf('dropped', beforeRest[i])),
     ...added.filter((i) => i < rest.length).map((i) => changeOf('added', rest[i])),
+    ...designationMoves(
+      [...beforeSets.map((designations, b) => ({ key: rest[pairs.get(b) ?? -1]?.[KEY] ?? beforeRest[b][KEY], designations })), ...context],
+      [...restSets.map((designations, i) => ({ key: rest[i][KEY], designations })), ...context],
+    ),
   ];
   const rekeys: Rekey[] = [];
   for (const [b, a] of pairs) {
@@ -108,11 +133,15 @@ export function releaseDiff(before: ManifestTable, after: readonly ManifestRecor
   return { changes, rekeys };
 }
 
-const sourceOf = (key: string): string => key.slice(0, key.indexOf(':'));
+/** What precedes the colon: a key's catalogue, a designation's namespace. */
+const namespaceOf = (text: string): string => text.slice(0, text.indexOf(':'));
+
+type DesignationChange = 'designation-gone' | 'designation-moved';
 
 /** see README.md#the-summary */
 export type ReleaseDiffCounts = Readonly<Record<
-  | `release.${Exclude<ReleaseChangeKind, 'cell'>}`
+  | `release.${Exclude<ReleaseChangeKind, 'cell' | DesignationChange>}`
+  | `release.${DesignationChange}.${string}`
   | `release.cell.${Exclude<ManifestColumn, 'origin_key'>}`
   | `release.rekeyed.${string}`,
   number
@@ -120,11 +149,19 @@ export type ReleaseDiffCounts = Readonly<Record<
 
 export function releaseDiffCounts({ changes, rekeys }: ReleaseDiff): ReleaseDiffCounts {
   const counts: Record<string, number> = {};
-  for (const kind of RELEASE_CHANGES) if (kind !== 'cell') counts[`release.${kind}`] = 0;
+  for (const kind of ['added', 'dropped', 'column-added', 'column-dropped']) counts[`release.${kind}`] = 0;
   for (const c of MANIFEST_COLUMNS) if (c !== KEY) counts[`release.cell.${c}`] = 0;
-  for (const { change, cell } of changes) counts[change === 'cell' ? `release.cell.${cell}` : `release.${change}`]++;
-  const rekeyed = rekeys.map(({ was, now }) => `release.rekeyed.${sourceOf(was)}.${sourceOf(now)}`).sort();
-  for (const name of rekeyed) counts[name] = (counts[name] ?? 0) + 1;
+  const names = [
+    ...changes.map(({ change, cell }) => {
+      switch (change) {
+        case 'cell': return `release.cell.${cell}`;
+        case 'designation-gone': case 'designation-moved': return `release.${change}.${namespaceOf(cell)}`;
+        default: return `release.${change}`;
+      }
+    }),
+    ...rekeys.map(({ was, now }) => `release.rekeyed.${namespaceOf(was)}.${namespaceOf(now)}`),
+  ];
+  for (const name of names.sort()) counts[name] = (counts[name] ?? 0) + 1;
   return counts as ReleaseDiffCounts;
 }
 

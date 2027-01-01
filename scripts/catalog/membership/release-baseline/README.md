@@ -22,8 +22,9 @@ scripts/catalog/membership/release-baseline/
   release-manifests.ts         The manifests git holds at release tags.
   advance-release-baseline.ts  `pnpm run advance:release-baseline`.
   release-manifest-outputs.ts  Its outputs declaration.
-  release-baseline.test.ts     The committed baseline against git, and the SID
-                               keys and numbers that left the manifest since it.
+  release-baseline.test.ts     The committed baseline against git, and what
+                               left the manifest since it against the SID
+                               registry.
 ```
 
 ## The baseline
@@ -66,9 +67,13 @@ Every manifest column is compared, `origin_key` included.
 
 - **`data/membership/release-changes.tsv`**: one row per record `added` or
   `dropped`, per `cell` a record holds otherwise (`was`, `now`), and per column
-  one side lacks (`column-added`, `column-dropped`). Each row carries the
-  record's origin key and five identifier cells, a dropped record's as the
-  release had them. Regular git, so a review reads the rows.
+  one side lacks (`column-added`, `column-dropped`). A record's row carries its
+  origin key and five identifier cells, a dropped record's as the release had
+  them. A designation the release shipped and no record does now is
+  `designation-gone`; one held by other records than it was, or by more or fewer,
+  is `designation-moved`. Both name it in `cell`, with the origin keys of its
+  holders then and now in `was` and `now`, each record under its key now.
+  Regular git, so a review reads the rows.
 - **`data/membership/release-rekeys.tsv`**: each record whose `origin_key`
   changed, old and new. Apart, because one rule change re-keys tens of thousands
   of records and would bury the changes above. On LFS.
@@ -76,7 +81,8 @@ Every manifest column is compared, `origin_key` included.
 ### The summary
 
 `releaseDiffCounts` folds both into `membership-manifest-expected.json`'s
-`membership-derived` stage: `release.added`, `.dropped`, `.cell.<column>`, and
+`membership-derived` stage: `release.added`, `.dropped`, `.cell.<column>`,
+`.designation-gone.<namespace>` and `.designation-moved.<namespace>`, and
 `release.rekeyed.<from>.<to>` per pair of founding catalogues
 (`release.rekeyed.iv25.i259`). `build:membership` fails on any count that moved
 until `--update-snapshots`, so a re-key nobody meant is a line of its own in a
@@ -87,8 +93,10 @@ small diff.
 - `membership-manifest-gate.test.ts` (i) turns the baseline into the manifest by
   the two lists alone, cell for cell (`unaccounted`). It pairs nothing itself, so
   a wrong pairing or a list edited by hand fails it.
-- `release-baseline.test.ts` holds every SID ledger key no record answers to any
-  more to a same-as bridge or a retirement, and pins the HIP, HD and HR numbers
-  no record ships any more and the keys that moved to another record. Each
-  moved such key names a designation two stars could answer to, so
-  a new one is a collision-guard question, not drift.
+- `release-baseline.test.ts` holds what left to the SID registry. A designation
+  gone from a class a SID in service is keyed on must leave that class another
+  name some record ships. A SID key that moved to another record is on no stored
+  same-as edge, which would declare the two one star. Each dropped primaries
+  record is a survivor's, retired, or a `component:` row of the additions
+  ledger; a magnitude-term record's reason is the floor
+  ([the column is the ledger](../magnitude-term/README.md#the-column-is-the-ledger)).

@@ -9,16 +9,29 @@ import { retiredSids } from '../../../sid/events-pure';
 import { EVENTS } from '../../../sid/events-tsv';
 import { LEDGERS } from '../../../sid/ledger-tsv';
 import { SAMEAS_OVERRIDES } from '../../../sid/sameas-source';
+import { sameAsClasses, type SameasEdge } from '../../../sid/sid-pure';
 import { mergeBaseWithMain } from '../../../util/git-provenance';
 import { lfsOidOf } from '../../../util/input-hashes-at';
+import { pushTo } from '../../../util/map-buckets-pure';
 import { REPO_ROOT } from '../../../util/paths';
 import { artifactRows, isReadable, readArtifact } from '../../../util/sources/source';
+import { recordIdentifiersOf, recordKey } from '../../lineage/identity/identity-pure';
+import { ADDITIONS_LEDGER } from '../additions-ledger-tsv';
+import { COMPONENT_REASON_PREFIX } from '../ledger-rows-pure';
+import { ORIGIN_KEYS } from '../origin-keys';
 import { manifestDesignations, MEMBERSHIP_MANIFEST } from '../membership-manifest-tsv';
-import { designationsOf } from './release-changes-pure';
+import type { ReleaseChange, ReleaseChangeKind } from './release-changes-pure';
+import { RELEASE_CHANGE_LIST } from './release-changes-tsv';
 import { baselineProblems, parseHead } from './release-head-pure';
 import { RELEASE_MANIFEST } from './release-manifest-source';
-import { RELEASE_REKEYS } from './release-rekeys-tsv';
 import { manifestAt, manifestOfRelease, newestReleaseManifest } from './release-manifests';
+
+/** The designations a row's five identifier cells state, and the one it is about. */
+function designationsNamed(c: ReleaseChange): string[] {
+  const { hip, hd, gl, gaiaSourceId } = recordIdentifiersOf(c);
+  const stated = manifestDesignations({ hip, hd, hdAlt: [], hr: null, hrAlt: [], gl, gaiaSourceId, term: 'primaries' });
+  return c.change === 'designation-gone' ? [...stated, c.cell] : stated;
+}
 
 const oidOnDisk = (file: string): string => lfsOidOf(readFileSync(resolve(REPO_ROOT, file)));
 
@@ -49,53 +62,54 @@ describe('the release baseline', () => {
   });
 });
 
-const readable = [RELEASE_MANIFEST, MEMBERSHIP_MANIFEST, RELEASE_REKEYS, LEDGERS[CATALOG_PARTITION]].every(isReadable);
+const readable = [MEMBERSHIP_MANIFEST, LEDGERS[CATALOG_PARTITION], ADDITIONS_LEDGER].every(isReadable);
 
-const CLASSICAL = /^(hip|hd|hr):/;
-
-describe.skipIf(!readable)('the designations a record has lost since the last release', () => {
-  /** Ledger keys no record answers to any more, and ones another record now ships. */
-  let orphaned: string[];
-  let reOwned: string[];
+describe.skipIf(!readable)('the designations and records that left since the last release', () => {
+  let changes: ReleaseChange[];
+  /** The ledger keys whose SID is in service. */
+  let inService: Set<string>;
   let retired: Set<string>;
-  /** HIP, HD and HR numbers a record shipped and none does now, ledger key or not. */
-  let unshipped: string[];
+  let shipped: Set<string>;
+  let bridges: readonly SameasEdge[];
 
   beforeAll(() => {
+    changes = readArtifact(RELEASE_CHANGE_LIST);
     const ledger = readArtifact(LEDGERS[CATALOG_PARTITION]);
     const out = retiredSids(readArtifact(EVENTS[CATALOG_PARTITION]));
+    inService = new Set(ledger.filter((r) => !out.has(r.sid)).map((r) => r.canonicalKey));
     retired = new Set(ledger.filter((r) => out.has(r.sid)).map((r) => r.canonicalKey));
-    const canonical = new Set(ledger.map((r) => r.canonicalKey));
-    const was = new Map<string, string>();
-    for (const cells of RELEASE_MANIFEST.read().rows) {
-      for (const d of designationsOf(cells)) if (canonical.has(d) || CLASSICAL.test(d)) was.set(d, `${was.get(d) ?? ''} ${cells.origin_key}`);
-    }
-    const now = new Map<string, string>();
+    bridges = SAMEAS_OVERRIDES.read();
+    const asked = new Set([...changes.flatMap(designationsNamed), ...bridges.flatMap((e) => [e.a, e.b])]);
+    shipped = new Set();
     for (const record of artifactRows(MEMBERSHIP_MANIFEST)) {
-      for (const d of manifestDesignations(record)) if (was.has(d)) now.set(d, `${now.get(d) ?? ''} ${record.originKey}`);
+      for (const d of manifestDesignations(record)) if (asked.has(d)) shipped.add(d);
     }
-    const gone = [...was.keys()].filter((d) => !now.has(d));
-    orphaned = gone.filter((d) => canonical.has(d));
-    unshipped = gone.filter((d) => CLASSICAL.test(d));
-    const rekeyed = new Map(readArtifact(RELEASE_REKEYS).map((r) => [r.was, r.now]));
-    const nowKeys = (held: string) => held.split(' ').map((key) => rekeyed.get(key) ?? key).sort().join(' ');
-    reOwned = [...was].filter(([d, held]) => canonical.has(d) && now.has(d) && nowKeys(held) !== now.get(d)!.split(' ').sort().join(' ')).map(([d]) => d);
   }, 180_000);
 
-  it('resolves each orphaned one by a stored same-as edge or a retirement', () => {
-    const bridged = new Set(SAMEAS_OVERRIDES.read().flatMap((e) => [e.a, e.b]));
-    expect(orphaned.filter((d) => !bridged.has(d) && !retired.has(d))).toEqual([]);
-  });
+  const named = (kind: ReleaseChangeKind) => changes.filter((c) => c.change === kind);
 
-  // Each resolves nowhere since: ../../classic-ids/label-merge/README.md#what-a-freed-number-costs.
-  it('pins the HIP, HD and HR numbers no record ships any more', () => {
-    expect(unshipped.sort()).toEqual([]);
+  it('leaves no SID in service on designations no record ships', () => {
+    const { classes } = sameAsClasses([], bridges);
+    const byClass = new Map<string, string[]>();
+    for (const d of new Set(bridges.flatMap((e) => [e.a, e.b]))) pushTo(byClass, classes.find(d), d);
+    const orphaned = named('designation-gone').map((c) => c.cell).filter((d) => {
+      const sameStar = classes.has(d) ? byClass.get(classes.find(d))! : [d];
+      return sameStar.some((m) => inService.has(m)) && !sameStar.some((m) => shipped.has(m));
+    });
+    expect(orphaned).toEqual([]);
   });
 
   // Bridging a key another record ships would declare two stars one object.
-  it('bridges none that moved to another record, and pins which moved', () => {
-    const bridged = new Set(SAMEAS_OVERRIDES.read().flatMap((e) => [e.a, e.b]));
-    expect(reOwned.filter((d) => bridged.has(d))).toEqual([]);
-    expect(reOwned.sort()).toEqual([]);
+  it('bridges no SID key that moved to another record', () => {
+    const bridged = new Set(bridges.flatMap((e) => [e.a, e.b]));
+    expect(named('designation-moved').map((c) => c.cell).filter((d) => inService.has(d) && bridged.has(d))).toEqual([]);
+  });
+
+  // A magnitude-term record's one reason is the floor: ../magnitude-term/README.md#the-column-is-the-ledger.
+  it('gives every dropped primaries record a survivor, a retirement or a component row', () => {
+    const components = new Set(readArtifact(ADDITIONS_LEDGER).filter((l) => l.reason.startsWith(COMPONENT_REASON_PREFIX)).map(recordKey));
+    const unexplained = named('dropped').filter((c) => c.origin_key !== ORIGIN_KEYS.gaia(c.gaia_source_id)
+      && !designationsNamed(c).some((d) => shipped.has(d) || retired.has(d)) && !components.has(recordKey(recordIdentifiersOf(c))));
+    expect(unexplained).toEqual([]);
   });
 });
