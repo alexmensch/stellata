@@ -1,16 +1,22 @@
-# Restores LFS objects from the shared Actions cache instead of pulling
-# ~1.9 GB from GitHub's metered LFS store in every data job. A changed table
-# misses the exact key and falls back to the newest earlier cache the run can
-# read, so `git lfs pull` downloads only what that cache lacks. The `lfs-data`
-# job saves the new entry; the prune keeps the fallback from growing it.
+# Smudges LFS files from the shared Actions cache. The restore order and the
+# prune: .github/workflows/README.md, `lfs-data`.
 name: lfs-cache
 description: Smudge LFS files from the shared Actions object cache
 runs:
   using: composite
   steps:
-    - run: git lfs ls-files -l | cut -d' ' -f1 | sort > .lfs-assets-id
+    - run: |
+        git lfs ls-files -l | cut -d' ' -f1 | sort > .lfs-assets-id
+        test -s .lfs-assets-id
       shell: bash
-    - uses: actions/cache@v6
+    - id: exact
+      uses: actions/cache@v6
+      with:
+        path: .git/lfs
+        key: lfs-${{ hashFiles('.lfs-assets-id') }}
+    # Its own step: as `restore-keys` above, a PR's own stale entry would beat main's exact one.
+    - if: steps.exact.outputs.cache-hit != 'true'
+      uses: actions/cache/restore@v6
       with:
         path: .git/lfs
         key: lfs-${{ hashFiles('.lfs-assets-id') }}
@@ -19,6 +25,6 @@ runs:
       shell: bash
     - name: Prune objects this commit does not list
       run: |
-        find .git/lfs/objects -type f | { grep -vFf .lfs-assets-id || true; } | xargs rm -f
+        find .git/lfs/objects -type f | { grep -vFf .lfs-assets-id || [ $? -eq 1 ]; } | xargs rm -f
         rm .lfs-assets-id
       shell: bash

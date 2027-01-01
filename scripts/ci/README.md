@@ -9,9 +9,8 @@ Scripts that `.github/workflows/` runs.
 - `vitest-no-skip.ts`, `vitest-skips-pure.ts` (+ test) — the whole vitest
   suite, failing on any test that did not run, below; locally
   `pnpm run test:no-skip`.
-- `lfs-cache-action.test.ts` — `.github/actions/lfs-cache` falls back to an
-  earlier cache when a table changes, and prunes what the commit does not
-  list. LFS downloads are paid for, and a full one is about 1.9 GB.
+- `lfs-cache-action.test.ts` — the restore order and the prune of
+  `.github/actions/lfs-cache` ([`lfs-data`](/.github/workflows/README.md#testyml)).
 - `workflow-steps-fixture.ts` — a workflow's or composite action's steps
   read as text, for the tests that pin them.
 - `toolchain-pins.test.ts` — `.python-version` and `.nvmrc` each name an
