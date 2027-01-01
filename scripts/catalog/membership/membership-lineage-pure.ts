@@ -399,6 +399,8 @@ const V70A_LISTED_CODES = Object.fromEntries(V70A_LISTED_REASONS.map((r) => [
   V70A_LISTED_BRANCHES[r], withParams(outcomeCode('2027-01-01', `The V/70A row founds no record, and none answers to its number: ${V70A_LISTED_DESCRIPTIONS[r]}.`), V70A_LISTED_PARAMS),
 ])) as unknown as Record<V70aListedBranch, CodeDeclaration<typeof LIVE>>;
 
+const CNS5_COVERED_PARAMS = { gl: textParam(), seeded: textParam(), source_id: optional(textParam()) } as const;
+
 const pairReviewCode = (r: PairReviewReason) => withParams(
   outcomeCode('2026-12-31', `${PAIR} ${PAIR_REVIEW_DESCRIPTIONS[r]}: the HIP seeds a record on no entry and is queued for review.`),
   { entries: textParam(), evidence: textParam() },
@@ -565,6 +567,7 @@ export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
   'label-drop.not-taken.hd-simbad-silent': outcomeCode('2026-11-17', 'I/239 prints no HD for the record\'s HIP and gives this HD to another HIP whose spine record ships it, but SIMBAD\'s identifier pull holds no object for that HIP, so the HD stays.', 'none', retired('2026-12-31')),
   ...SEED_CODES,
   ...V70A_LISTED_CODES,
+  'cns5-covered': withParams(outcomeCode('2027-01-01', 'The CNS5 row founds no record: a star of its system is seeded from V/70A, and the binding gives this row no Gaia source, or that star\'s. The source is the one CNS5 prints for it, if any.'), CNS5_COVERED_PARAMS),
   ...RETIRED_SPINE_DIFF_CODES,
   ...RETIRED_MERGE_CODES,
 });
@@ -679,6 +682,7 @@ export type MembershipOutcome =
   | ({ readonly kind: 'seed-hd' } & SeededHd)
   | { readonly kind: 'seed-gl'; readonly by: GlRung; readonly gl: string }
   | { readonly kind: 'v70a-listed' } & V70aListedRow
+  | { readonly kind: 'cns5-covered'; readonly gl: string; readonly seeded: string; readonly sourceId: string | null }
   | { readonly kind: 'label-flip'; readonly flip: Omit<LabelFlip, 'sourceId'> }
   | ({ readonly kind: 'flamsteed' } & SourcedFlamsteed);
 
@@ -724,6 +728,7 @@ type ParamsOf<B extends Branch> =
   : B extends (typeof HIP_SEED_BRANCHES)[keyof typeof HIP_SEED_BRANCHES] ? { entry: string; evidence: string }
   : B extends `seed.gl.${GlRung}` ? { gl: string }
   : B extends `seed.hd.${SeededHd['why']}` ? { hd: string; holder: string }
+  : B extends 'cns5-covered' ? ParamValues<typeof CNS5_COVERED_PARAMS>
   : B extends V70aListedBranch ? Omit<V70aListedRow, 'reason'>
   : B extends LabelBranch ? Pick<LabelFlip, 'label' | 'spine' | 'overlay' | 'applied'>
   : Record<string, never>;
@@ -832,6 +837,7 @@ export function membershipLineageRow({ key, outcome: o }: KeyedOutcome): Lineage
     case 'seed-hip': return row(key, HIP_SEED_BRANCHES[o.by], { entry: o.entry, evidence: o.evidence });
     case 'seed-hip-queued': return row(key, PAIR_REVIEW_BRANCHES[o.reason], { entries: o.entries.join('|'), evidence: o.evidence });
     case 'seed-hd': return row(key, hdSeedBranch(o.why), { hd: String(o.hd), holder: o.holder ?? '' });
+    case 'cns5-covered': return row(key, 'cns5-covered', { gl: o.gl, seeded: o.seeded, ...(o.sourceId === null ? {} : { source_id: o.sourceId }) });
     case 'v70a-listed': return row(key, V70A_LISTED_BRANCHES[o.reason], { name: o.name, comp: o.comp, evidence: o.evidence });
     case 'seed-gl': return row(key, glSeedBranch(o.by), { gl: o.gl });
     default: {

@@ -331,6 +331,7 @@ membership.binding.unconfirmed	membership	none	outcome	live	2026-11-17		SIMBAD's
 membership.binding.ungateable	membership	none	outcome	live	2026-11-12		The record reached a binding candidate with no printed V under any tier, so only the sibling gate weighs its candidates.
 membership.binding.unweighed-no-pulled-row	membership	none	outcome	live	2026-11-01		A binding candidate the magnitude gate passed unweighed, because the astrometry pull holds no row for it.
 membership.binding.weighed-null-g	membership	none	outcome	live	2026-11-12		A binding candidate weighed on an astrometry row publishing no Gaia G, so the magnitude gate passed it unweighed.
+membership.cns5-covered	membership	none	outcome	live	2027-01-01		The CNS5 row founds no record: a star of its system is seeded from V/70A, and the binding gives this row no Gaia source, or that star's. The source is the one CNS5 prints for it, if any.
 membership.component	membership	none	outcome	live	2026-10-29		Every designation the primaries give this star already names another record, so it is ledgered onto that record instead of admitted.
 membership.disposition.asserted	membership	none	outcome	live	2026-11-12		A committed review disposition keeps a Gaia source no committed source proposes, on its stated basis alone.
 membership.disposition.derived	membership	none	outcome	retired	2026-10-29	2026-11-12	A committed review disposition confirms the derived Gaia source.

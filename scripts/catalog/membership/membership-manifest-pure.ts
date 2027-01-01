@@ -21,7 +21,7 @@ import { pairLinksFrom } from './merge-derivation/pair-rule/pair-rule-pure';
 import { isPlaced, seedOutcomes, seedRows } from './seeding/seed-rows-pure';
 import { seedOrigins } from './seeding/seed-origin-pure';
 import { spineRoster } from './seeding/spine-roster-pure';
-import { listedRows } from './seeding/v70a-listing-pure';
+import { coveredRows, listedRows } from './seeding/v70a-listing-pure';
 import type { SimbadTycHdRow } from '../simbad/simbad-tyc-hd-parse';
 import { refusalRows, type CatalogueKeys, type FlamsteedRefusalRow } from '../flamsteed/flamsteed-refusals-pure';
 import type { CellDisposition } from './merge-derivation/cell-dispositions-pure';
@@ -80,7 +80,7 @@ export interface MembershipInput {
 export interface MembershipDecisions {
   rows: ManifestRecord[];
   outcomes: KeyedOutcome[];
-  /** The records the phases ship no manifest row for: the V/70A rows that found none and the component groups. */
+  /** The records the phases ship no manifest row for: the V/70A and CNS5 rows the cohort lists and the component groups. */
   unshippedIdentity: IdentityRow[];
   flamsteedRefusals: FlamsteedRefusalRow[];
   labelMerge: LabelMergeCounts;
@@ -134,7 +134,7 @@ export function decideMembership(input: MembershipInput): MembershipDecisions {
     siblingRenderedSourceIds: input.siblingRenderedSourceIds, tables, idx, hipsElsewhere,
   });
   const additions = admitAdditions({
-    tables, idx, coveredCns5: cohort.coveredCns5,
+    tables, idx, coveredCns5: new Set(cohort.covered.map(({ row }) => row.cns5)),
     spineKeys: heldKeys(kept.filter(isPlaced), tables.gliese), spineRecords: spine.records, derive, keys,
     publishesGaiaParallax: input.publishesGaiaParallax,
   });
@@ -150,12 +150,13 @@ export function decideMembership(input: MembershipInput): MembershipDecisions {
   );
   const rows = [...primariesRows, ...magnitude.rows];
   const listed = listedRows(cohort.listed, primariesRows, tables.gliese, keys);
+  const covered = coveredRows(cohort.covered, keys);
   return {
     rows,
     outcomes: [
-      ...settlement.outcomes, ...spine.outcomes, ...seeded.flatMap((r, i) => seedOutcomes(r, keyOf(i))), ...listed.outcomes, ...additions.outcomes, ...magnitude.outcomes, ...identityQueue,
+      ...settlement.outcomes, ...spine.outcomes, ...seeded.flatMap((r, i) => seedOutcomes(r, keyOf(i))), ...listed.outcomes, ...covered.outcomes, ...additions.outcomes, ...magnitude.outcomes, ...identityQueue,
     ],
-    unshippedIdentity: [...listed.identity, ...additions.identity],
+    unshippedIdentity: [...listed.identity, ...covered.identity, ...additions.identity],
     flamsteedRefusals: refusalRows(tables.flamsteed, catalogueKeys(rows)),
     labelMerge: spine.mergeCounts,
   };

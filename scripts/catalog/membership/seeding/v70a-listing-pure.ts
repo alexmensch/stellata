@@ -1,4 +1,4 @@
-// Each V/70A row no record answers to, by its number or as the row that founds it, with the cohort's reason: its lineage and identity rows. See README.md#the-rows-it-lists.
+// The catalogue rows the cohort answers for that found no record: each one's lineage and identity rows. See README.md#the-rows-it-lists.
 
 import { lookupGlieseOwnRow, type GlieseIndex } from '../../gliese-parse-pure';
 import { identityRow, type IdentityRow } from '../../lineage/identity/identity-pure';
@@ -6,7 +6,8 @@ import type { KeyedOutcome, OriginKeys } from '../membership-lineage-pure';
 import type { ManifestRecord } from '../membership-manifest-tsv';
 import { glDesignation } from '../../../sid/sid-pure';
 import { printedGl } from './seed-records-pure';
-import type { V70aListed } from './v70a-cohort-pure';
+import { cns5Gl } from '../additions/addition-items-pure';
+import type { CoveredCns5, V70aListed } from './v70a-cohort-pure';
 
 export function listedRows(
   listed: readonly V70aListed[], records: readonly Pick<ManifestRecord, 'gl' | 'originKey'>[], gliese: GlieseIndex, keys: Pick<OriginKeys, 'v70a'>,
@@ -20,5 +21,16 @@ export function listedRows(
     })),
     identity: unanswered.map(({ row }) => identityRow(
       keys.v70a(row.ref.row), { tyc: '', hip: '', hd: '', gl: printedGl(row), gaia_source_id: '' }, [glDesignation(printedGl(row))])),
+  };
+}
+
+/** README.md#the-cns5-rows-it-answers-for */
+export function coveredRows(
+  covered: readonly CoveredCns5[], keys: Pick<OriginKeys, 'cns5'>,
+): { outcomes: KeyedOutcome[]; identity: IdentityRow[] } {
+  const others = covered.filter(({ own }) => !own).map(({ row, seeded }) => ({ key: keys.cns5(row.cns5), gl: cns5Gl(row)!, seeded, sourceId: row.gaiaSourceId }));
+  return {
+    outcomes: others.map(({ key, gl, seeded, sourceId }) => ({ key, outcome: { kind: 'cns5-covered', gl, seeded, sourceId } })),
+    identity: others.map(({ key, gl }) => identityRow(key, { tyc: '', hip: '', hd: '', gl, gaia_source_id: '' }, [glDesignation(gl)])),
   };
 }

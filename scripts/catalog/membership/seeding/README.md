@@ -29,8 +29,9 @@ scripts/catalog/membership/seeding/
   v70a-cohort-pure.ts      v70aCohort: which V/70A rows seed a star of their
     (+ test)               own, and why each other one does not
                            (#the-v70a-cohort). Pure.
-  v70a-listing-pure.ts     listedRows: the lineage and identity rows of each
-                           V/70A row no record answers to. Pure.
+  v70a-listing-pure.ts     listedRows and coveredRows: the lineage and identity
+                           rows of each V/70A row no record answers to, and of
+                           each CNS5 row the cohort answers for. Pure.
   seed-origin-pure.ts      seedOrigins: the primary's row each seed is
     (+ test)               founded on, its lineage origin key. Pure.
   spine-roster-pure.ts     spineRoster, the one door to the spine. Pure.
@@ -93,9 +94,15 @@ V/70A's rows, by number and then component, in this order:
    its stars with theirs: the [census](../additions/README.md) admits those.
 6. Nothing held says which star it is.
 
-Under a number the cohort seeds, a CNS5 component with a Gaia source of its own
-is a census record (`coveredCns5` holds the others), so the second star of a
-pair neither of whose stars is a place ships: Gl 65 B, UV Ceti.
+### The CNS5 rows it answers for
+
+Under a number the cohort seeds, a CNS5 component whose
+[binding](../binding/README.md) reaches a Gaia source no seeded star took is a
+census record, so the second star of a pair neither of whose stars is a place
+ships: Gl 65 B, UV Ceti. The cohort answers for the others (`covered`). One that
+is not the seeded star's own row writes a `membership.cns5-covered` lineage row
+with the source CNS5 prints for it: where the gates refuse that source the star
+is real and undrawn here, GJ 1080 B (`stellata-hooj.50.2`).
 
 ### The rows it lists
 

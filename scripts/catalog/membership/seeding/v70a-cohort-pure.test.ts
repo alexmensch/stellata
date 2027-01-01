@@ -36,7 +36,7 @@ function cohort(rows: readonly string[], sky: Sky = {}) {
     } };
   }) as unknown as RowDeriver;
   const cns5 = sky.cns5 ?? [];
-  const { gls, listed, coveredCns5 } = v70aCohort({
+  const { gls, listed, covered } = v70aCohort({
     tables: {
       gliese: parseGlieseTsv(glieseTsv(...rows), GLIESE), cns5,
       simbadBySourceId: new Map(Object.entries(sky.objects ?? {})), simbadSourceless: sky.sourceless ?? [],
@@ -48,7 +48,7 @@ function cohort(rows: readonly string[], sky: Sky = {}) {
     dispositions: new Map((sky.dispositions ?? []).map(
       (d) => [bindingReviewKey({ tyc: '', hip: '', hd: '', gl: d.gl }), d as unknown as BindingDispositionRow])),
   });
-  return { gls, listed: listed.map(({ row, reason, evidence }) => [`${row.name}${row.comp}`, reason, evidence]), covered: [...coveredCns5] };
+  return { gls, listed: listed.map(({ row, reason, evidence }) => [`${row.name}${row.comp}`, reason, evidence]), covered: covered.map(({ row, seeded, own }) => [row.cns5, seeded, own]) };
 }
 
 describe('v70aCohort', () => {
@@ -122,6 +122,6 @@ describe('v70aCohort', () => {
     expect(cohort([star('NN 3001')], {
       derives: { 'GJ 3001': 'a', 'GJ 3001A': 'a', 'GJ 3001B': 'b' },
       cns5: [census(1, '3001', 'A', 'a'), census(2, '3001', 'B', 'b'), census(3, '3001', 'C', 'c'), census(4, '3001', 'D', null)],
-    }).covered).toEqual([1, 3, 4]);
+    }).covered).toEqual([[1, 'GJ 3001', true], [3, 'GJ 3001', false], [4, 'GJ 3001', false]]);
   });
 });

@@ -571,6 +571,21 @@ describe('buildMembership — the V/70A cohort', () => {
     expect(listed.rows).toEqual(cohort.rows);
   });
 
+  it('leaves CNS5\'s other star under a cohort number to the census, and its own star\'s row to neither', () => {
+    const paired: PrimaryTables = { ...t, cns5: [
+      ...tables.cns5,
+      { cns5: 31, gj: '3001', gjComp: 'A', gaiaSourceId: '3001', hip: null, astrometry: null },
+      { cns5: 32, gj: '3001', gjComp: 'B', gaiaSourceId: '3002', hip: null, astrometry: null },
+      { cns5: 33, gj: '3001', gjComp: 'C', gaiaSourceId: null, hip: null, astrometry: null },
+    ] };
+    const r = buildMembership(withTables(paired));
+    expect(r.rows.filter((x) => x.gl?.startsWith('GJ 3001')).map((x) => [x.gl, x.gaiaSourceId, x.originKey]).sort()).toEqual([
+      ['GJ 3001', '3001', 'v70a:3001'], ['GJ 3001B', '3002', 'cns5:32'],
+    ]);
+    expect(r.ledger.filter((l) => l.gl?.startsWith('GJ 3001')).map((l) => [l.gl, l.reason])).toEqual([['GJ 3001B', 'admitted:cns5_census']]);
+    expect(r.lineage.filter((l) => l.code === MEMBERSHIP_CODES.code('cns5-covered')).map((l) => l.key)).toEqual(['cns5:33']);
+  });
+
   it('lists the row nothing held identifies, and no row a record answers to', () => {
     expect(cohort.v70aListed).toEqual([{ name: 'NN 3002', comp: '', reason: 'unidentified', evidence: '' }]);
     expect(codes(cohort)['v70a-listed.unidentified']).toBe(1);

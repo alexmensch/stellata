@@ -20,12 +20,20 @@ export interface V70aListed {
   readonly evidence: string;
 }
 
+/** A CNS5 row the cohort answers for. `own`: it is the seeded star's row, by number or by the source it prints. */
+export interface CoveredCns5 {
+  readonly row: Cns5Row;
+  /** The star seeded first under its number. */
+  readonly seeded: string;
+  readonly own: boolean;
+}
+
 export interface V70aCohort {
   /** The GJ of each star seeded, as V/70A prints it. */
   readonly gls: readonly string[];
   readonly listed: readonly V70aListed[];
-  /** The `cns5` numbers of the rows under a seeded number that found no record of their own: one reaching a seeded star's Gaia source, or none. */
-  readonly coveredCns5: ReadonlySet<number>;
+  /** The CNS5 rows under a seeded number that found no record of their own. */
+  readonly covered: readonly CoveredCns5[];
 }
 
 /** A Tycho-2 entry or a HIP that seeds a record of its own, on the roster or not. */
@@ -131,11 +139,12 @@ export function v70aCohort(input: Omit<Context, 'objectsOf'> & {
 
   const gls: string[] = [];
   const listed: V70aListed[] = [];
-  const coveredCns5 = new Set<number>();
+  const covered: CoveredCns5[] = [];
   const seededOn = new Map<string, string>();
   for (const [number, rows] of v70aRowsByNumber(tables.gliese)) {
     const census = cns5Of.get(number) ?? [];
     let first: string | null = null;
+    const ownRows = new Set<Cns5Row>();
     for (const row of rows) {
       const gl = printedGl(row);
       const verdict = judge(row, gl, { holder: holderOf.get(number), census, first, seededOn }, { ...input, objectsOf });
@@ -147,13 +156,14 @@ export function v70aCohort(input: Omit<Context, 'objectsOf'> & {
       first ??= gl;
       gls.push(gl);
       const own = idx.cns5ByOwnKey.get(normaliseGjKey(gl)!);
-      if (own !== undefined) coveredCns5.add(own.cns5);
+      if (own !== undefined) ownRows.add(own);
     }
     if (first === null) continue;
     for (const r of census) {
       const { sourceId } = input.derive({ tyc: '', hip: '', gl: cns5Gl(r)! }).derived;
-      if (sourceId === null || seededOn.has(sourceId)) coveredCns5.add(r.cns5);
+      const own = ownRows.has(r) || (r.gaiaSourceId !== null && seededOn.has(r.gaiaSourceId));
+      if (own || sourceId === null || seededOn.has(sourceId)) covered.push({ row: r, seeded: first, own });
     }
   }
-  return { gls, listed, coveredCns5 };
+  return { gls, listed, covered };
 }
