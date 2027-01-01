@@ -10,6 +10,10 @@ import { REPO_ROOT, lfsContentReadable, publicFile } from '../../util/paths';
 import { readArtifact } from '../../util/sources/source';
 import { BAYER_DROPS } from '../naming/bayer-drops-source';
 import { normaliseIv27aBayer } from '../naming/wgsn-normalise-pure';
+import { BSC5 } from '../classic-ids/bsc5-source';
+import { flamsteedText } from '../flamsteed/flamsteed-text-pure';
+import { flamsteedCatalogue, starNumbers } from '../flamsteed/wagman-pure';
+import { WAGMAN_COUNTS, WAGMAN_STARS } from '../flamsteed/wagman-source';
 import { EPONYMS, NAME_DROPS } from '../naming/string-designations-source';
 import {
   buildStringDesignationIndex, stringDesignationFailures, stringDesignationReach, type StringDesignationRow,
@@ -242,6 +246,14 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
   it('binds the pinned rows on position alone, no link proposing the source', () => {
     expect(expected.bindingByClass.position_witnessed).toBe(POSITION_NAMED_ROWS);
     expect(manifest.filter((r) => r.binding === 'position_witnessed')).toHaveLength(POSITION_NAMED_ROWS);
+  });
+
+  it('ships every number Flamsteed gave a star, and no other', () => {
+    const shipped = new Set(manifest.flatMap(({ flam }) => (flam === null ? [] : [flamsteedText(flam)])));
+    const his = starNumbers(flamsteedCatalogue(WAGMAN_STARS.read(), WAGMAN_COUNTS.read(), BSC5.read()));
+    expect([...his].filter((text) => !shipped.has(text))).toEqual([]);
+    expect([...shipped].filter((text) => !his.has(text))).toEqual([]);
+    expect(his.size).toBe(2828);
   });
 
   describe('the position witness', () => {

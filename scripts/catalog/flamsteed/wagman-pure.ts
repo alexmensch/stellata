@@ -104,3 +104,10 @@ export function flamsteedCatalogue(rows: readonly WagmanRow[], counts: ReadonlyM
   }));
   return { counts, numbers };
 }
+
+/** Every number he gave a star, by the one it goes by: what a complete catalogue ships. */
+export function starNumbers({ counts, numbers }: FlamsteedCatalogue): Set<string> {
+  const other = new Set(numbers.filter((n) => n.object !== 'star' || n.secondOf !== null).map((n) => flamsteedText(n.flamsteed)));
+  return new Set([...counts].flatMap(([conIndex, count]) => (
+    Array.from({ length: count }, (_, i) => flamsteedText({ number: i + 1, conIndex })).filter((text) => !other.has(text)))));
+}
