@@ -1227,8 +1227,9 @@ of the three is known to work, say so and propose a design session.
 
 **Ask what the RECORD is, not what one of its designations names.** A record is
 its Gaia binding — the id the manifest justified and `readStars` builds from —
-so SIMBAD's object for that source outranks any printed cross-index keyed on a
-TYC, HIP or HD the row also carries. Worked example: IV/25, SIMBAD-by-TYC and
+so key the question on that source, not on a TYC, HIP or HD the row also
+carries. SIMBAD's object for the source says which component it is; which number
+that component holds is the ranking's to decide. Worked example: IV/25, SIMBAD-by-TYC and
 I/239 all call eps Boo's own TYC HD 129988 (eps Boo B), so a rule keyed on any
 of them ships Izar under its companion's number, because the record's source is
 SIMBAD's eps Boo. Applying that test to 23 contested rows split them
