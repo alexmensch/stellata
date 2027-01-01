@@ -120,7 +120,7 @@ One Gaia source, one record; one star's light, one drawn point.
 - **Folds in:** none retires. `naming-duplicates.tsv` is a label finding, so it
   belongs to rule 3. The overlap gate
   ([Overlap gate](../../overlap/README.md#overlap-gate),
-  <!-- count:build-catalog/overlap.inside -->5<!-- /count --> named pairs)
+  <!-- count:build-catalog/overlap.inside -->3<!-- /count --> named pairs)
   stays as the overlap stage's tripwire. It counts stars drawn inside one
   another, which is a different fact: any of its pairs that is one star twice
   is also a row here. `validate:record-parity`'s "a SID two records carry"
@@ -157,7 +157,7 @@ listing moves it to a secondary.
 - **One violation:** an identifier carried by more than one record and not
   marked as the system's, or an identifier on a record that the order of
   witnesses places on another record
-  ([§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it)).
+  ([§ 9](/docs/catalog-driver.md#9-settling-a-disputed-fact-and-testing-a-rule-before-building-it)).
   Where the order's measured ranks are silent and the curated listings
   disagree, nothing decides which star carries the number: the record ships
   as it is and is a row of rule 3's file with the reason code `undecided`, counted in

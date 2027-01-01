@@ -1107,15 +1107,56 @@ keep-list file separate from the membership term; re-deriving a Gaia
 *binding* from a raw cross-walk without the [§ 4](#4-how-hd-reaches-gaia) gate — a frozen
 designation may admit a record ([§ 3.1](#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries)), it never binds one.
 
-## 9. Testing a proposed identifier rule before building it
+## 9. Settling a disputed fact, and testing a rule before building it
 
-**Which witness decides an identifier's star.** When sources put one HIP, HD,
-HR or GJ on different stars of a system, rank the evidence, highest first:
+**Read a disputed fact's origin before saying who is right, whatever the
+field.** The **origin** is whoever first recorded, measured or granted the
+fact: the catalogue that issued a number, the survey that measured a magnitude,
+the body that approved a name, the authors or agency that set a table's terms.
+Everything else that prints it is a copy. Where the origin is out of reach, a
+published study that worked from it and reports what it says can be read in its
+place: name the study as what was read, and say the origin was not.
 
-1. **The catalogue that issued the identifier, as it recorded it.** A HIP
-   means what Hipparcos measured: its own position, and for a double-star
-   entry the component its astrometry refers to. An HD means the star the HD
-   catalogue printed. A component letter is the one WDS assigns.
+1. **No source is called wrong, misprinted or outranked until the origin has
+   been read.** This covers a question to the owner, a correction row, a rule
+   and a ticket's stated cause. State what the origin says and where: table and
+   column, or paper and page. SIMBAD and IV/27A agree against the IAU list on
+   47 Oph, yet [Wagman 1987](/data/papers/index.md#wagman1987), p. 219, a study
+   of Flamsteed's own catalogue, which we have not read, shows the IAU list
+   right.
+2. **Copies that agree are one witness, not several.** A cross-index and SIMBAD
+   repeating one listing do not outvote the source they disagree with. Nor does
+   SIMBAD alone refute IV/25 on a Tycho-2 star's HD: neither issued the number.
+3. **A value means what its origin defines.** Its band, epoch, component and
+   units come from the origin's own description, its ReadMe or paper, not from
+   the column name or another catalogue's label. Tycho-2's 6.34 and 6.75 for
+   π Aql A and B are `VT`, not Johnson V.
+4. **Origin not read → say so.** Write "origin not read", name the document that
+   would settle it, and ask the owner for it if it is out of reach. Until then
+   nothing decides, and no correction is committed. The journal's
+   copyright policy does not answer for SB9's tables while the page of SB9's
+   own authors is unread: that page names no licence
+   ([Provenance](/data/sb9/README.md#provenance)).
+
+Reporting an error to the catalogue that prints it goes through the errata
+register, `data/errata/README.md`, which has its own bar.
+
+**Which witness decides an identifier's star.** The same rule worked out for
+identifiers. When sources put one identifier or name, of any catalogue, on
+different stars, rank the evidence, highest first. A rank is silent when it has
+been read and does not say. Ranks 1 and 2 both start from the origin's own
+record, so while that is unread rank 3 decides nothing either: where
+listings disagree, a shipped row resting on one of them alone is undecided
+([the crossed HD pairs](/scripts/catalog/classic-ids/crossed-hd/README.md#crossed-hd-numbers)
+list theirs).
+
+1. **The origin, as it recorded the identifier.** A HIP means what Hipparcos
+   measured: its own position, and for a double-star entry the component its
+   astrometry refers to. An HD means the star the HD catalogue printed, a
+   Flamsteed number the star Flamsteed catalogued, a Bayer letter the star first
+   given it, a variable-star name the star the GCVS gave it to, a proper name
+   the star the IAU approved it for, a component letter the one WDS assigns.
+   Any other identifier reads the same way.
 2. **A position measurement.** The issuing catalogue's position, carried to
    the other catalogue's epoch with the star's proper motion, landing on one
    source well inside the separation of the system's stars. For a HIP that is
@@ -1131,7 +1172,11 @@ HR or GJ on different stars of a system, rank the evidence, highest first:
    measured. They decide only where ranks 1 and 2 are silent. A disagreement
    between two of them is settled at rank 1 or 2, never by preferring one.
    Where ranks 1 and 2 are silent and the curated listings disagree, nothing
-   decides: the identifiers ship as they are and the pair is an undecided row
+   decides, and no listing is shown wrong. A Flamsteed number or Bayer letter
+   then ships by its own order of sources
+   ([Flamsteed](/scripts/catalog/flamsteed/README.md#the-rule),
+   [Bayer](/scripts/catalog/naming/README.md#the-union-policy)); any other
+   identifiers ship as they are and the pair is an undecided row
    in the catalogue invariants' identifier rule
    ([rule 3](/scripts/catalog/validate/invariants/README.md#3-each-identifier-names-one-component-or-is-marked-a-blend))
    until a measurement settles it.
@@ -1170,8 +1215,9 @@ of the three is known to work, say so and propose a design session.
 
 **Ask what the RECORD is, not what one of its designations names.** A record is
 its Gaia binding — the id the manifest justified and `readStars` builds from —
-so SIMBAD's object for that source outranks any printed cross-index keyed on a
-TYC, HIP or HD the row also carries. Worked example: IV/25, SIMBAD-by-TYC and
+so key the question on that source, not on a TYC, HIP or HD the row also
+carries. SIMBAD's object for the source says which component it is; which number
+that component holds is the ranking's to decide. Worked example: IV/25, SIMBAD-by-TYC and
 I/239 all call eps Boo's own TYC HD 129988 (eps Boo B), so a rule keyed on any
 of them ships Izar under its companion's number, because the record's source is
 SIMBAD's eps Boo. Applying that test to 23 contested rows split them
@@ -1189,9 +1235,9 @@ or absence column is not a component attribution:
 
 **Query SIMBAD live** (ADQL over `basic JOIN ident`, through
 [the TAP backend](/scripts/refresh/pull/README.md#the-tap-backend), which falls
-back to its mirrors) before acting on IV/25, IV/27A, I/239 or V/50 alone — one
-printed catalogue is not a witness for an identifier attribution. `ORDER BY`
-rejects a qualified column name there.
+back to its mirrors) before acting on IV/25, IV/27A, I/239 or V/50 alone. A
+disagreement sends the question to the origin; agreement adds no witness.
+`ORDER BY` rejects a qualified column name there.
 
 **Measure the change's own side effects, not only its target**, and check past
 the field: HR rides HD through V/50, freeing a designation lets the primaries

@@ -95,7 +95,7 @@ above. The source the HIP's own position names outranks them all
 ## The star a HIP's position names
 
 **A HIP means the star Hipparcos measured, so where its own position names one
-Gaia source, that source binds** ([§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it),
+Gaia source, that source binds** ([§ 9](/docs/catalog-driver.md#9-settling-a-disputed-fact-and-testing-a-rule-before-building-it),
 ranks 1 and 2), whatever the four sources above propose and whether or not one
 of them proposes it. `placedSources` says which it names
 ([The star a HIP names](../positional-witness/README.md#the-star-a-hip-names)):
@@ -192,7 +192,7 @@ names over every other ([above](#the-star-a-hips-position-names)), else a tight
 cross-match. SIMBAD's component letters,
 whether they file the HIP on the system or on another component, are a
 curated listing, and they decide only where measurement is silent
-([§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it)).
+([§ 9](/docs/catalog-driver.md#9-settling-a-disputed-fact-and-testing-a-rule-before-building-it)).
 Where Gaia's HIP cross-match lands within the Hipparcos tolerance (0.4″) of
 the HIP's own position
 ([A source against its HIP](../positional-witness/README.md#a-source-against-its-hip)),

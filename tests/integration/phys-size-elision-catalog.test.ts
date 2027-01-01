@@ -38,7 +38,7 @@ describe.skipIf(skip)('the physical-size elision over the built catalog', () => 
       readFile(publicFile(CATALOG_MANIFEST_FILENAME), 'utf-8'),
     ]);
     catalog = parseBinary(ab, JSON.parse(conText), JSON.parse(manifestText).sidSuccessors);
-  }, 120000);
+  });
 
   it('admits 161 records at a Sol vantage, and gates the rest', () => {
     const { window, inside } = measure();

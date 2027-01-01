@@ -13,7 +13,7 @@ import { rowKeyText } from '../util/sources/row-ref-pure';
 export interface MultiplesPair {
   readonly systemId: string;
   readonly wdsId: string;
-  /** Its secondary row's key, the row that founds its companion: README.md#runtime-pairs-lineage. */
+  /** Its secondary row's key, the row that founds its companion: runtime/README.md#runtime-pairs-lineage. */
   readonly origin: string;
   readonly primaryComp: string;
   /** Canonical (`canonicalCompLetter`), so `Aa1,2`'s secondary is `Aa2`. */

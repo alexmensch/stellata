@@ -54,7 +54,7 @@ Masses' (`MASSES_INVARIANTS`): named rows alone for `read.unreadable-type`
 ([Masses lineage](/scripts/binaries/multiples/README.md#masses-lineage)).
 Runtime-pairs' (`RUNTIME_PAIRS_INVARIANTS`): named rows alone for
 `dropped.duplicate-relation`
-([Runtime-pairs lineage](/scripts/binaries/README.md#runtime-pairs-lineage)).
+([Runtime-pairs lineage](/scripts/binaries/runtime/README.md#runtime-pairs-lineage)).
 Promotion's (`PROMOTION_INVARIANTS`): no `brightness.anchor-collocated` row,
 and named rows alone for two codes
 ([Promotion's invariants](../../companions/promotion-lineage/README.md#promotions-invariants)).

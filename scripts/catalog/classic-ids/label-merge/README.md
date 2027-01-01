@@ -232,7 +232,7 @@ an explicit value, or empty for "keep the seeded value". It is for the case
 seeded HD, and the HR with it. Its HR 3386 is the pair's in V/50
 ([Hoffleit 1991](/data/papers/index.md#hoffleit1991); the file states the
 evidence), and a blend's number stays on the brighter star
-([§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it)),
+([§ 9](/docs/catalog-driver.md#9-settling-a-disputed-fact-and-testing-a-rule-before-building-it)),
 so it cannot follow the HD. The test pinning the hold fails one the rule would
 no longer move.
 
