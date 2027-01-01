@@ -339,7 +339,7 @@ describe.skipIf(!inputsReadable)('membership manifest', () => {
     });
     expect(problems.slice(0, 20)).toEqual([]);
     expect(problems).toHaveLength(0);
-  }, 180_000);
+  });
 
   it('(ii) ledgers every addition, and nothing else, under the record-parity enum', () => {
     const ledger = ADDITIONS_LEDGER.parse(readFileSync(LEDGER_PATH, 'utf-8'));
