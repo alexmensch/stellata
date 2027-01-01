@@ -80,6 +80,7 @@ describe('tycho2ColourOf', () => {
     const separated = separatedEntries(tycho2);
     expect([...separated]).toEqual(['1-1-1', '1-1-2', '2-1-1', '2-1-2']);
     expect([...matchedEntries(separated, new Set(['1-1-1']), matches)]).toEqual([['B', '1-1-2']]);
+    expect([...matchedEntries(separated, new Set(['2-1-1']), matches)].map(([source]) => source)).toEqual(['A', 'B']);
   });
 
   it('reads the star\'s own TYC first, and the match only where it has none', () => {

@@ -83,16 +83,12 @@ export function separatedEntries(tycho2: ReadonlyMap<string, Tycho2Row>): Set<st
 
 /** TYC by Gaia source: README.md#whose-colour-it-is. */
 export function matchedEntries(separated: ReadonlySet<string>, owned: ReadonlySet<string>, sourceOf: Pick<TycSources, 'get'>): ReadonlyMap<string, string> {
-  const out = new Map<string, string>();
-  const ambiguous = new Set<string>();
+  const bySource = new Map<string, string[]>();
   for (const tyc of separated) {
-    const source = owned.has(tyc) ? undefined : sourceOf.get(tyc);
-    if (source === undefined) continue;
-    if (out.has(source)) ambiguous.add(source);
-    out.set(source, tyc);
+    const source = sourceOf.get(tyc);
+    if (source !== undefined) bySource.set(source, [...(bySource.get(source) ?? []), tyc]);
   }
-  for (const source of ambiguous) out.delete(source);
-  return out;
+  return new Map([...bySource].flatMap(([source, tycs]) => (tycs.length === 1 && !owned.has(tycs[0]) ? [[source, tycs[0]] as const] : [])));
 }
 
 export interface Tycho2Entries {

@@ -51,7 +51,7 @@ Tycho-2 `BT − VT` (Riello 2021, Table C.2) where all four hold:
 Its entry is the one its record's own TYC names. A record with none (every
 magnitude-term one, most of a pair's fainter stars) takes the one Gaia's own
 cross-match gives its source (`tycho2ColourOf`), unless another record owns
-that entry or the source matches two (`matchedEntries`).
+that entry or the source matches two, owned or not (`matchedEntries`).
 
 Every other star keeps Gaia's colour, a mixed one included: an entry with no
 near neighbour is the pair's light, and its V is a median 0.28 mag brighter
