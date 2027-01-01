@@ -94,7 +94,7 @@ export const VIZIER: TapArchive = {
   mirrors: [
     { name: 'CDS', protocol: 'tap', verified: false, url: 'https://tapvizier.u-strasbg.fr/TAPVizieR/tap' },
     { name: 'CfA', protocol: 'asu', verified: true, url: 'https://vizier.cfa.harvard.edu/viz-bin' },
-    { name: 'IDIA', protocol: 'asu', verified: false, url: 'https://vizier.idia.ac.za/viz-bin' },
+    { name: 'IDIA', protocol: 'asu', verified: true, url: 'https://vizier.idia.ac.za/viz-bin' },
     { name: 'China-VO', protocol: 'asu', verified: true, url: 'https://vizier.china-vo.org/viz-bin' },
   ],
   format: 'fits',

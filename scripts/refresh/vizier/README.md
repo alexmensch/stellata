@@ -54,7 +54,8 @@ for byte with `data/`, whose files CfA answered:
 
 | Mirror | Measured | Result |
 |---|---|---|
-| China-VO | 2027-01-01 | every file the same but two, below |
+| IDIA | 2027-01-01 | every file the same but `tycho2_main.tsv`, below |
+| China-VO | 2027-01-01 | every file the same but `tycho2_main.tsv` and `cns5.tsv`, below |
 
 - **`cns5.tsv`: China-VO cannot answer it.** Its FITS writer stops at CNS5's
   `HIP` column when asked for the pull's 17 columns (`Unclosed tag <FIELD
