@@ -16,3 +16,4 @@ iv25/TYC 2772-1532-1/HD		224636	224635	HD 224635 / 224636: V/50's magnitude and 
 simbad/TYC 7167-716-1/HD		83232	83231	HIP 47108: the HD catalogue types HD 83231 A3 and HD 83232 G, and the entries read BT-VT 0.205 (7167-716-1) and 0.820 (7167-1508-1), so each number fits the entry IV/25 gives it and not SIMBAD's
 simbad/TYC 7167-1508-1/HD		83231	83232	HIP 47108: the HD catalogue types HD 83231 A3 and HD 83232 G, and the entries read BT-VT 0.205 (7167-716-1) and 0.820 (7167-1508-1), so each number fits the entry IV/25 gives it and not SIMBAD's
 i239/HIP 90265/HD		336187	336196	Ross 709 is HD 336196: its proper motion carries it past both positions the HD extension charts list for the number (HEASARC hdec), and HD 336187 is TYC 2110-1815-1, 12' away
+wgsn/NEC 6339/Designation		If[StringTake["ρ2", 3] == "HIP", "", name]	ρ2 Ara	HIP 83057: the Bayer/other cell prints the spreadsheet formula that should have filled it, with the letter inside
