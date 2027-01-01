@@ -18,6 +18,11 @@ describe('baselineProblems', () => {
     expect(baselineProblems(facts({ tagged: null }))).toEqual(['no release 1.0.0 holds a manifest']);
   });
 
+  it('names a wrong head once where it already names the newest release', () => {
+    expect(baselineProblems(facts({ head: { release: '1.0.0', sha256: 'b' }, copy: 'b', manifest: 'c' })))
+      .toEqual(['release 1.0.0\'s manifest is a, not the head\'s b']);
+  });
+
   it('refuses an older baseline only on a branch that changes the manifest', () => {
     const newest = { release: '1.1.0', sha256: 'b' };
     expect(baselineProblems(facts({ newest, manifest: 'c' }))).toEqual([expect.stringMatching(/release 1\.0\.0's, not 1\.1\.0's/)]);
