@@ -4,7 +4,7 @@
 import type { UnitVector } from '../../../src/astro-core/equatorial-basis';
 import { ascending } from '../../../src/astro-core/order-pure';
 import {
-  FLAG_BINARY_COMPANION_ONLY, MULTIPLICITY_UNRESOLVED, VAR_TYPE_ECLIPSING,
+  FLAG_BINARY_COMPANION_ONLY, MULTIPLICITY_UNRESOLVED,
 } from '../../../src/catalog-format/record/catalog-pure';
 import {
   EVIDENCE_SOURCES, NO_RECORD_COMPANIONS, nodeRecords,
@@ -127,7 +127,7 @@ function companionsOf(inputs: SystemMembershipInputs, ccdmSingles: ReadonlySet<n
   const out = new Map<number, NoRecordCompanion[]>();
   inputs.records.forEach((s, i) => {
     const has: Record<NoRecordCompanion, boolean> = {
-      'eclipsing-partner': s.varType === VAR_TYPE_ECLIPSING,
+      'eclipsing-partner': s.pairComponent,
       'simbad-multiple': inputs.multiplicityStatus[i] === MULTIPLICITY_UNRESOLVED,
       'ccdm-companion': ccdmSingles.has(i),
     };
@@ -204,6 +204,6 @@ export function systemMembershipSummary(c: SystemMembershipCounts): string {
   return `system membership: ${c.systems} systems over ${c.systemRecords} records (WDS ${c.systemsWithWds}, CCDM ${c.systemsWithCcdm}, `
     + `geometric ${c.systemsWithGeometric}); WDS shared records ${c.systemWdsIdentityGated} identity-gated, ${c.systemWdsAmbiguous} ambiguous, `
     + `${c.systemWdsTokenConflicts} token conflicts; ${c.systemCcdmOpticalMembers} optical CCDM members, `
-    + `${c.systemGeometricLentDropped} geometric pairs dropped on a lent distance; no-record companions: ${c.companionEclipsingPartner} eclipsing, `
+    + `${c.systemGeometricLentDropped} geometric pairs dropped on a lent distance; no-record companions: ${c.companionEclipsingPartner} eclipsing or ellipsoidal, `
     + `${c.companionSimbadMultiple} SIMBAD multiple, ${c.companionCcdm} CCDM`;
 }

@@ -27,7 +27,7 @@ describe.skipIf(!existsSync(publicFile(CATALOG_MANIFEST_FILENAME)))('clock-caden
       varType.push(r.varType);
     }
     // The runtime's own mask, imported rather than re-derived: a test that
-    // rebuilt the eclipser rule here would keep passing after the rule
+    // rebuilt the pair-variable rule here would keep passing after the rule
     // changed, which is the one thing it exists to catch.
     const suppress = buildPulsationSuppressMask(Uint8Array.from(varType));
     const budget = pulsationCadenceBudgetS(periodDays, amplitudeMag, suppress);
@@ -54,11 +54,11 @@ describe.skipIf(!existsSync(publicFile(CATALOG_MANIFEST_FILENAME)))('clock-caden
     const unmasked = pulsationCadenceBudgetS(periodDays, amplitudeMag);
     const masked = pulsationCadenceBudgetS(
       periodDays, amplitudeMag, buildPulsationSuppressMask(Uint8Array.from(varType)));
-    // The fastest record in the catalogue is NOT an eclipser, so the two
+    // The fastest record in the catalogue is NOT a pair variable, so the two
     // agree exactly and the 32.36 s above does not rest on the mask. It is
-    // still passed, because eclipsers are extrinsically variable and their
+    // still passed, because pair variables are extrinsically variable and their
     // GCVS amplitudes are not a slope this scene renders — the day a
-    // refresh brings in a faster eclipser, the mask is what stops it
+    // refresh brings in a faster one, the mask is what stops it
     // shortening every frame budget in the app.
     expect(masked).toBe(unmasked);
   });

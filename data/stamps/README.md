@@ -26,18 +26,22 @@ accepted without answers while its service is down, and the bead that owes the
 re-pull ([An owed re-pull](/scripts/pipeline/README.md#an-owed-re-pull)).
 
 **Never edit one by hand.** Re-run the step through its target, which
-rewrites the record; hand edits are what the record exists to catch. Two
+rewrites the record; hand edits are what the record exists to catch. Three
 exceptions. One is a change to how an input or a query is hashed: that
 commit re-keys the affected hashes in every record, starting from a base
 where every manual step reads fresh, so no record turns fresh that was
 stale. CI's stale-manual-step stop catches a record the re-key missed.
 
-The other is a pull split in two, its output's rows divided between them
+Another is a pull split in two, its output's rows divided between them
 with no query sent: the new pull records through its target from a
 checkpoint seeded with its share of the rows, and the old one, its output
 unchanged, takes the request hash and `requestFrom` its `--describe` now
 prints. The old one holds rows its query no longer asks for until its next
 real run; the split's README measures what that run will move.
+
+The last is an input the pull no longer reads, its import cut by the same
+commit: its line may be removed when the query, request and output hashes
+are all unchanged, with the owner's approval each time.
 
 A pull ported to the TypeScript runtime is no exception: it records through
 its target too, from a checkpoint seeded with its committed rows, so no query
