@@ -2,7 +2,7 @@
 
 import type { Row } from '../pull/columns-pure';
 import { phaseTemplate, type Ask, type Phase } from '../pull/pull';
-import { csvText, textReply, type HttpReply, type TapClientDeps } from '../pull/tap-pure';
+import { csvText, textReply, type HttpReply, type TapClientDeps } from '../pull/tap/tap-pure';
 import { simbadMatchKey } from './simbad-specs-pure';
 import { ascending, compareCodeUnits } from '../../../src/astro-core/order-pure';
 

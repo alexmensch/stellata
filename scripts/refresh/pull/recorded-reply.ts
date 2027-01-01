@@ -11,7 +11,7 @@ import { cellReader, checkedRows, formatTsv, sortRows, storedColumns, tsvRow, ty
 import { spotRowCheck } from './gates-pure';
 import type { WrittenTable } from './pull';
 import { cutEdges, sliceCounts, type SliceKey } from './slices-pure';
-import { readCsv, tapClient, type AsuQuery, type TapArchive, type TapClientDeps } from './tap-pure';
+import { readCsv, tapClient, type AsuQuery, type TapArchive, type TapClientDeps } from './tap/tap-pure';
 
 /** A test's client deps besides its transport: no backoff, no reporting, no log. */
 export const QUIET_DEPS: Omit<TapClientDeps, 'transport'> = { sleep: async () => {}, now: () => performance.now(), report: () => {}, log: () => {} };
@@ -45,7 +45,7 @@ const RECORDED_ROWS = 1_000;
 export async function asuReplyRows(label: string, columns: readonly Column[], { stem, asu }: RecordedAsu): Promise<readonly Row[]> {
   const tsv = { status: 200, contentType: 'text/tab-separated-values', body: new Uint8Array(readFileSync(`${stem}.tsv`)) };
   const fits = { status: 200, contentType: 'application/fits', body: new Uint8Array(readFileSync(`${stem}.fits`)) };
-  const archive: TapArchive = { mirrors: [{ name: 'recorded', protocol: 'asu', verified: true, url: 'recorded' }], format: 'fits', retryDelaysMs: [], quote: (id) => id };
+  const archive: TapArchive = { mirrors: [{ name: 'recorded', protocol: 'asu', standing: 'verified', url: 'recorded' }], format: 'fits', retryDelaysMs: [], quote: (id) => id };
   const client = tapClient(archive, {
     ...QUIET_DEPS, transport: async (url) => (url.includes('/asu-tsv?') ? tsv : fits),
   });

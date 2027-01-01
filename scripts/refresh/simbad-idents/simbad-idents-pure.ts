@@ -7,7 +7,7 @@ import type { Declared } from '../../util/sources/source';
 import { readTable } from '../../util/tsv/table-pure';
 import type { Column, Row } from '../pull/columns-pure';
 import type { Ask, Phase, PhasedPull, PullRequest, WrittenTable } from '../pull/pull';
-import { SIMBAD } from '../pull/tap-pure';
+import { SIMBAD } from '../pull/tap/tap-pure';
 import { fetchBasic, fetchIdentSets, identPhase, oidOf, parseLedger, simbadPhases, type BasicCells } from '../simbad/simbad-fetch-pure';
 import { GAIA_DR3, GJ, HD, HIP, MAIN_ID, OID, type Namespace } from '../simbad/simbad-specs-pure';
 

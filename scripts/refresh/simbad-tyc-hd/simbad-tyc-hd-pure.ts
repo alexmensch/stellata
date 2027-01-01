@@ -5,7 +5,7 @@ import { percentOf } from '../../util/counts/tally-pure';
 import type { DeclaredOutputs } from '../../util/emit-artifacts';
 import { cellReader, type Column, type Row } from '../pull/columns-pure';
 import type { Phase, PhasedPull, WrittenTable } from '../pull/pull';
-import { SIMBAD } from '../pull/tap-pure';
+import { SIMBAD } from '../pull/tap/tap-pure';
 import { fetchBasic, fetchIdentSets, parseLedger, resolveOids, simbadPhases, type BasicCells } from '../simbad/simbad-fetch-pure';
 import { HD_LETTERED, MAIN_ID, OID, TYC } from '../simbad/simbad-specs-pure';
 import { requestLines, type Tycho2Inputs } from '../tycho2/tycho2-pure';
