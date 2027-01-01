@@ -73,6 +73,8 @@ scripts/catalog/membership/
                                   additions/admission, the comparison with the
                                   spine, the magnitude rows — and joins their
                                   rows and outcomes.
+                                  It keys each spine line, refusing two on
+                                  one primary row.
                                   membershipRecords writes those up as the
                                   sorted rows, lineage, identity and
                                   ledgers (#heap). The test covers every

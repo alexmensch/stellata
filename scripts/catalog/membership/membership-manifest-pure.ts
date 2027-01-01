@@ -95,6 +95,17 @@ export interface MembershipResult extends MembershipLedgers {
   derived: MembershipDerivedCounts;
 }
 
+/** One primary row founds one line: two on it would file two records' lineage under one key. */
+function lineKeys(keyed: readonly (readonly [number, string])[]): ReadonlyMap<number, string> {
+  const lineOf = new Map<string, number>();
+  for (const [line, key] of keyed) {
+    const other = lineOf.get(key);
+    if (other !== undefined) throw new Error(`seeding: ${key} founds two spine lines, ${other} and ${line}`);
+    lineOf.set(key, line);
+  }
+  return new Map(keyed);
+}
+
 export function decideMembership(input: MembershipInput): MembershipDecisions {
   const { tables, evidence, keys } = input;
   const idx = indexPrimaries(tables);
@@ -113,7 +124,7 @@ export function decideMembership(input: MembershipInput): MembershipDecisions {
   });
   const kept = seeded.map(({ row }) => row);
   const originOf = seedOrigins(tables, idx, keys);
-  const keyOfLine = new Map([
+  const keyOfLine = lineKeys([
     ...seeded.map(({ line, row }) => [line, originOf(row)] as const),
     ...[...folds.keys()].map((line) => [line, originOf({ tyc: '', hip: '', gl: input.spine[line].gl, sun: false })] as const),
   ]);

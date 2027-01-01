@@ -12,10 +12,14 @@ export type Refounding = ReadonlyMap<string, string>;
 const contentOf = (row: IdentityRow): string => IDENTITY_COLUMNS.filter((c) => c !== 'key').map((c) => String(row[c])).join('\t');
 
 /** see README.md#re-founding */
-export function refoundingOf(before: Iterable<IdentityRow>, current: Iterable<IdentityRow>): Refounding {
+export function refoundingOf(
+  before: Iterable<IdentityRow>, current: Iterable<IdentityRow>,
+): { readonly keys: Refounding; readonly unmatched: number } {
+  let spineKeyed = 0;
   const oldKeys = new Map<string, string | null>();
   for (const row of before) {
     if (!row.key.startsWith(SPINE_KEY)) continue;
+    spineKeyed++;
     const content = contentOf(row);
     oldKeys.set(content, oldKeys.has(content) ? null : row.key);
   }
@@ -28,7 +32,7 @@ export function refoundingOf(before: Iterable<IdentityRow>, current: Iterable<Id
     out.set(old, row.key);
   }
   for (const old of shared) out.delete(old);
-  return out;
+  return { keys: out, unmatched: spineKeyed - out.size };
 }
 
 function refoundedLine(line: LineageLine, refounding: Refounding): LineageLine {

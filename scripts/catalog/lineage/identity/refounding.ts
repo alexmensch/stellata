@@ -14,7 +14,11 @@ export function baselineRefounding(baselineDir: string, current: () => Iterable<
     const path = stageFile(dir, MEMBERSHIP_LINEAGE.identity);
     if (!existsSync(path)) continue;
     const bytes = gunzipSync(readFileSync(path));
-    if (bytes.includes('\nspine:')) return refoundingOf(identityRows(bytes.toString('utf8'), path), current());
+    if (bytes.includes('\nspine:')) {
+      const { keys, unmatched } = refoundingOf(identityRows(bytes.toString('utf8'), path), current());
+      console.log(`lineage re-founding: ${keys.size} of ${keys.size + unmatched} spine-keyed baseline records matched to a current one`);
+      return keys;
+    }
   }
   return null;
 }

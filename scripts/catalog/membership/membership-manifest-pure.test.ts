@@ -574,6 +574,16 @@ describe('a spine row whose one GJ another record carries', () => {
     expect(totals(folded).manifestRows).toBe(totals(result).manifestRows);
   });
 
+  it('files the folded line under its own GJ\'s row, apart from the survivor\'s key', () => {
+    const fold = twin({ gl: 'Gl 165A' }).lineage.find((r) => r.code === MEMBERSHIP_CODES.code('fold'))!;
+    expect([fold.key, fold.evidence]).toEqual(['cns5:1', ['i239:20']]);
+  });
+
+  it('refuses two lines one primary row founds', () => {
+    expect(() => buildMembership({ ...input, spine: [...spine, spineRow({ gl: 'Gl 165A' }), spineRow({ gl: 'Gl 165B' })] }))
+      .toThrow(/cns5:1 founds two spine lines/);
+  });
+
   it('is refused where the survivor does not answer to all the row did', () => {
     expect(() => twin({ gl: 'Gl 165A', hd: '4242' })).toThrow(/loses hd:4242/);
   });
