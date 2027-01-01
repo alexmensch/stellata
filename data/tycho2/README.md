@@ -45,12 +45,13 @@ Both epochs are **measured, not assumed** — the same discipline
 [Direction resolution](../../scripts/catalog/distance/README.md#direction-resolution) applies to the
 SIMBAD tier:
 
-- Over the 1,145 rows carrying a mean solution, a Gaia-grade SIMBAD position and
-  a proper motion above 100 mas/yr, propagating from J2000 lands a median
-  **0.061″** from SIMBAD's own J2016 place (p90 0.284″) against **1.817″**
-  (p90 5.427″) propagating from `ep_ra`/`ep_de`. Expressed as years of each
-  star's own motion, the second reads a median 8.97 yr adrift, and dividing that
-  by `2000 - ep_ra` gives **1.009** — the signature of a position that sits at
+- Over the 3,182 rows with a mean solution, a proper motion above 100 mas/yr and a
+  SIMBAD position cited to Gaia DR2 or EDR3 (`simbad_values.tsv`, by TYC,
+  2027-01-01), propagating from J2000 lands a median
+  **0.070″** from SIMBAD's own J2016 place (p90 0.268″) against **1.564″**
+  (p90 3.618″) propagating from `ep_ra`/`ep_de`. Expressed as years of each
+  star's own motion, the second reads a median 9.51 yr adrift, and dividing that
+  by `2000 - ep_ra` gives **1.014** — the signature of a position that sits at
   J2000.
 - The main table prints each observed coordinate's own epoch (`EpRA-1990`,
   `EpDE-1990`): RA 1991.02–1992.11, Dec 1990.72–1992.28, RA mean **1991.70**
