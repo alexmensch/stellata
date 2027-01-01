@@ -85,14 +85,14 @@ export function crossIndexErrata(
 
 type Authority = Tyc2HdCorrection['authority'];
 
-/** Why the HD is the entry's, by who settles it; null where that proves no error: the number is the pair's, so which entry carries it is our convention. */
+/** Why the HD is the entry's, by who settles it; null where that proves no error: SIMBAD disagreeing is no evidence, and a pair's number stands on either entry by convention. */
 const TYC2_HD_EVIDENCE: Record<Authority, ((c: Tyc2HdCorrection) => string) | null> = {
-  simbad: () => 'SIMBAD names the number on this entry',
   bsc5_wgsn: () => "V/50 pairs the number with the HR the IAU list gives this entry's HIP",
   hd_magnitude: (c) => `the HD catalogue prints V ${c.printed} for the number, which fits this entry of the pair`,
   v50_colour: (c) => `V/50 prints B-V ${c.printed} for the number, which fits this entry of the pair`,
   hd_spectral_type: (c) => `the HD catalogue types the number ${c.printed}, which fits this entry of the pair`,
   v70a_position: (c) => `V/70A prints the number for ${c.printed}, whose own position is this entry's`,
+  simbad: null,
   hd_combined_light: null,
   hd_extension: null,
 };

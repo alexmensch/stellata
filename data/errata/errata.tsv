@@ -8,8 +8,8 @@ i239/HIP 53947/Vmag	GJ 1141 magnitudes	11.350	11.63	suspected		data/errata/obser
 i239/HIP 53953/Vmag	GJ 1141 magnitudes	11.640	11.50	suspected		data/errata/observed.tsv	HIP 53953 and HIP 53947 carry each other's brightness order: Gaia puts this star at V 11.50 and its companion at 11.63, Tycho-2 agrees (VT 11.80, 11.90), and Hipparcos alone prints it the fainter
 i239/HIP 73542/HD	HIP 73542 HD	133031	(absent)	suspected		data/membership/cell-dispositions.tsv	HD catalogue prints V 8.5, G5, BD+16 2724: this star is VT 8.99, B-V 0.94, HIP 73542 26" away 9.61, 1.45; WDS A; SIMBAD names it BD+16 2724
 i239/HIP 85227/HD	HIP 85227 HD	157789	(absent)	suspected		data/membership/cell-dispositions.tsv	HD catalogue prints V 8.0, F8: this star is VT 8.53, HIP 85227 26" away 9.44; WDS A; SIMBAD names it by source, HIP and TYC
-iv25/TYC 1066-3553-1/HD	TYC 1066-3553-1 HD	187259	187260	suspected		data/classic-ids/tyc2_hd_corrections.tsv	HD 187260 is TYC 1066-3553-1's: SIMBAD names the number on this entry.
-iv25/TYC 1066-3553-2/HD	TYC 1066-3553-2 HD	187260	187259	suspected		data/classic-ids/tyc2_hd_corrections.tsv	HD 187259 is TYC 1066-3553-2's: SIMBAD names the number on this entry.
+iv25/TYC 1066-3553-1/HD	TYC 1066-3553-1 HD	187259	187260	suspected		data/errata/observed.tsv	pi Aql: V/50 lists HD 187259 alone, and its magnitude and ADS letter put it on the brighter entry, 1066-3553-2
+iv25/TYC 1066-3553-2/HD	TYC 1066-3553-2 HD	187260	187259	suspected		data/errata/observed.tsv	pi Aql: V/50 lists HD 187259 alone, and its magnitude and ADS letter put it on the brighter entry, 1066-3553-2
 iv25/TYC 1230-1424-1/HD	TYC 1230-1424-1 HD	18519	18520	suspected		data/errata/observed.tsv	HIP 13914 (eps Ari): IV/25 gives each of the pair's entries the other's HD; the HD catalogue's or V/50's own record of the two numbers orders the entries as SIMBAD does (/scripts/catalog/classic-ids/crossed-hd/README.md#crossed-hd-numbers)
 iv25/TYC 1230-1424-2/HD	TYC 1230-1424-2 HD	18520	18519	suspected		data/errata/observed.tsv	HIP 13914 (eps Ari): IV/25 gives each of the pair's entries the other's HD; the HD catalogue's or V/50's own record of the two numbers orders the entries as SIMBAD does (/scripts/catalog/classic-ids/crossed-hd/README.md#crossed-hd-numbers)
 iv25/TYC 1567-2517-1/HD	TYC 1567-2517-1 HD	166480	166479	suspected		data/classic-ids/tyc2_hd_corrections.tsv	HD 166479 is TYC 1567-2517-1's: the HD catalogue types the number F2, which fits this entry of the pair.
@@ -19,12 +19,10 @@ iv25/TYC 2144-1283-1/HD	TYC 2144-1283-1 HD	188060	(absent)	suspected		data/class
 iv25/TYC 2201-2078-1/HD	TYC 2201-2078-1 HD	206827	206826	suspected		data/classic-ids/tyc2_hd_corrections.tsv	HD 206826 is TYC 2201-2078-1's: the HD catalogue prints V 4.73 for the number, which fits this entry of the pair.
 iv25/TYC 2201-2078-2/HD	TYC 2201-2078-2 HD	206826	206827	suspected		data/classic-ids/tyc2_hd_corrections.tsv	HD 206827 is TYC 2201-2078-2's: the HD catalogue prints V 6.08 for the number, which fits this entry of the pair.
 iv25/TYC 2577-1755-1/HD	TYC 2577-1755-1 HD	139691	(absent)	suspected		data/classic-ids/tyc2_hd_corrections.tsv	HD 139691 is TYC 2577-1756-1's: the HD catalogue prints V 6.96 for the number, which fits this entry of the pair.
-iv25/TYC 2772-1532-1/HD	TYC 2772-1532-1 HD	224636	224635	suspected		data/classic-ids/tyc2_hd_corrections.tsv	HD 224635 is TYC 2772-1532-1's: SIMBAD names the number on this entry.
-iv25/TYC 2772-917-1/HD	TYC 2772-917-1 HD	224635	224636	suspected		data/classic-ids/tyc2_hd_corrections.tsv	HD 224636 is TYC 2772-917-1's: SIMBAD names the number on this entry.
+iv25/TYC 2772-1532-1/HD	TYC 2772-1532-1 HD	224636	224635	suspected		data/errata/observed.tsv	HD 224635 / 224636: V/50's magnitude and ADS letter put HD 224635 on the brighter entry, 2772-1532-1
+iv25/TYC 2772-917-1/HD	TYC 2772-917-1 HD	224635	224636	suspected		data/errata/observed.tsv	HD 224635 / 224636: V/50's magnitude and ADS letter put HD 224635 on the brighter entry, 2772-1532-1
 iv25/TYC 3122-3439-1/HD	TYC 3122-3439-1 HD	173608	173607	suspected		data/classic-ids/tyc2_hd_corrections.tsv	HD 173607 is TYC 3122-3439-1's: the HD catalogue prints V 5.14 for the number, which fits this entry of the pair.
 iv25/TYC 3122-3439-2/HD	TYC 3122-3439-2 HD	173607	173608	suspected		data/classic-ids/tyc2_hd_corrections.tsv	HD 173608 is TYC 3122-3439-2's: the HD catalogue prints V 5.37 for the number, which fits this entry of the pair.
-iv25/TYC 3770-2146-1/HD	TYC 3770-2146-1 HD	48767	48766	suspected		data/classic-ids/tyc2_hd_corrections.tsv	HD 48766 is TYC 3770-2146-1's: SIMBAD names the number on this entry.
-iv25/TYC 3770-2146-2/HD	TYC 3770-2146-2 HD	48766	48767	suspected		data/classic-ids/tyc2_hd_corrections.tsv	HD 48767 is TYC 3770-2146-2's: SIMBAD names the number on this entry.
 iv25/TYC 4885-486-1/HD	TYC 4885-486-1 HD	82073	82072	suspected		data/classic-ids/tyc2_hd_corrections.tsv	HD 82072 is TYC 4885-486-1's: the HD catalogue types the number F5, which fits this entry of the pair.
 iv25/TYC 4885-486-2/HD	TYC 4885-486-2 HD	82072	82073	suspected		data/classic-ids/tyc2_hd_corrections.tsv	HD 82073 is TYC 4885-486-2's: the HD catalogue types the number A3, which fits this entry of the pair.
 iv25/TYC 5313-183-1/HD	TYC 5313-183-1 HD	26976	(absent)	suspected		data/errata/observed.tsv	HD 26976 is 40 Eri B; IV/25 puts it on a background star
@@ -36,8 +34,6 @@ iv25/TYC 5675-662-2/HD	TYC 5675-662-2 HD	164765	164764	suspected		data/errata/ob
 iv25/TYC 6408-1357-1/HD	TYC 6408-1357-1 HD	223621	(absent)	suspected		data/classic-ids/tyc2_hd_corrections.tsv	HD 223621 is TYC 6408-1255-1's: the HD catalogue prints V 8.23 for the number, which fits this entry of the pair.
 iv25/TYC 7005-1911-1/HD	TYC 7005-1911-1 HD	9918	(absent)	suspected		data/classic-ids/tyc2_hd_corrections.tsv	HD 9918 is TYC 7005-1776-1's: the HD catalogue types the number A0, which fits this entry of the pair.
 iv25/TYC 7098-155-1/HD	TYC 7098-155-1 HD	53404	(absent)	suspected		data/classic-ids/tyc2_hd_corrections.tsv	HD 53404 is TYC 7098-2544-1's: the HD catalogue prints V 8.6 for the number, which fits this entry of the pair.
-iv25/TYC 7167-1508-1/HD	TYC 7167-1508-1 HD	83232	83231	withdrawn		data/classic-ids/tyc2_hd_corrections.tsv	HD 83231 is TYC 7167-1508-1's: SIMBAD names the number on this entry.
-iv25/TYC 7167-716-1/HD	TYC 7167-716-1 HD	83231	83232	withdrawn		data/classic-ids/tyc2_hd_corrections.tsv	HD 83232 is TYC 7167-716-1's: SIMBAD names the number on this entry.
 iv25/TYC 7449-1416-1/HD	TYC 7449-1416-1 HD	191756	(absent)	suspected		data/classic-ids/tyc2_hd_corrections.tsv	HD 191756 is TYC 7449-1417-1's: the HD catalogue prints V 10.0 for the number, which fits this entry of the pair.
 iv25/TYC 7663-2713-1/HD	TYC 7663-2713-1 HD	66020	(absent)	suspected		data/classic-ids/tyc2_hd_corrections.tsv	HD 66020 is TYC 7663-2861-1's: V/70A prints the number for Gl 296, whose own position is this entry's.
 iv25/TYC 8141-2668-1/HD	TYC 8141-2668-1 HD	60575	(absent)	suspected		data/classic-ids/tyc2_hd_corrections.tsv	HD 60575 is TYC 8141-2106-1's: the HD catalogue prints V 8.5 for the number, which fits this entry of the pair.
@@ -47,8 +43,6 @@ iv25/TYC 8466-1344-1/HD	TYC 8466-1344-1 HD	4083	4082	suspected		data/classic-ids
 iv25/TYC 8568-3121-1/HD	TYC 8568-3121-1 HD	72738	72737	suspected		data/membership/cell-dispositions.tsv	V/50 pairs HR 3386 with HD 72737, and I/239 prints it for HIP 41861, this entry; IV/25 prints the pair's other number, 72738, for which V/50 has no HR
 iv25/TYC 8730-1145-1/HD	TYC 8730-1145-1 HD	153432	(absent)	suspected		data/classic-ids/tyc2_hd_corrections.tsv	HD 153432 is TYC 8730-627-1's: the HD catalogue types the number Nb, which fits this entry of the pair.
 iv25/TYC 8961-2172-1/HD	TYC 8961-2172-1 HD	93796	(absent)	suspected		data/classic-ids/tyc2_hd_corrections.tsv	HD 93796 is TYC 8961-2282-1's: the HD catalogue prints V 8.9 for the number, which fits this entry of the pair.
-iv25/TYC 9191-1378-1/HD	TYC 9191-1378-1 HD	62153	62154	suspected		data/classic-ids/tyc2_hd_corrections.tsv	HD 62154 is TYC 9191-1378-1's: SIMBAD names the number on this entry.
-iv25/TYC 9191-1378-2/HD	TYC 9191-1378-2 HD	62154	62153	suspected		data/classic-ids/tyc2_hd_corrections.tsv	HD 62153 is TYC 9191-1378-2's: SIMBAD names the number on this entry.
 iv27a/HD 145622/Designation	18 UMi	18 UMi		verified	wagman1987	data/membership/flamsteed-refusals.tsv	Wagman 1987 gives 18 UMi to HD 141652
 iv27a/HD 156247/Designation	38 Oph	38 Oph		verified	wagman1987	data/membership/flamsteed-refusals.tsv	Wagman 1987 gives 38 Oph to HD 156252
 iv27a/HD 157950/Designation	47 Oph	47 Oph		verified	wagman1987	data/membership/flamsteed-refusals.tsv	Wagman 1987 gives 47 Oph to HD 157968

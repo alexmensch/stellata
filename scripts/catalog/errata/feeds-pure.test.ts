@@ -42,9 +42,13 @@ describe('tyc2HdErrata', () => {
   ).map((e) => [erratumId(e), e.printed, e.corrected]);
 
   it('names only the catalogue that prints the other number', () => {
-    expect(errata('1-1-1\t10\t\tsimbad\t\n1-1-2\t11\t\tsimbad\t\n', {
+    expect(errata('1-1-1\t10\t\thd_magnitude\t8.1\n1-1-2\t11\t\thd_magnitude\t8.5\n', {
       iv25: [iv25('1-1-1', 11), iv25('1-1-2', 11)], simbad: new Map([simbad('1-1-1', '10A'), simbad('1-1-2', '10')]),
     })).toEqual([['iv25/TYC 1-1-1/HD', ['11'], ['10']], ['simbad/TYC 1-1-2/HD', ['10'], ['11']]]);
+  });
+
+  it('takes SIMBAD naming another number as no evidence against IV/25', () => {
+    expect(errata('1-1-1\t10\t\tsimbad\t\n', { iv25: [iv25('1-1-1', 11)], simbad: new Map([simbad('1-1-1', '10')]) })).toEqual([]);
   });
 
   it('puts a number on the wrong entry against that entry, and leaves out a blend and a filled gap', () => {

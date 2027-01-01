@@ -41,7 +41,8 @@ scripts/catalog/errata/
 | `flamsteedErrata` | the refused Flamsteed numbers | an `another_star` row |
 | `faultErrata` | every override, disposition and mixed corrections file | each cell its `fault` names |
 
-Some Tycho-2 HD rows name no error: `hd_combined_light` and `hd_extension`, where
+Some Tycho-2 HD rows name no error: `simbad`, since one catalogue disagreeing with
+another does not say which is wrong, `hd_combined_light` and `hd_extension`, where
 the number is the pair's and which entry carries it is our convention, and a row
 that adds a number IV/25 leaves out.
 

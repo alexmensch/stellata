@@ -9,3 +9,7 @@ iv25/TYC 5675-662-2/HD		164765	164764	HIP 88404 (tau Oph): IV/25 gives each of t
 iv25/TYC 5313-183-1/HD		26976	(absent)	HD 26976 is 40 Eri B; IV/25 puts it on a background star
 i239/HIP 53953/Vmag	GJ 1141 magnitudes	11.640	11.50	HIP 53953 and HIP 53947 carry each other's brightness order: Gaia puts this star at V 11.50 and its companion at 11.63, Tycho-2 agrees (VT 11.80, 11.90), and Hipparcos alone prints it the fainter
 i239/HIP 53947/Vmag	GJ 1141 magnitudes	11.350	11.63	HIP 53953 and HIP 53947 carry each other's brightness order: Gaia puts this star at V 11.63 and its companion at 11.50, Tycho-2 agrees (VT 11.90, 11.80), and Hipparcos alone prints it the brighter
+iv25/TYC 1066-3553-1/HD		187259	187260	pi Aql: V/50 lists HD 187259 alone, and its magnitude and ADS letter put it on the brighter entry, 1066-3553-2
+iv25/TYC 1066-3553-2/HD		187260	187259	pi Aql: V/50 lists HD 187259 alone, and its magnitude and ADS letter put it on the brighter entry, 1066-3553-2
+iv25/TYC 2772-917-1/HD		224635	224636	HD 224635 / 224636: V/50's magnitude and ADS letter put HD 224635 on the brighter entry, 2772-1532-1
+iv25/TYC 2772-1532-1/HD		224636	224635	HD 224635 / 224636: V/50's magnitude and ADS letter put HD 224635 on the brighter entry, 2772-1532-1
