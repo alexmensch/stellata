@@ -58,12 +58,13 @@ catalog-driver.md       DURABLE CONTRACT for how membership,
                         primaries-derived membership manifest, frozen-CDS
                         classic-ID label overlay, HD→Gaia join route,
                         bright / no-Gaia rescue tiers, record-parity
-                        contract, SID migration policy, which
-                        witness decides an identifier's star, and what
-                        may set a limit in a catalogue rule. Spans
-                        scripts/catalog/, scripts/binaries/,
-                        scripts/refresh/, data/, url-state, and the SID
-                        ledger.
+                        contract, SID migration policy, reading a
+                        disputed fact's origin before calling a source
+                        wrong, which witness decides an identifier's
+                        star, and what may set a limit in a catalogue
+                        rule. Spans scripts/catalog/,
+                        scripts/binaries/, scripts/refresh/, data/,
+                        url-state, and the SID ledger.
 convention-deviations.md  Where what we show knowingly differs from
                         common usage or a naming authority, and why: one
                         section per decision, Flamsteed numbers first.
