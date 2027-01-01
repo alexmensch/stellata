@@ -93,7 +93,7 @@ describe('source declarations', () => {
     const unread = (await declaredInputs(await entryClosure(stepEntries(step))))
       .filter(({ use }) => use === 'unused');
     expect(unread.map(({ module, name }) => `${module}#${name}`)).toEqual([]);
-  }, 60_000);
+  });
 
   it('names a data/ path only in a declaring or outputs module, tree-wide', () => {
     const offenders = codeLinesOutsideSpellers()
@@ -110,7 +110,7 @@ describe('source declarations', () => {
         && /['"`]scripts\/[^'"`]*\.(json|tsv|txt|csv)['"`]/.test(code))
       .map(({ at }) => at);
     expect(offenders).toEqual([]);
-  }, 60_000);
+  });
 
   it('lets only DATA_FILES spell a data/ path among production modules', () => {
     expect(DATA_PATH_SPELLERS.filter((rel) => /^(scripts|src)\//.test(rel) && isProductionTs(rel))).toEqual([DATA_FILES_MODULE]);

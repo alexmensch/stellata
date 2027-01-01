@@ -82,7 +82,7 @@ describe('build-seed.sh', () => {
     expect(b.code).toBe(0);
     expect(log()).toEqual(['start', 'start', 'done']);
     expect(entries()).toEqual([]);
-  }, 30_000);
+  });
 
   it('never runs two builds at once when several start together', async () => {
     const runs = await Promise.all([seed(1), seed(1), seed(1)]);
@@ -90,7 +90,7 @@ describe('build-seed.sh', () => {
     expect(log()).not.toContain('overlap');
     expect(log().filter((line) => line === 'done')).toHaveLength(1);
     expect(entries()).toEqual([]);
-  }, 30_000);
+  });
 
   it('removes and ignores an entry whose run is dead', async () => {
     const dead = spawnSync('true').pid;

@@ -75,7 +75,8 @@ Several workers building or testing at once push the load past the core
 count, and every one of them slows, enough that the lineage stages warn on
 their write-time limits with nothing wrong. Every heavy command goes through
 `scripts/heavy.sh`, which admits one once it holds one of two machine-wide
-slots, taken in arrival order, and the 1-minute load is below the core count
+slots, the PR being landed first and the rest in arrival order, and the
+1-minute load is below the core count
 ([Heavy commands](/scripts/README.md#heavy-commands--heavysh)).
 
 - **Gated:** every `pnpm run build` / `build:*` target, a worktree's artifact
@@ -88,7 +89,15 @@ slots, taken in arrival order, and the 1-minute load is below the core count
 - **Coordinator:** `build:seed` queues itself; start it as below. Its
   `heavy: running` line marks the build starting.
 - **Landing subagent:** `stellata-pr-cleanup`'s gates already run the
-  suite through it.
+  suite through it; it adds `--landing`.
+- **`--landing`** — `bash scripts/heavy.sh --landing pnpm test` — goes ahead
+  of every job that has not started. Two users only: the landing subagent,
+  and the worker answering a `SYNC` or `LANDING_FIX` whose message says
+  `landing`. The coordinator puts ` — landing` at the end of that message's
+  first line only for the PR at the head of the landing queue — for a
+  `LANDING_FIX`, judged after that PR has moved to the back. Never for a
+  `PREMERGE`, a review fix or a first build: the other jobs wait behind it, so
+  it holds only while one PR at a time uses it.
 
 The gate knows nothing of perf runs: the pause above stays the message
 protocol.

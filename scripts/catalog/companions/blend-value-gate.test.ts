@@ -29,7 +29,7 @@ let columns: CatalogColumns<'flags' | 'absmag' | 'ci' | 'physRadius'>;
 describe.skipIf(skip)('blend-value gate', () => {
   beforeAll(async () => {
     columns = await readCatalogColumns(['flags', 'absmag', 'ci', 'physRadius']);
-  }, 120000);
+  });
 
   const records = (lit: boolean): number[] => Array.from({ length: columns.count }, (_, i) => i)
     .filter((i) => recordHasLight(columns.flags[i]) === lit);

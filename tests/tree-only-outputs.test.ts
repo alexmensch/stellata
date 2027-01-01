@@ -116,14 +116,14 @@ describe('a step that writes a committed file', () => {
   it.each(WRITERS)('%s reads neither the release version nor the date', async (_name, entries) => {
     const offenders = (await foundIn(entries)).filter((found) => !EXCEPTIONS.some((e) => covers(e, found)));
     expect(offenders.map(({ module, read }) => `${module} reads the ${read}`)).toEqual([]);
-  }, 60_000);
+  });
 
   it('uses every exception it names', async () => {
     const found = (await Promise.all(WRITERS.map(([, entries]) => foundIn(entries)))).flat();
     const unused = EXCEPTIONS.flatMap((e) => e.reads.filter((read) => !found.some((f) => f.read === read && covers(e, f)))
       .map((read) => `${e.importer}: ${read}`));
     expect(unused).toEqual([]);
-  }, 60_000);
+  });
 });
 
 describe('namesClock', () => {

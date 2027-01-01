@@ -25,7 +25,6 @@ import { deriveRepoInputs, loadedRepoTable } from './repo-table';
 import { describesItself, isBuild, selectSteps, type Edge } from './step-table-pure';
 import { MIRROR_STEPS, STEPS } from './steps';
 
-const SLOW_TIMEOUT_MS = 60_000;
 const CNS5 = CNS5_SOURCE.file;
 const MANIFEST = resolve(REPO_ROOT, MEMBERSHIP_MANIFEST.file);
 
@@ -33,7 +32,7 @@ let loaded: LoadedTable;
 
 beforeAll(async () => {
   loaded = await loadedRepoTable();
-}, SLOW_TIMEOUT_MS);
+});
 
 const edgeFiles = (from: string, to: string): string[] => loaded.graph.edges
   .filter((e: Edge) => e.from === from && e.to === to)
@@ -149,7 +148,6 @@ describe('the step table', () => {
       const { outputs } = loaded.steps.get(name)!;
       expect(await pullInputProblems({ step, outputs, described }, deriveRepoInputs, tree)).toEqual([]);
     },
-    SLOW_TIMEOUT_MS,
   );
 
   it('marks owable only the pulls whose readers fall through on an unasked key, or whose shipped keys the build checks', () => {
@@ -161,7 +159,6 @@ describe('the step table', () => {
     (_, step) => {
       expect(describeStep(step, tree)).toMatchObject({ request: expect.any(Array), services: (step.name === 'refresh:tycho2' ? VIZIER : SIMBAD).mirrors.map((m) => m.name) });
     },
-    SLOW_TIMEOUT_MS,
   );
 
   const describingBakes = MANUAL_STEPS.filter((s) => s.kind === 'bake' && describesItself(s));
@@ -183,7 +180,6 @@ describe('the step table', () => {
       () => {
         expect(describeStep(step, tree)).toMatchObject({ kind: 'bake', request: expect.any(Array) });
       },
-      SLOW_TIMEOUT_MS,
     );
   });
 });
