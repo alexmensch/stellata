@@ -40,6 +40,7 @@ describe('recordsCounts', () => {
       variableCount: 3,
       distinctPeriods: {
         unknown: 0, pulsating: 0, eclipsing: 0, other: 0, mira: 0, semiregular: 0, cepheid: 0, rrlyrae: 0, dsct: 2,
+        ellipsoidal: 0,
       },
       gaiaSourceIdResolved: 3,
       apsisMatched: 2,
