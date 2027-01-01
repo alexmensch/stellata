@@ -50,20 +50,17 @@ both forms.
 ### Each mirror against the committed files
 
 Each pull answered by one mirror alone into a scratch folder and compared byte
-for byte with `data/`, whose files CfA answered:
+for byte with `data/`, whose files CfA answered but Tycho-2's, which are IDIA's:
 
 | Mirror | Measured | Result |
 |---|---|---|
-| IDIA | 2027-01-01 | every file the same but `tycho2_main.tsv`, below |
-| China-VO | 2027-01-01 | every file the same but `tycho2_main.tsv` and `cns5.tsv`, below |
+| IDIA | 2027-01-01 | every file the same |
+| China-VO | 2027-01-01 | every file the same but `cns5.tsv`, below |
 
 - **`cns5.tsv`: China-VO cannot answer it.** Its FITS writer stops at CNS5's
   `HIP` column when asked for the pull's 17 columns (`Unclosed tag <FIELD
   name="HIP"`) and sends a file with no table, on every try; 14 of them come
   whole. `refresh:classic-ids` therefore fails there and writes nothing.
-- **`tycho2_main.tsv`: one row leaves**, TYC 7663-2713-1, which the request no
-  longer names; its request moved after the committed pull, and no other row
-  differs.
 
 China-VO loses its own database for minutes at a time, when it answers `200`
 with an error line or a text reply that stops in its preamble, and IDIA under
