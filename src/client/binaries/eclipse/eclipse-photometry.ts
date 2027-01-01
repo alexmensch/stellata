@@ -18,6 +18,7 @@ import {
   type OrbitRelationCache,
 } from '../orbit-relation-cache';
 import { DirtyItemUploader } from '../../util/attribute-upload';
+import { visibleSteps } from '../../visible-step/visible-step-pure';
 import { AU_PC, R_SUN_PC } from '../../../astro-core/astronomy-constants';
 import { tToJdUt } from '../../solar-system/time/time';
 import { recordHasLight } from '../../../catalog-format/record/catalog-pure';
@@ -186,26 +187,29 @@ export class EclipsePhotometryField {
     return this.active.size;
   }
 
-  /** The fastest dip slope over the pairs that reached the dim walk, as a
-   *  fraction of the back component's own flux per sim second. */
-  cadenceReport(simDtS: number): CadenceReport {
+  /** The fastest dip slope over the pairs that reached the dim walk, in
+   *  visible steps of the back component at its drawn width. */
+  cadenceReport(simDtS: number, drawnWidthPx: (idx: number) => number): CadenceReport {
     if (!(Number.isFinite(simDtS) && simDtS !== 0)) return CADENCE_REPORT_STILL;
-    let observedFluxFrac = 0;
+    let observedBrightnessSteps = 0;
     for (const [idx, dim] of this.targets) {
-      observedFluxFrac = fasterRate(
-        observedFluxFrac, Math.abs(dim - (this.prevTargets.get(idx) ?? 1)));
+      observedBrightnessSteps = fasterRate(
+        observedBrightnessSteps,
+        visibleSteps(Math.abs(dim - (this.prevTargets.get(idx) ?? 1)), drawnWidthPx(idx)),
+      );
     }
     // A dip that ENDED this frame has no entry in `targets` and would
     // otherwise be missed on the way back up.
     for (const [idx, prev] of this.prevTargets) {
       if (this.targets.has(idx)) continue;
-      observedFluxFrac = fasterRate(observedFluxFrac, Math.abs(1 - prev));
+      observedBrightnessSteps = fasterRate(
+        observedBrightnessSteps, visibleSteps(Math.abs(1 - prev), drawnWidthPx(idx)));
     }
     return {
       screenPxPerSimS: 0,
-      fluxFracPerSimS: observedFluxFrac / Math.abs(simDtS),
+      brightnessStepsPerSimS: observedBrightnessSteps / Math.abs(simDtS),
       observedPx: 0,
-      observedFluxFrac,
+      observedBrightnessSteps,
     };
   }
 

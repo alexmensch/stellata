@@ -15,8 +15,8 @@ attribute writers here.
   `buildSharedUniforms`).
 - `extinction/` — the per-star camera→star A_V raymarch and its prepass
   cache, plus the build-time de-extinction cancellation invariant.
-- `pulsation/` — the per-type variable-star {ρ, ΔB−V} tables and the
-  eclipsing-binary suppress mask.
+- `pulsation/` — the per-type variable-star {ρ, ΔB−V} tables, the
+  eclipsing-binary suppress mask and the pulsators' redraw rate.
 - `local-pass/` — `StarLocalCluster` + the `StarMirror` contract: which
   stars join the local depth pass each frame and the mirror draw that
   re-renders them inside its bracket. `MIRROR_CAPACITY` and the
@@ -134,8 +134,8 @@ frame → binaries → extinction → pipeline, and hands the pipeline the frame
 **Each landing chunk is absorbed here, in dependency order**: the suppress
 mask extends in place from where the last chunk stopped (the attribute
 wraps the array, so it is never reallocated), then the star frame, then the
-layer's static table, then the extinction positions, then the cadence's
-pulsation bound tightens over the new window, and the render gate wakes —
+layer's static table, then the extinction positions, then the new window's
+fast pulsators join the [redraw rate](pulsation/README.md#the-redraw-rate), and the render gate wakes —
 a settled camera otherwise draws no frame and the stars wait for the user
 to move.
 

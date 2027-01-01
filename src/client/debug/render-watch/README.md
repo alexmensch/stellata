@@ -46,14 +46,13 @@ step with whatever is actually on screen.
   in the `brightness` column: the band and the Local Group pair are under
   the display floor at the −6.29 mag cut, and the two whole-frame
   statistic writes go with them.
-- **`set by`** — which of the four sources is binding: **on-screen
+- **`set by`** — which of the three sources is binding: **on-screen
   motion** (the fastest thing actually drawn), **a brightness ramp** (an
-  eclipse dip in progress), **the pulsation bound** (the catalogue's
-  fastest variable — 32.4 s on the shipped data, just above the cap, so
-  it never actually binds), or **the 30 s cap**.
+  eclipse dip in progress, or a fast pulsator drawn as a wide disc), or
+  **the 30 s cap**.
 - **`reported`** — the frame's rate report itself, in the units the
-  layers file it in: CSS px per sim second and flux fraction per sim
-  second. Divide the threshold by it and you have the budget above.
+  layers file it in: CSS px per sim second and visible brightness
+  steps per sim second. Divide the threshold by it and you have the budget above.
 - **`observed`** — what actually moved, measured independently of the
   rate model. This is the safety net's input
   ([The safety net](../../render-gate/cadence/README.md#the-safety-net)); when it exceeds a
@@ -77,7 +76,7 @@ step with whatever is actually on screen.
   Past that it is real motion, and the question becomes what is moving.
   The absolute delta alone cannot separate the two — both are far below
   anything visible.
-- **`clean`** — appears on the pulsation line only after a violation:
+- **`clean`** — appears on the cap line only after a violation:
   scheduled frames audited since the last one. Trust alone cannot say
   whether the net is recovering or still catching violations, because a
   held-down trust and a climbing one read identically.

@@ -28,7 +28,7 @@ interface Rig {
   };
 }
 
-const planetRate = () => ({ screenPxPerSimS: 0, fluxFracPerSimS: 0, observedPx: 0, observedFluxFrac: 0 });
+const planetRate = () => ({ screenPxPerSimS: 0, brightnessStepsPerSimS: 0, observedPx: 0, observedBrightnessSteps: 0 });
 
 function rig(): Rig {
   const camera = new THREE.Vector3(0, 0, 10);

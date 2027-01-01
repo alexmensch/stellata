@@ -27,16 +27,14 @@ hands the controller `RenderGate.lastFrameWasCadenceScheduled`.
 ## The controller
 
 `ClockCadence` owns every piece of cadence state that outlives a frame:
-the budget, the last rendered sim stamp, the last report, the trust state,
-the pulsation bound and the frame's ride translation. Four writers reach
+the budget, the last rendered sim stamp, the last report, the trust state
+and the frame's ride translation. Three callers reach
 it, each through one method:
 
 - `isDue(rate, t)` — the gate's input, read above the gate every tick.
 - `noteRideStep(delta)` — each steady focal-ride step, from
   `FocalRides` (`../../camera/focus/focal-ride/README.md`). Summed until
   the refresh.
-- `tightenPulsationBound(s)` — each absorbed catalogue chunk's
-  `pulsationCadenceBudgetS`. A minimum: the answer cannot rise.
 - `refresh(frame)` — once per rendered frame, **after** the layer fan-out
   and every ride, so each position a report divides by is this frame's.
   It builds `CadenceCtx`, collects the registry's report, audits it
@@ -82,18 +80,22 @@ returns a `CadenceReport`:
 | channel | unit | what it is |
 | --- | --- | --- |
 | `screenPxPerSimS` | CSS px / sim s | fastest on-screen speed of anything drawn |
-| `fluxFracPerSimS` | fraction / sim s | fastest brightness slope of anything drawn |
+| `brightnessStepsPerSimS` | visible steps / sim s | fastest brightness slope of anything drawn, at its drawn width |
 | `observedPx` | CSS px | what actually moved since the last frame ([The safety net](#the-safety-net)) |
-| `observedFluxFrac` | fraction | what actually changed since the last frame |
+| `observedBrightnessSteps` | visible steps | what actually changed since the last frame |
 
-**Layers report rates; the gate owns every threshold.** `CadenceCtx`
+**Layers report rates; the gate owns every threshold.** A brightness rate
+crosses in [visible steps](../../visible-step/README.md) because what is
+visible depends on how wide the thing is drawn, which only its layer knows;
+`visibleSteps` makes that conversion and `CADENCE_BRIGHTNESS_STEPS` is how
+many the gate allows. `CadenceCtx`
 deliberately carries no pixel ratio, so a layer *cannot* reach the
 device-pixel threshold even by accident — `cadenceSimBudgetS` is the one
 place a rate becomes a budget, and the one place the ratio is applied.
 
-The budget is the smallest of four: the motion threshold over the
-reported pixel rate, the JND over the reported flux slope, the
-catalogue's pulsation bound, and `CADENCE_CAP_SIM_S`. **A NaN rate
+The budget is the smallest of three: the motion threshold over the
+reported pixel rate, `CADENCE_BRIGHTNESS_STEPS` over the reported
+brightness slope, and `CADENCE_CAP_SIM_S`. **A NaN rate
 cannot win the reduction** — `fasterRate` compares rather than calling
 `Math.max`, in both directions, so one layer returning garbage cannot
 freeze the clock for every other layer.
@@ -112,6 +114,10 @@ wasted frames, and with an accurate one it shows as a visible FREEZE.
 2× the frames buys a 2× error margin on every term at once, and it is
 what makes the handoff to the cap clean ([Emerging from behind
 something](#emerging-from-behind-something)).
+
+Brightness schedules at **one visible step**, with no factor of two: the step
+is already measured for a viewer comparing two patches side by side, which is
+easier than noticing a change between two frames.
 
 **No idle floor.** With honest rates the closest realistic vantage
 budgets seconds, not milliseconds, so nothing needs a floor to keep it
@@ -229,7 +235,7 @@ declarations are audited against what actually happened.
 
 The promise being checked is the gate's own: **between two rendered
 frames nothing drawn moves further than the threshold or changes
-brightness by more than a JND.** Each layer therefore reports, alongside
+brightness by more than a visible step.** Each layer therefore reports, alongside
 its rate, the displacement it OBSERVED since the last rendered frame —
 measured as the angle the body actually swept between the two frames'
 camera positions, which is a different code path from the
@@ -238,8 +244,9 @@ re-ran the rate model would only confirm its own arithmetic.
 
 `auditCadenceFrame` fires when an observation exceeds the tolerance,
 which is set to the safety factor — so **the net fires if and only if
-something moved a step a viewer could have seen**. Anything smaller is
-inside the margin the factor bought, including the one tick of `>=`
+something moved a step a viewer could have seen**, or changed brightness by
+two visible steps. Anything smaller is
+inside the margin the tolerance leaves, including the one tick of `>=`
 overshoot and the difference between a secant velocity and the tangent at
 its end.
 

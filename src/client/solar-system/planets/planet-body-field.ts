@@ -45,6 +45,7 @@ import {
 import { drawCutoffMag, type DrawCutoffMag } from '../../hdr/exposure/exposure-epoch';
 import { emitterPutsInkOnScreen } from '../../hdr/exposure/visibility/emitter-visibility-pure';
 import { pixelsPerRadianFromUniforms } from '../../util/orbit-line';
+import { visibleSteps } from '../../visible-step/visible-step-pure';
 import {
   discHitRadiusPx,
   enclosureRadiusPx,
@@ -1137,7 +1138,7 @@ export class PlanetBodyField {
    *  - ROTATION. The body's own IAU spin rate across its own angular
    *    radius. Self-gating: an unresolved body's angular radius is
    *    negligible, so a distant rotator cannot bind.
-   *  - BRIGHTNESS. The eclipse dim's own slope, from differencing the
+   *  - BRIGHTNESS. The eclipse dim's own slope in visible steps, from differencing the
    *    target just computed against the last — no radius-and-speed model,
    *    exact through totality, and the same mechanism the binary field
    *    uses.
@@ -1177,9 +1178,9 @@ export class PlanetBodyField {
     const prevCamY = camPos.y - vc.y * dt;
     const prevCamZ = camPos.z - vc.z * dt;
     let screenPxPerSimS = 0;
-    let fluxFracPerSimS = 0;
+    let brightnessStepsPerSimS = 0;
     let observedPx = 0;
-    let observedFluxFrac = 0;
+    let observedBrightnessSteps = 0;
     this.forEachDrawnBodyView(camPos, (host, i, view) => {
       if (!this.bodyInkVisible(view)) return;
       if (this.isViewOccludedByParent(host, i, view, camPos)) return;
@@ -1217,13 +1218,14 @@ export class PlanetBodyField {
         );
       }
       screenPxPerSimS = fasterRate(screenPxPerSimS, rate);
-      const dimStep = Math.abs(
-        (this.dimTargets.get(idx) ?? 1) - (this.prevDimTargets.get(idx) ?? 1),
+      const dimStep = visibleSteps(
+        Math.abs((this.dimTargets.get(idx) ?? 1) - (this.prevDimTargets.get(idx) ?? 1)),
+        this.discPixelSize(this.bufs.radius[idx], d, view.appMag),
       );
-      observedFluxFrac = fasterRate(observedFluxFrac, dimStep);
-      if (differenced) fluxFracPerSimS = fasterRate(fluxFracPerSimS, dimStep / dt);
+      observedBrightnessSteps = fasterRate(observedBrightnessSteps, dimStep);
+      if (differenced) brightnessStepsPerSimS = fasterRate(brightnessStepsPerSimS, dimStep / dt);
     });
-    return { screenPxPerSimS, fluxFracPerSimS, observedPx, observedFluxFrac };
+    return { screenPxPerSimS, brightnessStepsPerSimS, observedPx, observedBrightnessSteps };
   }
 
   /** True when the body currently renders as one on-screen point with

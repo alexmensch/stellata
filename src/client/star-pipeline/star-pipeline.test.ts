@@ -11,6 +11,7 @@ import { makeHdrEmitterUniforms } from '../hdr/hdr-emitter-uniforms';
 import { makeEmptyCatalog } from '../loaders/catalog-mock';
 import { OccluderSet } from '../occlusion/occluder-set';
 import { CADENCE_REPORT_STILL } from '../render-gate/cadence/clock-cadence-pure';
+import { makeCadenceCtx } from '../scene/frame-ctx-mock';
 import type { FrameCtx } from '../scene/scene-layer';
 import { julianEpochYearToT } from '../solar-system/time/time';
 import { LateCell } from '../util/late/late';
@@ -77,7 +78,6 @@ function makeHarness(opts: { count?: number; loaded?: number; nearStar?: boolean
   const filter: FilterState = { ...DEFAULT_FILTER };
   const record = {
     invalidations: [] as string[],
-    bounds: [] as number[],
     refreshes: 0,
     baselinesDirty: 0,
     avMag: null as number | null,
@@ -112,7 +112,6 @@ function makeHarness(opts: { count?: number; loaded?: number; nearStar?: boolean
       countInFrame: () => 7,
     },
     exposure: { getLimitMag: () => LIMIT_MAG, getThresholdMag: () => LIMIT_MAG },
-    cadence: { tightenPulsationBound: (s) => { record.bounds.push(s); } },
     occluders: new OccluderSet(),
     filter: () => filter,
     focusedStar: () => null,
@@ -134,7 +133,6 @@ describe('StarPipeline — absorbing the catalogue', () => {
 
     expect(layerLog.absorbs).toBe(1);
     expect(record.refreshes).toBe(1);
-    expect(record.bounds).toHaveLength(1);
     expect(record.invalidations).toEqual(['catalog-chunk']);
   });
 
@@ -161,6 +159,36 @@ describe('StarPipeline — absorbing the catalogue', () => {
 
     expect(h.layerLog.absorbs).toBe(1);
     expect(h.layerLog.disposed).toBe(true);
+  });
+});
+
+describe('StarPipeline — the redraw rate', () => {
+  const rate = (h: ReturnType<typeof makeHarness>) => {
+    const { timeBehaviour } = h.pipeline.localClusterEntry;
+    if (timeBehaviour.kind !== 'clock') throw new Error('the cluster entry must declare a clock rate');
+    return timeBehaviour.rate(makeCadenceCtx(h.camera)).brightnessStepsPerSimS;
+  };
+  const makePulsator = (h: ReturnType<typeof makeHarness>) => {
+    h.catalog.periodDays[3] = 0.00868;
+    h.catalog.amplitudeMag[3] = 0.19;
+    h.catalog.absmag[3] = -18;
+    h.uniforms.uModelDays.value = 0.00868 / 4;
+  };
+
+  it('a fast pulsator in a later chunk reports once it is drawn', () => {
+    const h = makeHarness({ count: 4, loaded: 2 });
+    expect(rate(h)).toBe(0);
+    makePulsator(h);
+    h.landChunk(4);
+    expect(rate(h)).toBeGreaterThan(0);
+  });
+
+  it('reports nothing for one the frame does not draw', () => {
+    const h = makeHarness({ count: 4, loaded: 2 });
+    makePulsator(h);
+    h.catalog.absmag[3] = 20;
+    h.landChunk(4);
+    expect(rate(h)).toBe(0);
   });
 });
 

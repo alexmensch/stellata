@@ -52,6 +52,8 @@ export interface BinariesAttachmentDeps {
   /** Runs after the orbit walk and before eclipse photometry, whose line of
    *  sight reads the camera this moves. */
   rideFocal: (walkedPositions: WalkedPositions) => void;
+  /** The width a star is drawn at, CSS px. Read only once frames render. */
+  drawnWidthPx: (idx: number) => number;
   invalidate: (reason: string) => void;
 }
 
@@ -83,7 +85,7 @@ export class BinariesAttachment {
     this.rate = (cc) => {
       const s = this.attached.state();
       return s.status === 'ready'
-        ? maxCadenceReport(s.value.orbits.cadenceReport(cc), s.value.eclipse.cadenceReport(cc.simDtS))
+        ? maxCadenceReport(s.value.orbits.cadenceReport(cc), s.value.eclipse.cadenceReport(cc.simDtS, deps.drawnWidthPx))
         : CADENCE_REPORT_STILL;
     };
     const refreshOrbitPaths = () => this.orbitPaths.setSystem(

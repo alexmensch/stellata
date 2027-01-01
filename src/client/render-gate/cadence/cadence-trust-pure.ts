@@ -3,7 +3,7 @@
 // See README.md#the-safety-net.
 
 import {
-  CADENCE_JND_FLUX_FRAC,
+  CADENCE_BRIGHTNESS_STEPS,
   CADENCE_MOTION_THRESHOLD_DEVICE_PX,
   CADENCE_SAFETY_FACTOR,
 } from './clock-cadence-pure';
@@ -14,7 +14,8 @@ import {
  *  Set to the safety factor, which places the violation line exactly at
  *  `CADENCE_VISIBLE_STEP_DEVICE_PX`: the net fires if and only if
  *  something moved a step a viewer could have SEEN between two rendered
- *  frames. Anything smaller is inside the margin the factor bought and is
+ *  frames. Brightness schedules at one visible step with no such margin, so
+ *  its line sits at two. Anything smaller is inside the margin the factor bought and is
  *  not worth a report — including the one tick of overshoot the `>=` due
  *  test allows, and the difference between a secant velocity over the last
  *  step and the tangent at its end. */
@@ -51,7 +52,7 @@ export interface CadenceTrustState {
 export interface CadenceViolation {
   /** Which promise broke. */
   readonly channel: 'motion' | 'brightness';
-  /** What actually happened — device px, or fraction of flux. */
+  /** What actually happened — device px, or visible brightness steps. */
   readonly observed: number;
   /** The line it crossed, same unit. */
   readonly allowed: number;
@@ -75,8 +76,8 @@ export interface CadenceAudit {
   /** Largest on-screen displacement anything drawn underwent since the
    *  last rendered frame, CSS px (`CadenceReport.observedPx`). */
   readonly observedPx: number;
-  /** Largest fractional-flux change over the same interval. */
-  readonly observedFluxFrac: number;
+  /** Largest brightness change over the same interval, in visible steps. */
+  readonly observedBrightnessSteps: number;
   readonly pixelRatio: number;
 }
 
@@ -85,7 +86,7 @@ export interface CadenceAudit {
  *  The promise being audited is the gate's own: between two rendered
  *  frames, nothing drawn moves further than
  *  `CADENCE_MOTION_THRESHOLD_DEVICE_PX` or changes brightness by more
- *  than `CADENCE_JND_FLUX_FRAC`. That is checkable directly against what
+ *  than `CADENCE_BRIGHTNESS_STEPS`. That is checkable directly against what
  *  happened, with no need to reconstruct which layer promised what — and
  *  it catches the failure the accurate estimator introduces, a term
  *  missing from a rate, without trusting the same arithmetic that
@@ -97,12 +98,12 @@ export function auditCadenceFrame(
   if (!audit.cadenceScheduled) return state;
   const observedDevicePx = audit.observedPx * Math.max(audit.pixelRatio, 1);
   const motionLine = CADENCE_MOTION_THRESHOLD_DEVICE_PX * CADENCE_TRUST_TOLERANCE;
-  const fluxLine = CADENCE_JND_FLUX_FRAC * CADENCE_TRUST_TOLERANCE;
+  const brightnessLine = CADENCE_BRIGHTNESS_STEPS * CADENCE_TRUST_TOLERANCE;
   // `>` per channel, so a NaN observation is not a violation: it would
   // otherwise pin trust at the floor with nothing wrong.
   const channel: CadenceViolation['channel'] | null =
     observedDevicePx > motionLine ? 'motion'
-      : audit.observedFluxFrac > fluxLine ? 'brightness'
+      : audit.observedBrightnessSteps > brightnessLine ? 'brightness'
         : null;
   if (channel === null) {
     return {
@@ -116,8 +117,8 @@ export function auditCadenceFrame(
     trust,
     lastViolation: {
       channel,
-      observed: channel === 'motion' ? observedDevicePx : audit.observedFluxFrac,
-      allowed: channel === 'motion' ? motionLine : fluxLine,
+      observed: channel === 'motion' ? observedDevicePx : audit.observedBrightnessSteps,
+      allowed: channel === 'motion' ? motionLine : brightnessLine,
       trust,
     },
     cleanFrames: 0,

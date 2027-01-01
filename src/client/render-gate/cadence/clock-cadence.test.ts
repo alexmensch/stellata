@@ -65,7 +65,7 @@ describe('ClockCadence', () => {
     const { cadence, frame } = harness(() => moving);
     cadence.refresh(frame(0));
     expect(cadence.debugState.budgetSimS)
-      .toBe(cadenceSimBudgetS(moving, Number.POSITIVE_INFINITY, PIXEL_RATIO, 1));
+      .toBe(cadenceSimBudgetS(moving, PIXEL_RATIO, 1));
     expect(cadence.debugState.report).toBe(moving);
   });
 
@@ -105,15 +105,6 @@ describe('ClockCadence', () => {
     expect(seen[1].vel.toArray()).toEqual([0, 0, 0]);
   });
 
-  it('only tightens the pulsation bound, and the budget honours it', () => {
-    const { cadence, frame } = harness();
-    cadence.tightenPulsationBound(8);
-    cadence.tightenPulsationBound(12);
-    expect(cadence.debugState.pulsationBudgetS).toBe(8);
-    cadence.refresh(frame(0));
-    expect(cadence.debugState.budgetSimS).toBe(8);
-  });
-
   it('audits only the frames the cadence scheduled', () => {
     const violating = { ...CADENCE_REPORT_STILL, observedPx: 100 };
     const { cadence, frame } = harness(() => violating);
@@ -126,7 +117,6 @@ describe('ClockCadence', () => {
   it('dispose resets every sentinel', () => {
     const violating = { ...CADENCE_REPORT_STILL, observedPx: 100 };
     const { cadence, seen, frame } = harness(() => violating);
-    cadence.tightenPulsationBound(8);
     cadence.refresh(frame(0));
     cadence.noteRideStep(new THREE.Vector3(1, 0, 0));
     cadence.refresh(frame(1, { cadenceScheduled: true }));
@@ -137,7 +127,6 @@ describe('ClockCadence', () => {
       report: CADENCE_REPORT_STILL,
       observedSimDtS: Number.NaN,
       lastRenderedSimS: Number.NaN,
-      pulsationBudgetS: Number.POSITIVE_INFINITY,
       trust: CADENCE_TRUST_INITIAL,
     });
     expect(cadence.isDue(1, 0)).toBe(true);

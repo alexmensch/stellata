@@ -39,7 +39,6 @@ export interface ClockCadenceDebugState {
    *  the comparison that units mismatch makes meaningless. */
   readonly observedSimDtS: number;
   readonly lastRenderedSimS: number;
-  readonly pulsationBudgetS: number;
   readonly trust: CadenceTrustState;
 }
 
@@ -48,7 +47,6 @@ export class ClockCadence {
   private lastRenderedSimS = Number.NaN;
   private lastReport: CadenceReport = CADENCE_REPORT_STILL;
   private trust: CadenceTrustState = CADENCE_TRUST_INITIAL;
-  private pulsationBudgetS = Number.POSITIVE_INFINITY;
   private readonly rideAccum = new THREE.Vector3();
   private readonly cameraVel = new THREE.Vector3();
   private readonly ctx: Mutable<CadenceCtx>;
@@ -71,10 +69,6 @@ export class ClockCadence {
     this.rideAccum.add(delta);
   }
 
-  tightenPulsationBound(budgetS: number): void {
-    this.pulsationBudgetS = Math.min(this.pulsationBudgetS, budgetS);
-  }
-
   /** Once per rendered frame, after every ride and layer update. */
   refresh(frame: CadenceFrame): void {
     const simDtS = frame.t - this.lastRenderedSimS;
@@ -94,12 +88,10 @@ export class ClockCadence {
     this.trust = auditCadenceFrame(this.trust, {
       cadenceScheduled: frame.cadenceScheduled,
       observedPx: report.observedPx,
-      observedFluxFrac: report.observedFluxFrac,
+      observedBrightnessSteps: report.observedBrightnessSteps,
       pixelRatio: frame.pixelRatio,
     });
-    this.budgetSimS = cadenceSimBudgetS(
-      report, this.pulsationBudgetS, frame.pixelRatio, this.trust.trust,
-    );
+    this.budgetSimS = cadenceSimBudgetS(report, frame.pixelRatio, this.trust.trust);
   }
 
   get debugState(): ClockCadenceDebugState {
@@ -108,7 +100,6 @@ export class ClockCadence {
       report: this.lastReport,
       observedSimDtS: this.ctx.simDtS,
       lastRenderedSimS: this.lastRenderedSimS,
-      pulsationBudgetS: this.pulsationBudgetS,
       trust: this.trust,
     };
   }
@@ -118,7 +109,6 @@ export class ClockCadence {
     this.lastRenderedSimS = Number.NaN;
     this.lastReport = CADENCE_REPORT_STILL;
     this.trust = CADENCE_TRUST_INITIAL;
-    this.pulsationBudgetS = Number.POSITIVE_INFINITY;
     this.rideAccum.set(0, 0, 0);
     this.ctx.frameId = 0;
     this.ctx.simDtS = Number.NaN;

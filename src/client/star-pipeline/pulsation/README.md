@@ -1,8 +1,8 @@
 # Variable-star pulsation
 
-The two pure tables driving variable-star pulsation: the per-type
+The two pure tables driving variable-star pulsation — the per-type
 {ρ radius-swing, ΔB−V colour-swing} params and the eclipsing-binary
-suppress mask. Both are built at catalog load and consumed as
+suppress mask — and how often a pulsating star needs a redraw. Both tables are built at catalog load and consumed as
 per-instance attributes by `../../webgpu/star/star-vertex-tsl.ts`.
 
 Full physics, the per-type table, and interferometry citations are in
@@ -25,6 +25,10 @@ src/client/star-pipeline/pulsation/
                                  is orbital geometry, not a radius swing,
                                  and BinaryOrbitField already renders it).
                                  Vitest-pinned.
+  pulsation-rate-pure.ts         A pulse's brightness slope and change, and
+    (+ test)                     canOutpaceCap. Pure.
+  pulsation-cadence.ts           PulsationCadence, the star layer's
+    (+ test)                     brightness rate (#the-redraw-rate).
 ```
 
 Consumers: `../../loaders/catalog-loader.ts` and `catalog-mock.ts` build
@@ -47,6 +51,24 @@ floors the effective period so no cycle completes faster than
 `uMinPeriodSec` in real time under heavy warp (at 1× the floor is a few
 seconds of model time, below every real period, so it never bites).
 `uSecondsPerDay` and the old real-seconds `uTime` clock are gone.
+
+## The redraw rate
+
+`PulsationCadence` reports how fast the pulsating stars drawn this frame are
+changing brightness, for the [clock cadence](../../render-gate/cadence/README.md).
+`StarPipeline`'s local-cluster entry files it beside the binary walk's rate.
+
+**It walks only the stars `canOutpaceCap` admits** — those whose steepest slope,
+drawn wide enough to take the smallest [visible step](../../visible-step/README.md),
+beats the cadence's 30 s cap. No other star can shorten a budget at any size, so
+leaving it out changes nothing. Four shipped stars qualify
+(`/tests/cadence-fast-pulsators.test.ts`). Each is then held to what this frame
+draws: in the frustum, putting ink on screen (`resolveStarPick`), at the width
+it is drawn. At the default star size none of them reaches a visible step inside the cap as
+a dot; they bind as a wide disc, close up.
+
+The slope covers the magnitude term alone. The disc's edge also moves with the
+pulse, which this does not report.
 
 ## The three phase-locked modulations
 
