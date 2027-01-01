@@ -90,9 +90,12 @@ const CLASS_DESCRIPTIONS = {
   none: 'It ships no Gaia source.',
 } as const satisfies Record<PrimariesBindingClass, string>;
 
-type SpineAdmitBranch = `admit.spine.${ClassBranch<(typeof SPINE_BINDING_CLASSES)[number]>}`;
+/** What put a seeded row in the manifest: the spine's roster (the Sun's row among it), or the V/70A cohort. */
+export const SEED_ADMITTERS = ['spine', 'v70a-cohort'] as const;
+export type SeedAdmitter = (typeof SEED_ADMITTERS)[number];
+type SeedAdmitBranch = `admit.${SeedAdmitter}.${ClassBranch<(typeof SPINE_BINDING_CLASSES)[number]>}`;
 type AdditionAdmitBranch = `${AdditionBranch}.${ClassBranch<AdditionBindingClass>}`;
-const spineAdmitBranch = (c: PrimariesBindingClass): SpineAdmitBranch => `admit.spine.${CLASS_BRANCHES[c]}`;
+const seedAdmitBranch = (by: SeedAdmitter, c: PrimariesBindingClass): SeedAdmitBranch => `admit.${by}.${CLASS_BRANCHES[c]}`;
 const additionAdmitBranch = (r: AdditionReason, c: AdditionBindingClass): AdditionAdmitBranch => `${ADDITION_BRANCHES[r]}.${CLASS_BRANCHES[c]}`;
 
 function classCodes<P extends string, C extends PrimariesBindingClass>(
@@ -269,11 +272,12 @@ const RETIRED_FLAM_LABEL_CODES = Object.fromEntries(RETIRED_FLAM_DISPOSITIONS.ma
 
 const ADMIT_DESCRIPTIONS = {
   spine: 'An AT-HYG spine row becomes a manifest row on the merge decision it records.',
+  'v70a-cohort': 'A star V/70A prints that is no Tycho-2 entry or HIP that seeds a record is admitted from V/70A.',
   'admitted:hd_link_gap': 'An IV/25 Tycho-2 star with an HD below 100,000 that AT-HYG never linked is admitted.',
   'admitted:hd_omitted': 'An IV/25 Tycho-2 star with an HD of 100,000 or more, outside AT-HYG\'s subset, is admitted.',
   'admitted:hip_omitted': 'An I/239 Hipparcos star with no IV/25 entry is admitted.',
   'admitted:cns5_census': 'A CNS5 nearby-star census row the spine lacks is admitted.',
-} as const satisfies Record<'spine' | AdditionReason, string>;
+} as const satisfies Record<SeedAdmitter | AdditionReason, string>;
 
 const ADMIT_MAGNITUDE = 'A Gaia DR3 source at or brighter than the V floor that no primaries record binds is admitted.';
 
@@ -437,6 +441,9 @@ export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
   ...classCodes('admit.spine', {
     crosswalk_gated: '2026-11-12', simbad_corroborated: '2026-11-12', reviewed: '2026-11-12', position_witnessed: '2026-12-29', none: '2026-11-12',
   }, ADMIT_DESCRIPTIONS.spine, SPINE_BINDING_CLASSES),
+  ...classCodes('admit.v70a-cohort', {
+    crosswalk_gated: '2027-01-01', simbad_corroborated: '2027-01-01', reviewed: '2027-01-01', position_witnessed: '2027-01-01', none: '2027-01-01',
+  }, ADMIT_DESCRIPTIONS['v70a-cohort'], SPINE_BINDING_CLASSES),
   ...retiredPositionCode('admit.spine', '2026-11-18', ADMIT_DESCRIPTIONS.spine),
   fold: outcomeCode('2026-10-29', 'Review found the spine row duplicates another spine row; it folds onto that row and its SID merges into the survivor\'s.', 'merge', retired('2027-01-01')),
   'admit.hd-link-gap': outcomeCode('2026-10-29', ADMIT_DESCRIPTIONS['admitted:hd_link_gap'], 'none', retired('2026-11-12')),
@@ -576,7 +583,7 @@ export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
 export type BindingReviewCells = Omit<BindingReviewRow, 'verdict'>;
 
 export type MembershipOutcome =
-  | { readonly kind: 'admit-spine'; readonly binding: PrimariesBindingClass }
+  | { readonly kind: 'admit-seeded'; readonly by: SeedAdmitter; readonly binding: PrimariesBindingClass }
   | {
     readonly kind: 'admit-addition';
     readonly reason: AdditionReason;
@@ -694,12 +701,12 @@ export interface KeyedOutcome {
 type Branch = Parameters<typeof MEMBERSHIP_CODES.code>[0];
 
 /** The codes of the rows that admit a record into the manifest: what a new SID's mint event carries. */
-const SPINE_ADMISSION = SPINE_BINDING_CLASSES.map(spineAdmitBranch);
+const SEED_ADMISSION = SEED_ADMITTERS.flatMap((by) => SPINE_BINDING_CLASSES.map((c) => seedAdmitBranch(by, c)));
 const additionAdmission = (r: AdditionReason) => ADDITION_BINDING_CLASSES.map((c) => additionAdmitBranch(r, c));
 const MAGNITUDE_ADMISSION = ['admit.magnitude.no-own-candidate', ...Object.values(OWN_CANDIDATE_BRANCHES)] as const;
 
 export const MEMBERSHIP_ADMISSION_CODES: ReadonlySet<string> = new Set(
-  ([...SPINE_ADMISSION, ...ADDITION_REASONS.flatMap(additionAdmission), ...MAGNITUDE_ADMISSION] satisfies readonly Branch[])
+  ([...SEED_ADMISSION, ...ADDITION_REASONS.flatMap(additionAdmission), ...MAGNITUDE_ADMISSION] satisfies readonly Branch[])
     .map((b) => MEMBERSHIP_CODES.code(b)),
 );
 
@@ -763,7 +770,7 @@ function paramsAs<B extends Branch>(r: LineageRow, branch: B): ParamsOf<B> {
 
 export function membershipLineageRow({ key, outcome: o }: KeyedOutcome): LineageRow {
   switch (o.kind) {
-    case 'admit-spine': return row(key, spineAdmitBranch(o.binding), {});
+    case 'admit-seeded': return row(key, seedAdmitBranch(o.by, o.binding), {});
     case 'admit-addition': return row(key, additionAdmitBranch(o.reason, o.binding), {}, o.members);
     case 'component': return row(key, 'component', { designation: o.designation }, o.members);
     case 'admit-magnitude':
@@ -954,13 +961,13 @@ const sumOver = (counts: MembershipCounts) => (branches: readonly LiveBranch[]):
 export function membershipTotals(counts: MembershipCounts) {
   const n = countOf(counts);
   const sum = sumOver(counts);
-  const spineAdmits = sum(SPINE_ADMISSION);
+  const seededAdmits = sum(SEED_ADMISSION);
   const additionsByReason = Object.fromEntries(ADDITION_REASONS.map(
     (r) => [r, sum(additionAdmission(r))],
   )) as Record<AdditionReason, number>;
   const additions = ADDITION_REASONS.reduce((total, r) => total + additionsByReason[r], 0);
   const magnitudeRows = sum(MAGNITUDE_ADMISSION);
-  const admittedAs = (c: PrimariesBindingClass): number => n(spineAdmitBranch(c)) + (c === 'reviewed' ? 0 : sum(
+  const admittedAs = (c: PrimariesBindingClass): number => sum(SEED_ADMITTERS.map((by) => seedAdmitBranch(by, c))) + (c === 'reviewed' ? 0 : sum(
     ADDITION_REASONS.map((r) => additionAdmitBranch(r, c)),
   ));
   const bindingByClass: Record<BindingClass, number> = {
@@ -1000,12 +1007,12 @@ export function membershipTotals(counts: MembershipCounts) {
     n(`addition-binding.bound.${l}`) + n(`addition-binding.rescued.${l}`) + n(`addition-binding.identified.${l}`),
   ])) as Record<BindingSource, number>;
   return {
-    manifestRows: spineAdmits + additions + magnitudeRows,
+    manifestRows: seededAdmits + additions + magnitudeRows,
     derivation,
     spineLeads,
     ownCandidates: Object.fromEntries(Object.entries(OWN_CANDIDATE_BRANCHES).map(([r, b]) => [r, n(b)])) as Record<OwnCandidateReason, number>,
     additionLeads,
-    spineAdmits,
+    seededAdmits,
     additionsByReason,
     bindingByClass,
     additions,
@@ -1023,7 +1030,7 @@ export function membershipSummary(counts: MembershipCounts, derived: MembershipD
   const t = membershipTotals(counts);
   const list = <K extends string>(keys: readonly K[], of: (k: K) => number): string => keys.map((k) => `${k} ${of(k)}`).join(', ');
   const lines = [
-    `manifest: ${t.manifestRows} rows — ${t.spineAdmits} seeded, `
+    `manifest: ${t.manifestRows} rows — ${t.seededAdmits} seeded, `
       + `${t.additions} admitted (${list(ADDITION_REASONS, (r) => t.additionsByReason[r])}), `
       + `${t.magnitudeRows} from the magnitude term; ${n('component')} groups resolve onto an existing record; `
       + `bindings ${list(BINDING_CLASSES, (c) => t.bindingByClass[c])}`,

@@ -247,7 +247,7 @@ const byTyc = new Map(result.rows.map((r) => [r.tyc, r]));
 
 describe('buildMembership — the spine side', () => {
   it('derives every spine binding on the committed sources alone', () => {
-    expect(totals(result).spineAdmits).toBe(6);
+    expect(totals(result).seededAdmits).toBe(6);
     expect(byTyc.get('1-1-1')?.binding).toBe('crosswalk_gated');
     expect(byTyc.get('1-2-1')?.binding).toBe('simbad_corroborated');
     expect(byTyc.get('1-2-1')?.gaiaSourceId).toBe('222');
@@ -589,6 +589,7 @@ describe('buildMembership — the V/70A cohort', () => {
   it('lists the row nothing held identifies, and no row a record answers to', () => {
     expect(cohort.v70aListed).toEqual([{ name: 'NN 3002', comp: '', reason: 'unidentified', evidence: '' }]);
     expect(codes(cohort)['v70a-listed.unidentified']).toBe(1);
+    expect(codes(cohort)['admit.v70a-cohort.simbad-corroborated']).toBe(1);
     expect(cohort.identity.find((r) => r.key === 'v70a:3002')?.designations).toEqual(['gl:GJ_3002']);
   });
 });
@@ -1006,7 +1007,7 @@ describe('membership lineage', () => {
 
   it('folds totals that agree with the manifest and the spine it was built from', () => {
     expect(totals(result).manifestRows).toBe(result.rows.length);
-    expect(totals(result).spineAdmits).toBe(input.spine.length);
+    expect(totals(result).seededAdmits).toBe(input.spine.length);
     expect(totals(result).reviewRows).toBe(result.bindingReview.length);
     expect(totals(result).bindingByClass).toEqual(fold(BINDING_CLASSES, result.rows, (r) => r.binding));
   });

@@ -368,7 +368,7 @@ and sort order: [Columns](/scripts/catalog/membership/README.md#columns). The ga
 asserts three things: (i) the manifest is the last release's plus exactly the
 listed differences, records paired by the SID class they resolve to
 ([The release baseline](/scripts/catalog/membership/release-baseline/README.md)); (ii) every
-primaries row off the roster is on the additions ledger under a reason above; (iii) the built catalogue's designation multiset
+primaries row that no seed founds ([Seeding](/scripts/catalog/membership/seeding/README.md)) is on the additions ledger under a reason above; (iii) the built catalogue's designation multiset
 equals the manifest's, over every manifest row less the [§ 6.1](#61-record-parity) parks. A fourth
 assertion holds the admission rule itself: no designation an addition carries
 sits on a second manifest row, which is what says every mint keys `hd:` /

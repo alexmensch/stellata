@@ -354,7 +354,7 @@ describe.skipIf(!inputsReadable)('membership manifest', () => {
     const primaries = new Set(manifest.filter((r) => r.term === 'primaries').map(recordKey));
     expect(admitted.map(recordKey).filter((key) => !primaries.has(key))).toEqual([]);
     expect(additionKeys.size).toBe(admitted.length);
-    expect(manifest.filter((r) => r.term !== 'magnitude' && !additionKeys.has(recordKey(r)))).toHaveLength(expected.spineAdmits);
+    expect(manifest.filter((r) => r.term !== 'magnitude' && !additionKeys.has(recordKey(r)))).toHaveLength(expected.seededAdmits);
     for (const l of admitted) {
       expect((ADDITION_REASONS as readonly string[]).includes(l.reason), l.reason).toBe(true);
     }

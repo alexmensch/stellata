@@ -256,7 +256,7 @@ dispositions that settle them and outrank it wherever one keys a row — is
 
 ## The additions
 
-The primaries' rows no roster record is — IV/25 Tycho-2 stars, I/239 HIPs, CNS5
+The primaries' rows no seeded record is — IV/25 Tycho-2 stars, I/239 HIPs, CNS5
 census rows — are grouped into stars, bound through the spine's own
 derivation and admitted under the collision guard's rule, or ledgered onto
 the record they resolve to. The cohorts, the grouping, admission and its
@@ -273,7 +273,7 @@ outcomes, and why admission is not a promise of a record:
   relabelled off the lists fails it.
 - **(ii)** each `admitted:*` row of `additions-ledger.tsv` is one primaries row
   of the manifest, per-reason counts pinned, and the primaries rows off the
-  ledger number exactly the roster's; every
+  ledger number exactly the seeded rows; every
   `component:` row names a manifest designation and is itself no manifest row.
 - **No addition shares a designation with another record**, which is what says
   each mints on a classical key rather than falling through to its Gaia id.
@@ -329,7 +329,7 @@ and `magnitude-term` the pull's partition, or `"absent"` while the floor is
 null. A per-row fact orthogonal to a row's outcome is a row of its own
 (`binding.consensus`, `unattested.<cell>`, `overlay.bright.*`, …), so no count
 is kept by hand. Each admission code names the binding class the row ships
-(`admit.spine.<class>`, `admit.<reason>.<class>`; a magnitude row is always
+(`admit.spine.<class>`, `admit.v70a-cohort.<class>`, `admit.<reason>.<class>`; a magnitude row is always
 `gaia_native`). Totals the logs and the gate read — manifest rows, rows per
 binding class, the review queue by verdict — are sums of codes
 (`membershipTotals`), never snapshot keys.
