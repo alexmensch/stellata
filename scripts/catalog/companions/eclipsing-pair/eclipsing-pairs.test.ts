@@ -81,7 +81,7 @@ describe('eclipsingCounts', () => {
     expect(eclipsingCounts([
       v('msc', o), v('msc', o, null), v('gaia', o), v('period', o), v('msc', null), v('period', null),
     ])).toEqual({
-      eclipsingNamedByMsc: 2, eclipsingNamedByGaia: 1, eclipsingNamedByPeriod: 1, eclipsingNotDrawn: 1,
+      eclipsingNamedByMsc: 2, eclipsingNamedByGaia: 1, eclipsingNamedByPeriod: 1, eclipsingFlaggedElsewhere: 1,
       eclipsingUnknown: 1, eclipsingPeriodDisagrees: 1,
     });
   });

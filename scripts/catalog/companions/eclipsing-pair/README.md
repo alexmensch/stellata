@@ -34,9 +34,10 @@ read the flag ([Shared field formatters](/src/client/format/README.md)).
 1. **A catalogue's flag.** The MSC marks a pair `E` in `obs_type`
    (`data/msc/`); Gaia's `EclipsingBinary` and `EclipsingSpectro` orbits are
    fitted to eclipses. A flag on a drawn orbit of the star names its
-   companion. An MSC flag on any other pair of the system names none: the
-   eclipsing companion is known and not drawn (ζ Phe, drawn only on its
-   290-year orbit).
+   companion. Where the MSC flags only other pairs of the system, none is
+   named: ζ Phe is drawn on its 290-year orbit alone, and the flagged pair is
+   its undrawn 1.67 d one. That pair can also be another star's (QZ Car Aa,
+   beside the eclipsing Ab).
 2. **The nearest period**, where no catalogue says. Of the star's drawn orbits
    and the system's MSC pairs that are not drawn, the one nearest the GCVS
    period, if it is drawn and beyond coincidence. An eclipse that repeats is
@@ -68,8 +69,8 @@ orbits:
 Every verdict carries `byPeriod`, what the period alone answers, beside what
 settled it, so the catalogues' flags test the period rule. On the 62 stars
 with a drawn orbit the two never disagree: 24 companions named by the MSC, 2 by
-Gaia and 11 by period; 20 stars whose eclipsing pair the MSC lists and nothing
-draws; 5 with no companion near the eclipse period.
+Gaia and 11 by period; 20 unnamed because the MSC flags another pair of
+the system; 5 with no companion near the eclipse period.
 
 The `eclipsing*` counts of the catalogue's `multiplicity` block pin each of
 those, `eclipsingPeriodDisagrees` the disagreements, which the build log names.

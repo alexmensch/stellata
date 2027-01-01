@@ -68,8 +68,8 @@ export type EclipsingCounts = {
   eclipsingNamedByMsc: number;
   eclipsingNamedByGaia: number;
   eclipsingNamedByPeriod: number;
-  /** Those whose eclipsing pair the MSC lists and nothing draws. */
-  eclipsingNotDrawn: number;
+  /** Those left unnamed because the MSC flags a pair of the system that is no drawn orbit of the star. */
+  eclipsingFlaggedElsewhere: number;
   /** Those with no flag and no companion near the eclipse period. */
   eclipsingUnknown: number;
   /** Flagged stars the period alone answers otherwise (README.md#the-double-check). */
@@ -82,7 +82,7 @@ export function eclipsingCounts(verdicts: readonly EclipseVerdict[]): EclipsingC
     eclipsingNamedByMsc: count((v) => v.orbit !== null && v.settledBy === 'msc'),
     eclipsingNamedByGaia: count((v) => v.orbit !== null && v.settledBy === 'gaia'),
     eclipsingNamedByPeriod: count((v) => v.orbit !== null && v.settledBy === 'period'),
-    eclipsingNotDrawn: count((v) => v.orbit === null && v.settledBy === 'msc'),
+    eclipsingFlaggedElsewhere: count((v) => v.orbit === null && v.settledBy === 'msc'),
     eclipsingUnknown: count((v) => v.orbit === null && v.settledBy === 'period'),
     eclipsingPeriodDisagrees: count((v) => v.orbit !== v.byPeriod),
   };
