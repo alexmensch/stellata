@@ -127,18 +127,15 @@ scripts/catalog/classic-ids/
                                   naming ladder's IV/27A tier, ../naming/'s
                                   Bayer union and ../spine/primaries-tables.ts
                                   — so no reader can miss a correction.
-  parity-ledger.test.ts           The swap parity ledger's committed gates:
-                                  route-disagreement review join, the
-                                  canonical-key audit of the label delta and
-                                  the later label removals against the SID
-                                  ledger + bridges, and the
-                                  V/50 HD-less out-of-scope pin
+  parity-ledger.test.ts           The classic-ID dispositions against the
+                                  manifest: each route-disagreement verdict,
+                                  and the V/50 HD-less out-of-scope pin
                                   (../spine/README.md#the-swap-parity-ledger).
                                   Also two ratchets on numbers that
                                   reach no record: the withheld-sibling-HD one
                                   (label-merge/README.md#a-withheld-number-attaches-to-no-record-and-that-is-the-answer)
-                                  and the rule-freed
-                                  one (label-merge/README.md#what-a-freed-number-costs).
+                                  and the freed
+                                  HD 330122 (label-merge/README.md#what-a-freed-number-costs).
   classic-id-overlay-expected.json
                                   Pinned count snapshot. Refresh with
                                   --update-snapshots.

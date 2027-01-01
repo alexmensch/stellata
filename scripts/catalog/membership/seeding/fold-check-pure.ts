@@ -1,4 +1,4 @@
-// Each folded spine row's lineage and identity rows, and the check that its survivor answers to all it did. See README.md#folds.
+// Each folded spine row's lineage and identity rows, and the check that its survivor answers to all it did. See README.md#what-is-still-read-from-the-spine.
 
 import { spineDesignations, type SpineRow } from '../../spine/inherited-spine-pure';
 import { identityRow, type IdentityRow } from '../../lineage/identity/identity-pure';

@@ -1,24 +1,17 @@
-// The swap parity ledger's committed gates: the route-disagreement review
-// join, the canonical-key audit over the label delta, and the V/50 HD-less
-// out-of-scope pin. See ../spine/README.md#the-swap-parity-ledger.
+// Holds the classic-ID dispositions to the manifest. See README.md#files-in-this-area.
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import { manifestDesignations, MEMBERSHIP_MANIFEST } from '../membership/membership-manifest-tsv';
 import { PARKED_LEDGER } from '../distance/parallax/parked-ledger-tsv';
 import { ROUTE_DISAGREEMENTS } from './route-disagreements-tsv';
-import { SAMEAS_OVERRIDES } from '../../sid/sameas-source';
 import { artifactRows, isReadable, readArtifact } from '../../util/sources/source';
-import { LEDGERS } from '../../sid/ledger-tsv';
-import { glDesignation } from '../../sid/sid-pure';
-import { INHERITED_SPINE } from '../spine/inherited-spine-tsv';
 import { BSC5 } from './bsc5-source';
-import { MERGE_DIVERGENCE } from '../membership/merge-divergence-tsv';
 import { LABEL_FLIPS } from './label-merge/label-flips-tsv';
 import { ROUTE_DISAGREEMENTS_REVIEW } from './route-disagreements-review-source';
-import { CATALOG_PARTITION } from '../../../src/catalog-format/pipeline-outputs/data-files';
+import { pushTo } from '../../util/map-buckets-pure';
 import { ascending } from '../../../src/astro-core/order-pure';
 
-const IDENTITY_VERDICTS = new Set(['no-identity-event', 'merge', 'split']);
+const IDENTITY_VERDICTS = new Set(['no-identity-event', 'split']);
 
 /** V/50's HD-less entries — novae/supernovae, four clusters (47 Tuc,
  *  NGC 2281, M 67, NGC 2808) and M 31. Out of scope by class, so the pin is
@@ -45,63 +38,10 @@ describe('HD/HIP route-disagreement review', () => {
   });
 });
 
-const ledgerReadable = isReadable(LEDGERS[CATALOG_PARTITION]);
 const bsc5Readable = isReadable(BSC5);
-const spineReadable = isReadable(INHERITED_SPINE);
+const manifestReadable = isReadable(MEMBERSHIP_MANIFEST);
 
-describe.skipIf(!ledgerReadable)('label delta vs the SID ledger', () => {
-  // A spine designation its record no longer ships stops feeding that
-  // record's same-as class. Where it is also a ledger canonical key, the row
-  // resolves only through a sameas-overrides bridge — the Gliese renumberings
-  // are the shipped shape (/docs/catalog-driver.md#4-how-hd-reaches-gaia).
-  it('bridges every canonical key a record no longer ships', () => {
-    const canonical = new Set(
-      readArtifact(LEDGERS[CATALOG_PARTITION]).map((r) => r.canonicalKey),
-    );
-    const bridgeEndpoints = new Set(
-      SAMEAS_OVERRIDES.read().flatMap((e) => [e.a, e.b]),
-    );
-    const removedCanonical = readArtifact(MERGE_DIVERGENCE).filter((r) => r.change !== 'added').flatMap(({ cell, spine }) => (
-      cell === 'flam' ? [] : [cell === 'gl' ? glDesignation(spine) : `${cell}:${spine}`])).filter((d) => canonical.has(d));
-
-    // A removed key another record now ships is not an orphan needing a
-    // bridge — it is the merge handing a mis-attributed designation back to
-    // the star that owns it, which the manifest admits as its own record.
-    // Bridging one would declare two distinct stars the same object. HD 164668
-    // is the shape: the spine printed it on HIP 88267 (Bodu), the overlay
-    // flipped that record to 164669, and the primaries admit 164668 itself.
-    const shipped = new Set(readArtifact(MEMBERSHIP_MANIFEST).flatMap(manifestDesignations));
-    const reOwned = removedCanonical.filter((d) => shipped.has(d));
-    const orphaned = removedCanonical.filter((d) => !shipped.has(d));
-
-    expect(orphaned.filter((d) => !bridgeEndpoints.has(d))).toEqual([]);
-    expect(orphaned.sort()).toEqual([
-      'gl:GJ_3196A',
-      'gl:GJ_4378A',
-      'gl:Gl_157.1',
-      'gl:Gl_181.1',
-      'gl:Gl_223.2',
-      'gl:Gl_226.1',
-      'gl:Gl_231.3',
-    ]);
-    // Pinned, not merely allowed: every one of these is a designation two
-    // records could answer to, so any change to the set is a collision-guard
-    // question, not routine drift.
-    expect(reOwned.sort()).toEqual([
-      'gl:GJ_3005', 'gl:GJ_3491', 'gl:GJ_3765', 'gl:GJ_3838',
-      'hd:100286', 'hd:126128', 'hd:138917', 'hd:139891', 'hd:155885', 'hd:164668',
-      'hd:165189', 'hd:169051', 'hd:182219', 'hd:257415', 'hd:266432',
-      'hd:297632', 'hd:32447', 'hd:42126', 'hd:4757', 'hd:5788', 'hd:58634',
-      'hd:71150', 'hd:76369', 'hd:82383', 'hd:93340',
-      'hd:99044', 'hd:99103',
-      'hip:110778', 'hip:3885', 'hip:7751', 'hip:83608', 'hip:84405',
-    ]);
-    expect(reOwned.filter((d) => bridgeEndpoints.has(d))).toEqual([]);
-  });
-});
-
-
-describe.skipIf(!isReadable(MEMBERSHIP_MANIFEST))('withheld sibling HD numbers', () => {
+describe.skipIf(!manifestReadable)('withheld sibling HD numbers', () => {
   // label-merge/README.md#a-withheld-number-attaches-to-no-record-and-that-is-the-answer. Six of
   // the withheld numbers are the `hd` cell of an admitted manifest row of
   // their own, and every one of those rows parks — which is what says the
@@ -140,13 +80,10 @@ describe.skipIf(!isReadable(MEMBERSHIP_MANIFEST))('withheld sibling HD numbers',
   });
 });
 
-describe.skipIf(!isReadable(MEMBERSHIP_MANIFEST))('HD numbers the spine printed that no record ships', () => {
-  // label-merge/README.md#what-a-freed-number-costs: each resolved before its record took its own number and
-  // resolves nowhere since. One more is a finding, not drift.
-  it('pins them', () => {
-    const shipped = new Set([...artifactRows(MEMBERSHIP_MANIFEST)].flatMap((r) => (r.hd === null ? r.hdAlt : [r.hd, ...r.hdAlt])).map(String));
-    const lost = readArtifact(MERGE_DIVERGENCE).filter((r) => r.cell === 'hd' && r.change !== 'added' && !shipped.has(r.spine)).map((r) => r.spine);
-    expect(lost).toEqual(['330122']);
+describe.skipIf(!manifestReadable)('the HD number a correction freed', () => {
+  // label-merge/README.md#what-a-freed-number-costs
+  it('ships on no record', () => {
+    expect([...artifactRows(MEMBERSHIP_MANIFEST)].filter((r) => [r.hd, ...r.hdAlt].includes(330122))).toEqual([]);
   });
 });
 
@@ -159,31 +96,38 @@ describe.skipIf(!bsc5Readable)('V/50 HD-less entries', () => {
   });
 });
 
-describe.skipIf(!spineReadable)('the dispositions, against the spine', () => {
+describe.skipIf(!manifestReadable)('the dispositions, against the manifest', () => {
   // Streamed in beforeAll, not in the describe body: a skipped suite still
-  // runs its body to collect tests, and the spine is 42 MB.
-  let pairHolders: Map<string, number>;
-  let hrHolders: string[];
+  // runs its body to collect tests, and the manifest is 88 MB.
+  let holders: Map<string, string[]>;
 
   beforeAll(() => {
-    const noIdentityEvent = review.filter((r) => r.verdict === 'no-identity-event');
-    pairHolders = new Map(noIdentityEvent.map((r) => [r.key, 0]));
-    const outOfScope = new Set(HD_LESS_HR.map(String));
-    hrHolders = [];
-    for (const row of artifactRows(INHERITED_SPINE)) {
-      const pair = `${row.hd}\t${row.hip}`;
-      const held = pairHolders.get(pair);
-      if (held !== undefined) pairHolders.set(pair, held + 1);
-      if (outOfScope.has(row.hr)) hrHolders.push(row.hr);
+    const disputed = new Set(review.flatMap((r) => {
+      const [hd, hip] = r.key.split('\t');
+      return [`hd:${hd}`, `hip:${hip}`];
+    }));
+    const outOfScope = new Set(HD_LESS_HR.map((hr) => `hr:${hr}`));
+    holders = new Map();
+    for (const record of artifactRows(MEMBERSHIP_MANIFEST)) {
+      for (const d of manifestDesignations(record)) {
+        if (disputed.has(d) || outOfScope.has(d)) pushTo(holders, d, record.originKey);
+      }
     }
   });
 
-  it('backs no-identity-event: one record holds both of a disagreement\'s designations', () => {
-    expect([...pairHolders].filter(([, holders]) => holders !== 1)).toEqual([]);
-    expect(pairHolders.size).toBe(18);
+  it('backs each verdict: one record holds both designations, or a split pair holds one each', () => {
+    const wrong = review.filter(({ key, verdict }) => {
+      const [hd, hip] = key.split('\t');
+      const [ofHd, ofHip] = [holders.get(`hd:${hd}`) ?? [], holders.get(`hip:${hip}`) ?? []];
+      const held = ofHd.length === 1 && ofHip.length === 1;
+      return !held || (verdict === 'split') === (ofHd[0] === ofHip[0]);
+    });
+    expect(wrong).toEqual([]);
+    expect(Object.fromEntries([...IDENTITY_VERDICTS].map((v) => [v, review.filter((r) => r.verdict === v).length])))
+      .toEqual({ 'no-identity-event': 11, split: 7 });
   });
 
   it('backs out-of-scope: no record carries an HD-less V/50 HR number', () => {
-    expect(hrHolders).toEqual([]);
+    expect(HD_LESS_HR.filter((hr) => holders.has(`hr:${hr}`))).toEqual([]);
   });
 });

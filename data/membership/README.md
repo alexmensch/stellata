@@ -3,7 +3,8 @@
 Pipeline-derived, like `../binaries/multiples.tsv`: written by
 `pnpm run build:membership` (`scripts/catalog/membership/`; `parked-ledger.tsv`
 and `simbad_sourced_distances.tsv` by `build:catalog`), regenerated and diffed in CI, never hand-edited — except
-the six files marked hand-curated below, which the build reads as input. Contract: [§ 3.1](/docs/catalog-driver.md#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries).
+the files marked hand-curated below, which the build reads as input, and the two
+`release-manifest*` files, which `pnpm run advance:release-baseline` writes. Contract: [§ 3.1](/docs/catalog-driver.md#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries).
 
 ```
 membership-manifest.tsv  LFS. One row per admitted record: final
@@ -83,12 +84,19 @@ binding-review-dispositions.tsv
 flamsteed-refusals.tsv   Regular git. Pipeline-derived. Every number the
                          Flamsteed rule refuses on a manifest star, with the evidence
                          (/scripts/catalog/flamsteed/README.md#the-refused-numbers).
-merge-divergence.tsv     Regular git. Pipeline-derived. Every label a record
-                         ships otherwise than the inherited spine's row
-                         printed it: the cell, the change (added · removed ·
-                         replaced) and both values. Written once the records
-                         are decided; parity gate (i) and the SID key check
-                         read it (/scripts/catalog/membership/spine-comparison/README.md).
+release-manifest.tsv     LFS. The baseline: a byte copy of
+                         membership-manifest.tsv as the last release shipped
+                         it, moved only by `pnpm run advance:release-baseline`
+                         (/scripts/catalog/membership/release-baseline/README.md#the-baseline).
+release-manifest-head.json
+                         Regular git. Which release that is, and its sha256.
+release-changes.tsv      Regular git. Pipeline-derived. Every difference
+                         from that release but a changed `origin_key`:
+                         records, cells, columns, and designations gone or
+                         moved
+                         (/scripts/catalog/membership/release-baseline/README.md#the-two-lists).
+release-rekeys.tsv       LFS. Pipeline-derived. Every record whose
+                         `origin_key` changed since that release, old and new.
 pair-review.tsv          Regular git. Pipeline-derived. One row per HIP of
                          a Tycho-2 pair the pair rule names no owner for:
                          the pair's entries and why
@@ -125,20 +133,22 @@ sibling-unrendered.tsv   Regular git. Hand-curated: the Gaia sources SIMBAD's
                          names has a pair in multiples.tsv.
 ```
 
-The five ledgers above that `build:membership` writes, and
+The four ledgers above that `build:membership` writes — additions, binding
+review, Flamsteed refusals, pair review — and
 `../classic-ids/label_flips.tsv`, are views of the stage's lineage
 ([Membership lineage](/scripts/catalog/membership/README.md#membership-lineage)):
 no code writes their rows except by generating them from it.
 
-`data/membership/*.tsv` is a blanket LFS rule, so the small files carry their
-own `!filter` lines in `.gitattributes` — a review queue on LFS shows a
-reviewer an oid instead of the rows. Any further small file here needs one too.
+The LFS files here are named one by one in `.gitattributes`, and any other is
+regular git: a review queue on LFS shows a reviewer an oid instead of the rows.
+A new large file needs a line of its own.
 
 ## Inputs
 
 The frozen inherited spine (`../athyg/inherited-spine.tsv`, for
-[what the seeding still reads](/scripts/catalog/membership/seeding/README.md#what-is-still-read-from-the-spine)
-and as the parity baseline), the primaries the audit reads
+[what the seeding still reads](/scripts/catalog/membership/seeding/README.md#what-is-still-read-from-the-spine)),
+the last release's manifest (`release-manifest.tsv`, read once the records are
+decided), the primaries the audit reads
 (`../classic-ids/`, `../gliese/`, `../hipparcos/` with I/239's `hd` column,
 `../tycho2/`, `../iau-wgsn/`, the two `../gaia/` cross-walks,
 `../simbad/simbad_sptype.tsv`), `../simbad/simbad_tyc_hd.tsv` for the HD of
@@ -167,6 +177,6 @@ request set every catalog-scoped refresh pull is derived from
 ([Request sets are membership-derived](/scripts/refresh/README.md#request-sets-are-membership-derived)).
 
 `scripts/catalog/membership/membership-manifest-gate.test.ts` reads all of
-these — the parity gate over them against the spine, the SID bridges and the
+these — the parity gate over them against the last release's manifest and the
 built catalogue, including the two row-for-row joins (queue ↔ dispositions,
 label drops ↔ manifest).
