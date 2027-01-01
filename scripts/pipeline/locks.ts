@@ -26,7 +26,7 @@ export function lockSpecs({ step, exclusive, shared }: StepLocks): string[] {
   return names.map((n) => `${exclusive && n === step ? 'ex' : 'sh'}:${stepFileName(n)}`);
 }
 
-export const LOCKS_LOST = { kind: 'failed', reason: 'its lock holder died while it ran' } as const;
+export const LOCKS_LOST = { kind: 'failed', reason: 'its lock holder died before it finished' } as const;
 
 export interface HeldLocks {
   readonly pid: number;
