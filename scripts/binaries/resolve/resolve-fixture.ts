@@ -52,6 +52,7 @@ export function indices(over: {
   hipToManifestGaia?: ReadonlyMap<number, string>;
   manifestHds?: Partial<ManifestHds>;
   manifestDesignations?: Partial<ManifestDesignations>;
+  matchedTycs?: IdentifierIndices['matchedTycs'];
   tycho2?: ReadonlyMap<string, Tycho2Row>;
   cns5?: ReadonlyMap<string, Cns5Astrometry>;
   gliese?: GlieseIndex;
@@ -89,6 +90,7 @@ export function indices(over: {
       gliese, simbadValues: over.simbadValues ?? emptySimbadValueIndex(), excludedGaiaFits: over.excludedSources ?? new Set(),
     },
     tycToGaia: new Map(),
+    matchedTycs: over.matchedTycs ?? new Map(),
     srcToNss,
     srcToAstrometry,
     excludedSources: over.excludedSources ?? new Set(),

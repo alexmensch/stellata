@@ -97,7 +97,9 @@ no pair row names it, at its system's primary's (`standalonePlacement`).
 ([Photometry](/scripts/catalog/photometry/README.md)), fed the component's
 Gaia row, HIP, TYC and GJ, the last two from its manifest record. The
 absolute magnitude is that V at the component's own distance. `photometry_via`
-names the V tier.
+names the V tier, which is `gaia_riello` whether the transform read Gaia's colour
+alone or combined with the component's own Tycho-2 one
+([Whose colour it is](/scripts/catalog/photometry/gaia-photometry/README.md#whose-colour-it-is)).
 
 Three steps are binaries-only:
 

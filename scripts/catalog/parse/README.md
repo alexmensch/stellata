@@ -28,8 +28,10 @@ scripts/catalog/parse/
   read-stars-inputs.ts            loadReadStarsInputs — every reference
                                   table readStars consumes, each read through
                                   its declared source (../../util/sources/),
-                                  so a missing one fails the build. One loader is
-                                  a derived index rather than a file read: the
+                                  so a missing one fails the build. Two loaders are
+                                  derived indexes rather than file reads: the
+                                  Tycho-2 entry of a source whose record names
+                                  none (../photometry/gaia-photometry/), and the
                                   bound-sibling parallaxes the distance
                                   cascade's bottom tier lends, which cross
                                   multiples.tsv with the Gaia table already
@@ -42,7 +44,8 @@ scripts/catalog/parse/
   gaia-tyc-xmatch-source.ts       cross-walks declared one per module, so a
                                   step reaches only the one it reads. The HIP
                                   walk keys classic-ID lineage's HIP rows
-                                  (`gaia-dr3-hip:<hip>`).
+                                  (`gaia-dr3-hip:<hip>`); the TYC walk a star's
+                                  matched Tycho-2 colour (`gaia-dr3-tyc:<tyc>`).
   gaia-xmatch.ts (+ test)         Gaia DR3 best-neighbour cross-walk parsing
                                   (HIP + TYC, one shared accumulator). The HIP
                                   walk now serves the GCVS byGaia bridge in

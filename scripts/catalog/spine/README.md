@@ -346,7 +346,7 @@ unless another home is named; the committed gates are
 - **Field parity.** The swap PR moved no field values beyond the
   four-record set: V and absmag moved one PR earlier under the V
   cascade, with the |ΔV| distribution measured per G bin against
-  printed V ([Where the validity bound comes from](../photometry/README.md#where-the-validity-bound-comes-from))
+  printed V ([Where the validity bound comes from](../photometry/gaia-photometry/README.md#where-the-validity-bound-comes-from))
   and `vVia` routing pinned. [§ 6.3](/docs/catalog-driver.md#63-field-parity)'s |Δabsmag| axis needs no
   second measurement: absmag is derived from that V on a distance the
   swap did not touch, so it moves by |ΔV| exactly. Spectral-string
