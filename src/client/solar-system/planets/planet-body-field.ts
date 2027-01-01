@@ -20,7 +20,7 @@ import type {
 import type { HdrEmitterUniforms } from '../../hdr/hdr-emitter-uniforms';
 import { chartDiscPxForAppMag } from '../../chart-mode/chart-disc-pure';
 import { NO_INSTANCE } from '../../frame/shared-uniforms';
-import { AU_PC, KM_PC } from '../../../astro-core/astronomy-constants';
+import { AU_PC, KM_PC, SECONDS_PER_DAY } from '../../../astro-core/astronomy-constants';
 import {
   CADENCE_REPORT_STILL,
   fasterRate,
@@ -75,7 +75,7 @@ export const BODY_COLLAPSE_THRESHOLD_PX = 6;
 
 /** IAU prime-meridian rates are published in degrees per day; the cadence
  *  wants radians per sim second. */
-const SPIN_DEG_PER_DAY_TO_RAD_PER_S = Math.PI / 180 / 86400;
+const SPIN_DEG_PER_DAY_TO_RAD_PER_S = Math.PI / 180 / SECONDS_PER_DAY;
 const DEG_TO_RAD = Math.PI / 180;
 
 /** Zero for a body publishing no IAU rotation elements — the mesh layer
