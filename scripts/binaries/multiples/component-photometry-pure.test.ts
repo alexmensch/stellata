@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { absoluteMagnitude } from '../../../src/astro-core/perceptual-magnitude';
 import { gaiaBMinusV } from '../../catalog/photometry/colour-index-pure';
 import { HIP_PHOTOMETRY } from '../../catalog/photometry/hip-photometry-source';
+import { PI_AQL } from '../../catalog/photometry/photometry-fixture';
+import { GAIA_TYC_XMATCH } from '../../catalog/parse/gaia-tyc-xmatch-source';
 import { rielloVMagnitude } from '../../catalog/photometry/v-magnitude-pure';
 import { sourceRowRef } from '../../util/sources/row-ref-pure';
 import { gaia5pRow } from '../load/load-fixture';
@@ -94,5 +96,21 @@ describe('componentPhotometry', () => {
   it('keeps a secondary\'s own Gaia light beside a shared HIP', () => {
     const ix = indices({ srcToAstrometry: astrometryMap([gaia('1'), gaia('2')]), hipVMag: printed(9, 5.17), manifestHds: HD_RECORD('1') });
     expect(secondaryLight(ix, ['1', 9], ['2', 9, undefined, BLEND_OF_A]).photometryVia).toBe('gaia_riello');
+  });
+});
+
+describe('a component whose Gaia colour mixes in its neighbour (pi Aql B)', () => {
+  const TYC = '1066-3553-1';
+  const { gMag, bpMag, rpMag } = PI_AQL.B.gaia;
+  const base = { srcToAstrometry: astrometryMap([gaia('1', { gMag, bpMag, rpMag })]), tycho2: new Map([[TYC, PI_AQL.B.tycho2]]) };
+  const vOf = (over: Parameters<typeof indices>[0]): number => {
+    const ix = indices({ ...base, ...over });
+    return componentPhotometry(side(ix, '1'), null, 10, ix).absmag!;
+  };
+
+  it('reads its own Tycho-2 colour, by its record\'s TYC or by its source\'s match', () => {
+    expect(vOf({ manifestDesignations: { bySource: new Map([['1', { tyc: TYC, gl: null }]]) } })).toBeCloseTo(6.81, 2);
+    expect(vOf({ matchedTycs: new Map([['1', { tyc: TYC, ref: sourceRowRef(GAIA_TYC_XMATCH, TYC) }]]) })).toBeCloseTo(6.81, 2);
+    expect(vOf({})).toBeCloseTo(6.85, 2);
   });
 });

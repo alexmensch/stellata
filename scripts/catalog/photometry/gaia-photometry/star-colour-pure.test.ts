@@ -6,7 +6,7 @@ import { tycho2Row } from '../../tycho2-fixture';
 import { TYCHO2 } from '../../tycho2-source';
 import { resolveColourIndex } from '../colour-index-pure';
 import { calibratedPhotometry, type GaiaPhotometry } from './gaia-photometry-pure';
-import { photometry, PHOTOMETRY_REF } from '../photometry-fixture';
+import { photometry, PHOTOMETRY_REF, PI_AQL } from '../photometry-fixture';
 import {
   correctedFluxExcess, EDR3_ZERO_POINT, EXCESS_LOCUS, MIXED_COLOUR_EXCESS, RIELLO_BP_RP_FROM_BT_VT_COEFFS, RIELLO_G_MINUS_VT_COEFFS,
   RIELLO_BT_VT_GIANT_ONLY, RIELLO_BT_VT_MIN, separatedColour, starColour, separatedEntries, matchedEntries, tycho2ColourOf,
@@ -14,18 +14,6 @@ import {
 import { resolveVMagnitude } from '../v-magnitude-pure';
 
 const excess = (p: GaiaPhotometry): number => correctedFluxExcess(calibratedPhotometry(p)!);
-
-/** pi Aql A and B, 1.4 arcsec apart: Gaia DR3 and Tycho-2 1066-3553, with V from Hipparcos's per-component Hp. */
-const PI_AQL = {
-  A: {
-    gaia: photometry({ gMag: 6.036328, bpMag: 6.218755, rpMag: 5.306313 }), hipparcosV: 6.324,
-    tycho2: tycho2Row('1066-3553-2', { btMag: 7.442, btMagError: 0.015, vtMag: 6.336, vtMagError: 0.01, nearestEntryArcsec: 1.4 }),
-  },
-  B: {
-    gaia: photometry({ gMag: 6.785214, bpMag: 6.398796, rpMag: 5.924928 }), hipparcosV: 6.745,
-    tycho2: tycho2Row('1066-3553-1', { btMag: 6.814, btMagError: 0.015, vtMag: 6.754, vtMagError: 0.01, nearestEntryArcsec: 1.4 }),
-  },
-};
 
 describe('the published constants', () => {
   it('carries Riello 2021\'s zero points, excess locus and BT−VT relation', () => {

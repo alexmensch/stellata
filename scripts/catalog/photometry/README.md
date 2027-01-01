@@ -69,7 +69,8 @@ scripts/catalog/photometry/
                                  `atColour` belongs with them, and suites in
                                  ../classic-ids/ and ../membership/ weigh a
                                  binding candidate against the printed
-                                 tiers.
+                                 tiers. `PI_AQL`, the measured pair the colour
+                                 tests in both pipelines read.
 ```
 
 ## The published relations
