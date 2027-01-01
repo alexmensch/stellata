@@ -22,7 +22,7 @@ so its links alone do not say which entry is the HIP's star.
 
 **The pair rule, the owner's (2026-11-14, reordered 2026-12-13): HIP2's
 position decides, else Gaia, else review.** A HIP means what Hipparcos
-measured ([§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it)),
+measured ([§ 9](/docs/catalog-driver.md#9-settling-a-disputed-fact-and-testing-a-rule-before-building-it)),
 so the entry HIP2's position falls on alone takes the HIP and its HD
 ([The positional witness](../../positional-witness/README.md#the-two-witnesses),
 `positionWitness` in `PairLinks`). Where the position names no single entry —
