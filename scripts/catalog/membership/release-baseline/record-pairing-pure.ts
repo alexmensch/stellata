@@ -1,6 +1,7 @@
 // Which record of the manifest each baseline record is, by the classes SID allocation resolves a record through. See README.md#pairing.
 
 import { compareDesignations, sameAsClasses, type SameasEdge } from '../../../sid/sid-pure';
+import { ascending } from '../../../../src/astro-core/order-pure';
 import { pushTo } from '../../../util/map-buckets-pure';
 
 export interface RecordPairing {
@@ -34,7 +35,7 @@ export function pairRecords(
   }
   return {
     pairs,
-    dropped: dropped.sort((a, b) => a - b),
+    dropped: dropped.sort(ascending),
     added: after.flatMap((_, i) => (claims.has(i) ? [] : [i])),
   };
 }
