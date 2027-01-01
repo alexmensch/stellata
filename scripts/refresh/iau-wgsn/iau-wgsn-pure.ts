@@ -5,7 +5,8 @@ import { parse } from 'csv-parse/sync';
 import { FAINTS_HEADER, NEC_HEADER, NULL_SPELLINGS } from '../../catalog/naming/wgsn-parse-pure';
 import type { Check, PullDescription } from '../../util/emit-artifacts';
 import { bandCheck, spotRowCheck, type RowBand, type SpotRow } from '../pull/gates-pure';
-import { assertFileAnswered, type HttpReply } from '../pull/tap-pure';
+import { assertFileAnswered } from '../pull/retry/retry-pure';
+import type { HttpReply } from '../pull/tap-pure';
 
 export interface WgsnFile {
   readonly url: string;

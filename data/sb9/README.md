@@ -74,7 +74,7 @@ Against the catalogue's own `orbits.dat`
 
 - **Citation**: [Pourbaix 2004](/data/papers/index.md#pourbaix2004).
 - **VizieR**: `B/sb9` (`main`, `orbits`, `alias`), over
-  `scripts/refresh/pull/tap-pure.ts`'s `VIZIER`: CDS, or the CfA mirror when
+  `scripts/refresh/pull/tap-pure.ts`'s `VIZIER`: CDS, or a mirror of it when
   CDS is unreachable. The stamp (`data/stamps/refresh-sb9.json`,
   `answeredBy`) names which answered.
 - **Edition**: VizieR's revision of 2024-04-22; its orbits last changed on

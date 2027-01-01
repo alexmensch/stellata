@@ -33,7 +33,7 @@ export interface VizierRange {
   readonly max: number;
 }
 
-/** One VizieR query as both its ADQL parts and its ASU form, so the CDS and CfA mirrors ask the same rows. */
+/** One VizieR query as both its ADQL parts and its ASU form, so CDS and its ASU mirrors ask the same rows. */
 export function vizierQuery(vizierId: string, columns: readonly [VizierColumn, ...VizierColumn[]], range?: VizierRange) {
   return {
     from: VIZIER.quote(vizierId),
