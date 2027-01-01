@@ -28,8 +28,8 @@ interface Sky {
 }
 
 function cohort(rows: readonly string[], sky: Sky = {}) {
-  const derive = (({ gl }: { gl: string }) => {
-    const sourceId = sky.derives?.[gl] ?? null;
+  const derive = (({ tyc, gl }: { tyc: string; gl: string }) => {
+    const sourceId = sky.derives?.[tyc || gl] ?? null;
     const reached = sourceId ?? sky.refused?.[gl];
     return { derived: {
       sourceId, ranked: reached === undefined ? [] : [{ sourceId: reached }], rejected: sourceId === null && reached !== undefined ? [{ sourceId: reached }] : [],
@@ -43,7 +43,7 @@ function cohort(rows: readonly string[], sky: Sky = {}) {
     } as unknown as PrimaryTables,
     idx: indexCns5(cns5),
     placeGls: sky.placeGls ?? [],
-    places: { tycs: new Set(['1-1-1']), hips: new Set([10]), hds: new Set([100]) },
+    places: { tycs: new Set(['1-1-1']), hips: new Set([10]), hds: new Set([100]), onSource: new Map([['crossed', { tyc: '1-1-1', hip: null }]]) },
     derive,
     dispositions: new Map((sky.dispositions ?? []).map(
       (d) => [bindingReviewKey({ tyc: '', hip: '', hd: '', gl: d.gl }), d as unknown as BindingDispositionRow])),
@@ -74,6 +74,12 @@ describe('v70aCohort', () => {
       listed: [['Gl 1', 'hd_on_record', 'HD 100'], ['Gl 3', 'star_on_record', 'TYC 1-1-1'], ['Gl 4', 'star_on_record', 'HIP 10'], ['Gl 5', 'star_on_record', 'HIP 10']],
       covered: [],
     });
+  });
+
+  it('lists a row on the source a place binds, and seeds it where the place binds another', () => {
+    const rows = [star('NN 3001')];
+    expect(cohort(rows, { derives: { 'GJ 3001': 'crossed', '1-1-1': 'crossed' } }).listed).toEqual([['NN 3001', 'star_on_record', 'TYC 1-1-1']]);
+    expect(cohort(rows, { derives: { 'GJ 3001': 'crossed', '1-1-1': 'other' } }).gls).toEqual(['GJ 3001']);
   });
 
   it('takes no place from the object of a source the gates refused', () => {

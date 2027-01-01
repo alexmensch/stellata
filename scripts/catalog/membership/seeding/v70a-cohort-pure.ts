@@ -33,16 +33,21 @@ export interface Places {
   readonly tycs: ReadonlySet<string>;
   readonly hips: ReadonlySet<number>;
   readonly hds: ReadonlySet<number>;
+  /** The place a Gaia cross-match gives each source to. */
+  readonly onSource: ReadonlyMap<string, SeedPlace>;
 }
 
-export function placesOf(places: Iterable<SeedPlace>, { hdToTycs }: Pick<PrimaryIndex, 'hdToTycs'>, { i239HipHd }: Pick<PrimaryTables, 'i239HipHd'>): Places {
+export function placesOf(places: Iterable<SeedPlace>, { hdToTycs }: Pick<PrimaryIndex, 'hdToTycs'>, { i239HipHd, tycToSource, hipToSource }: Pick<PrimaryTables, 'i239HipHd' | 'tycToSource' | 'hipToSource'>): Places {
   const tycs = new Set<string>();
   const hips = new Set<number>();
-  for (const { tyc, hip } of places) {
+  const onSource = new Map<string, SeedPlace>();
+  for (const place of places) {
+    const { tyc, hip } = place;
     if (tyc !== null) tycs.add(tyc);
     if (hip !== null) hips.add(hip);
+    for (const id of [tyc === null ? null : tycToSource.get(tyc), hip === null ? null : hipToSource.get(hip)]) if (id) onSource.set(id, place);
   }
-  return { tycs, hips, hds: new Set([...hdToTycs.keys(), ...i239HipHd.values()]) };
+  return { tycs, hips, hds: new Set([...hdToTycs.keys(), ...i239HipHd.values()]), onSource };
 }
 
 const letterOf = (gl: string): string => normaliseGjKey(gl)!.slice(bareGjKey(normaliseGjKey(gl)!).length);
@@ -91,6 +96,10 @@ function judge(row: GlieseRow, gl: string, { holder, census, first, seededOn }: 
   if (hip !== null) return listedAs('star_on_record', `HIP ${hip}`);
   const tyc = objects.map((o) => o.tyc).find((t) => t !== null && places.tycs.has(t)) ?? null;
   if (tyc !== null) return listedAs('star_on_record', `TYC ${tyc}`);
+  const placed = derived.sourceId === null ? undefined : places.onSource.get(derived.sourceId);
+  if (placed !== undefined && ctx.derive({ tyc: placed.tyc ?? '', hip: placed.hip === null ? '' : String(placed.hip), gl: '' }).derived.sourceId === derived.sourceId) {
+    return listedAs('star_on_record', placed.hip !== null ? `HIP ${placed.hip}` : `TYC ${placed.tyc}`);
+  }
   const disposition = ctx.dispositions.get(bindingReviewKey(glCells(gl)));
   const sources = [derived.sourceId, disposition?.keep_source_id].filter((id): id is string => Boolean(id));
   const taken = sources.flatMap((id) => seededOn.get(id) ?? [])[0];
