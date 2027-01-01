@@ -2,7 +2,7 @@
 // to its display name, and the NAME tiers as the name table's strings.
 // See /src/catalog-format/naming/README.md#two-callers-one-composer.
 
-import { NO_CONSTELLATION_INDEX } from '../../../src/catalog-format/record/catalog-pure';
+import { NO_CONSTELLATION_INDEX, type Flamsteed } from '../../../src/catalog-format/record/catalog-pure';
 import type { ComponentDesignation } from '../companions/record-index/record-index';
 import type { DesignationCon, StatedDesignationCon } from '../classic-ids/designation-constellation/designation-constellation-pure';
 import {
@@ -23,7 +23,7 @@ export interface DisplayNameSource extends CatalogueNumbers {
   bayer: string | null;
   bayerSup: number | null;
   bayerComponent: string | null;
-  flam: number | null;
+  flam: Flamsteed | null;
   gould: number | null;
   gouldHalf: string | null;
   gcvsName: string | null;
@@ -64,7 +64,7 @@ export function designationSetOf(
   if (star.eponym !== null) set.eponym = star.eponym;
   if (star.bayer !== null) set.bayer = star.bayer;
   if (star.bayerSup !== null) set.bayerSup = star.bayerSup;
-  if (star.flam !== null) set.flamsteed = star.flam;
+  if (star.flam !== null) set.flamsteed = { num: star.flam.number, dc: constellations[star.flam.conIndex].code };
   if (star.gould !== null) set.gould = star.gould;
   if (star.gouldHalf !== null) set.gouldHalf = star.gouldHalf;
   if (star.gcvsName !== null) set.gcvs = star.gcvsName;

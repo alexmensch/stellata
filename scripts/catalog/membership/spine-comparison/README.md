@@ -33,7 +33,8 @@ other designations.
 
 What decided each value is on the record's own lineage: `seed.hip.*` and
 `seed.gl.*` for the seeds ([Seeding](../seeding/README.md)), `label.*` for the
-label merge.
+label merge. `flamsteed.*` names a Flamsteed number's source.
+A `flam` difference compares the number alone: the spine prints no constellation.
 
 ## Folds
 

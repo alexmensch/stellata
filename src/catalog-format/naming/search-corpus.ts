@@ -4,6 +4,7 @@
 import {
   buildAliasedIdIndex,
   designationConIndex,
+  flamsteedConIndex,
   NO_CONSTELLATION_INDEX,
   type SearchEntry,
 } from '../record/catalog-pure';
@@ -11,6 +12,7 @@ import { GREEK_SPELLINGS } from './greek-forms';
 import {
   bayerDesignation,
   displayNamesFromSearchIndex,
+  flamsteedDesignation,
   gouldDesignation,
   isLettered,
 } from './star-naming-pure';
@@ -28,6 +30,13 @@ export interface FuzzyEntry<Kind extends string = 'star'> {
    *  Andromeda Galaxy) above every star in the constellation. */
   conExpansion?: boolean;
 }
+
+interface Constellation { readonly code: string; readonly name: string }
+
+/** A string a star is found by; `conExpansion` as on `FuzzyEntry`. */
+export interface SearchLabel { readonly label: string; readonly conExpansion: boolean }
+
+const isConExpansion = (label: string, conName: string): boolean => conName !== '' && label.includes(conName);
 
 // "Gliese" precedes "Gl" in the alternation so it isn't clipped to a stray
 // "iese". One source for both readers below: the dispatcher decides whether a
@@ -85,48 +94,40 @@ export function buildBayerLabels(
 // (trailing IAU abbreviation → full name), mirroring buildBayerLabels so
 // "V645 Cen" and "V645 Centaurus" both resolve.
 //
-// The expansion is gated on the trailing token actually BEING this entry's
-// constellation abbreviation, never on the entry merely having one: NSV
+// The expansion is gated on the trailing token BEING an IAU abbreviation: NSV
 // serials and Magellanic field numbers end in something else, and rewriting
 // that token invents a designation that does not exist.
-export function buildGcvsLabels(
-  designation: string,
-  conCode: string,
-  conName: string,
-): string[] {
+export const constellationsByCode = (constellations: readonly Constellation[]): ReadonlyMap<string, Constellation> => (
+  new Map(constellations.map((con) => [con.code.toLowerCase(), con])));
+
+export function buildGcvsLabels(designation: string, byCode: ReadonlyMap<string, Constellation>): SearchLabel[] {
   const desig = formatGcvsDesignation(designation);
-  const labels = new Set<string>([desig]);
-  const trailing = desig.split(/\s+/).pop() ?? '';
-  if (conCode && conName && trailing.toLowerCase() === conCode.toLowerCase()) {
-    labels.add(desig.replace(/\s+\S+$/, ` ${conName}`));
-  }
-  return [...labels];
+  const con = byCode.get(desig.split(/\s+/).pop()?.toLowerCase() ?? '');
+  return [
+    { label: desig, conExpansion: false },
+    ...(con === undefined ? [] : [{ label: desig.replace(/\s+\S+$/, ` ${con.name}`), conExpansion: true }]),
+  ];
 }
 
 // Search labels for a multiple-star component: "<system designation> <letter>"
 // across every Bayer variant of the SYSTEM PRIMARY ("α Cen C", "Alpha Cen C",
 // "Alf Cen C", …) plus the Flamsteed form. Proper names are excluded on
 // purpose — an approved NAME designates component A, not the system.
-export function buildComponentLabels(
-  primary: SearchEntry,
-  conCode: string,
-  conName: string,
-  comp: string,
-): string[] {
-  const labels = new Set<string>();
-  if (primary.b && conCode) {
-    for (const base of buildBayerLabels(primary.b, conCode, conName)) {
-      labels.add(`${base} ${comp}`);
-    }
+export function buildComponentLabels(primary: SearchEntry, constellations: readonly Constellation[], comp: string): SearchLabel[] {
+  const con = designationCon(primary, constellations);
+  const flamCon = constellationAt(flamsteedConIndex(primary), constellations);
+  const labels = new Map<string, boolean>();
+  const add = (base: string, conName: string): void => {
+    labels.set(`${base} ${comp}`, isConExpansion(base, conName));
+  };
+  if (primary.b && con.code) {
+    for (const base of buildBayerLabels(primary.b, con.code, con.name)) add(base, con.name);
   }
-  if (primary.f !== undefined && conCode) {
-    labels.add(`${primary.f} ${conCode} ${comp}`);
-    labels.add(`${primary.f} ${conName} ${comp}`);
+  if (primary.f !== undefined && flamCon.code) {
+    for (const name of [flamCon.code, flamCon.name]) add(flamsteedDesignation(primary.f, name), flamCon.name);
   }
-  if (primary.gd !== undefined && conCode) {
-    labels.add(`${gouldDesignation(primary.gd, primary.gh, conCode)} ${comp}`);
-  }
-  return [...labels];
+  if (primary.gd !== undefined && con.code) add(gouldDesignation(primary.gd, primary.gh, con.code), con.name);
+  return [...labels].map(([label, conExpansion]) => ({ label, conExpansion }));
 }
 
 /** The constellation a designation on this entry is NAMED for, which is
@@ -136,9 +137,12 @@ export function buildComponentLabels(
  *  same source the display-name composer takes the base from. */
 function designationCon(
   entry: SearchEntry,
-  constellations: { code: string; name: string }[],
-): { code: string; name: string } {
-  const idx = designationConIndex(entry.dc, entry.c);
+  constellations: readonly Constellation[],
+): Constellation {
+  return constellationAt(designationConIndex(entry.dc, entry.c), constellations);
+}
+
+function constellationAt(idx: number, constellations: readonly Constellation[]): Constellation {
   const con = idx !== NO_CONSTELLATION_INDEX ? constellations[idx] : null;
   return { code: con?.code ?? '', name: con?.name ?? '' };
 }
@@ -193,6 +197,7 @@ export function buildSearchIndex<Kind extends string = 'star'>(
     else flamMap.set(key, [e]);
   };
 
+  const conByCode = constellationsByCode(constellations);
   for (const entry of raw) {
     // Every alias below is a DESIGNATION, so it is built against the
     // designation's constellation; `displayCon` is the dropdown's context
@@ -202,9 +207,6 @@ export function buildSearchIndex<Kind extends string = 'star'>(
     const posConIdx = entry.c ?? NO_CONSTELLATION_INDEX;
     const displayCon = posConIdx !== NO_CONSTELLATION_INDEX
       ? constellations[posConIdx]?.name ?? '' : '';
-
-    const isConExpansion = (label: string, name: string): boolean =>
-      name !== '' && label.includes(name);
 
     const properName = entry.p ?? null;
     const bayerDisplay = entry.b && conCode
@@ -255,11 +257,8 @@ export function buildSearchIndex<Kind extends string = 'star'>(
     // designation for those.
     if (entry.g) {
       const gcvsPrimary = primary ?? formatGcvsDesignation(entry.g);
-      for (const label of buildGcvsLabels(entry.g, conCode, conName)) {
-        fuzzyEntries.push({
-          kind: 'star', index: entry.i, label, primary: gcvsPrimary, displayCon,
-          conExpansion: isConExpansion(label, conName),
-        });
+      for (const label of buildGcvsLabels(entry.g, conByCode)) {
+        fuzzyEntries.push({ kind: 'star', index: entry.i, ...label, primary: gcvsPrimary, displayCon });
       }
     }
 
@@ -273,17 +272,11 @@ export function buildSearchIndex<Kind extends string = 'star'>(
     if (entry.cl && entry.cp !== undefined) {
       const primaryEntry = byIndex.get(entry.cp);
       if (primaryEntry) {
-        const anchorCon = designationCon(primaryEntry, constellations);
-        const labels = buildComponentLabels(
-          primaryEntry, anchorCon.code, anchorCon.name, entry.cl,
-        );
+        const labels = buildComponentLabels(primaryEntry, constellations, entry.cl);
         if (labels.length > 0) {
-          const compDisplay = primary ?? labels[0];
+          const compDisplay = primary ?? labels[0].label;
           for (const label of labels) {
-            fuzzyEntries.push({
-              kind: 'star', index: entry.i, label, primary: compDisplay, displayCon,
-              conExpansion: isConExpansion(label, anchorCon.name),
-            });
+            fuzzyEntries.push({ kind: 'star', index: entry.i, ...label, primary: compDisplay, displayCon });
           }
         }
       }
@@ -294,19 +287,19 @@ export function buildSearchIndex<Kind extends string = 'star'>(
     // Anonymous Flamsteed stars (no proper, no Bayer) fall back to the
     // canonical "<num> <Con>" designation as their display, so they stay
     // findable without echoing the raw query.
-    if (entry.f !== undefined && conCode) {
-      const desig = `${entry.f} ${conCode}`;
+    const flamCon = constellationAt(flamsteedConIndex(entry), constellations);
+    if (entry.f !== undefined && flamCon.code) {
+      const desig = flamsteedDesignation(entry.f, flamCon.code);
       const flamEntry: FuzzyEntry<Kind | 'star'> = {
         kind: 'star', index: entry.i, label: desig, primary: primary ?? desig, displayCon,
       };
-      addFlam(`${entry.f} ${conCode.toLowerCase()}`, flamEntry);
-      addFlam(`${entry.f} ${conName.toLowerCase()}`, flamEntry);
+      for (const con of [flamCon.code, flamCon.name]) addFlam(flamsteedDesignation(entry.f, con.toLowerCase()), flamEntry);
       if (hasNamedDisplay) {
         fuzzyEntries.push(flamEntry);
         fuzzyEntries.push({
           ...flamEntry,
-          label: `${entry.f} ${conName}`,
-          conExpansion: conName !== '',
+          label: flamsteedDesignation(entry.f, flamCon.name),
+          conExpansion: flamCon.name !== '',
         });
       }
     }

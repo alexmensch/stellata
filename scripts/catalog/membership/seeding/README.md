@@ -33,7 +33,7 @@ scripts/catalog/membership/seeding/
 
 ## What is still read from the spine
 
-`SpineRoster` hands out four things, and no field of it says which identifiers
+`SpineRoster` hands out three things, and no field of it says which identifiers
 shared a row:
 
 - **Which line carried an identifier**, one lookup each for TYC, HIP and GJ. A
@@ -44,7 +44,6 @@ shared a row:
   seeds (`stellata-hooj.17.19`).
 - **The Sun's line**, the one with no identifier. No primary lists the Sun, so
   `seedRows` writes its row.
-- **The Flamsteed cell**, the label merge's backstop (`stellata-hooj.17.12`).
 
 A line whose one GJ another line's record already carries is that record's
 duplicate and **folds** onto it: VV Lyn, which AT-HYG carried as HIP 36626 and

@@ -26,6 +26,10 @@ wgsn_designations.tsv          Derived. One row per normalised designation:
                                letter + superscript, dc, Serpens Gould
                                half, component, HIP / HR / HD, source
                                (nec / faints / iv27a / v50).
+wgsn_nec_corrections.tsv       Hand-curated. NEC.csv cells other sources
+                               refute, set right the same way, each row also
+                               stating what the file prints: nec, column,
+                               printed, value, evidence. One row today.
 wgsn_faints_corrections.tsv    Hand-curated. wgsnFaints.csv cells that are
                                not what their column says, set right before
                                the parse reads them: wgsn_id, column, value,
@@ -70,6 +74,9 @@ the per-class counts, `wgsn-expected.json` pins them:
   a row keying no faints row, or restating the cell's current value, fails
   `build:wgsn` — so a refresh that fixes the cells upstream retires its row
   rather than leaving it to do nothing.
+- **NEC.csv's row for 22 Crt A prints its HD number in the HIP column**, and
+  HIP 100893 is another star. `wgsn_nec_corrections.tsv` sets the cell to
+  HIP 56620, and fails `build:wgsn` once the file prints anything else there.
 - `82 G. Eri[3]` carries a footnote marker; stripped.
 - Gould numbered Serpens' halves separately (`4 G. Ser Cap` ≠
   `4 G. Ser Cau`), so the half is part of the designation and rides its
@@ -88,7 +95,7 @@ the per-class counts, `wgsn-expected.json` pins them:
 ## Consumed by
 
 `scripts/catalog/naming/build-wgsn-tables.ts` (`pnpm run build:wgsn`)
-reads the two frozen files, `wgsn_faints_corrections.tsv`, plus `data/classic-ids/cross_index.tsv` (the
+reads the two frozen files, their two corrections files, plus `data/classic-ids/cross_index.tsv` (the
 IV/27A Bayer tail, through `CROSS_INDEX` so its curated corrections
 apply), and writes the two derived tables. CI re-runs the build and fails
 on any diff, so artifact and code land together. The names it does not

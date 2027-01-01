@@ -18,7 +18,7 @@ import { requireRulingsHold, type SeedLabels } from './ruling-checks-pure';
 import type { SpineRoster } from './spine-roster-pure';
 
 /** A record's cells before its binding and the label merge. */
-export type SeedRow = Pick<SpineRow, 'tyc' | 'hip' | 'hd' | 'hr' | 'gl' | 'flam'> & { readonly sun: boolean };
+export type SeedRow = Pick<SpineRow, 'tyc' | 'hip' | 'hd' | 'hr' | 'gl'> & { readonly sun: boolean };
 
 export interface SeededRow {
   readonly line: number;
@@ -36,7 +36,7 @@ export interface SeededRows {
   readonly hipsElsewhere: ReadonlySet<number>;
 }
 
-const EMPTY: SeedRow = { tyc: '', hip: '', hd: '', hr: '', gl: '', flam: '', sun: false };
+const EMPTY: SeedRow = { tyc: '', hip: '', hd: '', hr: '', gl: '', sun: false };
 
 export function seedRows(input: {
   tables: PrimaryTables;
@@ -68,7 +68,7 @@ export function seedRows(input: {
       line, gl, hdReasons: reasons, placement: place.hip === null ? null : placed.get(place.hip)!,
       row: {
         ...EMPTY, tyc: place.tyc ?? '', hip: nullableCell(place.hip), hd: nullableCell(hds[0] ?? null), hr: nullableCell(hr),
-        gl: gl?.gl ?? '', flam: nullableCell(roster.flamOf(line)),
+        gl: gl?.gl ?? '',
       },
     };
   });
@@ -78,7 +78,7 @@ export function seedRows(input: {
     if (seeds.has(line)) continue;
     const holder = lineOfGl.get(normaliseGjKey(gl)!);
     if (holder !== undefined) folds.set(line, holder);
-    else rows.push({ line, placement: null, hdReasons: [], gl: { gl, by: 'v70a-row' }, row: { ...EMPTY, gl, flam: nullableCell(roster.flamOf(line)) } });
+    else rows.push({ line, placement: null, hdReasons: [], gl: { gl, by: 'v70a-row' }, row: { ...EMPTY, gl } });
   }
   rows.push({ line: roster.sun, placement: null, hdReasons: [], gl: null, row: { ...EMPTY, sun: true } });
   requireEveryLine(rows, folds, roster);

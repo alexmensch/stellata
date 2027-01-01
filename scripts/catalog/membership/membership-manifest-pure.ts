@@ -23,7 +23,7 @@ import { spineRoster } from './seeding/spine-roster-pure';
 import { spineDiffs } from './spine-comparison/spine-comparison-pure';
 import { foldOutcomes } from './spine-comparison/fold-check-pure';
 import type { SimbadTycHdRow } from '../simbad/simbad-tyc-hd-parse';
-import { refusalRows, type CatalogueKeys, type FlamsteedRefusalRow } from '../simbad/flamsteed-refusals-pure';
+import { refusalRows, type CatalogueKeys, type FlamsteedRefusalRow } from '../flamsteed/flamsteed-refusals-pure';
 import type { CellDisposition } from './merge-derivation/cell-dispositions-pure';
 import { requireWitnessedKeeps, type PairDisposition } from './pair-review-dispositions-pure';
 import type { MagnitudeTermSelection } from './magnitude-term/magnitude-term-pure';
@@ -150,7 +150,7 @@ export function decideMembership(input: MembershipInput): MembershipDecisions {
       ...settlement.outcomes, ...spine.outcomes, ...seeded.flatMap((r, i) => seedOutcomes(r, keyOf(i))), ...compared, ...folded.outcomes, ...additions.outcomes, ...magnitude.outcomes, ...identityQueue,
     ],
     unshippedIdentity: [...folded.identity, ...additions.identity],
-    flamsteedRefusals: refusalRows(tables.simbadFlamsteed, catalogueKeys(rows)),
+    flamsteedRefusals: refusalRows(tables.flamsteed, catalogueKeys(rows)),
     labelMerge: spine.mergeCounts,
   };
 }
@@ -190,7 +190,7 @@ function derivedCounts(
   return {
     labelNoOverlayEntry: merge.labelNoOverlayEntry,
     ...prefixed('labelAgree.', merge.labelAgree),
-    ...prefixed('labelSpineOnly.', merge.labelSpineOnly),
+    ...prefixed('labelOverlaySilent.', merge.labelOverlaySilent),
     sharedDesignations: [...owners.values()].filter((n) => n > 1).length,
     rowsWithHdAlt: sorted.filter((r) => r.hdAlt.length > 0).length,
     rowsWithHrAlt: sorted.filter((r) => r.hrAlt.length > 0).length,

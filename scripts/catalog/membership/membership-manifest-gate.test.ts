@@ -10,6 +10,10 @@ import { REPO_ROOT, lfsContentReadable, publicFile } from '../../util/paths';
 import { readArtifact } from '../../util/sources/source';
 import { BAYER_DROPS } from '../naming/bayer-drops-source';
 import { normaliseIv27aBayer } from '../naming/wgsn-normalise-pure';
+import { BSC5 } from '../classic-ids/bsc5-source';
+import { flamsteedText } from '../flamsteed/flamsteed-text-pure';
+import { flamsteedCatalogue, starNumbers } from '../flamsteed/wagman-pure';
+import { WAGMAN_COUNTS, WAGMAN_STARS } from '../flamsteed/wagman-source';
 import { EPONYMS, NAME_DROPS } from '../naming/string-designations-source';
 import {
   buildStringDesignationIndex, stringDesignationFailures, stringDesignationReach, type StringDesignationRow,
@@ -20,7 +24,7 @@ import { buildWgsnIndex } from '../naming/wgsn-index-pure';
 import { SAMEAS_OVERRIDES } from '../../sid/sameas-source';
 import { catalogRecordDesignations } from '../../sid/catalog-designations';
 import {
-  SYNTH_RUNTIME_PREFIX, canonicalKeyOf, compareDesignations,
+  SYNTH_RUNTIME_PREFIX,
   syntheticGaiaBridges,
 } from '../../sid/sid-pure';
 import { loadStoredEdges } from '../../sid/stored-edges';
@@ -62,11 +66,10 @@ import {
 } from './membership-lineage-pure';
 import { flattenStages } from '../../util/counts/count-stages-pure';
 import { ADDITIONS_LEDGER } from './additions-ledger-tsv';
-import { ADDITION_REASONS, COMPONENT_REASON_PREFIX, LABEL_DROP_REASONS } from './ledger-rows-pure';
+import { ADDITION_REASONS, COMPONENT_REASON_PREFIX } from './ledger-rows-pure';
 import { confirmsLabel } from '../classic-ids/label-merge/label-merge-pure';
 import { BINDING_REVIEW } from './binding-review-tsv';
 import { bindingReviewKey } from './ledger-rows-pure';
-import { LABEL_DROPS } from './label-drops-tsv';
 import { CELL_DISPOSITIONS } from './merge-derivation/cell-dispositions-source';
 import { pairEntries } from './merge-derivation/pair-rule/pair-rule-pure';
 import { SIMBAD_TYC_HD } from '../simbad/simbad-tyc-hd-source';
@@ -243,6 +246,14 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
   it('binds the pinned rows on position alone, no link proposing the source', () => {
     expect(expected.bindingByClass.position_witnessed).toBe(POSITION_NAMED_ROWS);
     expect(manifest.filter((r) => r.binding === 'position_witnessed')).toHaveLength(POSITION_NAMED_ROWS);
+  });
+
+  it('ships every number Flamsteed gave a star, and no other', () => {
+    const shipped = new Set(manifest.flatMap(({ flam }) => (flam === null ? [] : [flamsteedText(flam)])));
+    const his = starNumbers(flamsteedCatalogue(WAGMAN_STARS.read(), WAGMAN_COUNTS.read(), BSC5.read()));
+    expect([...his].filter((text) => !shipped.has(text))).toEqual([]);
+    expect([...shipped].filter((text) => !his.has(text))).toEqual([]);
+    expect(his.size).toBe(2828);
   });
 
   describe('the position witness', () => {
@@ -504,41 +515,6 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
     expect(manifest.filter((r) => r.binding === 'reviewed')).toHaveLength(
       [...dispositions.values()].filter((d) => d.keep_source_id !== '').length,
     );
-  });
-
-  // Label parity (/docs/catalog-driver.md#62-label-parity): every spine label the manifest leaves out is on the label ledger,
-  // keyed on the manifest row it left, under a closed reason.
-  it('ledgers every dropped spine label onto its manifest row', () => {
-    const drops = LABEL_DROPS.parse(readFileSync(resolve(REPO_ROOT, LABEL_DROPS.file), 'utf-8'));
-    const manifestKeys = new Set(manifest.map(recordKey));
-    for (const d of drops) {
-      expect(manifestKeys.has(recordKey(d)), `label drop keys a manifest row: ${recordKey(d)}`).toBe(true);
-      expect(d.cell).toBe('flam');
-    }
-    expect(Object.fromEntries(LABEL_DROP_REASONS.map((reason) => [reason, drops.filter((d) => d.reason === reason).length])))
-      .toEqual(expected.labelDropsByReason);
-  });
-
-  // A dropped label is a designation leaving a record, so the identity rules (/docs/catalog-driver.md#7-identity-and-ordering-rules) ask whether it
-  // was the one keying it. A Flamsteed number is no designation at all, and an
-  // HD only keys a record no higher-laddered cell reaches — but "the row that
-  // lost one happened to carry a HIP" is a fact about today's data, not a rule.
-  // This is the rule: whatever keys the row now already outranked the cell it
-  // lost, so the drop cannot have moved a canonical key.
-  it('drops no label that was keying its record', () => {
-    const drops = LABEL_DROPS.parse(readFileSync(resolve(REPO_ROOT, LABEL_DROPS.file), 'utf-8'));
-    const byKey = new Map(manifest.map((r) => [recordKey(r), r]));
-    const moved: string[] = [];
-    for (const d of drops) {
-      if (d.cell === 'flam') {
-        expect(manifestDesignations(byKey.get(recordKey(d))!)
-          .some((x) => x.startsWith('flam:'))).toBe(false);
-        continue;
-      }
-      const key = canonicalKeyOf(manifestDesignations(byKey.get(recordKey(d))!));
-      if (compareDesignations(key, `hd:${d.value}`) >= 0) moved.push(`${key} vs hd:${d.value}`);
-    }
-    expect(moved).toEqual([]);
   });
 
   // (iii) The built catalogue's designation multiset equals the manifest's
