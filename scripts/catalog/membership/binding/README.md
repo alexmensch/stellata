@@ -49,7 +49,7 @@ scripts/catalog/membership/binding/
                                 unshipped candidates ownCandidates folds,
                                 first row first, for the magnitude term.
                                 Pure.
-  settle-pure.ts                settleBindings: each record's derivation,
+  settle-pure.ts (+ test)       settleBindings: each record's derivation,
                                 which record holds a source two reach, its
                                 queue cells and the disposition settling it,
                                 with the value it ships. Pure.
@@ -310,7 +310,7 @@ position, then Gaia's HIP cross-match, then SIMBAD's object for the HIP. The oth
 record is derived again without the source (`RowDeriver`'s `declined`), so it takes
 the next one its links name: μ¹ Cyg B's and γ Vir B's GJ is on CNS5's one row for
 the pair, whose source is A's, and each ends on its own through SIMBAD. It writes
-`binding.yielded`, citing the record that holds the source.
+`binding.yielded`, citing the record that ended up with the source.
 
 Where no HIP names it, or two name it equally well, nothing ranks the records:
 both are withheld and queued as a `collision` (`binding.no-owner`), since a Gaia

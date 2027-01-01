@@ -49,11 +49,9 @@ interface DerivedRecordBinding {
   outcome: Exclude<BindingOutcome, 'sol'>;
   derived: DerivedBinding;
   gate: RowGateEvidence;
-  /** The sources it gave up, each with the record that holds it. */
-  yielded: readonly Yielded[];
+  /** The sources it gave up, each with the record that ended up holding it, if one did. */
+  yielded: readonly { readonly sourceId: string; readonly to: number | null }[];
 }
-
-interface Yielded { readonly sourceId: string; readonly to: number }
 
 /** The value a record ships and on what basis. */
 export interface SettledBinding {
@@ -92,7 +90,7 @@ function hipWitness({ derived, gate }: Pick<DerivedRecordBinding, 'derived' | 'g
 
 /** see README.md#a-source-two-records-reach */
 function deriveBindings(records: readonly SeedRow[], derive: RowDeriver): RecordBinding[] {
-  const reached = records.map((row) => (row.by === 'sun' ? null : { ...derive(row), yielded: [] as Yielded[] }));
+  const reached = records.map((row) => (row.by === 'sun' ? null : { ...derive(row), yielded: new Set<string>() }));
   for (;;) {
     const holders = new Map<string, number[]>();
     reached.forEach((r, i) => {
@@ -107,16 +105,19 @@ function deriveBindings(records: readonly SeedRow[], derive: RowDeriver): Record
       if (best === HIP_SILENT || owners.length > 1) continue;
       for (const i of at) {
         if (i === owners[0]) continue;
-        const yielded = [...reached[i]!.yielded, { sourceId, to: owners[0] }];
-        reached[i] = { ...derive(records[i], new Set(yielded.map((y) => y.sourceId))), yielded };
+        const yielded = new Set([...reached[i]!.yielded, sourceId]);
+        reached[i] = { ...derive(records[i], yielded), yielded };
         moved = true;
       }
     }
     if (moved) continue;
     const collisions = new Set(shared.map(([sourceId]) => sourceId));
     requireNoPositionCollision(reached.map((r) => r?.derived ?? null), collisions, 'bindings');
-    return reached.map((r): RecordBinding => (
-      r === null ? { outcome: 'sol' } : { ...r, outcome: bindingOutcome(r.derived, r.derived.sourceId !== null && collisions.has(r.derived.sourceId)) }));
+    return reached.map((r): RecordBinding => (r === null ? { outcome: 'sol' } : {
+      ...r,
+      yielded: [...r.yielded].map((sourceId) => ({ sourceId, to: holders.get(sourceId)?.[0] ?? null })),
+      outcome: bindingOutcome(r.derived, r.derived.sourceId !== null && collisions.has(r.derived.sourceId)),
+    }));
   }
 }
 
@@ -187,7 +188,7 @@ function settleRow(
   const outcomes: KeyedOutcome[] = [
     ...derivationOutcomes(key, d),
     ...unweighedCandidates(key, d),
-    ...b.yielded.map(({ sourceId, to }): KeyedOutcome => ({ key, outcome: { kind: 'yielded', sourceId, to: keyOf(to) } })),
+    ...b.yielded.map(({ sourceId, to }): KeyedOutcome => ({ key, outcome: { kind: 'yielded', sourceId, to: to === null ? null : keyOf(to) } })),
     ...d.weighedNullGMag.map((c): KeyedOutcome => ({
       key, outcome: { kind: 'weighed-null-g', sourceId: c.sourceId, via: c.via.join('+') },
     })),

@@ -557,8 +557,8 @@ export type MembershipOutcome =
     readonly basis: string;
     readonly review: BindingReviewCells;
   }
-  /** `to`: the origin key of the record that holds the source. */
-  | { readonly kind: 'yielded'; readonly sourceId: string; readonly to: string }
+  /** `to`: the origin key of the record that holds the source, null where that one gave it up too. */
+  | { readonly kind: 'yielded'; readonly sourceId: string; readonly to: string | null }
   | { readonly kind: 'consensus' }
   | { readonly kind: 'ungateable' }
   | { readonly kind: 'weighed-null-g'; readonly sourceId: string; readonly via: string }
@@ -697,7 +697,7 @@ export function membershipLineageRow({ key, outcome: o }: KeyedOutcome): Lineage
       return row(key, 'binding.unweighed-no-pulled-row', { source_id: o.sourceId, via: o.via });
     case 'disposition':
       return row(key, `disposition.${o.outcome}.${o.queue}`, { ...o.review, keep_source_id: o.keep, basis: o.basis });
-    case 'yielded': return row(key, 'binding.yielded', { source_id: o.sourceId }, [o.to]);
+    case 'yielded': return row(key, 'binding.yielded', { source_id: o.sourceId }, o.to === null ? [] : [o.to]);
     case 'consensus': return row(key, 'binding.consensus', {});
     case 'ungateable': return row(key, 'binding.ungateable', {});
     case 'weighed-null-g': return row(key, 'binding.weighed-null-g', { source_id: o.sourceId, via: o.via });
