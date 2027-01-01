@@ -12,7 +12,8 @@ membership-manifest.tsv  LFS. One row per admitted record: final
                          the primary attesting each cell, `term` — which
                          side of /docs/catalog-driver.md#1-the-driver-model's union admitted
                          the row, or `sol` — and `origin_key`, the record's lineage
-                         key. The `magnitude` rows sit at the V <= 11 floor
+                         key: the catalogue row that founds it
+                         (scripts/catalog/lineage/identity/README.md). The `magnitude` rows sit at the V <= 11 floor
                          (scripts/catalog/membership/magnitude-term/README.md);
                          counts are the `membership.admit.*` codes in
                          scripts/catalog/membership/membership-manifest-expected.json.
@@ -79,15 +80,9 @@ binding-review-dispositions.tsv
                          basis stands behind; counts are the
                          `membership.disposition.*` codes. A kept value rides the manifest
                          as binding=reviewed.
-flamsteed-refusals.tsv   Regular git. Pipeline-derived. Every SIMBAD
-                         `* NN Con` number the Flamsteed rule refuses on a
-                         manifest star, with IV/27A's evidence
-                         (/scripts/catalog/simbad/README.md#the-refused-numbers).
-                         37 rows.
-label-drops.tsv          Regular git. The /docs/catalog-driver.md#62-label-parity label ledger: every
-                         spine Flamsteed cell no primary attests, keyed on
-                         the manifest row it left, under
-                         flamsteed_unattested (3).
+flamsteed-refusals.tsv   Regular git. Pipeline-derived. Every number the
+                         Flamsteed rule refuses on a manifest star, with the evidence
+                         (/scripts/catalog/flamsteed/README.md#the-refused-numbers).
 merge-divergence.tsv     Regular git. Pipeline-derived. Every label a record
                          ships otherwise than the inherited spine's row
                          printed it: the cell, the change (added · removed ·
@@ -147,8 +142,8 @@ and as the parity baseline), the primaries the audit reads
 (`../classic-ids/`, `../gliese/`, `../hipparcos/` with I/239's `hd` column,
 `../tycho2/`, `../iau-wgsn/`, the two `../gaia/` cross-walks,
 `../simbad/simbad_sptype.tsv`), `../simbad/simbad_tyc_hd.tsv` for the HD of
-a seed, `../simbad/simbad_idents.tsv` for the Flamsteed
-attestation, the `gl:` bridges of
+a seed, `../simbad/simbad_idents.tsv` and `../flamsteed/` for the Flamsteed
+numbers, the `gl:` bridges of
 `../sid/sameas-overrides.tsv`, the binding gates' evidence
 (`../gaia/gaia_dr3_astrometry.tsv` for G,
 `../hipparcos/hip_main_vmag.tsv` for printed V,

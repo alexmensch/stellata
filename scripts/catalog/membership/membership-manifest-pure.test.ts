@@ -23,11 +23,10 @@ import {
 } from './binding/binding-review-dispositions-pure';
 import { ADDITIONS_LEDGER } from './additions-ledger-tsv';
 import {
-  ADDITION_REASONS, BINDING_CLASSES, COMPONENT_REASON_PREFIX, LABEL_DROP_COLUMNS, LEDGER_COLUMNS,
+  ADDITION_REASONS, BINDING_CLASSES, COMPONENT_REASON_PREFIX, LEDGER_COLUMNS,
 } from './ledger-rows-pure';
 import { BINDING_REVIEW } from './binding-review-tsv';
-import { bindingReviewKey, type LabelDropCell, type MergeDivergenceRow } from './ledger-rows-pure';
-import { LABEL_DROPS } from './label-drops-tsv';
+import { bindingReviewKey, type MergeDivergenceRow } from './ledger-rows-pure';
 import { MERGE_DIVERGENCE } from './merge-divergence-tsv';
 import type { CellDisposition, UnlinkedDisposition } from './merge-derivation/cell-dispositions-pure';
 import { PAIR_REVIEW } from './pair-review-tsv';
@@ -39,14 +38,14 @@ import {
   type ManifestColumn,
   type ManifestRecord,
 } from './membership-manifest-tsv';
-import { identityRow, recordKey } from '../lineage/identity/identity-pure';
 import { diffLineage, stageDiffText } from '../lineage/lineage-diff-pure';
 import {
   decodeLineageLine, paramsOf, sortLineageLines, stageLineageLine, type LineageLine, type LineageRow,
 } from '../lineage/lineage-row-pure';
+import { recordKey } from '../lineage/identity/identity-pure';
 import { invariantViolations } from '../lineage/invariants/lineage-invariant-pure';
 import {
-  CONTESTED_LEADS, MEMBERSHIP_CODES, MEMBERSHIP_INVARIANTS, membershipLedgers, membershipLineageRow, withLead, membershipSummary, membershipTotals,
+  CONTESTED_LEADS, MEMBERSHIP_CODES, MEMBERSHIP_INVARIANTS, membershipLineageRow, withLead, membershipSummary, membershipTotals,
   type MembershipCounts, type MembershipDerivedCounts,
 } from './membership-lineage-pure';
 import { SEEDED_BRANCH, seededCodeCheck } from '../lineage/count-block-fixture';
@@ -59,7 +58,10 @@ import { printedHipTable } from '../photometry/photometry-fixture';
 import type { PrintedHipValue } from '../photometry/hip-photometry-parse-pure';
 import { NO_MEASURED_POSITIONS } from './binding/measured-positions-fixture';
 import type { SimbadTycHdRow } from '../simbad/simbad-tyc-hd-parse';
-import { classifySimbadFlamsteed, type SimbadIdentsObject } from '../simbad/simbad-flamsteed-pure';
+import { catalogueFixture } from '../flamsteed/flamsteed-fixture';
+import { flamsteedIndex } from '../flamsteed/flamsteed-pure';
+import { flamsteedText } from '../flamsteed/flamsteed-text-pure';
+import type { SimbadIdentsObject } from '../simbad/simbad-idents-parse';
 import type { CrossIndexRow } from '../classic-ids/classic-ids-parse';
 
 const FROM = { file: 'fixture.tsv', hint: 'h' };
@@ -84,7 +86,7 @@ function spineRow(cells: Partial<SpineRow>): SpineRow {
 }
 
 function manifestRow(cells: Partial<Record<ManifestColumn, string>>): ManifestRecord {
-  const defaults: Partial<Record<ManifestColumn, string>> = { binding: 'none', term: 'primaries', origin_key: 'spine:1' };
+  const defaults: Partial<Record<ManifestColumn, string>> = { binding: 'none', term: 'primaries', origin_key: 'i259:1-1-1' };
   return manifestRecord((c) => cells[c] ?? defaults[c] ?? '', (m) => { throw new Error(m); });
 }
 
@@ -93,7 +95,7 @@ function tycho2(vtMag: number, hip: number | null = null): Tycho2Row {
 }
 
 function entry(e: Partial<OverlayEntry>): OverlayEntry {
-  return { hd: [], hr: [], hip: [], gj: [], bayer: [], flamsteed: [], ...e };
+  return { hd: [], hr: [], hip: [], gj: [], bayer: [], ...e };
 }
 
 const GLIESE_TSV = glieseTsv('Gl 165\tAB\t9.0\t\t\t\t\t\t');
@@ -126,14 +128,10 @@ const IV27A: CrossIndexRow[] = [
   { hd: 60, hip: null, bayer: null, flamsteed: 7, cst: 'Cas' },
 ];
 
-/** SIMBAD's numbered idents against IV/27A's Cas range (to 7): HIP 20 (Gl 165A)
- *  carries one accepted number and no cell; HD 200500 two; HIP 40 one; HIP 10's
- *  `9 Cas` lies past it, and HIP 99's on no catalogue star. */
 const SIMBAD_OBJECTS: SimbadIdentsObject[] = [
-  { oid: 1, hips: [10], hds: [], sourceIds: [], idents: ['* 9 Cas'] },
-  { oid: 5, hips: [99], hds: [], sourceIds: [], idents: ['* 8 Cas'] },
+  { oid: 1, hips: [10], hds: [], sourceIds: [], idents: ['* 30 Cas'] },
+  { oid: 5, hips: [99], hds: [], sourceIds: [], idents: ['* 31 Cas'] },
   { oid: 2, hips: [20], hds: [], sourceIds: [], idents: ['* 3 Cas'] },
-  { oid: 3, hips: [], hds: [200500], sourceIds: [], idents: ['* 2 Cas', '* 4 Cas'] },
   { oid: 4, hips: [40], hds: [], sourceIds: [], idents: ['* 6 Cas'] },
 ];
 
@@ -193,8 +191,6 @@ const tables: PrimaryTables = {
     names: new Set<string>(),
     hd: new Set<number>(),
     hip: new Set<number>(),
-    flamByHd: new Map<number, Set<number>>(),
-    flamByHip: new Map<number, Set<number>>(),
   },
   tycho2: new Map([
     ['1-1-1', tycho2(8.5, 10)], ['1-2-1', tycho2(10.2)], ['2-1-1', tycho2(9.1, 30)],
@@ -203,7 +199,7 @@ const tables: PrimaryTables = {
     ['3-1-1', tycho2(11)], ['3-2-1', tycho2(11)], ['3-3-1', tycho2(11, 50)],
     ['3-4-1', tycho2(11)],
   ]),
-  simbadFlamsteed: classifySimbadFlamsteed(SIMBAD_OBJECTS, IV27A),
+  flamsteed: flamsteedIndex({ catalogue: catalogueFixture({ And: 1, Cas: 7 }), wgsn: [], iv27a: IV27A, simbad: SIMBAD_OBJECTS }),
   tycToSource,
   hipToSource: new Map([[10, '111'], [20, '333'], [30, '444'], [40, '999'], [50, '1414']]),
   simbadSourceless: [],
@@ -214,7 +210,7 @@ const tables: PrimaryTables = {
 };
 
 const overlay: ClassicIdOverlay = new Map([
-  ['111', entry({ hd: [100001], hr: [1], hip: [10], flamsteed: ['1 And'] })],
+  ['111', entry({ hd: [100001], hr: [1], hip: [10] })],
   ['444', entry({ hd: [60], hr: [2], hip: [30] })],
   ['666', entry({ hd: [200500] })],
   ['555', entry({ gj: ['10001'] })],
@@ -438,7 +434,7 @@ describe('buildMembership — the spine side', () => {
       .toMatchObject({ gaiaSourceId: '6062', binding: 'crosswalk_gated' });
     expect([codes(gated)['binding.gate-mag'], codes(gated)['binding.gate-sibling']]).toEqual([1, 0]);
     expect(leads(gated).hip).toBe(2);
-    expect(gated.lineage.filter((r) => r.code === 'membership.binding.unweighed-no-pulled-row' && r.key.startsWith('spine:'))).toEqual([]);
+    expect(gated.lineage.filter((r) => r.code === 'membership.binding.unweighed-no-pulled-row' && !/^(iv25|cns5):/.test(r.key))).toEqual([]);
   });
 
   // The merge keys on the binding the derivation settled, so a fill takes the
@@ -464,25 +460,23 @@ describe('buildMembership — the spine side', () => {
     }));
   });
 
-  it('takes no HD the primaries do not print, and drops a Flamsteed number none attests onto the label ledger', () => {
-    const row = result.rows.find((r) => r.hip === 70)!;
-    expect(row).toMatchObject({ hd: null, flam: null, routes: 'hip:i239' });
-    expect(result.labelDrops).toEqual([
-      { tyc: null, hip: 70, hd: null, gl: null, gaiaSourceId: null, cell: 'flam', value: 5, reason: 'flamsteed_unattested' },
+  it('takes no HD and no Flamsteed number the primaries do not print, whatever the spine printed', () => {
+    expect(result.rows.find((r) => r.hip === 70)).toMatchObject({ hd: null, flam: null, routes: 'hip:i239' });
+  });
+
+  it('takes SIMBAD\'s number on roster rows and additions alike, under a code naming it', () => {
+    const named = [20, 40].map((hip) => result.rows.find((r) => r.hip === hip)!);
+    expect(named.map((r) => [flamsteedText(r.flam!), r.routes])).toEqual([
+      ['3 Cas', 'hip:i239|gl:cns5|flam:simbad'], ['6 Cas', 'hip:i239|flam:simbad'],
     ]);
-    expect(totals(result).labelDropsByReason).toEqual({ flamsteed_unattested: 1 });
+    expect(codes(result)['flamsteed.simbad']).toBe(2);
+    expect(codes(result)['flamsteed.iv27a']).toBe(2);
   });
 
-  it('leaves an empty Flamsteed cell empty whatever SIMBAD numbers the star', () => {
-    expect(result.rows.find((r) => r.hip === 20)).toMatchObject({ flam: null, routes: 'hip:i239|gl:cns5' });
-    expect(result.rows.find((r) => r.hip === 40)!.flam).toBeNull();
-    expect(result.rows.find((r) => r.hd === 200500)!.flam).toBeNull();
-  });
-
-  it('ledgers the SIMBAD numbers the rule refuses on a catalogue star, and only those', () => {
+  it('ledgers the numbers the rule refuses on a catalogue star, and only those', () => {
     expect(result.flamsteedRefusals).toEqual([{
-      simbadOid: 1, hip: '10', hd: '', designation: '9 Cas',
-      reason: 'beyond_iv27a_range', evidence: 'IV/27A\'s highest Cas Flamsteed number is 7',
+      source: 'simbad', simbadOid: 1, hip: '10', hd: '', designation: '30 Cas',
+      reason: 'past_count', evidence: 'Flamsteed numbered 7 stars in Cas',
     }]);
     expect(result.derived.flamsteedRefusals).toBe(1);
   });
@@ -558,10 +552,10 @@ describe('buildMembership — the spine side', () => {
   it('carries the label merge onto the row and attests the merged cells', () => {
     const row = byTyc.get('1-1-1')!;
     expect(row.hr).toBe(1);
-    expect(row.flam).toBe(1);
+    expect(flamsteedText(row.flam!)).toBe('1 And');
     expect(row.routes).toBe('hd:iv25|hr:v50|hip:i239|flam:iv27a|tyc:tycho2');
     expect(result.flips.map((f) => `${f.field}:${f.applied}:${f.disposition}`).sort())
-      .toEqual(['flam:1:added']);
+      .toEqual([]);
   });
 
   it('puts Sol first, on its own term alone', () => {
@@ -580,6 +574,16 @@ describe('a spine row whose one GJ another record carries', () => {
     expect(totals(folded).manifestRows).toBe(totals(result).manifestRows);
   });
 
+  it('files the folded line under its own GJ\'s row, apart from the survivor\'s key', () => {
+    const fold = twin({ gl: 'Gl 165A' }).lineage.find((r) => r.code === MEMBERSHIP_CODES.code('fold'))!;
+    expect([fold.key, fold.evidence]).toEqual(['cns5:1', ['i239:20']]);
+  });
+
+  it('refuses two lines one primary row founds', () => {
+    expect(() => buildMembership({ ...input, spine: [...spine, spineRow({ gl: 'Gl 165A' }), spineRow({ gl: 'Gl 165B' })] }))
+      .toThrow(/cns5:1 founds two spine lines/);
+  });
+
   it('is refused where the survivor does not answer to all the row did', () => {
     expect(() => twin({ gl: 'Gl 165A', hd: '4242' })).toThrow(/loses hd:4242/);
   });
@@ -589,7 +593,7 @@ describe('buildMembership — the additions', () => {
   it('admits an IV/25 star and merges the HIP Tycho-2 names for it into one row', () => {
     const row = byTyc.get('2-1-1')!;
     expect(row).toMatchObject({
-      hip: 30, hd: 60, hr: 2, flam: 7, gaiaSourceId: '444', binding: 'crosswalk_gated',
+      hip: 30, hd: 60, hr: 2, flam: { number: 7 }, gaiaSourceId: '444', binding: 'crosswalk_gated',
     });
     expect(row.routes).toBe('hd:iv25|hr:v50|hip:i239|flam:iv27a|tyc:tycho2');
     expect(result.rows.filter((r) => r.hip === 30)).toHaveLength(1);
@@ -745,10 +749,10 @@ describe('buildMembership — the additions', () => {
 
   it('fails the own-candidate invariant on a withheld source, naming the row', () => {
     const seeded = stageLineageLine(MEMBERSHIP_CODES, membershipLineageRow({
-      key: 'gaia-dr3:42', outcome: { kind: 'admit-magnitude', ownCandidate: { reason: 'withheld', of: 'spine:7' } },
+      key: 'gaia-dr3:42', outcome: { kind: 'admit-magnitude', ownCandidate: { reason: 'withheld', of: 'i259:7-7-1' } },
     }));
     const [own] = invariantViolations(MEMBERSHIP_INVARIANTS, [seeded]);
-    expect(own.rows.map((r) => [r.key, r.evidence])).toEqual([['gaia-dr3:42', ['spine:7']]]);
+    expect(own.rows.map((r) => [r.key, r.evidence])).toEqual([['gaia-dr3:42', ['i259:7-7-1']]]);
   });
 
   it('groups a HIP item with the TYC item whose derived source it shares', () => {
@@ -803,12 +807,11 @@ describe('buildMembership — the additions', () => {
   });
 
   it('writes the spine derivation\'s unpulled candidate, and the invariant names its record', () => {
-    const spineRows = result.lineage.filter((r) => r.code === 'membership.binding.unweighed-no-pulled-row'
-      && r.key.startsWith('spine:'));
-    expect(spineRows.map((r) => [r.key, paramsOf(r).source_id])).toEqual([['spine:6', '333']]);
+    const unpulled = result.lineage.filter((r) => r.code === 'membership.binding.unweighed-no-pulled-row' && paramsOf(r).source_id === '333');
+    expect(unpulled.map((r) => r.key)).toEqual(['i239:20']);
     const lines = result.lineage.map((r) => stageLineageLine(MEMBERSHIP_CODES, r));
     const named = invariantViolations(MEMBERSHIP_INVARIANTS, lines).flatMap((v) => v.rows);
-    expect(named.map((r) => r.key)).toContain('spine:6');
+    expect(named.map((r) => r.key)).toContain('i239:20');
   });
 
   it('counts an admitted addition whose winner has a passing runner-up as contested', () => {
@@ -873,16 +876,13 @@ describe('codecs', () => {
     }
   });
 
-  it('round-trips the manifest, the ledger, the review queue and the label drops', () => {
+  it('round-trips the manifest, the ledger and the review queue', () => {
     expect(MEMBERSHIP_MANIFEST.parse(MEMBERSHIP_MANIFEST.serialize(result.rows))).toEqual(result.rows);
     expect(BINDING_REVIEW.parse(BINDING_REVIEW.serialize(result.bindingReview)))
       .toEqual(result.bindingReview);
     const ledger = ADDITIONS_LEDGER.parse(ADDITIONS_LEDGER.serialize(result.ledger));
     expect(ledger).toHaveLength(result.ledger.length);
     expect(new Set(ledger.map(recordKey))).toEqual(new Set(result.ledger.map(recordKey)));
-    const drops = LABEL_DROPS.parse(LABEL_DROPS.serialize(result.labelDrops));
-    expect(new Set(drops.map((d) => JSON.stringify(d))))
-      .toEqual(new Set(result.labelDrops.map((d) => JSON.stringify(d))));
   });
 
   it('refuses a manifest whose header is not the column list byte for byte', () => {
@@ -895,34 +895,14 @@ describe('codecs', () => {
   it('refuses a row that does not carry every column', () => {
     const ledger = `${LEDGER_COLUMNS.join('\t')}\n`;
     expect(() => ADDITIONS_LEDGER.parse(`${ledger}1-1-1\t\t\n`)).toThrow(/3 cells, expected 6/);
-    const drops = `${LABEL_DROP_COLUMNS.join('\t')}\n`;
-    expect(() => LABEL_DROPS.parse(`${drops}1-1-1\t\t\n`)).toThrow(/3 cells, expected 8/);
   });
 
-  it('refuses a malformed key cell or drop value, naming the file and line', () => {
+  it('refuses a malformed key cell, naming the file and line', () => {
     const ledger = `${LEDGER_COLUMNS.join('\t')}\n`;
     expect(() => ADDITIONS_LEDGER.parse(`${ledger}1-1-1\tx\t\t\t\tadmitted:hd_omitted\n`))
       .toThrow(new RegExp(`${ADDITIONS_LEDGER.file}:2: .*not an integer`));
     expect(() => ADDITIONS_LEDGER.parse(`${ledger}1-1-1\t\t\t\t01\tadmitted:hd_omitted\n`))
       .toThrow(new RegExp(`${ADDITIONS_LEDGER.file}:2:`));
-    const drops = `${LABEL_DROP_COLUMNS.join('\t')}\n`;
-    expect(() => LABEL_DROPS.parse(`${drops}\t70\t\t\t\tflam\t\tflamsteed_unattested\n`))
-      .toThrow(new RegExp(`${LABEL_DROPS.file}:2: value`));
-    expect(() => LABEL_DROPS.parse(`${drops}\t70\t\t\t\tbayer\t5\tflamsteed_unattested\n`))
-      .toThrow(new RegExp(`${LABEL_DROPS.file}:2: cell`));
-  });
-
-  it('refuses a label-drop lineage row whose cell or value the ledger cannot carry', () => {
-    const key = 'spine:9';
-    const identity = new Map([[key, identityRow(key, { tyc: '', hip: '70', hd: '', gl: '', gaia_source_id: '' }, [])]]);
-    const dropRow = (cell: string, value: string) => membershipLineageRow({
-      key, outcome: { kind: 'label-drop', reason: 'flamsteed_unattested', cell: cell as LabelDropCell, value },
-    });
-    expect(() => membershipLedgers([dropRow('flam', '')], identity)).toThrow(/spine:9's label drop: the value is empty/);
-    expect(() => membershipLedgers([dropRow('bayer', '5')], identity)).toThrow(/spine:9's label drop: "bayer" is not one of flam/);
-    expect(membershipLedgers([dropRow('flam', '5')], identity).labelDrops).toEqual([{
-      tyc: null, hip: 70, hd: null, gl: null, gaiaSourceId: null, cell: 'flam', value: 5, reason: 'flamsteed_unattested',
-    }]);
   });
 
   it('ledgers every label a record ships otherwise than the spine printed it, and round-trips the ledger', () => {
@@ -951,7 +931,6 @@ describe('codecs', () => {
     const again = buildMembership(input);
     expect(MEMBERSHIP_MANIFEST.serialize(again.rows)).toBe(MEMBERSHIP_MANIFEST.serialize(result.rows));
     expect(ADDITIONS_LEDGER.serialize(again.ledger)).toBe(ADDITIONS_LEDGER.serialize(result.ledger));
-    expect(LABEL_DROPS.serialize(again.labelDrops)).toBe(LABEL_DROPS.serialize(result.labelDrops));
   });
 });
 
@@ -1021,7 +1000,7 @@ describe('membership lineage — per-row facts', () => {
   const rowsOf = (r: MembershipResult, branch: Branch) => r.lineage.filter((row) => row.code === MEMBERSHIP_CODES.code(branch));
 
   it('writes ships-none for exactly the spine rows that ship no source, and the V <= 3 split for Sol', () => {
-    const unbound = result.rows.filter((r) => r.originKey.startsWith('spine:') && r.gaiaSourceId === null).map((r) => r.originKey);
+    const unbound = ['cns5:0', 'i239:70', 'i259:9-8-1'];
     expect(rowsOf(result, 'binding.ships-none').map((r) => r.key).sort()).toEqual(unbound.sort());
     const sol = result.rows.find(isSolRecord)!;
     expect(rowsOf(result, 'overlay.bright.no-entry').map((r) => r.key)).toEqual([sol.originKey]);
@@ -1138,7 +1117,7 @@ describe('membership lineage', () => {
     simbad.set('222', { oid: 0, hip: null, tyc: '9-9-8', gj: null });
     const after = buildMembership(withXids({ ...tables, simbadBySourceId: simbad }));
     const changes = diffLineage(sorted(before.lineage), sorted(after.lineage));
-    const rebound = changes.find((c) => c.key === 'spine:4')!;
+    const rebound = changes.find((c) => c.key === 'i259:1-2-1')!;
     expect(rebound.kind).toBe('changed');
     const binding = (lines: readonly LineageLine[]) =>
       lines.map(decodeLineageLine).find((r) => r.code.startsWith('membership.binding.bound.'))!;
@@ -1147,7 +1126,7 @@ describe('membership lineage', () => {
     expect(paramsOf(binding(rebound.added)))
       .toMatchObject({ derived_source_id: '2223', source_letters: 'W1:B' });
     expect(Buffer.from(stageDiffText(changes)).toString('utf8'))
-      .toMatch(/changed\t\+\tmembership\tspine:4\toutcome\tmembership\.binding\.bound\.[a-z0-9]+\t.*"source_letters":"W1:B"/);
+      .toMatch(/changed\t\+\tmembership\ti259:1-2-1\toutcome\tmembership\.binding\.bound\.[a-z0-9]+\t.*"source_letters":"W1:B"/);
   });
 
   it('writes an empty diff when nothing changed', () => {

@@ -37,7 +37,7 @@ The PR-body extraction is the reason `release-notes-guard.yml` exists
 Restores LFS content via the shared `.github/actions/lfs-cache`
 composite action (same as the data-consuming jobs in `test.yml`)
 rather than an `lfs: true` checkout, so a deploy reuses the cached
-objects instead of pulling ~600 MB from the LFS store every push.
+objects ([`lfs-data`](#testyml)).
 
 ## The PR a guard judges
 
@@ -124,8 +124,14 @@ fan-out of jobs beyond the bare checks:
 
 - `lfs-data` — warms the shared LFS object cache
   (`.github/actions/lfs-cache`) once so the data-consuming jobs below
-  restore ~600 MB from the Actions cache instead of each pulling from
-  the LFS store.
+  restore from it instead of each pulling 1.9 GB (`git lfs ls-files -s`,
+  2027-01-01) from the LFS store, whose downloads are paid for. Each entry is
+  keyed on the exact set of objects. Where no scope holds that set, a second
+  step restores the newest older entry and `git lfs pull` downloads only what
+  it lacks. It is a step of its own because GitHub tries `restore-keys` in the
+  pull request's scope before the exact key in main's, so a PR's stale entry
+  would hide main's exact one. Objects the commit does not list are deleted
+  before the entry is saved, or each would carry every older table.
 - `typecheck` / `test` — `pnpm run typecheck` and `pnpm test`. The bare
   `test` job has no LFS content, so data-dependent suites self-skip
   there and run for real in the jobs below.

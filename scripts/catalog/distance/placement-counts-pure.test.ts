@@ -16,7 +16,7 @@ const BJ = sourceRowRef(BAILER_JONES, '1');
 
 const PLACED: PlacedPlacement = {
   kind: 'placed',
-  key: 'spine:1',
+  key: 'i259:1',
   parallax: { via: 'gliese_plx', value: { mas: 10, errMas: 0.01 }, evidence: [GL], refusals: [] },
   direction: {
     via: 'gaia_5p',
@@ -71,8 +71,8 @@ describe('placementDerivedFold', () => {
 
   it('refuses every row shipping a raw Gaia inversion at once, as placement\'s invariant names them', () => {
     const raw = (key: string): PlacedPlacement => placed({ key, parallax: GAIA_PLX, bailerJones: { kind: 'absent' } });
-    expect(() => derived([raw('spine:1'), placed(), raw('spine:3')]))
-      .toThrow(/2 rows ship a raw Gaia DR3 inversion.*: spine:1, spine:3$/);
+    expect(() => derived([raw('i259:1'), placed(), raw('i259:3')]))
+      .toThrow(/2 rows ship a raw Gaia DR3 inversion.*: i259:1, i259:3$/);
   });
 
   it('pins the block\'s keys', () => {

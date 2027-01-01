@@ -114,8 +114,8 @@ cascades like any other, so one that reaches no owned parallax or no V parks on
 term; the record count is that term less the parks.
 
 An addition's other labels come by **designation-keyed** joins over the same
-primaries — HR from V/50 by HD, HIP and Flamsteed from IV/27A by HD, HIP from
-Tycho-2's own column — never through the source-keyed overlay.
+primaries — HR from V/50 by HD, HIP from IV/27A by HD or Tycho-2's own
+column, the Flamsteed number by [the one rule](../../flamsteed/README.md#the-rule) — never through the source-keyed overlay.
 
 **An addition binds through the spine's own derivation** — the same four
 sources, consensus ranking and both gates

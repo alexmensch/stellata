@@ -27,9 +27,6 @@ export function simbad(
   };
 }
 
-/** A replay's ceiling: every committed-table replay runs in under 4 s alone. */
-export const REPLAY_TIMEOUT_MS = 30_000;
-
 /** What the pull `build` makes writes to `file`, its one output, run against `fake`. */
 export async function replayedTable<K extends string>(build: (file: string) => PhasedPull<K>, fake: FakeSimbad): Promise<string> {
   const dir = mkdtempSync(join(tmpdir(), 'simbad-replay-'));

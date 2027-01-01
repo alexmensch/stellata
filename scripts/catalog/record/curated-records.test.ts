@@ -8,7 +8,7 @@ import { manifestRecord, type ManifestColumn } from '../membership/membership-ma
 import { CURATED_RECORDS } from './curated-records';
 
 const row = (cells: Partial<Record<ManifestColumn, string>>) => manifestRecord(
-  (c) => cells[c] ?? ({ binding: 'none', term: 'primaries', origin_key: 'spine:1' } as Partial<Record<ManifestColumn, string>>)[c] ?? '',
+  (c) => cells[c] ?? ({ binding: 'none', term: 'primaries', origin_key: 'i259:1' } as Partial<Record<ManifestColumn, string>>)[c] ?? '',
   (m) => { throw new Error(m); },
 );
 

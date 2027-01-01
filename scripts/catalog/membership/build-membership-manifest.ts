@@ -45,8 +45,7 @@ import {
 } from './membership-manifest-pure';
 import { ADDITIONS_LEDGER } from './additions-ledger-tsv';
 import { BINDING_REVIEW } from './binding-review-tsv';
-import { FLAMSTEED_REFUSAL_LEDGER } from './flamsteed-refusals-tsv';
-import { LABEL_DROPS } from './label-drops-tsv';
+import { FLAMSTEED_REFUSAL_LEDGER } from '../flamsteed/flamsteed-refusals-tsv';
 import { MERGE_DIVERGENCE } from './merge-divergence-tsv';
 import { PAIR_REVIEW } from './pair-review-tsv';
 import { MEMBERSHIP_MANIFEST } from './membership-manifest-tsv';
@@ -122,6 +121,7 @@ export async function main(): Promise<void> {
       identityLookup(result.identity, () => readIdentity(stageFile(baselineDir, MEMBERSHIP_LINEAGE.identity!))),
       componentsOfBindingLineage(baselineBindingRows(baselineDir)),
     )],
+    membershipIdentity: () => result.identity,
     budget: MEMBERSHIP_LINEAGE_BUDGET,
     invariants: MEMBERSHIP_INVARIANTS,
     argv: process.argv.slice(2),
@@ -139,7 +139,6 @@ export async function main(): Promise<void> {
       manifest: MEMBERSHIP_MANIFEST.serialize(result.rows),
       additions: ADDITIONS_LEDGER.serialize(result.ledger),
       bindingReview: BINDING_REVIEW.serialize(result.bindingReview),
-      labelDrops: LABEL_DROPS.serialize(result.labelDrops),
       flamsteedRefusals: FLAMSTEED_REFUSAL_LEDGER.serialize(result.flamsteedRefusals),
       mergeDivergence: MERGE_DIVERGENCE.serialize(result.mergeDivergence),
       pairReview: PAIR_REVIEW.serialize(result.pairReview),

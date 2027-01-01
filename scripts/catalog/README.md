@@ -16,7 +16,7 @@ the walk defers to a companion ships as the companion promotion mints
 ([Per-row pipeline](parse/README.md#per-row-pipeline)). Classic
 designations arrive already merged, so this build applies no label layer of its
 own. Contract: `docs/catalog-driver.md`; term: `membership/README.md`. What may
-set a limit in any rule here: [§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it).
+set a limit in any rule here: [§ 9](/docs/catalog-driver.md#9-settling-a-disputed-fact-and-testing-a-rule-before-building-it).
 
 This file owns the **orchestration** — which stage runs when, whose
 mechanism is [Record phases](record/README.md#record-phases) — SID
@@ -79,6 +79,8 @@ layout, its codec, the chunk plan and the search-index wire entry — is
   (`pnpm run build:classic-ids` → `data/classic-ids/`) and the per-identifier
   label merge `build:membership` runs and writes the queue for. The record
   build takes only the designation-constellation cascade, over `readStars`.
+- `flamsteed/` — which Flamsteed number a star carries: one rule over his
+  own catalogue, the IAU list, IV/27A and SIMBAD, and the numbers it refuses.
 - `sources/` — the Gaia DR3 astrometry, HIP2 and Gaia NSS tables: each row
   schema with its parse and declaration, imported by every cascade that reads
   those rows.

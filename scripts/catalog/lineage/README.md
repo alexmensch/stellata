@@ -215,7 +215,9 @@ and a worktree without them is not stale.
 Which baseline a build may diff against — the per-stage header, what it
 records and when the diff refuses — is [Choosing the baseline](baseline/README.md).
 A stage diff is a merge-join of two files sorted by that
-one comparator: keys added, removed and changed.
+one comparator: keys added, removed and changed. A baseline whose records were
+keyed otherwise is read under their new keys, or refused when it cannot be
+([Re-founding](identity/README.md#re-founding)).
 
 Every stage diff writes `build/lineage-diff/<stage>.tsv` — outside
 `build/lineage/`, so a worktree's seed never carries another checkout's
@@ -262,7 +264,6 @@ still regenerated and diffed by CI, so a PR diff keeps showing the change:
 | Ledger | Generated from |
 |---|---|
 | `data/membership/additions-ledger.tsv` | membership admission rows |
-| `data/membership/label-drops.tsv` | membership label-drop rows |
 | `data/membership/binding-review.tsv` | membership binding-verdict rows |
 | `data/classic-ids/label_flips.tsv` | membership label-merge rows |
 | `data/classic-ids/rejected_bindings.tsv` | classic-id binding-verdict `refused` rows |
@@ -270,7 +271,7 @@ still regenerated and diffed by CI, so a PR diff keeps showing the change:
 | `data/membership/parked-ledger.tsv` | placement park rows |
 
 `binding-review.tsv` and `rejected_bindings.tsv` are then two filters over
-one row type. Every one is a view now: the first four of membership's
+one row type. Every one is a view now: the first three of membership's
 ([Membership lineage](../membership/README.md#membership-lineage)), the two
 classic-ID queues of `classic-ids`' ([Classic-ID lineage](../classic-ids/README.md#classic-id-lineage)),
 and `parked-ledger.tsv` of placement's ([Placement lineage](../distance/README.md#placement-lineage)).

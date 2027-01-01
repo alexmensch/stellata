@@ -59,7 +59,7 @@ other; `hd_extension`: the entry's own Tycho-2 motion carries it onto the positi
 and epoch the HD extension charts print — and that every row corrects at least one catalogue.
 
 **Where IV/25 and SIMBAD swap a pair's two HDs, the order of witnesses
-decides** ([Testing a proposed identifier rule](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it)).
+decides** ([Which witness decides an identifier's star](/docs/catalog-driver.md#9-settling-a-disputed-fact-and-testing-a-rule-before-building-it)).
 Over the 16 HIP pairs whose two catalogues each give both entries one HD and
 swap them, a measurement decides nine, each for SIMBAD. It compares what the
 issuing catalogue records of a number with the entries' Tycho-2 `VT` and
@@ -136,7 +136,7 @@ authority names:
   is Nb, a carbon star, and goes to the redder, T Ara.
 - `hd_combined_light` (2): HD 82285 and HD 82159, whose printed V is nearer the
   pair's combined light than either star's. The number is the pair's
-  ([a blend keeps its number](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it))
+  ([a blend keeps its number](/docs/catalog-driver.md#9-settling-a-disputed-fact-and-testing-a-rule-before-building-it))
   and stays on the entry SIMBAD letters WDS A.
 - `hd_extension` (1): HD 318327's charts put it on HIP 86961's entry.
 - `v70a_position` (1): V/70A prints HD 66020 for Gl 296, whose own position and

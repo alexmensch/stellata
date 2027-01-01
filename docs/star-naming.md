@@ -141,7 +141,7 @@ Display resolution order, first hit wins:
    uppercase, and the two halves are read differently: nobody writes `50 UMa`
    for α UMa, while atlases and observing lists print `15 UMa` rather than
    `f UMa`. Splitting the tier moves the Latin-letter records off tier 3:
-   those with a Flamsteed number take it back, and <!-- count:build-catalog/naming.name.own.bayer-latin -->201<!-- /count --> keep their own
+   those with a Flamsteed number take it back, and <!-- count:build-catalog/naming.name.own.bayer-latin -->194<!-- /count --> keep their own
    letter, having none to lose to (`naming.name.own.bayer-latin`; borrowed
    Latin-letter labels count under the borrowed `bayer-latin` codes). The
    Greek records, <!-- count:build-catalog/naming.name.own.bayer -->1,230<!-- /count --> displaying their own letter, are untouched.
@@ -203,7 +203,7 @@ carries **structure**; every spelling is derived ([§ 5](#5-aliases--ship-what-c
 |---|---|---|
 | Bayer letter | the Unicode glyph — `α` for Greek, bare letter for Latin (`p`, `A`) | `b` |
 | Bayer superscript | integer 1–10, absent when none (NEC's deepest is ψ¹⁰ Aur) | `bx` |
-| Flamsteed | integer | `f` |
+| Flamsteed | integer, and its own constellation | `f`, with `fc` where it is not `dc ?? c` |
 | Gould | integer | `gd` |
 | designation constellation | IAU 3-letter code | `dc` (`stellata-sp4q.2`), mandatory wherever `b`/`f`/`gd` is set |
 | component | WDS/CCDM letter string | `cl` + `cp` (the WDS ROOT's naming anchor), `cu` where the star is not of its system |
@@ -280,9 +280,7 @@ The dividing line, and the reason the search index does not grow much:
 - **Shipped in `al?: string[]`.** Only strings no structure implies:
   displaced AT-HYG names (`Acrab B`, `Deltoton`), IAU alternates split out
   of a multi-name cell, the full-genitive Latin-Bayer spellings the tier's
-  own form does not derive (`p Eridani` against the rendered `p Eri`), and
-  a Flamsteed designation displaced when the authority's Bayer names a
-  different constellation (16 Lyn is also ψ¹⁰ Aur). <!-- count:build-catalog/namingAliasRecords -->23<!-- /count --> records today.
+  own form does not derive (`p Eridani` against the rendered `p Eri`). <!-- count:build-catalog/namingAliasRecords -->21<!-- /count --> records today.
   Stellarium's 659 folk names are not ingested.
 
 **An alias must have been published outside this repository.** Its purpose
@@ -398,9 +396,7 @@ Chart-mode glyph rendering and its system-level designation preference
 
 Sequencing note: the ladder is independent of the driver swap
 (`stellata-3bsf.4`) — it reads designations, whichever source produced them
-— but its Bayer/Flamsteed tail and every label's spine backstop come from
-`data/athyg/inherited-spine.tsv`, which is why the ingest keys HIP/HR/HD and
-never `gaia_source_id` alone: **<!-- count:membership-manifest/membership.overlay.bright.no-entry -->114<!-- /count --> stars at V ≤ 3 have no
+— and the ingest keys HIP/HR/HD, never `gaia_source_id` alone: **<!-- count:membership-manifest/membership.overlay.bright.no-entry -->114<!-- /count --> stars at V ≤ 3 have no
 source_id-keyed overlay row**, against <!-- count:membership-manifest/membership.overlay.bright.entry -->64<!-- /count --> that do ([Coverage](/data/classic-ids/README.md#coverage--the-overlay-is-a-union-term-not-the-label-authority)), and
 those are exactly the stars the authority names.
 
@@ -428,7 +424,7 @@ Each choice has one owner:
 
 | Choice | Owner | Rule |
 |---|---|---|
-| which object a designation belongs to, and which one Bayer, Flamsteed and Gould designation is the object's own | the catalogue, with lineage (the authority pass's own rows are stellata-hooj.46.7's) | the evidence rules of [§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it), the label merge, and [the record-side join](/scripts/catalog/naming/README.md#the-record-side-join) |
+| which object a designation belongs to, and which one Bayer, Flamsteed and Gould designation is the object's own | the catalogue, with lineage (the authority pass's own rows are stellata-hooj.46.7's) | the evidence rules of [§ 9](/docs/catalog-driver.md#9-settling-a-disputed-fact-and-testing-a-rule-before-building-it), the label merge, and [the record-side join](/scripts/catalog/naming/README.md#the-record-side-join) |
 | which of an object's several approved names, HD numbers or HR numbers is preferred | the composer | approved names: the shortest, ties by code-unit order; HD and HR: the lowest number |
 | which namespace displays, and the order a list reads in | the composer | below |
 
