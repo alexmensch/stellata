@@ -23,7 +23,7 @@ import {
   BINDING_REVIEW_COLUMNS, BINDING_CLASSES, BINDING_REVIEW_VERDICTS, V70A_LISTED_REASONS,
   type V70aListedReason, type V70aListedRow,
   type BindingClass,
-  type ComponentLedgerRow, type BindingReviewRow, type BindingReviewVerdict,
+  COMPONENT_REASONS, type ComponentReason, type ComponentLedgerRow, type BindingReviewRow, type BindingReviewVerdict,
   type OwnCandidate, type OwnCandidateReason,
 } from './ledger-rows-pure';
 import { BINDING_DISPOSITIONS, type BindingDisposition } from './binding/binding-review-dispositions-pure';
@@ -319,6 +319,25 @@ const HD_SEED_DESCRIPTIONS = {
   'of-hip': 'IV/25 has none for the record\'s entry, and I/239 or IV/27A prints this one beside its HIP',
 } as const satisfies Record<SeededHd['why'], string>;
 
+const COMPONENT_BRANCHES = {
+  every_hd: 'on-record.every-hd',
+  same_number: 'on-record.same-number',
+  same_source: 'on-record.same-source',
+  same_hip: 'on-record.same-hip',
+  companion: 'on-record.companion',
+} as const satisfies Record<ComponentReason, string>;
+type ComponentBranch = (typeof COMPONENT_BRANCHES)[ComponentReason];
+const COMPONENT_DESCRIPTIONS = {
+  every_hd: 'every HD IV/25 gives the Tycho-2 entry ships on the named record',
+  same_number: 'an earlier CNS5 row of its number founds the named record',
+  same_source: 'the Gaia source the binding gives the CNS5 row is the named record\'s',
+  same_hip: 'the HIP the CNS5 row prints is the named record\'s, and the binding gives the row no Gaia source',
+  companion: 'the CNS5 row prints the named record\'s HIP and binds another Gaia source, so its star is a companion of that record\'s',
+} as const satisfies Record<ComponentReason, string>;
+const COMPONENT_CODES = Object.fromEntries(COMPONENT_REASONS.map((r) => [
+  COMPONENT_BRANCHES[r], withParams(outcomeCode('2027-01-01', `The catalogue row founds no record: ${COMPONENT_DESCRIPTIONS[r]}.`), { designation: textParam() }),
+])) as unknown as Record<ComponentBranch, CodeDeclaration<typeof LIVE>>;
+
 const V70A_LISTED_BRANCHES = {
   component: 'v70a-listed.component',
   hd_on_record: 'v70a-listed.hd-on-record',
@@ -382,8 +401,8 @@ export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
   ...ADMIT_CODES,
   'admit.sun': withParams(outcomeCode('2027-01-01', 'The Sun is admitted, on no Gaia source.'), {}),
   fold: outcomeCode('2026-10-29', 'Review found the spine row duplicates another spine row; it folds onto that row and its SID merges into the survivor\'s.', 'merge', retired('2027-01-01')),
-  component: outcomeCode('2026-10-29', 'Every designation the primaries give this star already names another record, so it is ledgered onto that record instead of admitted.'),
-  'cns5-on-record': withParams(outcomeCode('2027-01-01', 'The CNS5 row founds no record: its number, its Gaia source or the HIP it prints is the named record\'s.'), { designation: textParam() }),
+  component: outcomeCode('2026-10-29', 'Every designation the primaries give this star already names another record, so it is ledgered onto that record instead of admitted.', 'none', retired('2027-01-01')),
+  ...COMPONENT_CODES,
   'admit.magnitude': outcomeCode('2026-10-29', ADMIT_MAGNITUDE, 'none', retired('2026-11-12')),
   'admit.magnitude.no-own-candidate': outcomeCode('2026-11-12', `${ADMIT_MAGNITUDE} No primaries row weighed it as a binding candidate.`),
   'admit.magnitude.refused-mag': outcomeCode('2026-11-12', `${ADMIT_MAGNITUDE} A primaries row's derivation weighed it, and the magnitude gate refused it.`),
@@ -472,7 +491,7 @@ export type BindingReviewCells = Omit<BindingReviewRow, 'verdict'>;
 
 export type MembershipOutcome =
   | { readonly kind: 'admit-seeded'; readonly by: SeedAdmitter; readonly binding: PrimariesBindingClass }
-  | { readonly kind: 'component'; readonly of: 'entry' | 'cns5'; readonly designation: string }
+  | { readonly kind: 'component'; readonly reason: ComponentReason; readonly designation: string }
   | { readonly kind: 'admit-magnitude'; readonly ownCandidate: OwnCandidate | null }
   | ({
     readonly kind: 'binding';
@@ -572,9 +591,6 @@ export const MEMBERSHIP_ADMISSION_CODES: ReadonlySet<string> = new Set(
     .map((b) => MEMBERSHIP_CODES.code(b)),
 );
 
-const COMPONENT_BRANCHES = { entry: 'component', cns5: 'cns5-on-record' } as const;
-type ComponentBranch = (typeof COMPONENT_BRANCHES)[keyof typeof COMPONENT_BRANCHES];
-
 type Letters = { source_letters: string; hip_letters: string };
 type Candidate = { source_id: string; via: string };
 
@@ -634,7 +650,7 @@ function paramsAs<B extends Branch>(r: LineageRow, branch: B): ParamsOf<B> {
 export function membershipLineageRow({ key, outcome: o }: KeyedOutcome): LineageRow {
   switch (o.kind) {
     case 'admit-seeded': return row(key, seedAdmitBranch(o.by, o.binding), {});
-    case 'component': return row(key, COMPONENT_BRANCHES[o.of], { designation: o.designation });
+    case 'component': return row(key, COMPONENT_BRANCHES[o.reason], { designation: o.designation });
     case 'admit-magnitude':
       return o.ownCandidate === null
         ? row(key, 'admit.magnitude.no-own-candidate', {})
@@ -769,7 +785,7 @@ export function membershipLedgers(
     } else if (listing !== undefined) out.v70aListed.push({ ...paramsAs(r, listing[1]), reason: listing[0] });
     else if (component !== undefined) {
       const { designation } = paramsAs(r, component[1]);
-      out.components.push({ ...tuple(of(r.key)), componentOf: designation });
+      out.components.push({ ...tuple(of(r.key)), componentOf: designation, reason: component[0] });
     } else if (flip !== undefined) {
       out.flips.push({
         sourceId: of(r.key).gaia_source_id, field: flip.field, ...paramsAs(r, flip.branch), disposition: flip.disposition,
@@ -856,6 +872,7 @@ export function membershipTotals(counts: MembershipCounts) {
     leads,
     ownCandidates: Object.fromEntries(Object.entries(OWN_CANDIDATE_BRANCHES).map(([r, b]) => [r, n(b)])) as Record<OwnCandidateReason, number>,
     seededAdmits,
+    components: sum(Object.values(COMPONENT_BRANCHES)),
     admittedBy,
     bindingByClass,
     magnitudeRows,
@@ -870,11 +887,10 @@ export function membershipTotals(counts: MembershipCounts) {
 export function membershipSummary(counts: MembershipCounts, derived: MembershipDerivedCounts): string {
   const n = countOf(counts);
   const t = membershipTotals(counts);
-  const sum = sumOver(counts);
   const list = <K extends string>(keys: readonly K[], of: (k: K) => number): string => keys.map((k) => `${k} ${of(k)}`).join(', ');
   const lines = [
     `manifest: ${t.manifestRows} rows — ${t.seededAdmits} from the primaries (${list(SEED_ADMITTERS, (by) => t.admittedBy[by])}), `
-      + `${t.magnitudeRows} from the magnitude term; ${sum(Object.values(COMPONENT_BRANCHES))} primaries rows name a star another record holds; `
+      + `${t.magnitudeRows} from the magnitude term; ${t.components} primaries rows found no record; `
       + `bindings ${list(BINDING_CLASSES, (c) => t.bindingByClass[c])}`,
     `derivation: ${list(DERIVATION_OUTCOMES, (o) => t.derivation[o])}; `
       + `led by ${list(BINDING_SOURCES, (l) => t.leads[l])}, consensus ${n('binding.consensus')}, `

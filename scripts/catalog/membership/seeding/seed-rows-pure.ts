@@ -3,7 +3,6 @@
 import type { ClosePairWitnesses } from '../../simbad/close-pair-hd-pure';
 import type { PrimaryIndex, PrimaryTables } from '../../spine/primaries-audit-pure';
 import { pushTo } from '../../../util/map-buckets-pure';
-import type { Cns5Row } from '../../classic-ids/classic-ids-parse';
 import { nullableCell } from '../../../util/tsv/artifact-pure';
 import type { CellDisposition } from '../merge-derivation/cell-dispositions-pure';
 import type { PairQueued, PairWitness } from '../merge-derivation/pair-rule/pair-rule-pure';
@@ -18,7 +17,7 @@ import {
   type EntryRank, type SeedAdmitter, type SeededGl, type SeededHd, type SeedLinks, type SeedPlace, type SeedRulings,
 } from './seed-records-pure';
 import { requireRulingsHold } from './ruling-checks-pure';
-import { cns5Census } from './cns5-census-pure';
+import { cns5Census, type CensusOnRecord } from './cns5-census-pure';
 import { placesOf, v70aCohort, type V70aCohort } from './v70a-cohort-pure';
 
 /** A record's cells before its binding and the label merge. */
@@ -34,7 +33,7 @@ export interface SeededRow {
 /** A primary's row whose star is on a record under other numbers: a Tycho-2 entry, or a CNS5 row. */
 export type SeededComponent =
   | { readonly kind: 'entry'; readonly tyc: string; readonly hds: readonly number[]; readonly of: string }
-  | { readonly kind: 'cns5'; readonly row: Cns5Row; readonly of: string };
+  | ({ readonly kind: 'cns5' } & CensusOnRecord);
 
 export interface SeededRows {
   /** The places', then the V/70A cohort's, then the CNS5 census's, then the Sun's. */

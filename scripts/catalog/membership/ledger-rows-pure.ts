@@ -13,11 +13,16 @@ export interface OwnCandidate {
   readonly of: string;
 }
 
-export const COMPONENT_LEDGER_COLUMNS = [...RECORD_KEY_COLUMNS, 'component_of'] as const;
-/** see seeding/README.md#an-entry-that-is-a-component */
+/** Why a primary's row founds no record: seeding/README.md#the-component-ledger */
+export const COMPONENT_REASONS = ['every_hd', 'same_number', 'same_source', 'same_hip', 'companion'] as const;
+export type ComponentReason = (typeof COMPONENT_REASONS)[number];
+
+export const COMPONENT_LEDGER_COLUMNS = [...RECORD_KEY_COLUMNS, 'component_of', 'reason'] as const;
+/** see seeding/README.md#the-component-ledger */
 export interface ComponentLedgerRow extends RecordIdentifiers {
-  /** A designation of the record that holds the star. */
+  /** A designation of the record the reason names. */
   componentOf: string;
+  reason: ComponentReason;
 }
 
 export const BINDING_REVIEW_VERDICTS = ['contested', 'collision', 'unconfirmed', 'disposed'] as const;

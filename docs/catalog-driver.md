@@ -313,7 +313,7 @@ admitted, by one path that never asks whether AT-HYG had it
 ([Seeding](/scripts/catalog/membership/seeding/README.md)): a Tycho-2 entry IV/25
 numbers and the HIP that sits on it are one record, V/70A's and CNS5's other stars
 follow, and an entry whose every HD another record ships is that star's
-component — <!-- count:membership-manifest/membership.component -->336<!-- /count --> of them, on `data/membership/component-ledger.tsv`
+component — <!-- count:membership-manifest/membership.on-record.every-hd -->336<!-- /count --> of them, on `data/membership/component-ledger.tsv`
 ([An entry that is a component](/scripts/catalog/membership/seeding/README.md#an-entry-that-is-a-component)).
 A record walks the [§ 5](#5-per-field-cascades-and-rescue-tiers) cascades, and one no owned parallax or V reaches
 parks on the parked ledger — Tycho-2 publishes no

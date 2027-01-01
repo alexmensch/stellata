@@ -606,14 +606,14 @@ describe('buildMembership — one record a star', () => {
   });
 
   it('ledgers an entry whose every HD a record with a HIP holds, or a better-bound entry does', () => {
-    const component = (tyc: string, hd: number) => ({ tyc, hip: null, hd, gl: null, gaiaSourceId: null, componentOf: `hd:${hd}` });
+    const component = (tyc: string, hd: number) => ({ tyc, hip: null, hd, gl: null, gaiaSourceId: null, componentOf: `hd:${hd}`, reason: 'every_hd' });
     expect(result.components.filter((c) => c.tyc !== null).sort((a, b) => compareCodeUnits(a.tyc!, b.tyc!))).toEqual([
       component('2-3-1', 100001), component('2-6-1', 60), component('2-7-1', 70),
     ]);
     for (const tyc of ['2-3-1', '2-6-1', '2-7-1']) expect(byTyc.has(tyc)).toBe(false);
     expect(byTyc.get('2-1-1')?.hd).toBe(60);
     expect(byTyc.get('2-8-1')).toMatchObject({ hd: 70, gaiaSourceId: '1010' });
-    expect([codes(result).component, codes(result)['cns5-on-record']]).toEqual([3, 1]);
+    expect([codes(result)['on-record.every-hd'], codes(result)['on-record.same-number']]).toEqual([3, 1]);
     expect(result.derived.sharedDesignations).toBe(0);
   });
 
@@ -644,7 +644,7 @@ describe('buildMembership — one record a star', () => {
   it('resolves a second census row under one GJ onto the first', () => {
     expect(result.rows.filter((r) => r.gl === 'GJ 10002')).toHaveLength(1);
     expect(result.components).toContainEqual({
-      tyc: null, hip: null, hd: null, gl: 'GJ 10002', gaiaSourceId: null, componentOf: 'gl:GJ_10002',
+      tyc: null, hip: null, hd: null, gl: 'GJ 10002', gaiaSourceId: null, componentOf: 'gl:GJ_10002', reason: 'same_number',
     });
   });
 
@@ -803,7 +803,7 @@ describe('a HIP Tycho-2 gives two entries', () => {
 
 describe('codecs', () => {
   it('refuses a component of anything but a designation', () => {
-    const ledger = (of: string) => `${COMPONENT_LEDGER_COLUMNS.join('\t')}\n1-2-1\t\t5\t\t\t${of}\n`;
+    const ledger = (of: string) => `${COMPONENT_LEDGER_COLUMNS.join('\t')}\n1-2-1\t\t5\t\t\t${of}\tevery_hd\n`;
     expect(COMPONENT_LEDGER.parse(ledger('hd:187260'))[0].componentOf).toBe('hd:187260');
     for (const bad of ['', 'hd187260']) expect(() => COMPONENT_LEDGER.parse(ledger(bad))).toThrow(/component-ledger\.tsv:2: component_of ".*" is not a designation/);
   });
@@ -826,14 +826,14 @@ describe('codecs', () => {
   // a genuinely empty cell.
   it('refuses a row that does not carry every column', () => {
     const ledger = `${COMPONENT_LEDGER_COLUMNS.join('\t')}\n`;
-    expect(() => COMPONENT_LEDGER.parse(`${ledger}1-1-1\t\t\n`)).toThrow(/3 cells, expected 6/);
+    expect(() => COMPONENT_LEDGER.parse(`${ledger}1-1-1\t\t\n`)).toThrow(/3 cells, expected 7/);
   });
 
   it('refuses a malformed key cell, naming the file and line', () => {
     const ledger = `${COMPONENT_LEDGER_COLUMNS.join('\t')}\n`;
-    expect(() => COMPONENT_LEDGER.parse(`${ledger}1-1-1\tx\t\t\t\thd:5\n`))
+    expect(() => COMPONENT_LEDGER.parse(`${ledger}1-1-1\tx\t\t\t\thd:5\tevery_hd\n`))
       .toThrow(new RegExp(`${COMPONENT_LEDGER.file}:2: .*not an integer`));
-    expect(() => COMPONENT_LEDGER.parse(`${ledger}1-1-1\t\t\t\t01\thd:5\n`))
+    expect(() => COMPONENT_LEDGER.parse(`${ledger}1-1-1\t\t\t\t01\thd:5\tevery_hd\n`))
       .toThrow(new RegExp(`${COMPONENT_LEDGER.file}:2:`));
   });
 
@@ -917,7 +917,7 @@ describe('membership lineage', () => {
 
   it('writes an admission row for every record, and one for each component', () => {
     const admitted = new Set(result.lineage
-      .filter((r) => /^membership\.(admit\.[a-z0-9.-]+|component|cns5-on-record)$/.test(r.code)).map((r) => r.key));
+      .filter((r) => /^membership\.(admit\.[a-z0-9.-]+|on-record\.[a-z-]+)$/.test(r.code)).map((r) => r.key));
     expect(new Set(result.identity.map((r) => r.key))).toEqual(admitted);
     expect(result.lineage.every((r) => MEMBERSHIP_CODES.has(r.code))).toBe(true);
   });

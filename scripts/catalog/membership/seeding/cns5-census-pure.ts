@@ -5,12 +5,13 @@ import { cns5Gl, type Cns5Row } from '../../classic-ids/classic-ids-parse';
 import { lookupGliese } from '../../gliese-parse-pure';
 import { normaliseGjKey } from '../../simbad/simbad-namespace-ladder-pure';
 import { bareGjKey, CNS5_SUN, cns5RowFor, type PrimaryIndex, type PrimaryTables } from '../../spine/primaries-audit-pure';
+import type { ComponentReason } from '../ledger-rows-pure';
 import type { RowDeriver } from '../binding/binding-outcomes-pure';
 import { glNumbers, underPrintedPrefix, type SeedPlace } from './seed-records-pure';
 import { placeBinding, type Places, type V70aCohort } from './v70a-cohort-pure';
 
-/** A CNS5 row whose star is on a record that does not ship its number, or ships it off another CNS5 row, and a designation of that record. */
-export interface CensusOnRecord { readonly row: Cns5Row; readonly of: string }
+/** A CNS5 row that founds no record, why, and a designation of the record the reason names. */
+export interface CensusOnRecord { readonly row: Cns5Row; readonly of: string; readonly reason: Exclude<ComponentReason, 'every_hd'> }
 
 export interface Cns5Census {
   /** The GJ of each star seeded, as CNS5 numbers it. */
@@ -47,11 +48,12 @@ export function cns5Census({ tables, idx, placeGls, systemGls, cohort, places, d
     const key = normaliseGjKey(gl)!;
     if (systemsHeld.has(bareGjKey(key)) || held.has(key) || ownRows.has(row)) continue;
     const { sourceId } = derive({ tyc: '', hip: '', gl }).derived;
-    const same = seeded.has(key) ? gl : onSource.get(sourceId ?? '');
-    const place = same !== undefined ? null : placeBinding(sourceId, places, derive);
-    if (same !== undefined) onRecord.push({ row, of: glDesignation(same) });
-    else if (row.hip !== null && places.hips.has(row.hip)) onRecord.push({ row, of: `hip:${row.hip}` });
-    else if (place !== null) onRecord.push({ row, of: designationOf(place) });
+    const sharing = sourceId === null ? undefined : onSource.get(sourceId);
+    const place = placeBinding(sourceId, places, derive);
+    if (seeded.has(key)) onRecord.push({ row, of: glDesignation(gl), reason: 'same_number' });
+    else if (sharing !== undefined) onRecord.push({ row, of: glDesignation(sharing), reason: 'same_source' });
+    else if (place !== null) onRecord.push({ row, of: designationOf(place), reason: 'same_source' });
+    else if (row.hip !== null && places.hips.has(row.hip)) onRecord.push({ row, of: `hip:${row.hip}`, reason: sourceId === null ? 'same_hip' : 'companion' });
     else {
       gls.push(gl);
       seeded.add(key);

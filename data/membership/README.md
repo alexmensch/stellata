@@ -19,11 +19,11 @@ membership-manifest.tsv  LFS. One row per admitted record: final
                          counts are the `membership.admit.*` codes in
                          scripts/catalog/membership/membership-manifest-expected.json.
 component-ledger.tsv     Regular git. Pipeline-derived. Every Tycho-2 entry
-                         and CNS5 row that founds no record because another
-                         record holds its star, on the same five identifier
-                         cells as parked-ledger.tsv, with a designation of
-                         that record
-                         (/scripts/catalog/membership/seeding/README.md#an-entry-that-is-a-component).
+                         and CNS5 row that founds no record, on the same five
+                         identifier cells as parked-ledger.tsv, with a
+                         designation of the record concerned and the reason:
+                         its star is that record's, or a companion of it
+                         (/scripts/catalog/membership/seeding/README.md#the-component-ledger).
 parked-ledger.tsv        Regular git. The /docs/catalog-driver.md#61-record-parity ledger for manifest
                          rows that build no record: no owned parallax, no V, or
                          no position. Same five identifier cells as

@@ -98,13 +98,23 @@ ships founds none** (`splitComponents`). Who ships it, in order:
 An entry with an HD of its own founds a record without the shared one
 (`seed.hd.held-elsewhere`).
 
-`data/membership/component-ledger.tsv` names each primary's row that founds no
-record for this reason, and the record that holds its star: these entries
-(`component`, <!-- count:membership-manifest/membership.component -->336<!-- /count -->) and the census's rows
-(`cns5-on-record`, <!-- count:membership-manifest/membership.cns5-on-record -->24<!-- /count -->). Every IV/25 entry and I/239 HIP is
-on a record or on that ledger (`../membership-manifest-gate.test.ts`). An entry's
-own Gaia source, where it has one, is left to the magnitude term under
-`admit.magnitude.component`
+## The component ledger
+
+`data/membership/component-ledger.tsv` names each Tycho-2 entry and CNS5 row that
+founds no record, a designation of the record concerned, and why, as the
+`on-record.*` lineage rows say it:
+
+| `reason` | Rows | What the named record is |
+|---|---|---|
+| `every_hd` | <!-- count:membership-manifest/membership.on-record.every-hd -->0<!-- /count --> | the holder of every HD IV/25 gives the entry ([above](#an-entry-that-is-a-component)). The entry may still have a Gliese number of its own (`stellata-hooj.46.10`) |
+| `same_number` | <!-- count:membership-manifest/membership.on-record.same-number -->0<!-- /count --> | the star of an earlier CNS5 row of the number |
+| `same_source` | <!-- count:membership-manifest/membership.on-record.same-source -->0<!-- /count --> | the star on the Gaia source the row binds |
+| `same_hip` | <!-- count:membership-manifest/membership.on-record.same-hip -->0<!-- /count --> | the star of the HIP the row prints, the row binding no source |
+| `companion` | <!-- count:membership-manifest/membership.on-record.companion -->0<!-- /count --> | **another star**: CNS5 prints the system's HIP on each component, and the row binds a source of its own. The ledger does not say it is drawn (`stellata-hooj.50.2`) |
+
+Every IV/25 entry and I/239 HIP is on a record or on that ledger
+(`../membership-manifest-gate.test.ts`). A Gaia source a row leaves goes to the
+magnitude term under `admit.magnitude.component`
 ([A primaries row's unshipped candidate](../magnitude-term/README.md#a-primaries-rows-unshipped-candidate)).
 
 ## The V/70A cohort
@@ -166,9 +176,8 @@ chiefly the `GJ 1xxxx` numbers CNS5 issued itself. A row founds none where
   not enumerated (`stellata-hooj.50.2`). A number only CNS5 issues holds nothing
   but itself, so GJ 9681B ships beside GJ 9681A;
 - its number or its Gaia source is an earlier row's, its `hip` is a place's, or a
-  place or a cohort star binds its source: the component ledger names that record. CNS5 prints
-  the system's HIP on each component, so a companion with a Gaia source of its own
-  is on that ledger too.
+  place or a cohort star binds its source: [the component ledger](#the-component-ledger)
+  names that record.
 
 The match is letter-aware: GJ 3131B is the other star of GJ 3131A's pair. A
 number V/70A prints under `Gl` keeps that prefix here too.

@@ -24,7 +24,7 @@ const census = (cns5: Cns5Row[], over: Partial<Parameters<typeof cns5Census>[0]>
     tables: { cns5, gliese, glAliases: new Map([['157.1', ['9140']]]) }, idx, placeGls: [], systemGls: [], cohort: { gls: [], onSource: new Map(), covered: [] },
     places, designationOf: () => 'hip:10', derive, ...over,
   });
-  return { gls: r.gls, onRecord: r.onRecord.map(({ row: { cns5: id }, of }) => [id, of]) };
+  return { gls: r.gls, onRecord: r.onRecord.map(({ row: { cns5: id }, of, reason }) => [id, of, reason]) };
 };
 
 describe('cns5Census', () => {
@@ -45,19 +45,19 @@ describe('cns5Census', () => {
     expect(census(b, { placeGls: ['Gl 86A', 'Gl 537A'], systemGls: ['Gl 86A'] }).gls).toEqual(['Gl 537B']);
   });
 
-  it('names the record a row\'s star is on, by its HIP, its source or the first row of its number', () => {
-    expect(census([row(1, '30', null, { hip: 10 }), row(2, '31', null, { gaiaSourceId: 'S1' }), row(3, '32'), row(4, '32')])).toEqual({
-      gls: ['GJ 32'], onRecord: [[1, 'hip:10'], [2, 'hip:10'], [4, 'gl:GJ_32']],
+  it('says why a row founds no record, and names the record: its HIP, its source, the first row of its number, or a companion\'s', () => {
+    expect(census([row(1, '30', null, { hip: 10 }), row(2, '31', null, { gaiaSourceId: 'S1' }), row(3, '32'), row(4, '32'), row(5, '33', 'B', { hip: 10, gaiaSourceId: 'S7' })])).toEqual({
+      gls: ['GJ 32'], onRecord: [[1, 'hip:10', 'same_hip'], [2, 'hip:10', 'same_source'], [4, 'gl:GJ_32', 'same_number'], [5, 'hip:10', 'companion']],
     });
   });
 
   it('seeds one star for two numbers on one source', () => {
     const pair = [row(1, '40', null, { gaiaSourceId: 'S4' }), row(2, '41', null, { gaiaSourceId: 'S4' })];
-    expect(census(pair)).toEqual({ gls: ['GJ 40'], onRecord: [[2, 'gl:GJ_40']] });
+    expect(census(pair)).toEqual({ gls: ['GJ 40'], onRecord: [[2, 'gl:GJ_40', 'same_source']] });
   });
 
   it('seeds nothing for a row the V/70A cohort answers for, or on a source it took', () => {
     const cohort = { gls: ['Gl 200'], onSource: new Map([['S9', 'Gl 200']]), covered: [{ row: row(5, '65', 'C'), seeded: 'Gl 65A', own: false }] };
-    expect(census([row(5, '65', 'C'), row(6, '9200', null, { gaiaSourceId: 'S9' })], { cohort })).toEqual({ gls: [], onRecord: [[6, 'gl:Gl_200']] });
+    expect(census([row(5, '65', 'C'), row(6, '9200', null, { gaiaSourceId: 'S9' })], { cohort })).toEqual({ gls: [], onRecord: [[6, 'gl:Gl_200', 'same_source']] });
   });
 });

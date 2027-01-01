@@ -58,12 +58,15 @@ import { RELEASE_CHANGE_LIST } from './release-baseline/release-changes-tsv';
 import { RELEASE_REKEYS } from './release-baseline/release-rekeys-tsv';
 import { RELEASE_MANIFEST } from './release-baseline/release-manifest-source';
 import {
-  MEMBERSHIP_CODES, membershipTotals, type MembershipCounts, type MembershipDerivedCounts,
+  membershipTotals, type MembershipCounts, type MembershipDerivedCounts,
 } from './membership-lineage-pure';
 import { flattenStages } from '../../util/counts/count-stages-pure';
 import { TYC2_HD } from '../classic-ids/tyc2-hd-source';
 import { HIP_PHOTOMETRY } from '../photometry/hip-photometry-source';
+import { CNS5 } from '../classic-ids/cns5-source';
+import { cns5Gl } from '../classic-ids/classic-ids-parse';
 import { COMPONENT_LEDGER } from './component-ledger-tsv';
+import type { ComponentLedgerRow } from './ledger-rows-pure';
 import { confirmsLabel } from '../classic-ids/label-merge/label-merge-pure';
 import { BINDING_REVIEW } from './binding-review-tsv';
 import { bindingReviewKey } from './ledger-rows-pure';
@@ -351,11 +354,15 @@ describe.skipIf(!inputsReadable)('membership manifest', () => {
     const tycs = new Set(manifest.map((r) => r.tyc));
     const hips = new Set(manifest.map((r) => r.hip));
     const designations = new Set(manifest.flatMap(manifestDesignations));
-    expect(components).toHaveLength(snapshot[MEMBERSHIP_CODES.liveCode('component')] + snapshot[MEMBERSHIP_CODES.liveCode('cns5-on-record')]);
+    expect(components).toHaveLength(expected.components);
     expect(components.filter((c) => manifestKeys.has(recordKey(c)) || (c.tyc !== null && tycs.has(c.tyc)))).toEqual([]);
     expect(components.filter((c) => !designations.has(c.componentOf))).toEqual([]);
     expect(components.filter((c) => c.gl !== null && glDesignation(c.gl) === c.componentOf)).toEqual([]);
     const ledgered = new Set(components.map((c) => c.tyc));
+    const holderOf = new Map(manifest.flatMap((r) => manifestDesignations(r).map((d) => [d, r] as const)));
+    const printed = new Map(CNS5.read().map((r) => [cns5Gl(r), r.gaiaSourceId]));
+    const sharesSource = (c: ComponentLedgerRow) => printed.get(c.gl!) === holderOf.get(c.componentOf)!.gaiaSourceId;
+    expect(components.filter((c) => (c.reason === 'same_source' && !sharesSource(c)) || (c.reason === 'companion' && sharesSource(c)))).toEqual([]);
     expect([...new Set(TYC2_HD.read().map((r) => r.tyc))].filter((tyc) => !tycs.has(tyc) && !ledgered.has(tyc))).toEqual([]);
     expect([...HIP_PHOTOMETRY.read().hips].filter((hip) => !hips.has(hip))).toEqual([]);
   });
