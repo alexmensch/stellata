@@ -4,7 +4,7 @@ import type { CitedValue } from '../../cascade-result';
 import type { TycSources } from '../../parse/gaia-xmatch';
 import type { Tycho2Row } from '../../tycho2-parse';
 import type { AnySourceRowRef } from '../../../util/sources/row-ref-pure';
-import { calibratedPhotometry, polynomial, type CalibratedPhotometry, type GaiaPhotometry } from './gaia-photometry-pure';
+import { GIANT_ONLY_BP_RP, calibratedPhotometry, polynomial, type CalibratedPhotometry, type GaiaPhotometry } from './gaia-photometry-pure';
 
 /** Riello 2021 (/data/papers/index.md#riello2021): the VEGAMAG zero points the archive's magnitudes are on. */
 export const EDR3_ZERO_POINT = { g: 25.6874, bp: 25.3385, rp: 24.7479 } as const;
@@ -98,7 +98,7 @@ export function starColour(
   const calibrated = calibratedPhotometry(photometry);
   if (calibrated === null) return null;
   const { gMag, bpMinusRp } = calibrated;
-  return tycho2Colour !== null && correctedFluxExcess(calibrated) > MIXED_COLOUR_EXCESS
+  return tycho2Colour !== null && bpMinusRp <= GIANT_ONLY_BP_RP && correctedFluxExcess(calibrated) > MIXED_COLOUR_EXCESS
     ? { gMag, bpMinusRp: tycho2Colour.value, colourFrom: 'tycho2', colourRef: tycho2Colour.ref }
     : { gMag, bpMinusRp, colourFrom: 'gaia', colourRef: photometry.ref };
 }

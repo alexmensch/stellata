@@ -26,7 +26,7 @@ so the algebra downstream reads the numbers the gate accepted.
 Gaia measures `G` by fitting each star's image, and BP and RP by summing the
 light in a window a few arcseconds across. In a close pair `G` is one star's
 and `BP − RP` is both stars'. `starColour` takes the colour from the star's own
-Tycho-2 `BT − VT` (Riello 2021, Table C.2) where both hold:
+Tycho-2 `BT − VT` (Riello 2021, Table C.2) where all three hold:
 
 - **Gaia's colour is mixed**: the corrected flux excess C\* is above
   `MIXED_COLOUR_EXCESS`. C\* is BP plus RP light over G light, less its value
@@ -34,6 +34,13 @@ Tycho-2 `BT − VT` (Riello 2021, Table C.2) where both hold:
   ([Riello 2021](/data/papers/index.md#riello2021) Sect. 6, Table 2), whose
   own scatter is 0.006 at G 6. It follows from the three magnitudes, so no
   pull carries the archive's `phot_bp_rp_excess_factor`.
+- **That colour is no redder than `GIANT_ONLY_BP_RP`** (1.75). A redder one
+  belongs to a red star whoever its neighbour is, and `BT − VT` stops tracking
+  `BP − RP` among M stars. Of the 12 stars past it that pass the other two
+  tests, Tycho-2's colour is the further from Hipparcos's `Hp` on all 3 with
+  one, and puts 4 brighter than the V Hipparcos prints for the whole pair
+  (HIP 30546: 7.11 against 8.80). Below it, it is the nearer in every colour bin
+  (2027-01-01).
 - **Tycho-2 measured the star apart** (`separatedColour`): its entry has
   another within `MIXING_NEIGHBOUR_ARCSEC`, a colour error under
   `TYCHO2_COLOUR_ERROR_MAX`, and `BT − VT` inside the relation's range, cut at

@@ -103,6 +103,12 @@ describe('starColour', () => {
     expect(starColour(PI_AQL.B.gaia, null)).toMatchObject({ colourFrom: 'gaia', bpMinusRp: expect.closeTo(0.473868, 6) });
   });
 
+  it('keeps Gaia\'s colour past the giant-only bound, where BT−VT stops tracking it (HIP 30546 A)', () => {
+    const giant = photometry({ gMag: 6.708310, bpMag: 8.739693, rpMag: 5.234948 });
+    expect(excess(giant)).toBeGreaterThan(MIXED_COLOUR_EXCESS);
+    expect(starColour(giant, tycho2)).toMatchObject({ colourFrom: 'gaia' });
+  });
+
   it('is null on a row no relation applies to', () => {
     expect(starColour(photometry({ bpMag: null }), tycho2)).toBeNull();
   });

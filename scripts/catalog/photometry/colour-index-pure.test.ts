@@ -4,7 +4,6 @@ import {
   GAIA_G_MINUS_B_BP_RP_MAX,
   GAIA_G_MINUS_B_BP_RP_MIN,
   GAIA_G_MINUS_B_COEFFS,
-  GAIA_G_MINUS_B_GIANT_ONLY_BP_RP,
   GAIA_G_MINUS_B_SIGMA,
   GSPC_BP_RP_MAX,
   gaiaBMinusV,
@@ -14,7 +13,7 @@ import {
   ciIsObserved,
 } from './colour-index-pure';
 import { RIELLO_BP_RP_MIN, rielloGMinusV } from './v-magnitude-pure';
-import { GAIA_PHOTOMETRY_SATURATION_G, type GatedValue } from './gaia-photometry/gaia-photometry-pure';
+import { GAIA_PHOTOMETRY_SATURATION_G, GIANT_ONLY_BP_RP, type GatedValue } from './gaia-photometry/gaia-photometry-pure';
 import { PHOTOMETRY_REF, atColour, photometry, printedHipTable } from './photometry-fixture';
 import { GAIA_GSPC } from './gspc-source';
 import { HIP_PHOTOMETRY } from './hip-photometry-source';
@@ -47,7 +46,7 @@ describe('Gaia DR3 Table 5.9 G−B relation', () => {
     expect(GAIA_G_MINUS_B_SIGMA).toBe(0.0633);
     expect(GAIA_G_MINUS_B_BP_RP_MIN).toBe(-0.5);
     expect(GAIA_G_MINUS_B_BP_RP_MAX).toBe(4.0);
-    expect(GAIA_G_MINUS_B_GIANT_ONLY_BP_RP).toBe(1.75);
+    expect(GIANT_ONLY_BP_RP).toBe(1.75);
   });
 
   it('evaluates to the constant term at zero colour', () => {
@@ -88,8 +87,8 @@ describe('gaiaBMinusV', () => {
   });
 
   it('stops at the giant-only bound rather than the relation’s stated max', () => {
-    expect(gaiaBMinusV(atColour(GAIA_G_MINUS_B_GIANT_ONLY_BP_RP)).kind).toBe('value');
-    expect(gaiaBMinusV(atColour(GAIA_G_MINUS_B_GIANT_ONLY_BP_RP + 0.001))).toEqual(OUT_OF_RANGE);
+    expect(gaiaBMinusV(atColour(GIANT_ONLY_BP_RP)).kind).toBe('value');
+    expect(gaiaBMinusV(atColour(GIANT_ONLY_BP_RP + 0.001))).toEqual(OUT_OF_RANGE);
     expect(gaiaBMinusV(atColour(GAIA_G_MINUS_B_BP_RP_MAX - 0.5))).toEqual(OUT_OF_RANGE);
   });
 

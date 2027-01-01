@@ -15,6 +15,10 @@ export interface GaiaPhotometry {
  *  |ΔV| distribution — see README.md#where-the-validity-bound-comes-from. */
 export const GAIA_PHOTOMETRY_SATURATION_G = 4.0;
 
+/** Gaia DR3 documentation, Carrasco 2022 (/data/papers/index.md#gaiadr3doc) Table 5.10 note (k): past this colour a relation holds for
+ *  M giants only, and no-Apsis rows do not say which they are. */
+export const GIANT_ONLY_BP_RP = 1.75;
+
 /** The three bands as plain numbers, and their BP−RP. */
 export interface CalibratedPhotometry {
   readonly gMag: number;
