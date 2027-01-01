@@ -111,9 +111,10 @@ Landing a PR stales a build step for every other branch when it changes an
 input or an output of that step, a source file the step imports included
 ([Preprocessor idempotency](/scripts/README.md#preprocessor-idempotency)).
 `pnpm -s run stales` prints the `STALES:` line, then the changed files behind
-each step. Pass it every other head the branch holds, so their changes are not
-counted as this branch's: a stacked PR's base branch and each pre-merged head,
-`pnpm -s run stales <ref> <ref>`. Main always counts.
+each step. Run `git fetch origin` first. Main's own changes are left out; name
+every other head the branch holds to leave out its changes too:
+`pnpm -s run stales <ref> <ref>`, each a `PREMERGE`'s `<sha>`, or
+`origin/<base>` on a stacked PR.
 
 | The PR changes | Line printed |
 | --- | --- |
@@ -122,10 +123,10 @@ counted as this branch's: a stacked PR's base branch and each pre-merged head,
 | a file some build steps import | `STALES: <each step that imports it>`, with an `if` as below when other steps read their outputs |
 | a source table or a build step's own code | `STALES: <each step that reads it>; if their outputs change, also <each step downstream>` |
 
-- **Before the first long gate**, run it for `PR_OPEN` and keep the `if`.
-- **After the rebuild**, run it again for `READY_TO_LAND`, and send a line with
-  no `if`: a step under it that the rebuild reported `built` joins the list, and
-  one reported `fresh` is dropped.
+Run it before the first long gate, for `PR_OPEN`, and again after the rebuild,
+for `READY_TO_LAND`, when a committed output that changed counts too. Send the
+line as printed. A step under the `if` counts as stale: whether an output git
+does not hold has changed is not something the command can see.
 
 The line names build steps only, since every sync reruns `pnpm test` anyway.
 
