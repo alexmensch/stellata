@@ -32,6 +32,13 @@ holds to. `refresh:simbad-tyc-hd` asks the same TYCs and every Tycho-2
 pair's entries
 ([The request](../simbad-tyc-hd/README.md#the-request)).
 
+IV/25 is read with its HD corrections applied, so a re-keyed HD's request names
+the entry it moved to. The entry IV/25 prints it on (the correction's
+`printed_on`) is asked too, and by this pull only: the check on a
+`v70a_position` correction compares both entries' positions
+([Crossed HD numbers](/scripts/catalog/classic-ids/crossed-hd/README.md#crossed-hd-numbers)),
+and no other source may name the first.
+
 A row is also kept when its `hip` names a manifest HIP. Tycho-2 gives one HIP
 to both entries of a resolved pair, and the pair rule
 ([The pair rule](/scripts/catalog/membership/merge-derivation/pair-rule/README.md#connected-is-not-unique--the-pair-rule))

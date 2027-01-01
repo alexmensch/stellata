@@ -13,7 +13,7 @@ import type { ManualStep } from '../../pipeline/step-table/step-table-pure';
 import { declareOutputs } from '../../util/emit-artifacts';
 import { describePhasedPull } from '../pull/pull';
 import { tycHdPull } from '../simbad-tyc-hd/simbad-tyc-hd-pure';
-import { tycInputs } from './tyc-request';
+import { readTycho2Inputs, tycInputs } from './tyc-request';
 import { tycho2Pull, type Tycho2Inputs } from './tycho2-pure';
 
 const IV25 = [{ tyc: '1-1-1', hd: 10, nHd: 1, nTyc: 1, statedBy: 'iv25' as const }, { tyc: '1-1-2', hd: 11, nHd: 1, nTyc: 1, statedBy: 'iv25' as const }];
@@ -58,5 +58,14 @@ describe.each(Object.entries(PULLS))('%s and the Tycho-2 HD corrections', (name,
   it('stays fresh when a correction changes only HDs, and goes stale when one adds an entry', () => {
     expect(verdictAfter(SWAP)).toBe('fresh');
     expect(verdictAfter([NEW_ENTRY])).toBe('stale');
+  });
+});
+
+describe('the Tycho-2 pull over the committed inputs', () => {
+  it('asks for the entry IV/25 prints each re-keyed HD on', () => {
+    const printedOn = TYC2_HD_CORRECTIONS.read().flatMap((c) => (c.op === 'rekey' ? [c.printedOn] : []));
+    const { mentioned } = readTycho2Inputs().request;
+    expect(printedOn.length).toBeGreaterThan(0);
+    expect(printedOn.filter((tyc) => !mentioned.has(tyc))).toEqual([]);
   });
 });
