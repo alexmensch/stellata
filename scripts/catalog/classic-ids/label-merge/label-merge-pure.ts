@@ -1,5 +1,5 @@
 // The classic-ID overlay's label merge: overlay ∪ spine per identifier, with
-// the collision guard, the close-pair rule and the curated overrides. See README.md#the-label-merge--overlay--spine-per-identifier
+// the collision guard, the close-pair rule and the curated overrides. See README.md#the-label-merge--overlay--seeded-cells-per-identifier
 // and /docs/catalog-driver.md#4-how-hd-reaches-gaia.
 import type { Declared } from '../../../util/sources/source';
 import { intCell, readTable, textCell } from '../../../util/tsv/table-pure';
@@ -15,14 +15,14 @@ import {
 } from '../classic-id-overlay-pure';
 import { ascending } from '../../../../src/astro-core/order-pure';
 
-export const LABEL_FIELDS = ['hip', 'hd', 'hr', 'gl', 'flam'] as const;
+export const LABEL_FIELDS = ['hip', 'hd', 'hr', 'gl'] as const;
 export type LabelField = (typeof LABEL_FIELDS)[number];
 
 /** Per-identifier count partition, one bucket per merged field. */
 export type LabelPartition = Record<LabelField, number>;
 
 export function emptyLabelPartition(): LabelPartition {
-  return { hip: 0, hd: 0, hr: 0, gl: 0, flam: 0 };
+  return { hip: 0, hd: 0, hr: 0, gl: 0 };
 }
 
 /** The mutable identifier subset of a catalog record the merge writes. `Star`
@@ -37,7 +37,6 @@ export interface LabelMergeRecord {
   hd: number | null;
   hr: number | null;
   gl: string | null;
-  flam: number | null;
   /** Written by the merge, never read by it: the further values of an
    *  ambiguous designation the single-valued field above cannot hold. */
   hdAlt: number[];
@@ -105,21 +104,21 @@ export interface LabelFlip {
 
 /** The merge's coverage partition: see README.md#what-the-merge-compares-values-on. */
 export interface LabelMergeCounts {
-  /** Records the overlay has no row for at all — the spine backstop's reach
+  /** Records the overlay has no row for at all
    *  (`/data/classic-ids/README.md#coverage--the-overlay-is-a-union-term-not-the-label-authority`). */
   labelNoOverlayEntry: number;
-  /** Spine value confirmed by the overlay; the spine's own spelling is kept. */
+  /** Seeded value confirmed by the overlay; the seed's own spelling is kept. */
   labelAgree: LabelPartition;
-  /** Spine value kept because the overlay asserts none for this identifier —
+  /** Seeded value kept because the overlay asserts none for this identifier —
    *  including every record it has no row for. */
-  labelSpineOnly: LabelPartition;
+  labelOverlaySilent: LabelPartition;
 }
 
 export function emptyLabelMergeCounts(): LabelMergeCounts {
   return {
     labelNoOverlayEntry: 0,
     labelAgree: emptyLabelPartition(),
-    labelSpineOnly: emptyLabelPartition(),
+    labelOverlaySilent: emptyLabelPartition(),
   };
 }
 
@@ -133,11 +132,6 @@ export function formatGlieseDisplay(cell: string): string {
 
 const glieseKey = (value: string): string => glieseNumber(value) ?? value;
 const glieseIdentity = (value: string): string => glieseCellKey(value) ?? value;
-
-function flamsteedNumber(cell: string): number | null {
-  const m = /^(\d+)/.exec(cell.trim());
-  return m ? Number(m[1]) : null;
-}
 
 /** How one identifier is read off a record, proposed from the overlay, and
  *  compared across the two catalogues' conventions. One table drives every
@@ -216,21 +210,6 @@ export const LABEL_FIELD_SPECS: readonly FieldSpec[] = [
       return proposed === null || held === null || proposed === held;
     },
   },
-  {
-    field: 'flam',
-    read: (r) => (r.flam === null ? null : String(r.flam)),
-    write: (r, value) => {
-      r.flam = Number(value);
-    },
-    writeAlt: null,
-    candidates: (e) => {
-      const nums = e.flamsteed
-        .map(flamsteedNumber)
-        .filter((n): n is number => n !== null);
-      return [...new Set(nums)].sort(ascending).map(String);
-    },
-    same: (value) => value,
-  },
 ];
 
 const specOf = (field: LabelField): FieldSpec => LABEL_FIELD_SPECS.find((s) => s.field === field)!;
@@ -266,7 +245,7 @@ export function seedLabelMergeRecord(
   const [hip, hd] = [intCell(row.hip), intCell(row.hd)];
   return {
     record: {
-      tyc: textCell(row.tyc), gaiaSourceId, hip, hd, hr: intCell(row.hr), gl: textCell(row.gl), flam: intCell(row.flam),
+      tyc: textCell(row.tyc), gaiaSourceId, hip, hd, hr: intCell(row.hr), gl: textCell(row.gl),
       hdAlt: [], hrAlt: [],
     },
     label: labelForReview({ hip, hd, gaiaSourceId }),
@@ -376,9 +355,8 @@ function closePairMoves(
 }
 
 /** Rewrites each record's inherited labels IN PLACE. Union semantics: the
- *  overlay adds identifiers the spine lacks and wins where the two disagree,
- *  but never removes one it has no opinion on — the spine is the backstop for
- *  a double-digit fraction of every label, not a rare fallback.
+ *  overlay adds identifiers the seed lacks and wins where the two disagree,
+ *  but never removes one it has no opinion on.
  *
  *  Two passes: the collision guard can only be scored against the post-merge
  *  assignment. */
@@ -401,7 +379,7 @@ export function mergeClassicIdLabels<R extends LabelMergeRecord>(
       const override = curated(r, spec.field);
       const moved = override === undefined ? moves.get(spec.field) : undefined;
       if (override === undefined && moved === undefined && candidates.length === 0) {
-        if (spine !== null) counts.labelSpineOnly[spec.field]++;
+        if (spine !== null) counts.labelOverlaySilent[spec.field]++;
         continue;
       }
       proposals.push({

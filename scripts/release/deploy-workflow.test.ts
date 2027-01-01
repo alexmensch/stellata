@@ -2,40 +2,29 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
+import { field, only, stepsOf, stepWhere } from '../ci/workflow-steps-fixture';
+
 const WORKFLOW = readFileSync(resolve(__dirname, '../../.github/workflows/deploy.yml'), 'utf8');
 
 const jobs = WORKFLOW.slice(WORKFLOW.search(/^jobs:$/m)).split(/^ {2}(?=[\w-]+:$)/m).slice(1);
 
-function stepsOf(text: string): string[] {
-  return text.split(/^ {6}- /m).slice(1);
-}
-
-function only<T>(matches: T[]): T {
-  expect(matches).toHaveLength(1);
-  return matches[0];
-}
-
-function stepWhere(pattern: RegExp): string {
-  return only(stepsOf(WORKFLOW).filter((step) => pattern.test(step)));
-}
-
-function field(step: string, key: string): string | null {
-  return step.match(new RegExp(`^\\s*${key}: (.+)$`, 'm'))?.[1].trim() ?? null;
-}
+const WORKFLOW_STEP_INDENT = 6;
+const jobSteps = (text: string): string[] => stepsOf(text, WORKFLOW_STEP_INDENT);
+const workflowStep = (pattern: RegExp): string => stepWhere(jobSteps(WORKFLOW), pattern);
 
 const PUBLISH = /^name: Publish releases$/m;
 
 function publishToken(): string | null {
-  return field(stepWhere(PUBLISH), 'GH_TOKEN');
+  return field(workflowStep(PUBLISH), 'GH_TOKEN');
 }
 
 function mintStep(): string {
   const id = publishToken()?.match(/steps\.([\w-]+)\.outputs/)?.[1];
-  return stepWhere(new RegExp(`^\\s*id: ${id}$`, 'm'));
+  return workflowStep(new RegExp(`^\\s*id: ${id}$`, 'm'));
 }
 
 function publishJob(): string {
-  return only(jobs.filter((job) => stepsOf(job).some((step) => PUBLISH.test(step))));
+  return only(jobs.filter((job) => jobSteps(job).some((step) => PUBLISH.test(step))));
 }
 
 describe('deploy.yml Publish releases token', () => {
@@ -43,7 +32,7 @@ describe('deploy.yml Publish releases token', () => {
     const token = publishToken();
     expect(token).not.toMatch(/GITHUB_TOKEN|github\.token/);
     expect(token).toMatch(/^\$\{\{ steps\.[\w-]+\.outputs\.token \}\}$/);
-    expect(stepsOf(publishJob())).toContain(mintStep());
+    expect(jobSteps(publishJob())).toContain(mintStep());
   });
 
   it('carries contents and workflows write, and pull-requests read for the notes', () => {
@@ -54,7 +43,7 @@ describe('deploy.yml Publish releases token', () => {
   });
 
   it('pins every action in the publish job to a commit, since the job holds the App key', () => {
-    const uses = stepsOf(publishJob()).map((step) => field(step, 'uses')).filter((use) => use !== null);
+    const uses = jobSteps(publishJob()).map((step) => field(step, 'uses')).filter((use) => use !== null);
     expect(uses).toHaveLength(3);
     for (const use of uses) expect(use).toMatch(/^[\w-]+\/[\w-]+@[0-9a-f]{40}(\s|$)/);
   });
@@ -76,12 +65,12 @@ describe('deploy.yml publish job', () => {
   it('installs nothing, so no dependency code shares a runner with the App key', () => {
     const job = publishJob();
     expect(job).not.toMatch(/\b(?:pnpm|npm|npx|yarn|pip)\b/);
-    const actions = stepsOf(job).map((step) => field(step, 'uses')?.split('@')[0]).filter(Boolean);
+    const actions = jobSteps(job).map((step) => field(step, 'uses')?.split('@')[0]).filter(Boolean);
     expect(actions).toEqual(['actions/checkout', 'actions/setup-node', 'actions/create-github-app-token']);
   });
 
   it('checks out only the dependency-free release scripts, without persisting credentials', () => {
-    const checkout = only(stepsOf(publishJob()).filter((step) => field(step, 'uses')?.startsWith('actions/checkout@')));
+    const checkout = only(jobSteps(publishJob()).filter((step) => field(step, 'uses')?.startsWith('actions/checkout@')));
     expect(field(checkout, 'persist-credentials')).toBe('false');
     const anchor = field(checkout, 'sparse-checkout')?.match(/^\*([\w-]+)$/)?.[1];
     const block = WORKFLOW.match(new RegExp(`sparse-checkout: &${anchor} \\|\\n((?: {12}.+\\n)+)`))?.[1];

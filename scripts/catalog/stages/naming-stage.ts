@@ -11,7 +11,6 @@ import { avSolToStar, type DustGrid } from '../distance/dust/dust-deextinction-p
 import type { CoherenceMoves } from '../distance/refinement/distance-regression-check';
 import { applySystemCoherence, systemCoherenceVerdicts, type CoherenceVerdict } from '../multiplicity/system-coherence';
 import { applyStarNames, loadStarNamingInputs, starNamingSummary } from '../naming/apply-star-names';
-import { CONSTELLATIONS } from '../parse/constellations/constellations';
 import { enterPhase, type Records } from '../record/record-phase';
 import { catalogCountedStageLineage } from './catalog-stage-lineage';
 
@@ -24,7 +23,7 @@ export function namingStage(
   stepInputs: FileHashes,
 ) {
   console.log('Applying the IAU WGSN naming ladder over IV/27A\'s designation constellations...');
-  const { named, counts: starNamingCounts } = applyStarNames(walked, loadStarNamingInputs(), CONSTELLATIONS);
+  const { named, counts: starNamingCounts } = applyStarNames(walked, loadStarNamingInputs());
   console.log(starNamingSummary(starNamingCounts));
 
   const coherenceVerdicts = systemCoherenceVerdicts(multiplesRows, named, ({ x, y, z }) => avSolToStar(dustGrid, x, y, z));
