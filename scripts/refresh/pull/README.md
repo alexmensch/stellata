@@ -235,10 +235,12 @@ hosting a table under another name says so in its `tables` map, and is sent
 the query with each such name rewritten wherever it stands whole — as a
 table, or qualifying a column (`mirrorAdql`). ARI hosts ESA's
 `external.gaiaedr3_distance` as `gaiaedr3_complements.distances`; every other
-table a Gaia pull reads is asked for as `gaiadr3.*` on both, though ARI has
-rejected `gaiadr3.gaia_source` as an unknown table since 2026-12-02: when it
-is up, that 400 ends the pull, so a pull reading that table has no fallback
-(stellata-hooj.67). A pull's describe
+table a Gaia pull reads is `gaiadr3.*` on both. **ARI serves each release
+set at its own address**: DR3 and earlier at `/dr3_tap`, which `GAIA` asks, and
+DR4 at `/tap`, whose table list holds none the pulls read (2027-01-01) and
+which refuses `gaiadr3.gaia_source` as unknown (2026-12-09). On 2027-01-01 rows
+of every Gaia pull's table, 1,000 to 2,000 ids each, answered from `/dr3_tap`
+as the committed lines byte for byte. A pull's describe
 states each mirror's differing query beside its template (`mirrors`), so a
 changed name on either stales the record; the checkpoint keys a reply on the
 text its mirror was sent and replays it whichever mirror is up. A renamed copy
@@ -300,8 +302,9 @@ query timeouts. Harvard has taken 34 s to answer a one-row query (2026-12-25),
 so the timeout stays well above that. A `/capabilities` reply other than 200 is
 about the mirror, never the query, so it is transient on any status, a full
 queue waited out as a query's is, and the next mirror is tried. Measured
-2026-11-05: ESA 50,000, ARI 10,000,000, SIMBAD-Harvard 2,000,000. CfA's ASU
-states none and returned a 155,282-row Tycho-2 band whole (2026-11-15).
+2026-11-05: ESA 50,000, ARI 10,000,000 (the same at `/dr3_tap`, 2027-01-01),
+SIMBAD-Harvard 2,000,000. CfA's ASU states none and returned a 155,282-row
+Tycho-2 band whole (2026-11-15).
 
 **The archive's own error message is what classifies a failure.** A failed
 query's reply is a VOTable whatever FORMAT asked for, its `QUERY_STATUS` INFO

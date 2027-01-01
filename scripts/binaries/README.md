@@ -26,7 +26,7 @@ stage's in its own subfolder's README.
 - You're extending the multi-star pipeline — adding a new astrometry
   route, a new physical-or-optical witness, or a new SIMBAD-anchored
   cross-ID side-file.
-- You're setting a limit: [§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it) says what may set one.
+- You're setting a limit: [§ 9](/docs/catalog-driver.md#9-settling-a-disputed-fact-and-testing-a-rule-before-building-it) says what may set one.
 
 ## The stages
 
@@ -99,8 +99,7 @@ scripts/binaries/
                                   4 GiB default heap.
   build-binaries-inputs-fixture   Test-only: BUILD_BINARIES_INPUTS, every
     .ts                           committed input a full run reads, which
-                                  both suites skip without, and
-                                  FULL_RUN_TIMEOUT_MS, their time limit.
+                                  both suites skip without.
   binaries-outputs.ts             BINARIES_LINEAGE, the lineage stages it
                                   writes, and BINARIES_OUTPUTS, its
                                   declaration, derived from that list.

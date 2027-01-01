@@ -39,7 +39,7 @@ this entry alone. `cell-dispositions-pure.test.ts` recomputes each
 | `basis` | `differs` | `derived_only` |
 |---|---|---|
 | **`issuer_record`**: the catalogue that issued the number puts it on this star | the entry ships `ships` | the number is taken off the entry it `leaves` |
-| **`undecided`**: the issuer's record, position and brightness cannot say which star the number is, and the curated listings disagree ([§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it)) | the entry ships `ships` until a measurement decides | the number is not taken on this entry, though IV/25 prints it there |
+| **`undecided`**: the issuer's record, position and brightness cannot say which star the number is, and the curated listings disagree ([§ 9](/docs/catalog-driver.md#9-settling-a-disputed-fact-and-testing-a-rule-before-building-it)) | the entry ships `ships` until a measurement decides | the number is not taken on this entry, though IV/25 prints it there |
 
 An undecided cell is a row of the invariants'
 [rule 3](../../validate/invariants/README.md#3-each-identifier-names-one-component-or-is-marked-a-blend)
@@ -63,7 +63,7 @@ has no Tycho-2 entry, and the row then names the record's HIP in `from`.
 | **`issuer_record`**: V/70A prints this star, by its motion, brightness or cross-name, at a wrong or shared position | `gl` | the record ships the number |
 | **`cns5_position`**: CNS5's own positions for the number, carried back to Hipparcos's epoch, lie on the star | `gl` | the record ships the number |
 | **`other_star`**: V/70A's motion, brightness or cross-name is another star's | `gl` | the number leaves this entry for the one `onto` names, or for none where `onto` is empty |
-| **`blend`**: Hipparcos measured a pair as one star ([§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it), rank 4) | `hip`, `gl` | the pair's number stands on its primary: the HIP sits on `tyc`, or the HIP's record ships the GJ |
+| **`blend`**: Hipparcos measured a pair as one star ([§ 9](/docs/catalog-driver.md#9-settling-a-disputed-fact-and-testing-a-rule-before-building-it), rank 4) | `hip`, `gl` | the pair's number stands on its primary: the HIP sits on `tyc`, or the HIP's record ships the GJ |
 | **`simbad_entry`**: SIMBAD's one object for the HIP carries the entry, and Tycho-2 prints no HIP on it | `hip` | the HIP sits on `tyc` |
 
 V/70A's position is good to about 10″ and wrong by arcminutes on some rows,

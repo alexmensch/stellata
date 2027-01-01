@@ -31,7 +31,7 @@ describe.skipIf(!READY)('identity-bound records', () => {
       const shipped = record === null ? null : record.absmag + distanceModulus(distancePc(record));
       return [hip, printed.get(hip)!.value.toFixed(2), shipped === null ? null : shipped.toFixed(2)];
     });
-  }, 180_000);
+  });
 
   // HIP 77442 is R CrB, caught by Gaia in its minimum; HIP 99527 is FG Sge, fading;
   // HIP 92207 is parked, so it ships no record.

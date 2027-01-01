@@ -187,7 +187,7 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
       manifest,
       SAMEAS_OVERRIDES.read(),
     );
-  }, 180_000);
+  });
 
   // see binding/README.md#identity-outranks-a-blended-magnitude
   it('draws no HIP\'s SIMBAD-named star twice outside the review queue, but where the HIP\'s position names another star', () => {
@@ -250,7 +250,7 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
     }
     expect(missed).toEqual([]);
     expect(found).toBeGreaterThan(100_000);
-  }, 120_000);
+  });
 
   it('binds the pinned rows on position alone, no link proposing the source', () => {
     expect(expected.bindingByClass.position_witnessed).toBe(POSITION_NAMED_ROWS);
@@ -271,7 +271,7 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
 
     beforeAll(async () => {
       ({ keptNearHip, nearHipSourceIds } = (await readFloorSelection(readings))!);
-    }, 180_000);
+    });
 
     // ../astrometry-request/README.md: an unpulled rival leaves a HIP's position weighed over too few.
     it('requests every source a HIP\'s position is weighed over', () => {
@@ -590,6 +590,6 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
       const diff = differences(fromBuild, fromManifest);
       expect(diff.slice(0, 20)).toEqual([]);
       expect(diff).toHaveLength(0);
-    }, 180_000);
+    });
   });
 });
