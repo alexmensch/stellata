@@ -17,7 +17,9 @@ import { GLOW_COLLAPSE_FLOOR_L } from '../../star-pipeline/collapse/glow-collaps
 import {
   PULSATION_PARAMS_BY_TYPE, PULSATION_PARAMS_DEFAULT, type PulsationParams,
 } from '../../star-pipeline/pulsation/pulsation-params-pure';
-import { splitClockPhase, type PhaseArithmetic } from '../../star-pipeline/pulsation/pulsation-phase-pure';
+import {
+  FLOOR_OFFSET_BLOCKS, flooredPhase, splitClockPhase, type PhaseArithmetic,
+} from '../../star-pipeline/pulsation/pulsation-phase-pure';
 import {
   PHYS_RATIO_THRESHOLD,
 } from '../../star-pipeline/local-pass/star-local-cluster-pure';
@@ -169,10 +171,11 @@ export function solveStarTsl(
     .and(tables.scalar('iSuppressPulsation', self).lessThan(0.5));
   If(pulsating, () => {
     const clock = u.uPulsationClock;
+    const perBlock = stat('iPhasePerBlock');
     const phase = select(
       periodDays.lessThan(clock.z),
-      clock.w,
-      splitClockPhase(NODE_ARITHMETIC, clock.x, clock.y, stat('iPhasePerBlock'), periodDays),
+      flooredPhase(NODE_ARITHMETIC, clock.w, perBlock, float(FLOOR_OFFSET_BLOCKS)),
+      splitClockPhase(NODE_ARITHMETIC, clock.x, clock.y, perBlock, periodDays),
     );
     const c = cos(phase.mul(2 * Math.PI));
     const params = pulsationParamsTsl(stat('iVarType'));

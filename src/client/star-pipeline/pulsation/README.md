@@ -59,7 +59,7 @@ per frame by `setPulsationClock` in float64, holds:
 | x | whole 32-day blocks since J2000 |
 | y | days left over, under 32 |
 | z | the anti-strobe floor, days |
-| w | the cycle fraction at the floor |
+| w | the cycle fraction at the floor, before a star's offset |
 
 `phase = fract(fract(x · iPhasePerBlock) + y / iPeriodDays)`, where
 `iPhasePerBlock` = `fract(32 / period)` is computed in float64 as each
@@ -70,7 +70,9 @@ on float64 and the precision test on `Math.fround`.
 
 **The anti-strobe floor**: no cycle completes in under 4 s of real time
 (`ANTI_STROBE_PERIOD_S`), so a star whose period is under `z` runs at `z`
-instead. At 1× the floor is 4 s of model time, below every real period, and
+instead. Floored stars share that speed but not a phase: each is offset by
+where its own period would put it 4,096 blocks after J2000 (`flooredPhase`),
+which scatters every class across the whole cycle. At 1× the floor is 4 s of model time, below every real period, and
 never bites.
 
 ## The redraw rate

@@ -36,6 +36,14 @@ export function splitClockPhase<N>(
   return m.fract(m.add(m.fract(m.mul(blocks, perBlock)), m.div(restDays, periodDays)));
 }
 
+/** A power of two, so float32 multiplies by it exactly. */
+export const FLOOR_OFFSET_BLOCKS = 4096;
+
+/** Cycle fraction of a star held at the anti-strobe floor. */
+export function flooredPhase<N>(m: PhaseArithmetic<N>, floorPhase: N, perBlock: N, offsetBlocks: N): N {
+  return m.fract(m.add(floorPhase, m.fract(m.mul(perBlock, offsetBlocks))));
+}
+
 /** `uPulsationClock`. Components: README.md#running-on-the-model-clock. */
 export type PulsationClock = Readonly<Vector4>;
 
@@ -88,9 +96,10 @@ export function effectivePeriodDays(clock: PulsationClock, periodDays: number): 
 
 /** Cycle fraction, φ = 0 at maximum light. */
 export function pulsationPhase(clock: PulsationClock, periodDays: number): number {
+  const perBlock = phasePerBlock(periodDays);
   return periodDays < clock.z
-    ? clock.w
-    : splitClockPhase(FLOAT64, clock.x, clock.y, phasePerBlock(periodDays), periodDays);
+    ? flooredPhase(FLOAT64, clock.w, perBlock, FLOOR_OFFSET_BLOCKS)
+    : splitClockPhase(FLOAT64, clock.x, clock.y, perBlock, periodDays);
 }
 
 /** Where a star sits in its pulsation cycle THIS frame. */

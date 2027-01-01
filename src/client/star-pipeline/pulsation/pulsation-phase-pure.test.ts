@@ -48,7 +48,13 @@ describe('pulsationPhase', () => {
   it('floors a period that would strobe', () => {
     expect(effectivePeriodDays(clock(0), 0.5)).toBe(0.5);
     expect(effectivePeriodDays(clock(0, 10), 0.5)).toBe(40);
-    expect(pulsationPhase(clock(20, 10), 0.5)).toBeCloseTo(0.5, 12);
+    const advance = pulsationPhase(clock(20, 10), 0.3) - pulsationPhase(clock(0, 10), 0.3);
+    expect(advance - Math.floor(advance)).toBeCloseTo(0.5, 9);
+  });
+
+  it('keeps floored stars of different periods out of step', () => {
+    const phases = [0.05496, 0.05951, 0.06104, 0.567].map((p) => pulsationPhase(clock(20, 10), p));
+    expect(new Set(phases.map((p) => p.toFixed(2))).size).toBe(4);
   });
 
   it('steps the clock back at the same warp', () => {
