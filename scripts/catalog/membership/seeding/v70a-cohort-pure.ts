@@ -2,6 +2,7 @@
 
 import { compareCodeUnits } from '../../../../src/astro-core/order-pure';
 import { pushTo } from '../../../util/map-buckets-pure';
+import type { Cns5Row } from '../../classic-ids/classic-ids-parse';
 import type { GlieseRow } from '../../gliese-parse-pure';
 import { normaliseGjKey } from '../../simbad/simbad-namespace-ladder-pure';
 import type { SimbadXids } from '../../spectral/spectral-resolve';
@@ -58,16 +59,63 @@ function rowsByNumber(tables: Pick<PrimaryTables, 'gliese'>): Map<string, Gliese
   return out;
 }
 
-export function v70aCohort(input: {
-  tables: PrimaryTables;
-  idx: Pick<PrimaryIndex, 'cns5ByOwnKey'>;
+interface Context {
+  readonly tables: PrimaryTables;
+  readonly idx: Pick<PrimaryIndex, 'cns5ByOwnKey'>;
+  readonly places: Places;
+  readonly derive: RowDeriver;
+  readonly dispositions: ReadonlyMap<string, BindingDispositionRow>;
+  /** SIMBAD's objects by the GJ each carries. */
+  readonly objectsOf: ReadonlyMap<string, readonly SimbadXids[]>;
+}
+
+/** What one number's rows are judged beside. */
+interface Beside {
+  /** The GJ of the place carrying the number. */
+  readonly holder: string | undefined;
+  readonly census: readonly Cns5Row[];
+  /** The first star seeded under the number. */
+  readonly first: string | null;
+  /** The seeded star on each Gaia source taken so far. */
+  readonly seededOn: ReadonlyMap<string, string>;
+}
+
+type Verdict =
+  | { readonly kind: 'seeds'; readonly sources: readonly string[] }
+  | { readonly kind: 'listed'; readonly reason: V70aListedReason; readonly evidence: string };
+
+const listedAs = (reason: V70aListedReason, evidence: string): Verdict => ({ kind: 'listed', reason, evidence });
+
+/** see README.md#the-v70a-cohort */
+function judge(row: GlieseRow, gl: string, { holder, census, first, seededOn }: Beside, ctx: Context): Verdict {
+  const { tables, places } = ctx;
+  if (holder !== undefined && letterOf(gl) >= letterOf(holder)) return listedAs('component', holder);
+  if (row.hd !== null && places.hds.has(row.hd)) return listedAs('hd_on_record', `HD ${row.hd}`);
+  const key = normaliseGjKey(gl)!;
+  const { derived } = ctx.derive({ tyc: '', hip: '', gl });
+  const own = ctx.idx.cns5ByOwnKey.get(key);
+  const objects = [
+    ...derived.ranked.flatMap(({ sourceId }) => tables.simbadBySourceId.get(sourceId) ?? []), ...ctx.objectsOf.get(key) ?? [],
+  ];
+  const hip = [...objects.map((o) => o.hip), own?.hip ?? null].find((h) => h !== null && places.hips.has(h)) ?? null;
+  if (hip !== null) return listedAs('star_on_record', `HIP ${hip}`);
+  const tyc = objects.map((o) => o.tyc).find((t) => t !== null && places.tycs.has(t)) ?? null;
+  if (tyc !== null) return listedAs('star_on_record', `TYC ${tyc}`);
+  const disposition = ctx.dispositions.get(bindingReviewKey(glCells(gl)));
+  if (disposition === undefined && derived.ranked.length === 0 && own === undefined) {
+    if (census.some((r) => r.gaiaSourceId !== null)) return listedAs('cns5_components', census.map((r) => `GJ ${r.gj}${r.gjComp ?? ''}`).join('|'));
+    if (objects.length === 0) return listedAs('unidentified', '');
+  }
+  const sources = [derived.sourceId, disposition?.keep_source_id].filter((id): id is string => Boolean(id));
+  const other = sources.flatMap((id) => seededOn.get(id) ?? [])[0] ?? (sources.length === 0 && disposition === undefined ? first : null);
+  return other === null ? { kind: 'seeds', sources } : listedAs('component', other);
+}
+
+export function v70aCohort(input: Omit<Context, 'objectsOf'> & {
   /** Each GJ a seeded place carries. */
-  placeGls: Iterable<string>;
-  places: Places;
-  derive: RowDeriver;
-  dispositions: ReadonlyMap<string, BindingDispositionRow>;
+  readonly placeGls: Iterable<string>;
 }): V70aCohort {
-  const { tables, idx, places } = input;
+  const { tables, idx } = input;
   const holderOf = new Map<string, string>();
   for (const gl of [...input.placeGls].sort(compareCodeUnits).reverse()) holderOf.set(bareGjKey(normaliseGjKey(gl)!), gl);
   const objectsOf = new Map<string, SimbadXids[]>();
@@ -75,7 +123,7 @@ export function v70aCohort(input: {
     const key = normaliseGjKey(o.gj);
     if (key !== null) pushTo(objectsOf, key, o);
   }
-  const cns5Of = new Map<string, typeof tables.cns5[number][]>();
+  const cns5Of = new Map<string, Cns5Row[]>();
   for (const r of tables.cns5) {
     const key = normaliseGjKey(r.gj);
     if (key !== null) pushTo(cns5Of, key, r);
@@ -86,52 +134,19 @@ export function v70aCohort(input: {
   const coveredCns5 = new Set<number>();
   const seededOn = new Map<string, string>();
   for (const [number, rows] of rowsByNumber(tables)) {
-    const holder = holderOf.get(number);
     const census = cns5Of.get(number) ?? [];
     let first: string | null = null;
     for (const row of rows) {
       const gl = printedGl(row);
-      const list = (reason: V70aListedReason, evidence: string): void => { listed.push({ row, reason, evidence }); };
-      if (holder !== undefined && letterOf(gl) >= letterOf(holder)) {
-        list('component', holder);
+      const verdict = judge(row, gl, { holder: holderOf.get(number), census, first, seededOn }, { ...input, objectsOf });
+      if (verdict.kind === 'listed') {
+        listed.push({ row, reason: verdict.reason, evidence: verdict.evidence });
         continue;
       }
-      if (row.hd !== null && places.hds.has(row.hd)) {
-        list('hd_on_record', `HD ${row.hd}`);
-        continue;
-      }
-      const key = normaliseGjKey(gl)!;
-      const { derived } = input.derive({ tyc: '', hip: '', gl });
-      const own = idx.cns5ByOwnKey.get(key);
-      const objects = [
-        ...derived.ranked.flatMap(({ sourceId }) => tables.simbadBySourceId.get(sourceId) ?? []), ...objectsOf.get(key) ?? [],
-      ];
-      const hip = [...objects.map((o) => o.hip), own?.hip ?? null].find((h) => h !== null && places.hips.has(h)) ?? null;
-      const tyc = objects.map((o) => o.tyc).find((t) => t !== null && places.tycs.has(t)) ?? null;
-      if (hip !== null || tyc !== null) {
-        list('star_on_record', hip !== null ? `HIP ${hip}` : `TYC ${tyc}`);
-        continue;
-      }
-      const disposition = input.dispositions.get(bindingReviewKey(glCells(gl)));
-      if (disposition === undefined && derived.ranked.length === 0 && own === undefined) {
-        if (census.some((r) => r.gaiaSourceId !== null)) {
-          list('cns5_components', census.map((r) => `GJ ${r.gj}${r.gjComp ?? ''}`).join('|'));
-          continue;
-        }
-        if (objects.length === 0) {
-          list('unidentified', '');
-          continue;
-        }
-      }
-      const sources = [derived.sourceId, disposition?.keep_source_id].filter((id): id is string => Boolean(id));
-      const other = sources.flatMap((id) => seededOn.get(id) ?? [])[0] ?? (sources.length === 0 && disposition === undefined ? first : null);
-      if (other !== null) {
-        list('component', other);
-        continue;
-      }
-      for (const id of sources) seededOn.set(id, gl);
+      for (const id of verdict.sources) seededOn.set(id, gl);
       first ??= gl;
       gls.push(gl);
+      const own = idx.cns5ByOwnKey.get(normaliseGjKey(gl)!);
       if (own !== undefined) coveredCns5.add(own.cns5);
     }
     if (first === null) continue;
