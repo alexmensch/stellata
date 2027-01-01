@@ -26,7 +26,7 @@ import { ascending, compareCodeUnits } from '../../../src/astro-core/order-pure'
 export const ATHYG_HD_LINK_FLOOR = 100_000;
 
 /** `cns5 = 0` is the Sun, a spine row by its proper name rather than a GJ. */
-const CNS5_SUN = 0;
+export const CNS5_SUN = 0;
 
 /** Strip an already-normalised Gliese key to its bare catalogue number.
  *

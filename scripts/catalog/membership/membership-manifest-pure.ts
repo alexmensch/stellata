@@ -19,6 +19,7 @@ import { magnitudeTermRows } from './magnitude-term/magnitude-rows-pure';
 import { labelLinksFrom } from './seeding/label-links-pure';
 import { pairLinksFrom } from './merge-derivation/pair-rule/pair-rule-pure';
 import { seedOutcomes, seedRows } from './seeding/seed-rows-pure';
+import { seedOrigins } from './seeding/seed-origin-pure';
 import { spineRoster } from './seeding/spine-roster-pure';
 import { spineDiffs } from './spine-comparison/spine-comparison-pure';
 import { foldOutcomes } from './spine-comparison/fold-check-pure';
@@ -111,7 +112,12 @@ export function decideMembership(input: MembershipInput): MembershipDecisions {
     binds: (tyc, hip, sourceId) => derive({ tyc, hip: String(hip), gl: '' }).derived.sourceId === sourceId,
   });
   const kept = seeded.map(({ row }) => row);
-  const keyOf = (i: number): string => keys.spine(seeded[i].line);
+  const originOf = seedOrigins(tables, idx, keys);
+  const keyOfLine = new Map([
+    ...seeded.map(({ line, row }) => [line, originOf(row)] as const),
+    ...[...folds.keys()].map((line) => [line, originOf({ tyc: '', hip: '', gl: input.spine[line].gl, sun: false })] as const),
+  ]);
+  const keyOf = (i: number): string => keyOfLine.get(seeded[i].line)!;
   const settlement = settleSpineBindings({ kept, keyOf, derive, dispositions: input.dispositions, evidence, tables });
   const spine = spineSide({
     kept, keyOf, settled: settlement.rows, overlay: input.overlay, overrides: input.overrides,
@@ -126,13 +132,13 @@ export function decideMembership(input: MembershipInput): MembershipDecisions {
     siblingRenderedSourceIds: input.siblingRenderedSourceIds, tables, idx, hipsElsewhere,
   });
   const recordOfLine = new Map(seeded.map(({ line }, i) => [line, spine.rows[i]]));
-  const folded = foldOutcomes(folds, input.spine, recordOfLine, keys.spine);
+  const folded = foldOutcomes(folds, input.spine, recordOfLine, (line) => keyOfLine.get(line)!);
   const additions = admitAdditions({
     tables, idx, spineKeys: heldKeys(kept, tables.gliese), spineRecords: spine.records, derive, keys,
     publishesGaiaParallax: input.publishesGaiaParallax,
   });
   const compared = [...recordOfLine].flatMap(([line, record]) => spineDiffs(input.spine[line], record)
-    .map((diff): KeyedOutcome => ({ key: keys.spine(line), outcome: { kind: 'spine-diff', diff } })));
+    .map((diff): KeyedOutcome => ({ key: keyOfLine.get(line)!, outcome: { kind: 'spine-diff', diff } })));
   const primariesRows = [...spine.rows, ...additions.rows];
   const magnitude = magnitudeTermRows(
     input.magnitudeTerm, primariesRows,

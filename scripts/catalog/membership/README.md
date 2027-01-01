@@ -81,7 +81,8 @@ scripts/catalog/membership/
                                   settled bindings, each row's Flamsteed
                                   number, one manifest row per seeded row, the label flips' outcomes. Pure.
   spine-match-pure.ts             matchSpineToManifest, the parity gate's
-                                  spine ↔ manifest matcher, and withSpineDiffs,
+                                  spine ↔ manifest matcher, spineRowOf, the
+                                  line a record re-founds, and withSpineDiffs,
                                   the spine rows with what their records ship.
                                   Pure.
   retired-merge-codes.ts          The lineage codes of the retired merge
