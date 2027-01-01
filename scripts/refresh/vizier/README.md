@@ -34,7 +34,7 @@ or not at all; there is no per-table run.
   that no table ties two distinct committed lines under its sort
   ([Order](#order)),
   and every query one quoted whole-table query to CDS with the same table's
-  ASU form for CfA.
+  ASU form for its mirrors.
 
 ## Any mirror, one answer
 
