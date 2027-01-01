@@ -204,6 +204,6 @@ export function systemMembershipSummary(c: SystemMembershipCounts): string {
   return `system membership: ${c.systems} systems over ${c.systemRecords} records (WDS ${c.systemsWithWds}, CCDM ${c.systemsWithCcdm}, `
     + `geometric ${c.systemsWithGeometric}); WDS shared records ${c.systemWdsIdentityGated} identity-gated, ${c.systemWdsAmbiguous} ambiguous, `
     + `${c.systemWdsTokenConflicts} token conflicts; ${c.systemCcdmOpticalMembers} optical CCDM members, `
-    + `${c.systemGeometricLentDropped} geometric pairs dropped on a lent distance; no-record companions: ${c.companionEclipsingPartner} eclipsing, `
+    + `${c.systemGeometricLentDropped} geometric pairs dropped on a lent distance; no-record companions: ${c.companionEclipsingPartner} eclipsing or ellipsoidal, `
     + `${c.companionSimbadMultiple} SIMBAD multiple, ${c.companionCcdm} CCDM`;
 }
