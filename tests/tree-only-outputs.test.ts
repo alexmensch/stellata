@@ -28,6 +28,7 @@ const PERF = 'scripts/perf/';
 /** `importer` is the module that reads: the one naming the clock, or the one importing the version module. */
 const EXCEPTIONS: readonly { readonly importer: string; readonly reads: readonly Read[]; readonly why: string }[] = [
   { importer: PERF, reads: ['release version', 'date'], why: 'a perf record describes a run made on that version, that day' },
+  { importer: 'scripts/catalog/membership/release-baseline/release-manifests.ts', reads: ['release version'], why: 'the baseline is a named release\'s manifest, and its head says which' },
   { importer: 'scripts/sid/registry-io.ts', reads: ['date'], why: 'a SID event states its day, as does the ledger row its mint adds' },
   ...['scripts/ephemerides/fetch-planet-elements.ts', 'scripts/probes/fetch-probe-trajectories.ts']
     .map((importer) => ({ importer, reads: ['date'] as const, why: 'a pull records when its outside data was taken' })),
