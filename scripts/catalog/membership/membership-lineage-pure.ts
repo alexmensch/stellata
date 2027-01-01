@@ -209,9 +209,9 @@ const DISPOSITION_QUEUE_DESCRIPTIONS = {
 } as const satisfies Record<DispositionQueue, string>;
 
 const LABEL_DESCRIPTIONS = {
-  added: 'The classic-ID overlay adds a designation the record was seeded without.',
-  'overlay-wins': 'The overlay and the seeded cell disagree on a designation, and the overlay\'s value is taken.',
-  'override-spine': 'A curated override keeps the seeded designation over the overlay\'s.',
+  added: 'The classic-ID overlay adds a designation the spine row lacked.',
+  'overlay-wins': 'The overlay and the spine disagree on a designation, and the overlay\'s value is taken.',
+  'override-spine': 'A curated override keeps the spine\'s designation over the overlay\'s.',
   'override-value': 'A curated override sets the designation.',
   'close-pair': 'The close-pair rule sets the designation: four witnesses put it, or the HD it is paired with in V/50, on the record\'s own star.',
   'suppressed-collision': 'The overlay\'s designation already names another record, so it is not added.',
