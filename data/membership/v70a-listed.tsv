@@ -70,7 +70,6 @@ Gl 155.1		unidentified
 Gl 156.1	A	unidentified	
 Gl 156.2		hd_on_record	HD 24451
 Gl 157	B	component	Gl 157A
-Gl 166	B	component	Gl 166A
 Gl 166	C	component	Gl 166A
 Gl 169.1	B	component	Gl 169.1A
 Gl 17.1		unidentified	
@@ -89,7 +88,6 @@ Gl 194	B	component	Gl 194A
 Gl 199	B	component	Gl 199A
 Gl 200	B	component	Gl 200A
 Gl 207.1		unidentified	
-Gl 216	B	component	Gl 216A
 Gl 217.1		hd_on_record	HD 38678
 Gl 22	B	component	Gl 22A
 Gl 225.2	B	component	Gl 225.2A
@@ -110,7 +108,6 @@ Gl 274	B	component	Gl 274A
 Gl 275.1		unidentified	
 Gl 275.2	B	component	Gl 275.2A
 Gl 277.1		unidentified	
-Gl 278	B	component	Gl 278A
 Gl 278	C	component	Gl 278A
 Gl 280	B	component	Gl 280A
 Gl 282	B	component	Gl 282A
@@ -178,7 +175,6 @@ Gl 40	B	component	Gl 40A
 Gl 400	B	component	Gl 400A
 Gl 401	B	component	Gl 401A
 Gl 406.1		unidentified	
-Gl 409		star_on_record	HIP 53917
 Gl 412	B	component	Gl 412A
 Gl 414	B	component	Gl 414A
 Gl 414.1	B	component	Gl 414.1A
@@ -204,13 +200,11 @@ Gl 458	B	component	Gl 458A
 Gl 459.3		unidentified	
 Gl 469.2	B	component	Gl 469.2A
 Gl 471.2		hd_on_record	HD 109085
-Gl 482	B	component	Gl 482A
 Gl 488.2	B	component	Gl 488.2A
 Gl 490	B	component	Gl 490A
 Gl 491	B	component	Gl 491A
 Gl 496	B	component	Gl 496A
 Gl 499	B	component	Gl 499A
-Gl 501	B	component	Gl 501A
 Gl 505	B	component	Gl 505A
 Gl 508	B	component	Gl 508A
 Gl 508.1		hd_on_record	HD 115892
@@ -227,7 +221,6 @@ Gl 53	B	component	Gl 53A
 Gl 53.1	B	component	Gl 53.1A
 Gl 534.1	B	component	Gl 534.1A
 Gl 536.1	B	component	Gl 536.1A
-Gl 54.2	B	component	Gl 54.2A
 Gl 542.1	A	hd_on_record	HD 125276
 Gl 542.1	B	unidentified	
 Gl 542.2		hd_on_record	HD 125354
@@ -250,9 +243,7 @@ Gl 57.1	C	component	Gl 57.1A
 Gl 575	B	component	Gl 575A
 Gl 580	B	component	Gl 580A
 Gl 582.1	B	component	Gl 582.1A
-Gl 584	B	component	Gl 584A
 Gl 586	C	component	Gl 586A
-Gl 589	B	component	Gl 589A
 Gl 59	B	component	Gl 59A
 Gl 593	B	component	Gl 593A
 Gl 596	B	component	Gl 596A
@@ -265,7 +256,6 @@ Gl 606.1	B	component	Gl 606.1A
 Gl 609.2		hd_on_record	HD 144287
 Gl 611	B	component	Gl 611A
 Gl 615.1	B	component	Gl 615.1A
-Gl 615.2	B	component	Gl 615.2A
 Gl 616.2		unidentified	
 Gl 618	B	component	Gl 618A
 Gl 624.1	B	component	Gl 624.1A
@@ -280,7 +270,6 @@ Gl 654.1		hd_on_record	HD 154417
 Gl 656.1	BC	component	Gl 656.1A
 Gl 660	B	component	Gl 660A
 Gl 661	B	component	Gl 661A
-Gl 663	B	component	Gl 663A
 Gl 666	B	component	Gl 666A
 Gl 667	B	component	Gl 667A
 Gl 667	C	component	Gl 667A
@@ -295,8 +284,7 @@ Gl 684	B	component	Gl 684A
 Gl 686.1	B	component	Gl 686.1A
 Gl 695	B	component	Gl 695A
 Gl 695	C	component	Gl 695A
-Gl 700.1	A	hd_on_record	HD 164765
-Gl 700.1	C	component	Gl 700.1B
+Gl 700.1	C	component	Gl 700.1A
 Gl 702	B	component	Gl 702A
 Gl 704	B	component	Gl 704A
 Gl 705.1		hd_on_record	HD 165499
@@ -306,7 +294,6 @@ Gl 732	B	component	Gl 732A
 Gl 734	B	component	Gl 734A
 Gl 737	B	component	Gl 737A
 Gl 738	B	component	Gl 738A
-Gl 743.1	B	component	Gl 743.1A
 Gl 747	B	component	Gl 747A
 Gl 748.2	B	component	Gl 748.2A
 Gl 750	B	component	Gl 750A
@@ -316,12 +303,10 @@ Gl 764.1	B	component	Gl 764.1A
 Gl 765	B	component	Gl 765A
 Gl 765.4	B	component	Gl 765.4A
 Gl 767	B	component	Gl 767A
-Gl 767.1	B	component	Gl 767.1A
 Gl 768.1	B	component	Gl 768.1A
 Gl 771	B	component	Gl 771A
 Gl 773	B	component	Gl 773A
 Gl 773.6		hd_on_record	HD 189484
-Gl 774	B	component	Gl 774A
 Gl 775.1		hd_on_record	HD 190067
 Gl 777	B	component	Gl 777A
 Gl 781.1	B	component	Gl 781.1A
@@ -354,7 +339,6 @@ Gl 828	B	component	Gl 828A
 Gl 83.4	B	component	Gl 83.4A
 Gl 831	B	component	Gl 831A
 Gl 834	B	component	Gl 834A
-Gl 836.6	B	component	Gl 836.6A
 Gl 836.9	A	hd_on_record	HD 206804
 Gl 836.9	B	unidentified	
 Gl 838.1	B	component	Gl 838.1A
@@ -372,7 +356,6 @@ Gl 853	B	component	Gl 853A
 Gl 855.1	B	component	Gl 855.1A
 Gl 856	B	component	Gl 856A
 Gl 857.1	B	component	Gl 857.1A
-Gl 859	A	hd_on_record	HD 212698
 Gl 860	B	component	Gl 860A
 Gl 863.1	B	component	Gl 863.1A
 Gl 867	B	component	Gl 867A
@@ -383,11 +366,9 @@ Gl 872	B	component	Gl 872A
 Gl 875.1		unidentified	
 Gl 886.1	B	component	Gl 886.1A
 Gl 889	B	component	Gl 889A
-Gl 893.2	B	component	Gl 893.2A
 Gl 893.2	C	component	Gl 893.2A
 Gl 893.3	A	unidentified	
 Gl 893.3	B	unidentified	
-Gl 894.2	B	component	Gl 894.2A
 Gl 894.4		hd_on_record	HD 220182
 Gl 894.5		hd_on_record	HD 220339
 Gl 896	B	component	Gl 896A
@@ -430,7 +411,6 @@ NN 3275		unidentified
 NN 3283	B	unidentified	
 NN 3304		cns5_components	GJ 3304B|GJ 3304A
 NN 3313		unidentified	
-NN 3336		star_on_record	HIP 24078
 NN 3343	B	unidentified	
 NN 3348	B	unidentified	
 NN 3362		unidentified	
@@ -441,7 +421,6 @@ NN 3401	B	unidentified
 NN 3409	B	unidentified	
 NN 3429		unidentified	
 NN 3448	B	unidentified	
-NN 3450	B	star_on_record	HIP 36642
 NN 3458	B	unidentified	
 NN 3469	B	unidentified	
 NN 3474	B	unidentified	
@@ -455,7 +434,6 @@ NN 3578	B	unidentified
 NN 3584		unidentified	
 NN 3590		unidentified	
 NN 3604		cns5_components	GJ 3604A|GJ 3604B
-NN 3608	AB	unidentified	
 NN 3609	C	unidentified	
 NN 3617	B	unidentified	
 NN 3628	B	unidentified	
@@ -539,16 +517,13 @@ Wo 9390	B	component	GJ 9390A
 Wo 9448	B	component	GJ 9448A
 Wo 9453	B	component	GJ 9453A
 Wo 9490	B	component	GJ 9490A
-Wo 9540	A	hd_on_record	HD 144070
-Wo 9540	C	component	GJ 9540B
+Wo 9540	C	component	GJ 9540A
 Wo 9543	B	component	GJ 9543A
 Wo 9543	C	component	GJ 9543A
 Wo 9557	B	component	GJ 9557A
-Wo 9584	A	hd_on_record	HD 154906
-Wo 9584	C	component	GJ 9584B
+Wo 9584	C	component	GJ 9584A
 Wo 9593	B	component	GJ 9593A
 Wo 9615	B	component	GJ 9615A
-Wo 9648	B	component	GJ 9648A
 Wo 9652	B	component	GJ 9652A
 Wo 9657	B	component	GJ 9657A
 Wo 9664	B	component	GJ 9664A
