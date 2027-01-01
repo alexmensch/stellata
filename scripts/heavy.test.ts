@@ -1,6 +1,6 @@
 // heavy.sh against a private queue folder, a stub command that logs overlap, and a load read from a file.
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -24,14 +24,23 @@ let queue: string;
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), 'heavy-'));
   queue = join(dir, 'queue');
+  mkdirSync(queue);
   writeFileSync(join(dir, 'stub.sh'), STUB);
   writeFileSync(join(dir, 'load'), '0.5');
 });
 
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
-function heavy(label: string, seconds: number, opts: { slots?: number; exit?: number; loadWaitS?: number } = {}) {
-  const child = spawn('bash', [HEAVY, 'sh', 'stub.sh', label, String(seconds), String(opts.exit ?? 0)], {
+interface Opts {
+  slots?: number;
+  exit?: number;
+  loadWaitS?: number;
+  landing?: boolean;
+  loadFile?: string;
+}
+
+function heavy(label: string, seconds: number, opts: Opts = {}) {
+  const child = spawn('bash', [HEAVY, ...(opts.landing ? ['--landing'] : []), 'sh', 'stub.sh', label, String(seconds), String(opts.exit ?? 0)], {
     cwd: dir,
     env: {
       ...process.env,
@@ -40,7 +49,7 @@ function heavy(label: string, seconds: number, opts: { slots?: number; exit?: nu
       HEAVY_CORES: '4',
       HEAVY_POLL_S: '0.1',
       HEAVY_LOAD_WAIT_S: String(opts.loadWaitS ?? 600),
-      HEAVY_LOAD_CMD: `cat ${join(dir, 'load')}`,
+      HEAVY_LOAD_CMD: `cat ${join(dir, opts.loadFile ?? 'load')}`,
     },
   });
   let stderr = '';
@@ -55,6 +64,10 @@ const log = (): string[] => {
   } catch {
     return [];
   }
+};
+const peak = (): number => {
+  let live = 0;
+  return Math.max(...log().map((l) => (live += l.startsWith('start') ? 1 : -1)));
 };
 const tickets = (): string[] => readdirSync(queue).filter((name) => name !== '.lock');
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -85,24 +98,19 @@ describe('heavy.sh', () => {
   it('runs at most HEAVY_SLOTS commands at once', async () => {
     const runs = [heavy('a', 1, { slots: 2 }), heavy('b', 1, { slots: 2 }), heavy('c', 1, { slots: 2 })];
     await Promise.all(runs.map((r) => r.done));
-    let live = 0;
-    const concurrency = log().map((l) => (live += l.startsWith('start') ? 1 : -1));
-    expect(Math.max(...concurrency)).toBe(2);
+    expect(peak()).toBe(2);
     expect(tickets()).toEqual([]);
   }, 30_000);
 
   it('never admits more than HEAVY_SLOTS when many arrive together', async () => {
     const runs = Array.from({ length: 8 }, (_, i) => heavy(`r${i}`, 0.3, { slots: 2 }));
     await Promise.all(runs.map((r) => r.done));
-    let live = 0;
-    const concurrency = log().map((l) => (live += l.startsWith('start') ? 1 : -1));
-    expect(Math.max(...concurrency)).toBe(2);
+    expect(peak()).toBe(2);
     expect(tickets()).toEqual([]);
   }, 60_000);
 
   it("clears a dead holder's ticket", async () => {
     const dead = spawnSync('true').pid;
-    spawnSync('mkdir', ['-p', queue]);
     writeFileSync(join(queue, `1000000000000000000.${dead}`), 'gone');
     const run = await heavy('a', 0).done;
     expect(run.code).toBe(0);
@@ -153,4 +161,83 @@ describe('heavy.sh', () => {
     expect(log()).toEqual(['start a', 'done a']);
     expect(tickets()).toEqual([]);
   }, 30_000);
+
+  describe('--landing', () => {
+    const queued = async (count: number, ...args: Parameters<typeof heavy>) => {
+      const run = heavy(...args);
+      await until(() => tickets().length === count);
+      return run;
+    };
+    const started = (label: string) => until(() => log().includes(`start ${label}`));
+
+    it('queued last, starts before every waiter and never stops the running job', async () => {
+      const a = heavy('a', 2);
+      await started('a');
+      const b = await queued(2, 'b', 0);
+      const c = await queued(3, 'c', 0);
+      const l = await queued(4, 'l', 0, { landing: true });
+      const runs = await Promise.all([a, b, c, l].map((r) => r.done));
+      expect(runs.map((r) => r.code)).toEqual([0, 0, 0, 0]);
+      expect(log()).toEqual(['start a', 'done a', 'start l', 'done l', 'start b', 'done b', 'start c', 'done c']);
+      expect(tickets()).toEqual([]);
+    }, 30_000);
+
+    it('takes the next of two slots and keeps the limit', async () => {
+      const a = heavy('a', 2, { slots: 2 });
+      await started('a');
+      const b = heavy('b', 4, { slots: 2 });
+      await started('b');
+      const c = await queued(3, 'c', 0.5, { slots: 2 });
+      const l = await queued(4, 'l', 1, { slots: 2, landing: true });
+      await Promise.all([a, b, c, l].map((r) => r.done));
+      expect(log().filter((line) => line.startsWith('start'))).toEqual(['start a', 'start b', 'start l', 'start c']);
+      expect(peak()).toBe(2);
+    }, 30_000);
+
+    it('landing jobs keep arrival order among themselves', async () => {
+      const a = heavy('a', 2);
+      await started('a');
+      const b = await queued(2, 'b', 0);
+      const l1 = await queued(3, 'l1', 0, { landing: true });
+      const l2 = await queued(4, 'l2', 0, { landing: true });
+      await Promise.all([a, b, l1, l2].map((r) => r.done));
+      expect(log().filter((line) => line.startsWith('start'))).toEqual(['start a', 'start l1', 'start l2', 'start b']);
+    }, 30_000);
+
+    it('passes a job still waiting on load, which then counts the jobs running behind it', async () => {
+      writeFileSync(join(dir, 'load-x'), '9');
+      const x = await queued(1, 'x', 0, { slots: 2, loadFile: 'load-x' });
+      const y = heavy('y', 3, { slots: 2 });
+      await started('y');
+      const l = heavy('l', 2, { slots: 2, landing: true });
+      await started('l');
+      writeFileSync(join(dir, 'load-x'), '0');
+      await Promise.all([x, y, l].map((r) => r.done));
+      expect(log().slice(0, 4)).toEqual(['start y', 'start l', 'done l', 'start x']);
+      expect(peak()).toBe(2);
+    }, 30_000);
+
+    it('a dead landing ticket is cleared and holds nobody back', async () => {
+      const a = heavy('a', 2);
+      await started('a');
+      const b = await queued(2, 'b', 0);
+      const l = await queued(3, 'l', 0, { landing: true });
+      expect(tickets().sort()[0]).toMatch(new RegExp(`^0\\d+\\.${l.child.pid}$`));
+      l.child.kill('SIGKILL');
+      await Promise.all([a.done, l.done]);
+      expect((await b.done).stderr).toContain(`clearing the dead holder ${l.child.pid}`);
+      expect(log()).toEqual(['start a', 'done a', 'start b', 'done b']);
+      expect(tickets()).toEqual([]);
+    }, 30_000);
+
+    it('joins in arrival order while a ticket from an older heavy.sh is live', async () => {
+      const older = spawn('bash', ['-c', 'sleep 1; :', 'heavy.sh'], { stdio: 'ignore' });
+        writeFileSync(join(queue, `1000000000000000000.${older.pid}`), 'pnpm test\n');
+      const b = await queued(2, 'b', 0);
+      const l = await queued(3, 'l', 0, { landing: true });
+      expect((await l.done).stderr).toContain('an older heavy.sh is queued');
+      await b.done;
+      expect(log()).toEqual(['start b', 'done b', 'start l', 'done l']);
+    }, 30_000);
+  });
 });

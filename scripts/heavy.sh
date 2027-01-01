@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# Runs <command…> once it holds one of HEAVY_SLOTS machine-wide slots, taken in arrival order, and load is below the core count.
+# Runs <command…> once it holds one of HEAVY_SLOTS machine-wide slots, --landing first, then arrival order, and load is below the core count.
 set -uo pipefail
 
-[ $# -gt 0 ] || { echo 'usage: heavy.sh <command…>' >&2; exit 2; }
+landing=
+[ "${1:-}" = --landing ] && { landing=1; shift; }
+[ $# -gt 0 ] || { echo 'usage: heavy.sh [--landing] <command…>' >&2; exit 2; }
 . "$(dirname "$0")/run-queue.sh"
 
 queue=${HEAVY_DIR:-${TMPDIR:-/tmp}/stellata-heavy}
@@ -28,30 +30,77 @@ cleanup() {
 trap 'cleanup; exit 143' TERM
 trap 'cleanup; exit 130' INT
 trap 'cleanup; exit 129' HUP
-me=$(queue_register "$queue" "$*")
 
-ahead() {
-  local n=0 entry
+command_line=$*
+waiting=waiting
+running=running
+# Sorts a landing ticket ahead of every nanosecond stamp.
+landing_prefix=0
+no_slot=10
+load_high=11
+
+state() { tail -n 1 "$1" 2>/dev/null; }
+
+older_script_queued() {
+  local entry
   for entry in "$queue"/*; do
-    [ "$entry" = "$me" ] && break
-    if ! queue_live "$entry" heavy.sh; then
-      echo "heavy: clearing the dead holder ${entry##*.} ($(cat "$entry" 2>/dev/null))" >&2
-      rm -f "$entry"
-    else
-      n=$((n + 1))
-    fi
+    case $(state "$entry") in "$waiting" | "$running") continue ;; esac
+    queue_live "$entry" heavy.sh && return 0
   done
-  echo "$n"
+  return 1
 }
 
-while [ "$(ahead)" -ge "$slots" ]; do sleep "$poll_s"; done
-
-load_wait_start=$SECONDS
-until awk -v l="$(load)" -v c="$cores" 'BEGIN { exit !(l < c) }'; do
-  if [ $((SECONDS - load_wait_start)) -ge "$load_wait_s" ]; then
-    echo "heavy: load $(load) still at or above $cores after ${load_wait_s}s; running anyway" >&2
-    break
+enter() {
+  local prefix=
+  if [ -n "$landing" ]; then
+    # A ticket with no state is from a heavy.sh that counts only the names before its own:
+    # one sorting in ahead of it could start while it runs unseen.
+    if older_script_queued; then
+      echo 'heavy: an older heavy.sh is queued; --landing joins in arrival order' >&2
+    else
+      prefix=$landing_prefix
+    fi
   fi
+  queue_add "$queue" "$command_line"$'\n'"$waiting" "$prefix"
+}
+
+slot_free() {
+  local n=0 behind= entry
+  for entry in "$queue"/*; do
+    [ "$entry" = "$me" ] && { behind=1; continue; }
+    [ -n "$behind" ] && [ "$(state "$entry")" != "$running" ] && continue
+    if ! queue_live "$entry" heavy.sh; then
+      echo "heavy: clearing the dead holder ${entry##*.} ($(head -n 1 "$entry" 2>/dev/null))" >&2
+      rm -f "$entry"
+      continue
+    fi
+    n=$((n + 1))
+    [ "$n" -ge "$slots" ] && return 1
+  done
+  return 0
+}
+
+claim() {
+  slot_free || return "$no_slot"
+  if ! awk -v l="$(load)" -v c="$cores" 'BEGIN { exit !(l < c) }'; then
+    [ $((SECONDS - ${load_wait_start:-$SECONDS})) -ge "$load_wait_s" ] || return "$load_high"
+    echo "heavy: load $(load) still at or above $cores after ${load_wait_s}s; running anyway" >&2
+  fi
+  printf '%s\n%s\n' "$command_line" "$running" > "$me"
+}
+
+me=$(queue_locked "$queue" enter) || { echo "heavy: cannot join the queue in $queue" >&2; exit 1; }
+
+load_wait_start=
+while :; do
+  claimed=0
+  queue_locked "$queue" claim || claimed=$?
+  case $claimed in
+    0) break ;;
+    "$no_slot") load_wait_start= ;;
+    "$load_high") load_wait_start=${load_wait_start:-$SECONDS} ;;
+    *) echo "heavy: cannot claim a slot in $queue" >&2; cleanup; exit 1 ;;
+  esac
   sleep "$poll_s"
 done
 
