@@ -42,9 +42,7 @@ scripts/catalog/spine/
                                   path entirely.
   inherited-spine-tsv.ts          INHERITED_SPINE, the codec, in a leaf of
                                   its own so a module needing only the
-                                  layout does not reach the file. Its row
-                                  key is the physical line number (lineage's
-                                  spine origin key). `rows`
+                                  layout does not reach the file. `rows`
                                   streams for a single pass (the parity
                                   ledger's replay); `parse` materialises for
                                   the callers

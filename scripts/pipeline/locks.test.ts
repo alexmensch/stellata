@@ -80,9 +80,18 @@ describe('holdLocks', () => {
     const held = await holdLocks(dir, { step: 'a', exclusive: true, shared: [] }, quiet);
     process.kill(held.pid, 'SIGKILL');
     const next = await holdLocks(dir, { step: 'a', exclusive: true, shared: [] }, quiet);
-    expect(held.died()).toBe(true);
+    expect(await held.stillHeld()).toBe(false);
     await held.release();
+    expect(await next.stillHeld()).toBe(true);
     await next.release();
-    expect(next.died()).toBe(false);
+  });
+
+  it('reports a kill at once, before Node has seen the holder exit', async () => {
+    const held = await holdLocks(dir, { step: 'a', exclusive: true, shared: [] }, quiet);
+    expect(await held.stillHeld()).toBe(true);
+    expect(await held.stillHeld()).toBe(true);
+    process.kill(held.pid);
+    expect(await held.stillHeld()).toBe(false);
+    await held.release();
   });
 });

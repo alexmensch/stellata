@@ -2,7 +2,7 @@
 
 `binaries-format.ts` is the v1 `BIN1` layout of `public/binaries.bin`: one
 fixed-size record per physical pair. Its writer (`build:binaries-runtime`,
-[Runtime side artifact](/scripts/binaries/README.md#runtime-side-artifact))
+[Runtime side artifact](/scripts/binaries/runtime/README.md#runtime-side-artifact))
 and the viewer's loader (`/src/client/binaries/binaries-loader.ts`) both
 read every offset and flag from it. `BINARY_ELEMENT_KEYS` is the one list of
 a record's orbital elements and WDS geometry (`BinaryElements`), which the

@@ -40,7 +40,7 @@ describe.skipIf(!readable)('the floor over the committed pull', () => {
       if (row.term === 'magnitude') { committedTermRows++; continue; }
       if (row.gaiaSourceId !== null) boundSourceIds.add(row.gaiaSourceId);
     }
-  }, 120_000);
+  });
 
   it('partitions the pull exactly as the measurement behind the floor does', () => {
     expect(selection.counts).toEqual({
@@ -79,7 +79,7 @@ describe.skipIf(!readable)('the floor over the committed pull', () => {
     for (const row of rows.values()) {
       expect(Number.isFinite(row.raDeg) && Number.isFinite(row.decDeg)).toBe(true);
     }
-  }, 120_000);
+  });
 
   it('reads nothing for an empty keep-set', async () => {
     expect((await readMagnitudeTermAstrometry(new Set())).size).toBe(0);

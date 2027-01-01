@@ -132,6 +132,8 @@ late-read-contract.test.ts
 late-read-contract-fields.ts
                          Not a test — NULLABLE_FIELDS, the field half's
                          classified list.
+no-time-limits.test.ts   No test, suite or hook carries a time limit
+                         ([No time limits](#no-time-limits)).
 node-import-boundary.test.ts
                          src/client/ and the two shared trees ship to a
                          browser, so no module there may import a
@@ -530,33 +532,26 @@ Work every line, then record the findings in the PR body:
   including the `!noZoom || !noPan` gate its distance clamp sits behind
   (`src/client/camera/controls/input/README.md`).
 
-## Suite-wide timeouts
+## No time limits
 
-`vitest.config.ts` pins `testTimeout` / `hookTimeout` to **30 s**, not
-vitest's 5 s default. The artifact-backed corpus suites
-(`multi-star-regression`, `known-stars`, `sky-position`) each sweep the
-full <!-- count:build-catalog/recordCount k2 -->980k<!-- /count -->-record catalog and its derived buffers, so their tests are
-seconds long even solo — and their wall time scales with machine load:
-under a full-suite run the slowest sit at 2.5–3.5 s locally, and CI's
-corpus job runs three of those files concurrently on a 2-core runner.
-At the 5 s default they went intermittently red on unrelated PRs, which
-trains readers to re-run rather than read failures.
+`vitest.config.ts` sets `testTimeout` and `hookTimeout` to 0: **no test or
+setup step carries a time limit**, and `no-time-limits.test.ts` fails on one
+passed to a test, a suite or a hook, or set through `vi.setConfig`.
 
-The timeout is a hang detector, not a perf gate — `slowTestThreshold`
-is what surfaces slowness. Raise a test's own `{ timeout }` for a
-deliberate outlier rather than lifting the global.
-`/tests/integration/local-group-emission-calibration.test.ts` is the standing example: its
-three brute-force tests run 1.6 s / 3.6 s / 6.5 s solo and each carries
-`{ timeout: 120_000 }`.
+A limit cannot tell a slow test from a stuck one. Most of the suite's long
+tests compute without yielding, and vitest compares such a test's time to its
+limit only once the work is done, so the limit stops no hang and fails a test
+that finished. How long it takes is set by the machine: a 3.6 s test was
+measured at 47.7 s in one full-suite run beside other sessions' builds, and
+166 tests ran over 1 s in another (2027-01-01).
 
-**Budget for roughly an order of magnitude, not a factor of two.** A
-seconds-long CPU-bound test is not competing with the other 4 600 tests
-for a core, it is competing with whatever else the machine is doing —
-a dev server, a second agent session, another suite. The 3.6 s test above
-was measured at **47.7 s** in one full-suite run, a 13× amplification, and
-it was the 30 s global rather than any real hang that failed it. Anything
-over ~1 s solo wants its own timeout before it becomes a load-dependent
-flake that trains readers to re-run.
+A stuck run is caught by the watchdog, which fails a run in which nothing at
+all starts or finishes for its
+[quiet period](../scripts/util/stuck-run/README.md#why-15-minutes) and names
+what was running ([Stuck runs](../scripts/util/stuck-run/README.md)).
+
+Slowness is reported, never failed: the default reporter prints the time of
+each test over vitest's `slowTestThreshold`.
 
 ## Node import boundary
 

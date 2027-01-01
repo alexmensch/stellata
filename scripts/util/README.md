@@ -78,8 +78,9 @@ same thing — single-use helpers stay with their consumer.
   re-hashes a recorded map with the hasher that wrote it, so an output
   rewritten by anything other than this build — an older commit's build, a
   write through a symlink, a partial copy — reads as stale. The runner is the
-  only writer: `clearStamp` before a step runs, `writeStamp` once it exits 0,
-  refusing a missing output and landing the stamp by rename, so a stamp on
+  only writer: `clearStamp` before a step runs, then once it exits 0
+  `stampOf`, which hashes the outputs and refuses a missing one, and
+  `landStamp`, which writes the stamp by rename, so a stamp on
   disk is whole or absent; an unparseable one still reads as no stamp. The
   freshness verdict over a stamp is `../pipeline/freshness.ts`'s.
   `build_stamp.py` is the Python step recorder below, pinned by
@@ -250,7 +251,7 @@ same thing — single-use helpers stay with their consumer.
   `<path>.staged` beside its target (same filesystem, so the rename is
   atomic) — the bytes given, or a copy of `{copyFrom}`'s file, which never
   holds it in memory (the mirrors' layers run to ~140 MB) — `landStaged` renames it over the target, and `discardStaged` removes
-  a leftover. `writeStamp` and `emitArtifacts` are its two callers, and
+  a leftover. `landStamp` and `emitArtifacts` are its two callers, and
   `clearStamp` discards a stamp's leftover too.
 - `emit-artifacts.ts` (+ test) — `emitArtifacts({outputs, files, checks})`,
   the one way a TypeScript pipeline step writes its outputs. Every
@@ -307,7 +308,7 @@ same thing — single-use helpers stay with their consumer.
   nothing** — the input-set walk (`sources/declared-inputs.ts`) can import
   whatever its name matches. A script no `package.json` command names
   (CI's `pnpm exec tsx` calls, the commit-sweep figure check,
-  `binaries/golden/cut-fixture.ts`) is neither, and no step's closure
+  `binaries/runtime/golden/cut-fixture.ts`) is neither, and no step's closure
   reaches one. `runStep` imports the entry, hands it `process.argv` as
   `tsx` would have, and runs `main`: a number it returns is the exit
   status; a refused emission has already printed its failed checks, so it
@@ -331,6 +332,8 @@ same thing — single-use helpers stay with their consumer.
   ids](../refresh/pull/README.md#asking-only-for-new-ids)).
 - `heap-budget/` — the CI heap budget a heavy build step runs capped at,
   and the Node major it must run under. Own README.
+- `stuck-run/` — the watchdog that fails a vitest run in which nothing starts
+  or finishes for [its quiet period](stuck-run/README.md#why-15-minutes). Own README.
 - `step-command-pure.ts` — `rerunCommand(step)`, `pnpm run <step>`: the one
   spelling of a step's command, for the runner's refusals, the snapshot
   refresh hint and every artifact or registry hint naming its writer.
@@ -435,5 +438,5 @@ Quote the `identical` line in the PR body. `data/binaries/multiples.tsv` is
 also committed, so `git diff` shows it field by field; for the catalogue,
 `pnpm run validate:record-parity` gives the field diff keyed by SID.
 `public/binaries.bin` has a golden test besides
-([binaries.bin golden](../binaries/golden/README.md)), which runs in
+([binaries.bin golden](../binaries/runtime/golden/README.md)), which runs in
 `pnpm test` with no build.

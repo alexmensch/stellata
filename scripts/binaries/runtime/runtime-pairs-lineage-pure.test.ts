@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { NO_PARENT } from '../../src/catalog-format/binaries/binaries-format';
-import { SEEDED_BRANCH, seededCodeCheck } from '../catalog/lineage/count-block-fixture';
-import { invariantViolations } from '../catalog/lineage/invariants/lineage-invariant-pure';
-import { decodeLineageLine, foldStageLines } from '../catalog/lineage/lineage-row-pure';
-import { resolvePairs } from '../catalog/companions/record-index/pair-resolution-pure';
-import { pair } from './pair-fixture';
-import type { MultiplesPair } from './pairs-pure';
+import { NO_PARENT } from '../../../src/catalog-format/binaries/binaries-format';
+import { SEEDED_BRANCH, seededCodeCheck } from '../../catalog/lineage/count-block-fixture';
+import { invariantViolations } from '../../catalog/lineage/invariants/lineage-invariant-pure';
+import { decodeLineageLine, foldStageLines } from '../../catalog/lineage/lineage-row-pure';
+import { resolvePairs } from '../../catalog/companions/record-index/pair-resolution-pure';
+import { pair } from '../pair-fixture';
+import type { MultiplesPair } from '../pairs-pure';
 import { planRecords } from './runtime-binaries-pure';
 import { RUNTIME_PAIRS_CODES, RUNTIME_PAIRS_INVARIANTS, runtimePairsLineageLines } from './runtime-pairs-lineage-pure';
 

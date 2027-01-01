@@ -27,7 +27,7 @@ describe.skipIf(!separationInputsReady())('rule 4: each component sits within it
     if (updatingViolations()) writeViolations(RULE, computed);
     committed = committedViolations(RULE, SEPARATION_COLUMNS);
     diff = diffViolations(computed.rows, committed.rows);
-  }, 180_000);
+  });
 
   it(`adds no row ${violationsFile(RULE)} does not carry`, () => {
     expect(diff.added, `new violations:\n${rowText(diff.added)}`).toEqual([]);

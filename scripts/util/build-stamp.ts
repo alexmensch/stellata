@@ -132,18 +132,17 @@ export function clearStamp(stamp: string): void {
   discardStaged(stamp);
 }
 
-export function writeStamp(
-  stamp: string,
-  inputs: FileHashes,
-  outputs: readonly string[],
-  root: string = REPO_ROOT,
-): void {
+/** The stamp of a finished run: its inputs as hashed before it, its outputs as they are on disk. */
+export function stampOf(inputs: FileHashes, outputs: readonly string[], root: string = REPO_ROOT): Stamp {
   const outputHashes = fileHashes(outputs, root);
   const missing = Object.keys(outputHashes).filter((p) => outputHashes[p] === null);
   if (outputs.length === 0 || missing.length > 0) {
-    throw new Error(`writeStamp(${stamp}): outputs missing or none given: ${missing.join(', ')}`);
+    throw new Error(`stampOf: outputs missing or none given: ${missing.join(', ')}`);
   }
-  const record: Stamp = { inputs, outputs: outputHashes };
-  writeStaged(stamp, `${JSON.stringify(record, null, 2)}\n`);
-  landStaged(stamp);
+  return { inputs, outputs: outputHashes };
+}
+
+export function landStamp(path: string, stamp: Stamp): void {
+  writeStaged(path, `${JSON.stringify(stamp, null, 2)}\n`);
+  landStaged(path);
 }

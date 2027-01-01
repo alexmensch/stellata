@@ -56,3 +56,5 @@ synth:17564+1820-A	hip:87823	component A of 17564+1820 is the HIP 87823 record; 
 gaia_dr3:604918213470564992	synth:08516+1152-H	M67 (WDS 08516+1152) component H: SIMBAD names this Gaia source as H, which shipped on it until the xid re-pull left the H rows id-less and promotion minted the synthetic key for the same star
 synth:18176+0333-Ab	synth:18176+0333-Bb	component re-lettered: SIMBAD's A and B are swapped against WDS's positions, so the Gaia NSS companion of 4278228193544238848 is B's (same physical star)
 synth:01243+5858-Cb	synth:01243+5858-Ab	component re-lettered: SIMBAD's C is WDS's A (HIP 6562, G 7.1, 47 arcsec from B), so the Gaia NSS companion of 413958332503162496 is A's (same physical star)
+synth:04331+2410-b1	synth:04331+2410-Ab1	WDS writes the pair as Aa,b1, short for Ab1 (its own Ab1,2 row and the MSC's Ab1,Ab2); the letter is now read whole (same physical star)
+synth:04331+2410-b2	synth:04331+2410-Ab2	WDS writes the pair as Aa,b2, short for Ab2 (its own Ab1,2 row and the MSC's Ab1,Ab2); the letter is now read whole (same physical star)

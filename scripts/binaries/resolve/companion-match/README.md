@@ -73,7 +73,7 @@ identifies are no guide to it: SIMBAD lists the ones with a source.
 ## The fits
 
 `MISS_SCATTER` and `MAGNITUDE_DIFFERENCE` are maximum-likelihood fits over the
-same companions, measured since 1990: 11,803 misses, 11,731 magnitudes. The
+same companions, measured since 1990: 11,804 misses, 11,732 magnitudes. The
 scatter past the printed steps follows a Cauchy curve, whose long tail holds the
 measures that are simply wrong; magnitudes follow Student's t with two degrees
 of freedom. `../../build-binaries.test.ts` refits both and fails when a constant
