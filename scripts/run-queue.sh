@@ -1,18 +1,22 @@
-# Sourced by heavy.sh and build-seed.sh: ticket files named <start ns>.<pid>, their liveness, and stopping a process group.
+# Sourced by heavy.sh and build-seed.sh: ticket files named [prefix]<start ns>.<pid>, their lock and liveness, and stopping a process group.
 
-# The stamp is taken and the ticket written under one lock, so tickets appear in the order their names sort;
-# flock is released by the kernel when python exits, however it exits.
-queue_register() {
-  python3 -c '
-import fcntl, os, sys, time
-queue, pid, content = sys.argv[1:]
-with open(os.path.join(queue, ".lock"), "w") as lock:
-    fcntl.flock(lock, fcntl.LOCK_EX)
-    path = os.path.join(queue, f"{time.time_ns()}.{pid}")
-    with open(path, "w") as ticket:
-        ticket.write(content + "\n")
-print(path)
-' "$1" "$$" "$2"
+# Runs <command…> in a subshell holding the queue's file lock. python locks the subshell's own descriptor,
+# so the kernel releases it when the subshell exits, however it exits.
+queue_locked() {
+  local queue=$1
+  shift
+  (
+    python3 -c 'import fcntl; fcntl.flock(9, fcntl.LOCK_EX)' || exit 1
+    "$@"
+  ) 9> "$queue/.lock"
+}
+
+# Call under queue_locked: the stamp is taken and the ticket written under one lock, so tickets with the same prefix appear in the order their names sort.
+queue_add() {
+  local queue=$1 content=$2 prefix=${3:-} stamp path
+  stamp=$(python3 -c 'import time; print(time.time_ns())') || return 1
+  path="$queue/$prefix$stamp.$$"
+  printf '%s\n' "$content" > "$path" && echo "$path"
 }
 
 queue_live() {

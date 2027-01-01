@@ -173,7 +173,7 @@ right, but only if you decided it.
 
 ## Measure the premise before you build on it
 
-[§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it) is the authority and applies to every query
+[§ 9](/docs/catalog-driver.md#9-settling-a-disputed-fact-and-testing-a-rule-before-building-it) is the authority and applies to every query
 written here: a stated rule in this space routinely rests on a claim a second
 witness refutes, and a TAP count costs seconds against an implementation plus
 a revert. Ask the archive for the count, the max, and the boundary case before

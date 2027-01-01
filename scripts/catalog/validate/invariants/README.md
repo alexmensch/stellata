@@ -157,7 +157,7 @@ listing moves it to a secondary.
 - **One violation:** an identifier carried by more than one record and not
   marked as the system's, or an identifier on a record that the order of
   witnesses places on another record
-  ([§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it)).
+  ([§ 9](/docs/catalog-driver.md#9-settling-a-disputed-fact-and-testing-a-rule-before-building-it)).
   Where the order's measured ranks are silent and the curated listings
   disagree, nothing decides which star carries the number: the record ships
   as it is and is a row of rule 3's file with the reason code `undecided`, counted in
