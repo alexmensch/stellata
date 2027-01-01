@@ -35,7 +35,7 @@ beforeEach(() => { root = mkdtempSync(join(tmpdir(), 'tyc-request-')); });
 afterEach(() => { rmSync(root, { recursive: true, force: true }); });
 
 describe.each(Object.entries(PULLS))('%s and the Tycho-2 HD corrections', (name, describeUnder) => {
-  const step: ManualStep = { name, kind: 'pull', language: 'python', entry: 'x.py', outputs: [] };
+  const step: ManualStep = { name, kind: 'pull', inputs: [], language: 'python', entry: 'x.py', outputs: [] };
   const described = (corrections: readonly Tyc2HdCorrection[]): Description & { kind: 'pull' } => {
     const { requestFrom = [], ...rest } = describeUnder(inputsUnder(corrections));
     return { kind: 'pull', ...rest, requestFrom };
