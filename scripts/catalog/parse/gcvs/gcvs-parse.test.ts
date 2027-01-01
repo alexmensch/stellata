@@ -488,6 +488,12 @@ describe('gcvs-parse / classifyGcvsVarType', () => {
     expect(records[0]).toMatchObject({ pairComponent: true, varType: 0, periodDays: 0 });
   });
 
+  it('gives a spotted rotator listed before a close pair its own class, and still records the pair', () => {
+    expect(classifyGcvsVarType('RS+E')).toBe(VAR_TYPE_OTHER);
+    expect(hasPairComponent('RS+E')).toBe(true);
+    expect(classifyGcvsVarType('EA+RS')).toBe(VAR_TYPE_ECLIPSING);
+  });
+
   it('lets a close pair listed first decide over a pulsator', () => {
     expect(classifyGcvsVarType('EA+DSCTC')).toBe(VAR_TYPE_ECLIPSING);
     expect(classifyGcvsVarType('ELL+BCEP')).toBe(VAR_TYPE_ELLIPSOIDAL);

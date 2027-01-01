@@ -66,14 +66,16 @@ light as they turn, with no eclipse); the pulsator families →
 `VAR_TYPE_PULSATING` or the family's own code; everything else →
 `VAR_TYPE_OTHER`.
 
-**Where a type names both a pulsator and a close pair, its one period is the
-first one's.** Measured on the shipped stars (2027-01-01): where the pair is
+**Where a type names both a pulsator or spotted rotator and a close pair, its
+one period is the first one's.** Measured on the shipped stars (2027-01-01): where the pair is
 listed first (`EA+DSCTC`, 23 stars) the period fits an orbit; where the
 pulsator is (`BCEP+E:`, 6 stars) it is a pulsation, 0.21 d for Shaula against
-orbits of 5.95 and 1,053 d. So a pulsator listed first decides the class, and
-otherwise a close pair anywhere in the type does. `pairComponent`
+orbits of 5.95 and 1,053 d. A spotted rotator listed first is the same case:
+V1379 Aql (`RS+E`) carries 26.2342 d, its giant's rotation, against an orbit
+of about 20.7 d. So a pulsator or spotted rotator listed first decides the
+class, and otherwise a close pair anywhere in the type does. `pairComponent`
 (`hasPairComponent`) records separately that the type names a close pair, so
-those six pulsate and keep their wings. It is read off every named entry,
+those stars keep their wings. It is read off every named entry,
 with a period or not: alf Tri (`ELL`, no period) has wings and no variability
 line.
 

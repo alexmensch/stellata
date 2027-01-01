@@ -76,6 +76,7 @@ function pulsatorFamily(component: string): number | null {
 // not a stellar multiple.
 const ECLIPSING_COMPONENT = /\bE[ABW]?\b/;
 const ELLIPSOIDAL_COMPONENT = /\bELL\b/;
+const SPOTTED_ROTATOR = /^(ACVO?|BY|FKCOM|RS|SXARI)\b/;
 
 /** Whether a GCVS type names a close pair anywhere in it: eclipsing (E, EA, EB, EW) or ellipsoidal. */
 export function hasPairComponent(rawType: string): boolean {
@@ -93,8 +94,10 @@ export function classifyGcvsVarType(rawType: string | null | undefined): number 
   const parts = t.split(/[+/|]/).map((p) => p.trim()).filter(Boolean);
   const leading = pulsatorFamily(parts[0]);
   if (leading !== null) return leading;
-  if (ECLIPSING_COMPONENT.test(t)) return VAR_TYPE_ECLIPSING;
-  if (ELLIPSOIDAL_COMPONENT.test(t)) return VAR_TYPE_ELLIPSOIDAL;
+  if (!SPOTTED_ROTATOR.test(parts[0])) {
+    if (ECLIPSING_COMPONENT.test(t)) return VAR_TYPE_ECLIPSING;
+    if (ELLIPSOIDAL_COMPONENT.test(t)) return VAR_TYPE_ELLIPSOIDAL;
+  }
   for (const part of parts) {
     const family = pulsatorFamily(part);
     if (family !== null) return family;
