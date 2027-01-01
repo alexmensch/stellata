@@ -12,7 +12,7 @@ me=
 
 stop_build() {
   stop_jobs
-  [ -n "$me" ] && rm -f "$me"
+  if [ -n "$me" ]; then rm -f "$me"; fi
 }
 trap 'stop_build; echo "build:seed: superseded by a newer build:seed"; exit 0' TERM
 trap 'stop_build; exit 130' INT

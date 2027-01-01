@@ -24,7 +24,7 @@ mkdir -p "$queue"
 me=
 cleanup() {
   stop_jobs
-  [ -n "$me" ] && rm -f "$me"
+  if [ -n "$me" ]; then rm -f "$me"; fi
 }
 trap 'cleanup; exit 143' TERM
 trap 'cleanup; exit 130' INT

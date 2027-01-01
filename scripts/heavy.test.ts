@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { OUTLASTS_ANY_STOP_S, signalSelfAfterLaunch } from './run-queue-fixture';
+import { OUTLASTS_ANY_STOP_S, signalSelf } from './run-queue-fixture';
 
 const HEAVY = join(__dirname, 'heavy.sh');
 
@@ -158,7 +158,7 @@ describe('heavy.sh', () => {
     const script = join(dir, 'heavy.sh');
     copyFileSync(HEAVY, script);
     copyFileSync(join(__dirname, 'run-queue.sh'), join(dir, 'run-queue.sh'));
-    signalSelfAfterLaunch(script, /^"\$@" &$/m);
+    signalSelf(script, 'after', /^"\$@" &$/m);
     expect((await heavy('a', OUTLASTS_ANY_STOP_S, { script }).done).code).toBe(143);
     expect(log()).not.toContain('done a');
     expect(tickets()).toEqual([]);
