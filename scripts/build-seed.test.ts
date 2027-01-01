@@ -1,11 +1,11 @@
 // build-seed.sh against a stub checkout whose build:data flags any overlap and waits while a hold file exists, through heavy.sh on a private queue.
 import { spawn, spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { OUTLASTS_ANY_STOP_S, signalSelf } from './run-queue-fixture';
+import { logLines, OUTLASTS_ANY_STOP_S, queueEntries, signalSelf, until } from './run-queue-fixture';
 
 const STUB = `trap 'rmdir live; exit 143' TERM
 mkdir live 2>/dev/null || echo overlap >> log
@@ -50,15 +50,8 @@ function startSeed(seconds: number, exit = 0, includeExit = 0, env: NodeJS.Proce
 
 const seed = (...args: Parameters<typeof startSeed>): Promise<Run> => startSeed(...args).done;
 
-const log = (): string[] => {
-  const path = join(dir, 'log');
-  return existsSync(path) ? readFileSync(path, 'utf8').trim().split('\n') : [];
-};
-const entries = (): string[] => readdirSync(join(dir, 'build', 'build-seed')).filter((name) => name !== '.lock');
-
-async function until(pred: () => boolean): Promise<void> {
-  while (!pred()) await new Promise((r) => setTimeout(r, 20));
-}
+const log = (): string[] => logLines(dir);
+const entries = (): string[] => queueEntries(join(dir, 'build', 'build-seed'));
 
 describe('build-seed.sh', () => {
   it("returns the build's exit status and leaves no entry", async () => {
@@ -94,7 +87,7 @@ describe('build-seed.sh', () => {
     const runs = [startSeed(1), startSeed(1), startSeed(1)];
     const joined = new Set<number>();
     await until(() => {
-      const registered = existsSync(join(dir, 'build', 'build-seed')) ? entries() : [];
+      const registered = entries();
       runs.forEach(({ child }, i) => {
         if (child.exitCode !== null || registered.some((name) => name.endsWith(`.${child.pid}`))) joined.add(i);
       });

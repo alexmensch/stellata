@@ -1,11 +1,11 @@
 // heavy.sh against a private queue folder, a stub command that logs overlap, and a load read from a file.
 import { spawn, spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { OUTLASTS_ANY_STOP_S, signalSelf } from './run-queue-fixture';
+import { logLines, OUTLASTS_ANY_STOP_S, queueEntries, signalSelf, until } from './run-queue-fixture';
 
 const HEAVY = join(__dirname, 'heavy.sh');
 
@@ -61,24 +61,14 @@ function heavy(label: string, seconds: number | 'hold', opts: Opts = {}) {
   return { child, done };
 }
 
-const log = (): string[] => {
-  try {
-    return readFileSync(join(dir, 'log'), 'utf8').trim().split('\n');
-  } catch {
-    return [];
-  }
-};
+const log = (): string[] => logLines(dir);
 const peak = (): number => {
   let live = 0;
   return Math.max(...log().map((l) => (live += l.startsWith('start') ? 1 : -1)));
 };
-const tickets = (): string[] => readdirSync(queue).filter((name) => name !== '.lock');
+const tickets = (): string[] => queueEntries(queue);
 const release = (label: string) => writeFileSync(join(dir, `release-${label}`), '');
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-async function until(pred: () => boolean): Promise<void> {
-  while (!pred()) await pause(50);
-}
 
 describe('heavy.sh', () => {
   it("returns the command's exit status and frees its slot", async () => {
