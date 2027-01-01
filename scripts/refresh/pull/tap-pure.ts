@@ -128,9 +128,11 @@ export const SIMBAD: TapArchive = {
   quote: bare,
 };
 
+export const isRefused = (mirror: TapMirror): mirror is TapMirror & { readonly standing: Refused } => typeof mirror.standing === 'object';
+
 /** The archive as a pull asks it: without its refused mirrors. */
 export function pullArchive(archive: TapArchive): TapArchive {
-  const [first, ...rest] = archive.mirrors.filter((m) => typeof m.standing === 'string');
+  const [first, ...rest] = archive.mirrors.filter((m) => !isRefused(m));
   if (first === undefined) throw new Error('every mirror of the archive is refused, so no pull can ask it');
   return { ...archive, mirrors: [first, ...rest] };
 }

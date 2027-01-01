@@ -16,7 +16,7 @@ import { sliceConditions, type SliceEdges } from './slices-pure';
 import { reportRefusedMirrors } from './refused-mirrors';
 import { askedWait, fatal, spreadWait } from './retry/retry-pure';
 import {
-  mirrorForms, pullArchive, readCsv, tapClient,
+  isRefused, mirrorForms, pullArchive, readCsv, tapClient,
   type ArchiveQuery, type AsuQuery, type FixedArchive, type TapAnswer, type TapArchive, type TapResult, type TapClientDeps, type Transport,
 } from './tap-pure';
 
@@ -409,7 +409,7 @@ export async function runPhasedPull<K extends string>(
   };
   const archive = pullArchive(pull.archive);
   const client = tapClient(archive, { ...deps, report });
-  const refused = new Set(pull.archive.mirrors.filter((m) => !archive.mirrors.includes(m)).map((m) => m.name));
+  const refused = new Set(pull.archive.mirrors.filter(isRefused).map((m) => m.name));
 
   const askClient = async (query: ArchiveQuery, limit: number): Promise<TapAnswer> => {
     try {

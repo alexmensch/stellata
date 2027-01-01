@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { QUIET_DEPS } from './recorded-reply';
 import { reportRefusedMirrors } from './refused-mirrors';
-import { PROBE_TIMEOUT_MS, SIMBAD, VIZIER, pullArchive, textReply, type HttpReply, type TapArchive } from './tap-pure';
+import { PROBE_TIMEOUT_MS, SIMBAD, VIZIER, isRefused, pullArchive, textReply, type HttpReply, type TapArchive } from './tap-pure';
 
 async function linesFor(answer: HttpReply, archive: TapArchive = SIMBAD) {
   const lines: string[] = [];
@@ -75,7 +75,7 @@ describe('pullArchive', () => {
   });
 
   it('throws when every mirror is refused', () => {
-    const refused = SIMBAD.mirrors.filter((m) => typeof m.standing !== 'string');
+    const refused = SIMBAD.mirrors.filter(isRefused);
     expect(() => pullArchive({ ...SIMBAD, mirrors: [refused[0]] })).toThrow(/every mirror/);
   });
 });
