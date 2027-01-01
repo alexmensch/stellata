@@ -1156,7 +1156,11 @@ prints the error.
 **Which witness decides an identifier's star.** The same rule worked out for
 identifiers. When sources put one identifier or name, of any catalogue, on
 different stars, rank the evidence, highest first. A rank is silent when it has
-been read and does not say.
+been read and does not say. Ranks 1 and 2 both start from the origin's own
+record, so while that is unread rank 3 decides nothing either: a shipped row
+resting on a curated listing alone is undecided
+([the crossed HD pairs](/scripts/catalog/classic-ids/crossed-hd/README.md#crossed-hd-numbers)
+list theirs).
 
 1. **The origin, as it recorded the identifier.** A HIP means what Hipparcos
    measured: its own position, and for a double-star entry the component its
