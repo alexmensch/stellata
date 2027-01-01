@@ -40,6 +40,7 @@ export const DATA_FILES = {
   gaiaAstrometryAsked: 'data/gaia/gaia_dr3_astrometry.asked.tsv',
   gaiaGspc: 'data/gaia/gaia_dr3_gspc.tsv',
   gaiaGspcAsked: 'data/gaia/gaia_dr3_gspc.asked.tsv',
+  gaiaDr2NeighbourhoodRequest: 'data/gaia/gaia_dr2_neighbourhood_request.tsv',
   gaiaDr2Neighbourhood: 'data/gaia/gaia_dr2_neighbourhood.tsv',
   gaiaMagnitudePull: 'data/gaia/gaia_dr3_magnitude_pull.tsv',
   gaiaApsis: 'data/gaia/gaia_dr3_apsis.tsv',

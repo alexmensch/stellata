@@ -20,7 +20,7 @@ import { describeStep, mayOwe, readManualRecord } from '../freshness';
 import type { LoadedTable } from './load-table';
 import { MANUAL_STEPS } from './manual-step-outputs';
 import { pipelineTree } from '../pipeline-tree';
-import { PULL_INPUTS, pullInputProblems } from './pull-inputs';
+import { pullInputProblems } from './pull-inputs';
 import { deriveRepoInputs, loadedRepoTable } from './repo-table';
 import { describesItself, isBuild, selectSteps, type Edge } from './step-table-pure';
 import { MIRROR_STEPS, STEPS } from './steps';
@@ -147,7 +147,7 @@ describe('the step table', () => {
       const described = describeStep(step, tree);
       expect(described).toMatchObject({ kind: 'pull', query: expect.any(String) });
       const { outputs } = loaded.steps.get(name)!;
-      expect(await pullInputProblems({ step, outputs, described, declared: PULL_INPUTS[name] ?? [] }, deriveRepoInputs, tree)).toEqual([]);
+      expect(await pullInputProblems({ step, outputs, described }, deriveRepoInputs, tree)).toEqual([]);
     },
     SLOW_TIMEOUT_MS,
   );
