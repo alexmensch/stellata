@@ -28,6 +28,8 @@ export interface BuildStep extends StepBase {
 export type ManualKind =
   | {
     readonly kind: 'pull';
+    /** Every data file its record may hold as an input. See README.md#a-pulls-inputs-are-declared. */
+    readonly inputs: readonly string[];
     /** Its readers take a key it never asked as no answer, never as the service's silence, or a build check fails on one. See ../README.md#an-owed-re-pull. */
     readonly owable?: true;
   }
@@ -48,6 +50,8 @@ export type TsManualStep = StepBase & ManualKind & {
 export type ManualStep = PythonManualStep | TsManualStep;
 
 export const describesItself = (step: ManualStep): boolean => step.kind === 'pull' || step.describes;
+
+export type PullStep = Extract<ManualStep, { readonly kind: 'pull' }>;
 
 export type StepEntry = BuildStep | ManualStep;
 

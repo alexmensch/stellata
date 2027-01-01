@@ -8,7 +8,8 @@ import {
 import type { PlanetElementTableFile } from '../../../catalog-format/ephemerides/planet-element-schema';
 import { buildElementTable, type PlanetElementTable } from '../../../catalog-format/ephemerides/element-table';
 import { installPlanetElementTables } from './ephemeris';
-import { PUBLIC_FOLDERS, rosterFileName } from '../../../catalog-format/public-artifacts/public-artifacts';
+import { PUBLIC_FOLDERS } from '../../../catalog-format/public-artifacts/public-artifacts';
+import { rosterFileName } from '../../../catalog-format/public-artifacts/roster-file-name';
 
 /**
  * Load every table whose artifact is present and install it. A missing or

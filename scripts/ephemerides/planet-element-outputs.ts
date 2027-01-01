@@ -2,7 +2,7 @@
 
 import { declareOutputs } from '../util/emit-artifacts';
 import { ELEMENT_TARGETS } from '../../src/catalog-format/ephemerides/planet-element-roster';
-import { rosterFileName } from '../../src/catalog-format/public-artifacts/public-artifacts';
+import { rosterFileName } from '../../src/catalog-format/public-artifacts/roster-file-name';
 
 export const ELEMENT_TABLE_OUTPUTS = declareOutputs(Object.fromEntries(
   ELEMENT_TARGETS.map((t) => [t.id, `data/ephemerides/${rosterFileName(t.id)}`]),

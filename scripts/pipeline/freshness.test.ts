@@ -11,7 +11,7 @@ let root: string;
 beforeEach(() => { root = realpathSync(mkdtempSync(join(tmpdir(), 'freshness-'))); });
 afterEach(() => { rmSync(root, { recursive: true, force: true }); });
 
-const pull: ManualStep = { name: 'refresh:x', kind: 'pull', language: 'python', entry: 'x.py', outputs: ['x.tsv'] };
+const pull: ManualStep = { name: 'refresh:x', kind: 'pull', inputs: [], language: 'python', entry: 'x.py', outputs: ['x.tsv'] };
 const bake: ManualStep = { name: 'build:y', kind: 'bake', describes: true, language: 'python', entry: 'y.py', outputs: ['y.bin'] };
 const stamp = { inputs: { 'req.tsv': 'a1' }, outputs: { 'x.tsv': 'b2' } };
 

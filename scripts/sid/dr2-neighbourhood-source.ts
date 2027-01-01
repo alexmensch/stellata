@@ -18,7 +18,7 @@ export const RISK_REQUEST_HINT = 'Re-export it with `pnpm run sid:risk-set`.';
 export const NEIGHBOURHOOD_HINT = 'Re-pull it per /docs/sid.md#61-procedure.';
 
 export const DR2_NEIGHBOURHOOD_REQUEST = sourceIdRequestSource({
-  file: 'data/gaia/gaia_dr2_neighbourhood_request.tsv',
+  file: DATA_FILES.gaiaDr2NeighbourhoodRequest,
   hint: 'It is the frozen dry-run snapshot: restore it from git.',
 });
 

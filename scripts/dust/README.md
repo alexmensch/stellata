@@ -92,6 +92,14 @@ cloud-surfaces reads `main` and `2kpc`. A new upstream version is an edit
 to `VARIANTS`, which stales both the pull (its `--describe` prints the
 identity) and every bake that reads it.
 
+`rehearse_pull.py <entry>` runs either pull with no network and no `dustmaps`
+installed: it stubs the download, the cached file and its md5, and sends the
+identity file to `build/rehearsal/`. The step table's check of a pull's inputs
+records such a run
+([A pull's inputs are declared](../pipeline/step-table/README.md#a-pulls-inputs-are-declared)).
+It fails when the entry never asks for the map, so a pull it does not fit
+cannot pass.
+
 ## Python environment
 
 The pulls (`refresh:edenhofer2024-{main,2kpc}`) and the real-mode bake

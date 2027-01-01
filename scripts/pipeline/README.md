@@ -102,6 +102,7 @@ network call, under `--describe`. Such a file is named in the record's
 through (`PullRequest` takes the declarations and `filesOf` lists them): it orders the pull after the file's writer,
 so the pull is judged against the manifest this run rebuilt, and is never
 hashed itself.
+Every data input of a pull is [declared](step-table/README.md#a-pulls-inputs-are-declared), or a test fails.
 
 A bake follows the same rule. `cloud-surfaces` reads `public/clouds.json`
 only for the geometry it traces (positions and extents) and the SID it keys
