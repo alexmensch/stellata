@@ -48,11 +48,11 @@ const index = flamsteedIndex({
     object(6, [54], [], ['* 8 Sgr', '* 9 Sgr']),
   ],
 });
-const numberIn = (of: FlamsteedIndex['of'], star: Partial<StarKeys>): [string, string] | null => {
-  const sourced = of({ hd: null, hip: null, ...star });
+const numberIn = (of: FlamsteedIndex['of'], { hd, hds = hd === undefined ? [] : [hd], hip = null }: Partial<StarKeys> & { hd?: number }): [string, string] | null => {
+  const sourced = of({ hds, hip });
   return sourced === null ? null : [flamsteedText(sourced.flamsteed), sourced.by];
 };
-const of = (star: Partial<StarKeys>): [string, string] | null => numberIn(index.of, star);
+const of = (star: Partial<StarKeys> & { hd?: number }): [string, string] | null => numberIn(index.of, star);
 
 describe('a Flamsteed designation\'s text', () => {
   it('round-trips, and is null for a Bayer letter or another form', () => {
@@ -85,6 +85,11 @@ describe('flamsteedIndex', () => {
     expect(of({ hip: 30 })).toEqual(['3 Lyr', 'iv27a']);
   });
 
+  it('reaches a star by an alternate HD, and fails where that brings a second number', () => {
+    expect(of({ hds: [999, 300] })).toEqual(['3 Lyr', 'iv27a']);
+    expect(() => of({ hds: [200, 210] })).toThrow(/several Flamsteed numbers.*1 Sgr, 11 Sgr/);
+  });
+
   it('keeps the number on a companion where its source also puts it on the star a source above does', () => {
     expect(of({ hd: 601 })).toEqual(['12 Sgr', 'iv27a']);
   });
@@ -104,7 +109,7 @@ describe('flamsteedIndex', () => {
   });
 
   it('fails on a star one source gives two numbers', () => {
-    expect(() => of({ hip: 54 })).toThrow(/SIMBAD gives HD null \/ HIP 54 several Flamsteed numbers.*8 Sgr, 9 Sgr/);
+    expect(() => of({ hip: 54 })).toThrow(/SIMBAD gives HD none \/ HIP 54 several Flamsteed numbers.*8 Sgr, 9 Sgr/);
   });
 });
 

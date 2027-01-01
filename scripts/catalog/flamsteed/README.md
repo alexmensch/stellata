@@ -59,7 +59,7 @@ A star one source gives two numbers fails the build: nothing ranks them.
 
 ## Matching a star
 
-By HD or by HIP. Hipparcos resolved a close pair as one star, so a row's HIP can
+By any HD the record answers to, aliases included, or by HIP. Hipparcos resolved a close pair as one star, so a row's HIP can
 reach its companion, which carries the same number.
 
 ## The refused numbers

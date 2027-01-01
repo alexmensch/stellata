@@ -266,7 +266,7 @@ function attestBayer(
 }
 
 function attestFlam(flam: number, star: Pick<Identifiers, 'hd' | 'hip'>, tables: PrimaryTables): FlamAttestation {
-  const sourced = tables.flamsteed.of(star);
+  const sourced = tables.flamsteed.of({ hds: star.hd === null ? [] : [star.hd], hip: star.hip });
   return sourced?.flamsteed.number === flam ? sourced.by : null;
 }
 

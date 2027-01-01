@@ -32,7 +32,8 @@ export interface FlamsteedRefusal {
   readonly evidence: string;
 }
 
-export interface StarKeys { readonly hd: number | null; readonly hip: number | null }
+/** Every HD the record answers to, an alias included, and its HIP. */
+export interface StarKeys { readonly hds: readonly number[]; readonly hip: number | null }
 export interface SourcedFlamsteed { readonly flamsteed: Flamsteed; readonly by: FlamsteedSource }
 
 export interface FlamsteedInputs {
@@ -155,7 +156,7 @@ export function flamsteedIndex({ catalogue, wgsn, iv27a, simbad }: FlamsteedInpu
   return {
     refused,
     of: (star) => {
-      const keys = { hds: present(star.hd), hips: present(star.hip) };
+      const keys = { hds: star.hds, hips: present(star.hip) };
       for (const by of FLAMSTEED_SOURCES) {
         const flamsteed = soleFlamsteed(kept[by].on(keys), by, star);
         if (flamsteed !== null) return { flamsteed, by };
@@ -165,8 +166,8 @@ export function flamsteedIndex({ catalogue, wgsn, iv27a, simbad }: FlamsteedInpu
   };
 }
 
-function soleFlamsteed(claims: readonly FlamsteedClaim[], by: FlamsteedSource, { hd, hip }: StarKeys): Flamsteed | null {
+function soleFlamsteed(claims: readonly FlamsteedClaim[], by: FlamsteedSource, { hds, hip }: StarKeys): Flamsteed | null {
   const texts = new Set(claims.map((c) => flamsteedText(c.flamsteed)));
-  if (texts.size > 1) throw new Error(`${SOURCE_NAMES[by]} gives HD ${hd} / HIP ${hip} several Flamsteed numbers and no source above it decides: ${[...texts].join(', ')}`);
+  if (texts.size > 1) throw new Error(`${SOURCE_NAMES[by]} gives HD ${hds.join(', ') || 'none'} / HIP ${hip ?? 'none'} several Flamsteed numbers and no source above it decides: ${[...texts].join(', ')}`);
   return claims[0]?.flamsteed ?? null;
 }

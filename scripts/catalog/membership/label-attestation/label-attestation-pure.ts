@@ -10,7 +10,7 @@ import type { KeyedOutcome } from '../membership-lineage-pure';
 import { MEMBERSHIP_MANIFEST, joinManifestValues, type ManifestRecord } from '../membership-manifest-tsv';
 
 export function labelledRow(merged: ManifestRecord, tables: PrimaryTables, idx: PrimaryIndex): { row: ManifestRecord; outcomes: KeyedOutcome[] } {
-  const sourced = tables.flamsteed.of(merged);
+  const sourced = tables.flamsteed.of({ hds: merged.hd === null ? [] : [merged.hd, ...merged.hdAlt], hip: merged.hip });
   const row: ManifestRecord = { ...merged, flam: sourced?.flamsteed ?? null };
   const key = row.originKey;
   const outcomes: KeyedOutcome[] = sourced === null ? [] : [{ key, outcome: { kind: 'flamsteed', ...sourced } }];
