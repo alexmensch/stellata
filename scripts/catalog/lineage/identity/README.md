@@ -33,8 +33,10 @@ exists, so its rows are keyed on the catalogue row stating each designation
 
 | Record founded by | Origin key |
 |---|---|
-| a roster line ([Seeding](../../membership/seeding/README.md)) | its seed's Tycho-2 row, else its I/239 HIP, else its CNS5 row, else its V/70A row ([The origin of a seed](../../membership/seeding/README.md#the-origin-of-a-seed)) |
+| a roster line ([Seeding](../../membership/seeding/README.md)) | its seed's Tycho-2 row, else its I/239 HIP ([The origin of a seed](../../membership/seeding/README.md#the-origin-of-a-seed)) |
 | the Sun | CNS5's row for it, `cns5:0` |
+| a star of the V/70A cohort | CNS5's row for its GJ, else its V/70A row |
+| (no record) a V/70A row on `data/membership/v70a-listed.tsv` | its V/70A row |
 | an addition group | the group anchor's source row — its IV/25 star, else its I/239 HIP, else its CNS5 row; the other members are evidence |
 | a magnitude-term row | its Gaia DR3 `source_id` |
 | a promoted companion | its `multiples.tsv` `(system_id, comp)` |
@@ -58,8 +60,8 @@ another, keeps its old key, and
 diffs as removed and added. A cited row that the new key names leaves `evidence`,
 where a row never cites its own origin ([Row contract](../README.md#row-contract)).
 
-`decideMembership` gives every spine line its new key, the folded line's own
-included, and refuses two lines on one; a line that reaches no primary fails the
+`decideMembership` keys every record on the row that founds it and refuses two
+on one; a spine line that reaches no primary fails the
 build. `refoundingOf` matches the two builds' identity files, and
 the build prints how many of the baseline's old keys it matched.
 
@@ -75,7 +77,7 @@ apparent-V sort) arrives when the sort stage gains lineage, the SID with
 allocation's. A later stage writes its columns to a file of its
 own (`allocation.sids.tsv.gz`: key → SID), rotated with that stage and
 never by rewriting membership's; the identity row is the join of those files
-on the origin key. A record membership does not admit — a folded spine row, a
+on the origin key. A record membership does not admit — a listed V/70A row, a
 component group — still gets one, keyed on the cells it arrived with, so
 trace finds it. The ledger views and trace take their key columns from
 this row, never re-deriving them — except where the deciding stage's input

@@ -9,6 +9,7 @@ export const DATA_FILES = {
   releaseChanges: 'data/membership/release-changes.tsv',
   releaseRekeys: 'data/membership/release-rekeys.tsv',
   pairReview: 'data/membership/pair-review.tsv',
+  v70aListed: 'data/membership/v70a-listed.tsv',
   parkedLedger: 'data/membership/parked-ledger.tsv',
   labelFlips: 'data/classic-ids/label_flips.tsv',
   classicIdOverlay: 'data/classic-ids/classic_id_overlay.tsv',

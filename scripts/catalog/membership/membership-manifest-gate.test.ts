@@ -75,6 +75,11 @@ import {
   manifestDesignations,
   type ManifestRecord,
 } from './membership-manifest-tsv';
+import { GLIESE } from '../gliese-source';
+import { lookupGlieseOwnRow } from '../gliese-parse-pure';
+import { V70A_LISTED } from './v70a-listed-tsv';
+import { ORIGIN_KEYS } from './origin-keys';
+import { v70aRowsByNumber } from './seeding/seed-records-pure';
 import { PUBLIC_FILES } from '../../../src/catalog-format/public-artifacts/public-artifacts';
 import { BUILD_FILES } from '../../../src/catalog-format/pipeline-outputs/build-files';
 import { ascending, compareCodeUnits } from '../../../src/astro-core/order-pure';
@@ -350,7 +355,7 @@ describe.skipIf(!inputsReadable)('membership manifest', () => {
     const primaries = new Set(manifest.filter((r) => r.term === 'primaries').map(recordKey));
     expect(admitted.map(recordKey).filter((key) => !primaries.has(key))).toEqual([]);
     expect(additionKeys.size).toBe(admitted.length);
-    expect(manifest.filter((r) => r.term !== 'magnitude' && !additionKeys.has(recordKey(r)))).toHaveLength(expected.spineAdmits);
+    expect(manifest.filter((r) => r.term !== 'magnitude' && !additionKeys.has(recordKey(r)))).toHaveLength(expected.seededAdmits);
     for (const l of admitted) {
       expect((ADDITION_REASONS as readonly string[]).includes(l.reason), l.reason).toBe(true);
     }
@@ -368,6 +373,18 @@ describe.skipIf(!inputsReadable)('membership manifest', () => {
       const anchor = c.reason.slice(COMPONENT_REASON_PREFIX.length);
       expect(designations.has(anchor), `anchor ${anchor} is a manifest designation`).toBe(true);
     }
+  });
+
+  // seeding/README.md#the-rows-it-lists
+  it.skipIf(!isReadable(GLIESE))('puts every V/70A row on a record or on the coded list, never both', () => {
+    const gliese = GLIESE.read();
+    const answered = new Set(manifest.flatMap(({ gl }) => lookupGlieseOwnRow(gliese, gl)?.ref.row ?? []));
+    const founding = new Set(manifest.map(({ originKey }) => originKey));
+    const listed = new Set(readArtifact(V70A_LISTED).map((r) => `${r.name}|${r.comp}`));
+    const stars = [...v70aRowsByNumber(gliese).values()].flat();
+    const misfiled = stars.filter((r) => (answered.has(r.ref.row) || founding.has(ORIGIN_KEYS.v70a(r.ref.row))) === listed.has(`${r.name}|${r.comp}`));
+    expect(misfiled.map((r) => `${r.name}${r.comp}`)).toEqual([]);
+    expect(stars.filter((r) => listed.has(`${r.name}|${r.comp}`))).toHaveLength(listed.size);
   });
 
   it('keys every row on a designation and carries no duplicate source_id', () => {

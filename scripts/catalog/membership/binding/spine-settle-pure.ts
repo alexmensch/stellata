@@ -1,7 +1,7 @@
 // Each spine row's binding settled: the derivation, the collision rule, the review queue and the dispositions that settle it. See README.md#what-the-derivation-cannot-settle-alone.
 
 import type { PrimaryTables } from '../../spine/primaries-audit-pure';
-import type { SeedRow } from '../seeding/seed-rows-pure';
+import { isPlaced, type SeedRow } from '../seeding/seed-rows-pure';
 import {
   BINDING_SOURCES,
   type DerivedBinding,
@@ -215,7 +215,7 @@ export function settleSpineBindings(input: {
       unshipped.push(...r.unshipped);
       s = r.settled;
     }
-    outcomes.push({ key, outcome: { kind: 'admit-spine', binding: s.binding } });
+    outcomes.push({ key, outcome: { kind: 'admit-seeded', by: isPlaced(row) || row.sun ? 'spine' : 'v70a-cohort', binding: s.binding } });
     return { binding: b, ships: s };
   });
   for (const key of dispositions.keys()) {

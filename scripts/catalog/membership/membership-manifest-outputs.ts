@@ -15,5 +15,6 @@ export const MEMBERSHIP_OUTPUTS = declareOutputs({
   releaseChanges: DATA_FILES.releaseChanges,
   releaseRekeys: DATA_FILES.releaseRekeys,
   pairReview: DATA_FILES.pairReview,
+  v70aListed: DATA_FILES.v70aListed,
   ...stageOutputFiles(LINEAGE_REPO_LAYOUT, MEMBERSHIP_LINEAGE),
 }, stageFamilies(LINEAGE_REPO_LAYOUT, MEMBERSHIP_LINEAGE));
