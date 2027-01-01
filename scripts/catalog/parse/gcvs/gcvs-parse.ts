@@ -90,10 +90,9 @@ export function classifyGcvsVarType(rawType: string | null | undefined): number 
   const parts = t.split(/[+/|]/).map((p) => p.trim()).filter(Boolean);
   const leading = pulsatorFamily(parts[0]);
   if (leading !== null) return leading;
-  if (!SPOTTED_ROTATOR.test(parts[0])) {
-    if (ECLIPSING_COMPONENT.test(t)) return VAR_TYPE_ECLIPSING;
-    if (ELLIPSOIDAL_COMPONENT.test(t)) return VAR_TYPE_ELLIPSOIDAL;
-  }
+  if (SPOTTED_ROTATOR.test(parts[0])) return VAR_TYPE_OTHER;
+  if (ECLIPSING_COMPONENT.test(t)) return VAR_TYPE_ECLIPSING;
+  if (ELLIPSOIDAL_COMPONENT.test(t)) return VAR_TYPE_ELLIPSOIDAL;
   for (const part of parts) {
     const family = pulsatorFamily(part);
     if (family !== null) return family;

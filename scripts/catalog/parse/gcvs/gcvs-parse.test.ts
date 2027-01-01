@@ -556,8 +556,10 @@ describe('gcvs-parse / classifyGcvsVarType', () => {
     expect(classifyGcvsVarType('BCEP')).toBe(VAR_TYPE_DSCT);       // β Cep (low-amp p-mode)
     // Uncertainty-flagged subtype (GCVS ':' after the subtype letter).
     expect(classifyGcvsVarType('SRA:')).toBe(VAR_TYPE_SEMIREGULAR);
-    // Composite: rotating + pulsator → the pulsator component wins.
-    expect(classifyGcvsVarType('ACV+DSCTC')).toBe(VAR_TYPE_DSCT);
+  });
+
+  it('lets a spotted rotator listed first decide over a pulsator', () => {
+    for (const t of ['ACV+DSCTC', 'ACV+DSCT:', 'RS+DSCT:']) expect(classifyGcvsVarType(t), t).toBe(VAR_TYPE_OTHER);
   });
 
   it('classifies LPB, the long-period pulsating B stars, with SPB and not with the red L types', () => {
