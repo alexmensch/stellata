@@ -234,8 +234,10 @@ in `scripts/refresh/tycho2/`, with its own README.
 
 **Every VizieR pull asks CDS first and falls back to its mirrors only when CDS
 fails**: CfA (Harvard), then IDIA (South Africa), then China-VO. It writes the
-same bytes from any of them
-([Any mirror, one answer](vizier/README.md#any-mirror-one-answer)). Its
+same bytes whichever answers
+([Any mirror, one answer](vizier/README.md#any-mirror-one-answer)); China-VO
+cannot answer `refresh:classic-ids`
+([Each mirror against the committed files](vizier/README.md#each-mirror-against-the-committed-files)). Its
 last line, and its record's `answeredBy`, say which answered: `answered by
 CDS` or `CDS unreachable, answered by CfA mirror`. CDS has been unreachable
 since 2026-11-14. **A pull CDS answers is the signal that it is back**: start
