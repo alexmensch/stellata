@@ -796,10 +796,10 @@ Measured exposure and expected coverage (2026-08-14; pins in
 
   Those three are pinned as `directionTycho2FromIcrs`, and a further **2** of
   the 43 are `directionTycho2Photocentre` — a `pflag='P'` mean solution, so the
-  position is an unresolved double's light-centre rather than one star's place.
+  position is a pair's light-centre rather than one star's place.
   Both are counted rather than gated: no tier sits below this one for a
-  TYC-keyed row, so gating either would cost the record. The V side of a `P`
-  row is marked a system blend for the same reason.
+  TYC-keyed row, so gating either would cost the record. A V from any
+  Tycho-2 row counts as a system blend.
 
 - **the tangential term on rows no direction tier states a PM for** — SHIPPED
   (`stellata-13dx`). A separate defect from the retirement above, and a
