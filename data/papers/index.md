@@ -1044,6 +1044,7 @@ Astronomical Data Center, NSSDC/ADC (1991); VizieR V/50 · [1991bsc..book.....H]
 | V/50 HR <-> HD mapping |  | verified | l. 81, l. 86 | “HR       [1/9110]+ Harvard Revised Number ... HD       [1/225300]? Henry Draper Catalog Number” |
 | row count | 9,110 rows | verified | l. 35, l. 70 | “The  BSC  contains  9110  objects,  of  which  9096 are stars” |
 | rows carrying an HD; the 14 HD-less entries are non-stellar | 9,096 stars; the other 14 are novae or extragalactic objects retained for the numbering (the ReadMe counts stars, not HD numbers) | verified | l. 35-37 | “14 objects catalogued in the original compilation of 1908 are novae or extragalactic objects” |
+| the name column prints no 47 Oph: HR 6493 and HR 6496 are blank in it | blank for both | verified | l. 83; V/50 rows HR 6493, HR 6496 | “Name, generally Bayer and/or Flamsteed name” |
 
 <a id="hog2000"></a>
 ### Høg 2000 — The Tycho-2 Catalogue
@@ -2399,11 +2400,11 @@ J. Hist. Astron. 18, 209-223 (1987) · [doi:10.1177/002182868701800305](https://
 | the list with the Bright Star Catalogue's covers every star |  | verified | p. 210 | “provides a complete accounting for all of Flamsteed's 2935 stars that originally appeared in his catalogue of 1725.” |
 | count per constellation |  | verified | p. 209 | “Next to each constellation's name is the total number of stars that Flamsteed originally assigned to the constellation.” |
 | 47 Oph | HR 6496 | verified | p. 219 | “In Serpens, HR 6496, BF 2387, BAC 5888. Sky atlas erroneously assigns 47 Oph to HR 6493.” |
-| 38 Oph | HD 156252, same as 31 Sco | verified | p. 219 | “Same as 31 Sco, in Ophiuchus, HD 156252, 7.1V, BF 2366 and Table A, p. 645, BAC 5822. Sky atlas erroneously assigns 38 Oph to the variable U Oph, HR 6414. The 1st BS made the same mistake, which was repeated in later editions.” |
+| 38 Oph | HD 156252, same as 31 Sco | verified | p. 219 | “Same as 31 Sco, in Ophiuchus, HD 156252, 7.1V, BF 2366 and Table A, p. 645, BAC 5822. Sky atlas erroneously assigns 38 Oph to the variable U Oph, HR 6414. The 1st BS made the same mistake, which was repeated in later editions. It was finally corrected, however, in the 4th ed.” |
 | 18 UMi | HD 141652 | verified | p. 223 | “HD 141652, 7.3V, Sky atlas, BF 2220, BAC 5274.” |
 | 30 Sco | HD 156026 | verified | p. 221 | “In Ophiuchus, HD 156026, 6.34V, BF 2363, BAC 5813; in BS Suppl. without its Flamsteed number.” |
 | 11 Vul | CK Vul, never observed by Flamsteed | verified | p. 223 | “Although Flamsteed did not actually observe it, he included it in his catalogue, noting that it had been seen by Hevelius.” |
-| 1 Sgr and 11 Sgr | HR 6801 and HD 165921 | verified | p. 221 | “In sum, 1 Sgr is HR 6801 as correctly noted by Pickering; 11 Sgr is HD 165921” |
+| 1 Sgr and 11 Sgr | HR 6801 and HD 165921 | verified | p. 221 | “Flamsteed made two serious mathematical errors in reducing this star to 1690.0 ... Later astronomers, however, have somehow confused 1 Sgr with 11 Sgr. Antonin Becvar, Dorrit Hoffleit, and Wil Tirion in Sky atlas, for example, have all mistakenly numbered 1 Sgr as 11 Sgr. In sum, 1 Sgr is HR 6801 as correctly noted by Pickering; 11 Sgr is HD 165921” |
 | 9 Lyn | HD 43618, V 6.5 | verified | p. 218 | “HD 43618, 6.5V, Sky atlas, GC 8549.” |
 | 20 Lyn | HD 57066, V 6.86 | verified | p. 219 | “HD 57066, 6.86V, Sky atlas, BS Suppl.” |
 
