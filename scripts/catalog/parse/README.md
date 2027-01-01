@@ -28,8 +28,10 @@ scripts/catalog/parse/
   read-stars-inputs.ts            loadReadStarsInputs — every reference
                                   table readStars consumes, each read through
                                   its declared source (../../util/sources/),
-                                  so a missing one fails the build. One loader is
-                                  a derived index rather than a file read: the
+                                  so a missing one fails the build. Two loaders are
+                                  derived indexes rather than file reads: the
+                                  Tycho-2 entry of a source whose record names
+                                  none (../photometry/gaia-photometry/), and the
                                   bound-sibling parallaxes the distance
                                   cascade's bottom tier lends, which cross
                                   multiples.tsv with the Gaia table already

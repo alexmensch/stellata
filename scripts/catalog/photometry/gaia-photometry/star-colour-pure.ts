@@ -1,6 +1,7 @@
 // The BP−RP a star's published relations read: Gaia's own, or Tycho-2's where Gaia's mixes in a neighbour. See README.md#whose-colour-it-is.
 
 import type { CitedValue } from '../../cascade-result';
+import type { TycSources } from '../../parse/gaia-xmatch';
 import type { Tycho2Row } from '../../tycho2-parse';
 import type { AnySourceRowRef } from '../../../util/sources/row-ref-pure';
 import { calibratedPhotometry, polynomial, type CalibratedPhotometry, type GaiaPhotometry } from './gaia-photometry-pure';
@@ -57,6 +58,37 @@ export function separatedColour(
   const colour = btMag - vtMag;
   if (colour < RIELLO_BT_VT_MIN || colour > RIELLO_BT_VT_GIANT_ONLY) return null;
   return { value: polynomial(RIELLO_BP_RP_FROM_BT_VT_COEFFS, colour), ref };
+}
+
+/** The entries `separatedColour` answers for. */
+export function separatedEntries(tycho2: ReadonlyMap<string, Tycho2Row>): Set<string> {
+  return new Set([...tycho2].flatMap(([tyc, row]) => (separatedColour(row) === null ? [] : [tyc])));
+}
+
+/** TYC by Gaia source: README.md#whose-colour-it-is. */
+export function matchedEntries(separated: ReadonlySet<string>, owned: ReadonlySet<string>, sourceOf: Pick<TycSources, 'get'>): ReadonlyMap<string, string> {
+  const out = new Map<string, string>();
+  const ambiguous = new Set<string>();
+  for (const tyc of separated) {
+    const source = owned.has(tyc) ? undefined : sourceOf.get(tyc);
+    if (source === undefined) continue;
+    if (out.has(source)) ambiguous.add(source);
+    out.set(source, tyc);
+  }
+  for (const source of ambiguous) out.delete(source);
+  return out;
+}
+
+export interface Tycho2Entries {
+  readonly tycho2: ReadonlyMap<string, Tycho2Row>;
+  /** `matchedEntries`. */
+  readonly matched: ReadonlyMap<string, string>;
+}
+
+/** The separated colour of a star by its own TYC, or by its source's match where it has none. */
+export function tycho2ColourOf(star: { readonly sourceId: string | null; readonly tyc: string | null }, { tycho2, matched }: Tycho2Entries): CitedValue<number> | null {
+  const tyc = star.tyc ?? (star.sourceId === null ? undefined : matched.get(star.sourceId));
+  return tyc === undefined ? null : separatedColour(tycho2.get(tyc));
 }
 
 /** Null where the Gaia row fails `calibratedPhotometry`, so no relation applies whatever the colour. */

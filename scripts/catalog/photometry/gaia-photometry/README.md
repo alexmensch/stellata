@@ -12,7 +12,8 @@ scripts/catalog/photometry/gaia-photometry/
                             relation's value or the gate that refused it —
                             and the ascending-powers polynomial evaluator.
   star-colour-pure.ts       correctedFluxExcess (Riello 2021's C*),
-    (+ test)                separatedColour (BP−RP off a Tycho-2 entry) and
+    (+ test)                separatedColour (BP−RP off a Tycho-2 entry),
+                            tycho2ColourOf (which entry is the star's) and
                             starColour, the choice between the two.
 ```
 
@@ -37,6 +38,11 @@ Tycho-2 `BT − VT` (Riello 2021, Table C.2) where both hold:
   another within `MIXING_NEIGHBOUR_ARCSEC`, a colour error under
   `TYCHO2_COLOUR_ERROR_MAX`, and `BT − VT` inside the relation's range, cut at
   1.7 because past it the relation holds for M giants only.
+
+Its entry is the one its record's own TYC names. A record with none (every
+magnitude-term one, most of a pair's fainter stars) takes the one Gaia's own
+cross-match gives its source (`tycho2ColourOf`), unless another record owns
+that entry or the source matches two (`matchedEntries`).
 
 Every other star keeps Gaia's colour, a mixed one included: an entry with no
 near neighbour is the pair's light, and its V is a median 0.28 mag brighter

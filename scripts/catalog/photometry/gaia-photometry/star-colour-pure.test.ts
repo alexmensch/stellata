@@ -8,7 +8,7 @@ import { calibratedPhotometry, type GaiaPhotometry } from './gaia-photometry-pur
 import { photometry, PHOTOMETRY_REF } from '../photometry-fixture';
 import {
   correctedFluxExcess, EDR3_ZERO_POINT, EXCESS_LOCUS, MIXED_COLOUR_EXCESS, RIELLO_BP_RP_FROM_BT_VT_COEFFS,
-  RIELLO_BT_VT_GIANT_ONLY, RIELLO_BT_VT_MIN, separatedColour, starColour,
+  RIELLO_BT_VT_GIANT_ONLY, RIELLO_BT_VT_MIN, separatedColour, starColour, separatedEntries, matchedEntries, tycho2ColourOf,
 } from './star-colour-pure';
 import { resolveVMagnitude } from '../v-magnitude-pure';
 
@@ -67,6 +67,26 @@ describe('separatedColour', () => {
     expect(of({ btMagError: 0.1 })).toBeNull();
     expect(of({ btMag: 8.6 })).toBeNull();
     expect(of({ btMag: 10.8 })).toBeNull();
+  });
+});
+
+describe('tycho2ColourOf', () => {
+  const near = (tyc: string) => [tyc, { ...PI_AQL.B.tycho2, ref: sourceRowRef(TYCHO2, tyc) }] as const;
+  const tycho2 = new Map([near('1-1-1'), near('1-1-2'), near('2-1-1'), near('2-1-2'), ['3-1-1', tycho2Row('3-1-1', { btMag: 9.6, vtMag: 9 })] as const]);
+  const matches = new Map([['1-1-1', 'A'], ['1-1-2', 'B'], ['2-1-1', 'C'], ['2-1-2', 'C'], ['3-1-1', 'D']]);
+
+  it('matches a source to its one separated entry, never one another record owns nor one of two', () => {
+    const separated = separatedEntries(tycho2);
+    expect([...separated]).toEqual(['1-1-1', '1-1-2', '2-1-1', '2-1-2']);
+    expect([...matchedEntries(separated, new Set(['1-1-1']), matches)]).toEqual([['B', '1-1-2']]);
+  });
+
+  it('reads the star\'s own TYC first, and the match only where it has none', () => {
+    const entries = { tycho2, matched: new Map([['B', '1-1-2']]) };
+    expect(tycho2ColourOf({ sourceId: 'B', tyc: '1-1-1' }, entries)?.ref).toEqual(sourceRowRef(TYCHO2, '1-1-1'));
+    expect(tycho2ColourOf({ sourceId: 'B', tyc: null }, entries)?.ref).toEqual(sourceRowRef(TYCHO2, '1-1-2'));
+    expect(tycho2ColourOf({ sourceId: 'B', tyc: '3-1-1' }, entries)).toBeNull();
+    expect(tycho2ColourOf({ sourceId: null, tyc: null }, entries)).toBeNull();
   });
 });
 

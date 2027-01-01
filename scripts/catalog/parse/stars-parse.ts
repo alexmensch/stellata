@@ -73,7 +73,7 @@ import {
   lookupGlieseOwnRow,
   type GlieseIndex,
 } from '../gliese-parse-pure';
-import { separatedColour } from '../photometry/gaia-photometry/star-colour-pure';
+import { tycho2ColourOf } from '../photometry/gaia-photometry/star-colour-pure';
 import { ciIsObserved, resolveColourIndex } from '../photometry/colour-index-pure';
 import type { GspcColour } from '../photometry/gspc-parse';
 import { printedByHip, type PrintedHipValue } from '../photometry/hip-photometry-parse-pure';
@@ -281,6 +281,8 @@ export interface ReadStarsOptions {
    *  the Table-5.9 relation. */
   gspcMap?: Map<string, GspcColour>;
   directions?: DirectionSources;
+  /** `matchedEntries`: the Tycho-2 entry of a source whose record names none. */
+  matchedTycs?: ReadonlyMap<string, string>;
   /** Printed Johnson V per HIP — the V cascade's bright tier. Absent leaves
    *  every saturated row on the tier below, which shows up as vVia drift
    *  against the pinned count snapshot. */
@@ -342,6 +344,7 @@ export function rowResolver({
     tycho2: new Map(),
     cns5: new Map(),
   },
+  matchedTycs = new Map(),
   hipVMag = new Map(),
   hipBv = new Map(),
   gliese = emptyGlieseIndex(),
@@ -417,7 +420,7 @@ export function rowResolver({
       tycho2: simbadKeys.tyc === null ? [] : [simbadKeys.tyc],
       gliese: simbadKeys.gl === null ? [] : [simbadKeys.gl],
     }, printedVLookup);
-    const tycho2Colour = separatedColour(simbadKeys.tyc === null ? undefined : directions.tycho2.get(simbadKeys.tyc));
+    const tycho2Colour = tycho2ColourOf({ sourceId: gaiaSourceId, tyc: simbadKeys.tyc }, { tycho2: directions.tycho2, matched: matchedTycs });
     const vRes = resolveVMagnitude({
       photometry: gaiaRow,
       tycho2Colour,

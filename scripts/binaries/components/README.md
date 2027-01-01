@@ -67,7 +67,9 @@ some 40,000 sources, and beside Stage 1's tables they exceed the CI heap budget
 ([build:binaries](/scripts/util/heap-budget/README.md#buildbinaries)). `lightKeys`
 names every identifier a pair side or a standalone component can be looked up
 by, its record's TYC and GJ included; `loadComponentLight` cuts each table to
-those before it reads the next. Only `LitIndices` carries them, so a stage
+those before it reads the next. It also indexes which Tycho-2 entry a source
+with no TYC of its own matches, for the colour of a close pair's star
+([Whose colour it is](/scripts/catalog/photometry/gaia-photometry/README.md#whose-colour-it-is)). Only `LitIndices` carries them, so a stage
 before Stage 5 cannot read a table that is not loaded.
 
 ## The HD

@@ -3,7 +3,7 @@
 import { absoluteMagnitude } from '../../../src/astro-core/perceptual-magnitude';
 import type { CalibratedGaiaRow } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
 import { resolveColourIndex } from '../../catalog/photometry/colour-index-pure';
-import { separatedColour } from '../../catalog/photometry/gaia-photometry/star-colour-pure';
+import { tycho2ColourOf } from '../../catalog/photometry/gaia-photometry/star-colour-pure';
 import { printedV, resolveVMagnitude } from '../../catalog/photometry/v-magnitude-pure';
 import { componentHip, designationsOf, type RoutedIdentifiers } from '../astrometry/routes-pure';
 import type { LitIndices } from '../components/component-light';
@@ -44,7 +44,7 @@ interface Light {
 /** README.md#photometry */
 function lightOf({ gaia, hip, tyc, gl }: PhotometryKeys, { light: { photometry }, values }: LitIndices): Light | null {
   const listed = <T>(key: T | null): T[] => (key === null ? [] : [key]);
-  const tycho2Colour = separatedColour(tyc === null ? undefined : values.directions.tycho2.get(tyc));
+  const tycho2Colour = tycho2ColourOf({ sourceId: gaia === null ? null : String(gaia.ref.row), tyc }, { tycho2: values.directions.tycho2, matched: photometry.matchedTycs });
   const v = resolveVMagnitude({
     photometry: gaia, tycho2Colour, printed: printedV({ printed_hip: listed(hip), tycho2: listed(tyc), gliese: listed(gl) }, photometry.printedV), curatedV: null,
   });
