@@ -154,8 +154,8 @@ and each figure refutes a cheaper rule that looks available:
   manifest row carrying the withheld HD as its `hd` cell**
   ([Seeding](../../membership/seeding/README.md#the-hd-of-a-seed)). Handing the number to a
   promoted companion as well would put two claimants on a designation an
-  existing row keys, which is what admission's collision guard and
-  [§ 4.1](/docs/sid.md#41-same-as-equivalence-graph) refuse.
+  existing row keys, which is what
+  [§ 4.1](/docs/sid.md#41-same-as-equivalence-graph) refuses.
 - **The four left have no committed route at all**: HD 19135, 91173, 171397 and
   174639 are distinct SIMBAD objects that no second Tycho entry names.
 
@@ -169,10 +169,7 @@ that is a distance problem rather than a label one: all six park
 **The merge may not turn an unambiguous seeded designation into an ambiguous
 one** — the rule, and why attaching a designation another record holds costs
 both records their SID key rather than buying one, is
-[§ 4](/docs/catalog-driver.md#4-how-hd-reaches-gaia). It fires on 29 cells; p Eridani is the case, the
-overlay attaching HIP 7751 to the HD 10361 component. A record whose only
-claim is a duplicate's is corrected as a merge decision
-(`../../membership/README.md`).
+[§ 4](/docs/catalog-driver.md#4-how-hd-reaches-gaia). It fires on <!-- count:membership-manifest/membership.label.suppressed-collision.hip -->1<!-- /count --> HIP and <!-- count:membership-manifest/membership.label.suppressed-collision.hd -->4<!-- /count --> HD cells. 36 Oph A is the case: its source's CNS5 row names HIP 84405, which is B's.
 
 Scored against the POST-merge assignment, on the designation a value would key
 — `gl` keeps its component letter — so the four HD mutual swaps stay legal,
@@ -180,8 +177,7 @@ neither value gaining an owner. A fixpoint, not one pass: withholding one
 proposal can re-expose a value its partner had proposed to vacate.
 
 **Every primaries record is in the merge**, so each HIP I/239 lists is one some
-record holds and the overlay can put none on a second: 36 Oph A, whose source's
-CNS5 row names HIP 84405, B's.
+record holds and the overlay can put none on a second.
 
 ## The close-pair rule
 
@@ -313,13 +309,13 @@ entry's letters COMBINED (Gl 423 is one entry reading `ABCD`) and a bare number
 names the system too, so strict comparison would read a hundred-odd such pairs
 as disagreements and swap a component for a system spelling.
 
-`membership.label.overlay-wins.gl` reaches **13 records**, 8 as four mutual A↔B swaps (Gl 66,
-Gl 150.1, Gl 421, Gl 563.2), each on CNS5's own Gaia-keyed row rather than a
-walk. Two key `gl:` and nothing else, so the relabel renames the canonical key
-and identity rides a `data/sid/sameas-overrides.tsv` bridge as the Gliese
-renumberings do: `GJ 3196A`→`B`, `GJ 4378A`→`B`, each a star whose pair sibling
-holds its own GJ number (`GJ 3197`, `GJ 4379`), so no second record can claim
-the retired spelling. On
+`membership.label.overlay-wins.gl` reaches **<!-- count:membership-manifest/membership.label.overlay-wins.gl -->9<!-- /count --> records**, each on
+CNS5's own Gaia-keyed row rather than a walk: Gliese renumberings (`Gl 157.1` →
+`GJ 9140`) and the component letters of two pairs, `GJ 3196A`→`B` beside
+`GJ 3197B`→`A`, and `GJ 4378A`→`B` beside `GJ 4379B`→`A`. All key `gl:` and nothing
+else, so the relabel renames the canonical key, and where the retired spelling keyed a SID
+a `data/sid/sameas-overrides.tsv` bridge carries it; each star of the two pairs holds a GJ number
+of its own, so no second record can claim the retired spelling. On
 GJ 4378 the letter is contested (SIMBAD and `multiples.tsv` both root the star
 as WDS J23573-1259**A**); precedence takes CNS5's B, and `stellata-3bsf.47`
 adjudicates.
