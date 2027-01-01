@@ -1179,12 +1179,12 @@ been read and does not say.
    column, ORB6's HIP. They record what someone concluded, not what was
    measured. They decide only where ranks 1 and 2 are silent. A disagreement
    between two of them is settled at rank 1 or 2, never by preferring one.
-   For Bayer and Flamsteed designations the IAU list, as the naming authority,
-   ships ahead of the other listings
-   ([§ 2](/docs/star-naming.md#2-authority--one-source-approves-names-everything-else-compiles-them));
-   that orders what ships and shows no listing wrong.
    Where ranks 1 and 2 are silent and the curated listings disagree, nothing
-   decides: the identifiers ship as they are and the pair is an undecided row
+   decides, and no listing is shown wrong. A Flamsteed number or Bayer letter
+   then ships by its own order of sources
+   ([Flamsteed](/scripts/catalog/flamsteed/README.md#the-rule),
+   [Bayer](/scripts/catalog/naming/README.md#the-union-policy)); any other
+   identifiers ship as they are and the pair is an undecided row
    in the catalogue invariants' identifier rule
    ([rule 3](/scripts/catalog/validate/invariants/README.md#3-each-identifier-names-one-component-or-is-marked-a-blend))
    until a measurement settles it.
