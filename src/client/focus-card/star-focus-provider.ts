@@ -27,6 +27,7 @@ import { formatSpaceVelocity, spaceVelocity } from '../format/velocity-format';
 import {
   companionNames,
   companionOfLines,
+  eclipsingCompanionName,
   resolveStarName,
 } from '../format/star-companion-format';
 import { spectralIsEstimated } from '../hover/formatters/star-hover-format';
@@ -93,10 +94,12 @@ export function createStarFocusProvider(
         label: 'App mag',
         value: () => appMagCameraDisplay(absmag, config.cameraDistancePc(idx)),
       });
+      const companionCtx = { ...nameCtx, binaries: config.binaries(), nowJd: 0 };
       const variability = formatVariability(
         catalog.varType[idx],
         catalog.periodDays[idx],
         catalog.amplitudeMag[idx],
+        eclipsingCompanionName(idx, companionCtx),
       );
       if (variability) rows.push(variability);
       const vel = spaceVelocity(
@@ -105,11 +108,7 @@ export function createStarFocusProvider(
         catalog.velocities[idx * 3 + 2],
       );
       if (vel) rows.push({ label: 'Velocity', value: formatSpaceVelocity(vel) });
-      const names = companionNames(idx, {
-        ...nameCtx,
-        binaries: config.binaries(),
-        nowJd: 0,
-      });
+      const names = companionNames(idx, companionCtx);
       if (names.length > 0) {
         rows.push({ label: 'Known companions', value: names.join('\n') });
       }

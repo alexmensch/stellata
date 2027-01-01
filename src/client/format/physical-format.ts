@@ -80,19 +80,22 @@ const PAIR_VARIABLE_LABELS: Readonly<Record<number, string>> = {
   [VAR_TYPE_ELLIPSOIDAL]: 'Ellipsoidal variable',
 };
 
-/** Value reads "Period 332d · Δmag 7.6"; null when the record carries no
+/** Value reads "Period 332d · Δmag 7.6", then " · with Algol Aa2" where the
+ *  eclipsing companion is known; null when the record carries no
  *  period/amplitude (not variable). */
 export function formatVariability(
   varType: number,
   periodDays: number,
   amplitudeMag: number,
+  eclipsingCompanion: string | null,
 ): { label: string; value: string } | null {
   if (!(periodDays > 0) || !(amplitudeMag > 0)) return null;
   const periodStr =
     periodDays >= 10 ? `${periodDays.toFixed(0)}d` : `${periodDays.toFixed(2)}d`;
   return {
     label: PAIR_VARIABLE_LABELS[varType] ?? 'Variable',
-    value: `Period ${periodStr} · Δmag ${amplitudeMag.toFixed(1)}`,
+    value: `Period ${periodStr} · Δmag ${amplitudeMag.toFixed(1)}`
+      + (eclipsingCompanion === null ? '' : ` · with ${eclipsingCompanion}`),
   };
 }
 

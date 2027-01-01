@@ -14,6 +14,7 @@ import {
   type KeplerRelationParams,
 } from '../../catalog-format/binaries/kepler-relation';
 import { ascending } from '../../astro-core/order-pure';
+import { FLAG_ECLIPSES } from '../../catalog-format/binaries/binaries-format';
 import { recordHasLight } from '../../catalog-format/record/catalog-pure';
 
 export interface StarNameContext {
@@ -136,6 +137,16 @@ export function companionNames(idx: number, ctx: CompanionFormatContext): string
     const name = resolveStarName(ctx, rel.secondaryIdx);
     return recordHasLight(ctx.flags[rel.secondaryIdx]) ? name : name + UNKNOWN_BRIGHTNESS_SUFFIX;
   });
+}
+
+/** The companion whose eclipses give the star its GCVS period; null where none
+ *  was decided. README.md */
+export function eclipsingCompanionName(idx: number, ctx: CompanionFormatContext): string | null {
+  const eclipses = (rel: BinaryRelation): boolean => (rel.flags & FLAG_ECLIPSES) !== 0;
+  const asPrimary = relationsOf(ctx, 'primaryIdxToRelations', idx).find(eclipses);
+  if (asPrimary) return resolveStarName(ctx, asPrimary.secondaryIdx);
+  const asSecondary = relationsOf(ctx, 'secondaryIdxToRelations', idx).find(eclipses);
+  return asSecondary ? resolveStarName(ctx, asSecondary.primaryIdx) : null;
 }
 
 function relationsOf(

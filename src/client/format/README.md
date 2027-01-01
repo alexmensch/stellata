@@ -29,7 +29,9 @@ physical-format.ts        Radii (stars "X R☉" — catalog physicalRadius
                           signed magnitude, variability label + value
                           ("Eclipsing binary" / "Ellipsoidal variable"
                           for the two pair classes, by the type byte
-                          alone; else "Variable"), coarse
+                          alone; else "Variable"; the value ends "with
+                          <companion>" where eclipsingCompanionName
+                          gives one), coarse
                           provenance ("Gaia DR3 · Hipparcos · HD ·
                           Gliese" from populated id fields; a synthetic
                           promoted companion reads "WDS" — its record
@@ -82,7 +84,11 @@ star-companion-format.ts  Binary-role card lines, read from
                           label; a no-light companion carries
                           UNKNOWN_BRIGHTNESS_SUFFIX, "(unknown
                           brightness)"), and the hover-composed
-                          companionLines.
+                          companionLines. eclipsingCompanionName is the
+                          other end of the star's FLAG_ECLIPSES pair,
+                          decided by the build
+                          (/scripts/catalog/companions/eclipsing-pair/),
+                          never by comparing periods here.
                           Hover and focus card call the same functions
                           so the visual-vs-orbit tiering never forks.
                           The binaries slot arrives as its `LateState`

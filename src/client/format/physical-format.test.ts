@@ -62,29 +62,34 @@ describe('appMagCameraDisplay', () => {
 
 describe('formatVariability', () => {
   it('formats period + amplitude, day precision widening below 10d', () => {
-    expect(formatVariability(VAR_TYPE_MIRA, 332, 7.6)?.value).toBe('Period 332d · Δmag 7.6');
-    expect(formatVariability(VAR_TYPE_RR_LYRAE, 0.567, 1.0)?.value).toBe('Period 0.57d · Δmag 1.0');
+    expect(formatVariability(VAR_TYPE_MIRA, 332, 7.6, null)?.value).toBe('Period 332d · Δmag 7.6');
+    expect(formatVariability(VAR_TYPE_RR_LYRAE, 0.567, 1.0, null)?.value).toBe('Period 0.57d · Δmag 1.0');
   });
 
   it('labels each pair class by name and every other type "Variable"', () => {
-    expect(formatVariability(VAR_TYPE_ECLIPSING, 2.867, 1.3)).toEqual({
+    expect(formatVariability(VAR_TYPE_ECLIPSING, 2.867, 1.3, null)).toEqual({
       label: 'Eclipsing binary',
       value: 'Period 2.87d · Δmag 1.3',
     });
-    expect(formatVariability(VAR_TYPE_ELLIPSOIDAL, 4.0146, 0.1)).toEqual({
+    expect(formatVariability(VAR_TYPE_ELLIPSOIDAL, 4.0146, 0.1, null)).toEqual({
       label: 'Ellipsoidal variable',
       value: 'Period 4.01d · Δmag 0.1',
     });
     expect(INTRINSIC_VAR_TYPES).toContain(VAR_TYPE_MIRA);
     for (const varType of INTRINSIC_VAR_TYPES) {
-      expect(formatVariability(varType, 332, 7.6)?.label).toBe('Variable');
+      expect(formatVariability(varType, 332, 7.6, null)?.label).toBe('Variable');
     }
   });
 
+  it('ends with the eclipsing companion where one is known', () => {
+    const alone = formatVariability(VAR_TYPE_ECLIPSING, 2.867, 1.3, null)!.value;
+    expect(formatVariability(VAR_TYPE_ECLIPSING, 2.867, 1.3, 'Algol Aa2')?.value).toBe(`${alone} · with Algol Aa2`);
+  });
+
   it('returns null for non-variables', () => {
-    expect(formatVariability(VAR_TYPE_UNKNOWN, 0, 0)).toBeNull();
-    expect(formatVariability(VAR_TYPE_MIRA, 332, 0)).toBeNull();
-    expect(formatVariability(VAR_TYPE_ECLIPSING, 0, 0)).toBeNull();
+    expect(formatVariability(VAR_TYPE_UNKNOWN, 0, 0, null)).toBeNull();
+    expect(formatVariability(VAR_TYPE_MIRA, 332, 0, null)).toBeNull();
+    expect(formatVariability(VAR_TYPE_ECLIPSING, 0, 0, null)).toBeNull();
   });
 });
 

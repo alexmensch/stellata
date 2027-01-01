@@ -11,6 +11,7 @@ import { formatSpectral, spectralLine } from '../../format/spectral-format';
 import { formatVariability } from '../../format/physical-format';
 import {
   companionLines,
+  eclipsingCompanionName,
   resolveStarName,
   type CompanionFormatContext,
   type StarNameContext,
@@ -89,7 +90,9 @@ export function formatStarHover(
     formatSpectral(raw, spectClass[idx], luminosityClass[idx], spectralIsEstimated(raw, flags[idx])),
   );
   if (spect) lines.push(spect);
-  const variability = formatVariability(varType[idx], periodDays[idx], amplitudeMag[idx]);
+  const variability = formatVariability(
+    varType[idx], periodDays[idx], amplitudeMag[idx], eclipsingCompanionName(idx, ctx),
+  );
   if (variability) lines.push(`${variability.label} · ${variability.value}`);
   lines.push(...companionLines(idx, ctx));
   return { name, lines };

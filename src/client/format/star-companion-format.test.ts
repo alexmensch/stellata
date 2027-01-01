@@ -3,7 +3,7 @@ import { J2000_JD } from '../../astro-core/astronomy-constants';
 import {
   type BinaryRelation,
 } from '../binaries/binaries-loader';
-import { FLAG_HAS_ORBIT, FLAG_HAS_INCLINATION } from '../../catalog-format/binaries/binaries-format';
+import { FLAG_ECLIPSES, FLAG_HAS_ORBIT, FLAG_HAS_INCLINATION } from '../../catalog-format/binaries/binaries-format';
 import { makeBinaries, makeRelation } from '../binaries/binary-relation-fixture';
 import { lateReady } from '../util/late/late-fixture';
 import { FLAG_NO_LIGHT } from '../../catalog-format/record/catalog-pure';
@@ -12,6 +12,7 @@ import {
   companionLines,
   companionNames,
   companionOfLines,
+  eclipsingCompanionName,
   UNKNOWN_BRIGHTNESS_SUFFIX,
   resolveStarName,
   systemMemberIndices,
@@ -254,5 +255,21 @@ describe('system membership', () => {
     const binaries = makeBinaries(rels);
     expect(collapsedClusterIndices(binaries, 0, (i) => i === 1)).toEqual([0, 1]);
     expect(collapsedClusterIndices(binaries, 0, () => false)).toEqual([0]);
+  });
+});
+
+describe('eclipsingCompanionName', () => {
+  const outer = makeRelation({ secondaryIdx: 1, flags: FLAG_HAS_ORBIT });
+  const inner = makeRelation({ secondaryIdx: 2, flags: FLAG_HAS_ORBIT | FLAG_ECLIPSES });
+
+  it('names the other end of the flagged pair, from either end', () => {
+    const ctx = ctxOf([outer, inner]);
+    expect(eclipsingCompanionName(0, ctx)).toBe('Sirius C');
+    expect(eclipsingCompanionName(2, ctx)).toBe('Sirius A');
+  });
+
+  it('is null where no pair of the star is flagged', () => {
+    expect(eclipsingCompanionName(1, ctxOf([outer, inner]))).toBeNull();
+    expect(eclipsingCompanionName(0, ctxOf([outer]))).toBeNull();
   });
 });

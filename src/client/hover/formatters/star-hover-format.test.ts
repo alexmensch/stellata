@@ -6,6 +6,7 @@ import {
   type BinaryRelation,
 } from '../../binaries/binaries-loader';
 import {
+  FLAG_ECLIPSES,
   FLAG_HAS_ORBIT,
   FLAG_HAS_INCLINATION,
   NO_PARENT,
@@ -198,6 +199,16 @@ describe('formatStarHover', () => {
     const out = formatStarHover(0, D_CAM, ctx);
     expect(out.lines).toContain('Eclipsing binary · Period 2.87d · Δmag 1.3');
     expect(out.lines.some((l) => l.startsWith('Variable'))).toBe(false);
+  });
+
+  it('names the eclipsing companion of a flagged pair', () => {
+    const ctx = buildCtx({
+      varType: new Uint8Array([VAR_TYPE_ECLIPSING, 0, 0]),
+      periodDays: new Float32Array([2.867, 0, 0]),
+      amplitudeMag: new Float32Array([1.3, 0, 0]),
+      binaries: { status: 'ready', value: makeBinaries([makeRelation({ flags: FLAG_HAS_ORBIT | FLAG_ECLIPSES })]) },
+    });
+    expect(formatStarHover(0, D_CAM, ctx).lines.find((l) => l.startsWith('Eclipsing binary'))).toMatch(/ · with Mira$/);
   });
 
   it('falls back to "Gaia DR3 <id>" when starLabels has no entry but the record carries a source_id', () => {
