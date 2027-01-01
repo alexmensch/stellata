@@ -98,12 +98,12 @@ describe('a run stuck in an endless loop', () => {
 
   it('fails, names the file, and leaves no worker or worker\'s child behind', async () => {
     const pids = join(root, 'pids');
-    writeFileSync(join(root, 'vitest.config.ts'), `
+    const config = (ticks: number) => `
       import { stuckRunWatchdog } from ${JSON.stringify(join(REPO_ROOT, 'scripts/util/stuck-run/stuck-run.ts'))};
       export default {
-        plugins: [stuckRunWatchdog({ tickMs: 100, ticks: 30 })],
+        plugins: [stuckRunWatchdog({ tickMs: 100, ticks: ${ticks} })],
         test: { globals: true, testTimeout: 0, include: ['*.test.ts'] },
-      };`);
+      };`;
     writeFileSync(join(root, 'loop.test.ts'), `
       import { spawn } from 'node:child_process';
       import { writeFileSync } from 'node:fs';
@@ -112,11 +112,19 @@ describe('a run stuck in an endless loop', () => {
         writeFileSync(${JSON.stringify(pids)}, process.pid + ' ' + child.pid);
         for (;;);
       });`);
-    const run = spawnSync(join(REPO_ROOT, 'node_modules/.bin/vitest'), ['run', '--root', root], { cwd: root, encoding: 'utf8' });
-    expect(run.status).toBe(1);
+    const stuckRun = (ticks: number) => {
+      writeFileSync(join(root, 'vitest.config.ts'), config(ticks));
+      const run = spawnSync(join(REPO_ROOT, 'node_modules/.bin/vitest'), ['run', '--root', root], { cwd: root, encoding: 'utf8' });
+      expect(run.status).toBe(1);
+      return run;
+    };
+    // A loaded machine can reach a short quiet period before the loop starts.
+    let ticks = 30;
+    let run = stuckRun(ticks);
+    while (!existsSync(pids)) run = stuckRun(ticks *= 2);
     expect(run.stderr).toMatch(/Stuck run: [^]*loop\.test\.ts/);
-    // A loaded machine can reach the short wait before the worker starts its test.
-    const started = existsSync(pids) ? readFileSync(pids, 'utf8').split(' ').map(Number) : [];
+    const started = readFileSync(pids, 'utf8').split(' ').map(Number);
+    expect(started).toHaveLength(2);
     // A killed process answers until it is reaped.
     await vi.waitUntil(() => !started.some(isAlive), { timeout: CHILD_WAIT_MS });
   });
