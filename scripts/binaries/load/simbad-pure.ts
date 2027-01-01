@@ -48,6 +48,23 @@ export function parseSptypeByOid(text: string, from: Declared): Map<number, stri
   return out;
 }
 
+export interface TypedWdsObject {
+  readonly simbadOid: number;
+  readonly spType: string;
+}
+
+/** Each Gaia source SIMBAD states on a typed WDS object, to that object, whichever letter it holds. */
+export function typedWdsSources(
+  spByOid: ReadonlyMap<number, string>, xids: Iterable<SimbadWdsXid>,
+): Map<string, TypedWdsObject> {
+  const out = new Map<string, TypedWdsObject>();
+  for (const { simbadOid, gaiaSourceId } of xids) {
+    const spType = spByOid.get(simbadOid);
+    if (gaiaSourceId !== null && spType !== undefined) out.set(gaiaSourceId, { simbadOid, spType });
+  }
+  return out;
+}
+
 /** sp_type per component, joined on simbad_oid. */
 export function joinSimbadWdsSpectra(
   spByOid: ReadonlyMap<number, string>, xids: ReadonlyMap<ComponentKey, SimbadWdsXid>,

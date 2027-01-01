@@ -7,5 +7,6 @@ import { parseSptypeByOid } from './simbad-pure';
 export const SIMBAD_WDS_SPTYPE = defineSource({
   file: DATA_FILES.simbadWdsSptype,
   hint: 'Re-run `pnpm run refresh:simbad-wds-sptype`.',
+  rowKey: { id: 'simbad-wds-sptype', cardinality: 'one', text: (oid: number) => String(oid) },
   parse: (input) => parseSptypeByOid(input.text(), input),
 });

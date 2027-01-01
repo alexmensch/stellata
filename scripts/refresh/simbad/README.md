@@ -52,9 +52,9 @@ a radial velocity for. A row is OUT of the cohort only where that holds
 **and** its identity is first-hand too: a `gaia_native` binding (the row is
 Gaia's own source), or a `crosswalk_gated` binding plus a TYC or a HIP.
 Read off the astrometry table alone, every magnitude-term row looked
-incomplete and the cohort was 673,679 rows; with both tables and
-`gaia_native` first-hand it is 121,109 of the manifest's 975,373
-rows (measured 2026-11-08).
+incomplete and the cohort was 673,679 rows (measured 2026-11-08); its size
+with both tables and `gaia_native` first-hand is in
+[The values pull](/data/simbad/README.md#the-values-pull).
 
 **Both halves, because the manifest carries value provenance for neither.**
 The predicate this replaced read the spine's `pos_src` / `dist_src` /

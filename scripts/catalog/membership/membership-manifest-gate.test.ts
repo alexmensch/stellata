@@ -88,7 +88,7 @@ const REQUEST_PATH = ASTROMETRY_REQUEST_OUTPUTS.files.request;
 const committedRequest = (): Set<string> => new Set(readSourceIdRequest(
   readFileSync(REQUEST_PATH, 'utf-8'), { file: REQUEST_PATH, hint: 'Run `pnpm run build:astrometry-request`.' },
 ).map(String));
-const POSITION_NAMED_ROWS = 231;
+const POSITION_NAMED_ROWS = 230;
 const POSITION_DISPUTED_ROWS = 1;
 // Each is a magnitude refusal: binding/README.md#the-star-a-hips-position-names.
 const PLACED_ELSEWHERE_HIPS: readonly number[] = [14669, 23873, 88745];

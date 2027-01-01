@@ -1,17 +1,15 @@
 {
-  "inputs": {},
+  "inputs": {
+    "src/catalogue-interface/schema/schema-versions.json": "a4fb640354e06977ae7e5297f857e649b505b250"
+  },
   "outputs": {
-    "data/simbad/simbad_sptype.tsv": "44a9dd4eb329da41a4e23fa9b4acc58dd82c6e5f"
+    "data/simbad/simbad_sptype.tsv": "7fd87d46ce2da5feda4a93bab08e010ea1dde588"
   },
   "query": "7807304f824ec81228460c0c6df53597561e01e8",
   "answeredBy": [
     "SIMBAD-Harvard"
   ],
-  "owed": {
-    "request": "392d11cb4e8e1521fed1cc48573846ffe9b871fa",
-    "bead": "stellata-hhaw.70.1"
-  },
-  "request": "d494f36eb270ed12e4d4f8f28fb49873ac3429f7",
+  "request": "392d11cb4e8e1521fed1cc48573846ffe9b871fa",
   "requestFrom": [
     "data/membership/membership-manifest.tsv"
   ]

@@ -122,8 +122,8 @@ none.
 
 AT-HYG's contaminated `spect` cell is no longer consulted for
 classification (the brightness-colour count block over the walked records:
-SIMBAD by Gaia id **<!-- count:build-catalog/brightness-colour.spectral.simbad.source-id -->457,601<!-- /count -->**, the rest of SIMBAD under its other three
-namespace codes, ESP-ELS **<!-- count:build-catalog/brightness-colour.spectral.gspspec -->494,399<!-- /count -->** / `none` **<!-- count:build-catalog/brightness-colour.spectral.none -->6,063<!-- /count -->**); it is still used as a
+SIMBAD by Gaia id **<!-- count:build-catalog/brightness-colour.spectral.simbad.source-id -->457,609<!-- /count -->**, the rest of SIMBAD under its other three
+namespace codes, ESP-ELS **<!-- count:build-catalog/brightness-colour.spectral.gspspec -->494,392<!-- /count -->** / `none` **<!-- count:build-catalog/brightness-colour.spectral.none -->6,063<!-- /count -->**); it is still used as a
 last-resort hover-display fallback when both upstream sources are blank.
 
 The class it resolves feeds the radius chain:
@@ -160,19 +160,19 @@ that cohort has no un-corroborated tier for a gate to catch.
 `SIMBAD_NAMESPACE_VALUES` walks **source_id → HIP → GJ → TYC**: prefer the
 identifier naming the component (tier 3) over the one naming the system (tier
 4), so a system blend can never displace a component value. Block size (TYC
-317,487 keys against GJ's 3,727) is a throughput argument, not an argument
+945,630 keys against GJ's 3,716) is a throughput argument, not an argument
 about which value is right. Both joins share this walk, so the spectral
 resolver and the values cascade move together — the point, not a side effect.
 
-**This order is load-bearing on 14 records, and only became so with the
-union.** Re-measured 2026-09-16 against the committed `simbad_sptype.tsv`:
-**1,576** records reach a typed row under BOTH their GJ and their TYC, and on
-**14** of them the two strings differ. Before the union the same measurement
+**This order is load-bearing on 5 records, and only became so with the
+union.** Re-measured 2026-12-31 against the committed `simbad_sptype.tsv`:
+**1,586** records reach a typed row under BOTH their GJ and their TYC, and on
+**5** of them the two strings differ. Before the union the same measurement
 read 5 reachable and 0 differing — every one of the 5 resolved to the
 *identical* row under both keys, so the order decided nothing and was kept as
 policy rather than for effect. The union asks every namespace a record
 reaches, so both rows now genuinely exist for a large population, and on the
-14 the component-naming identifier is what stops a system blend displacing a
+5 the component-naming identifier is what stops a system blend displacing a
 component type.
 
 Re-derive it with:
