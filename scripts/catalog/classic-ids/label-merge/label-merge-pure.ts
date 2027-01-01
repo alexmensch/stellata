@@ -109,6 +109,8 @@ export interface LabelMergeCounts {
   labelNoOverlayEntry: number;
   /** Seeded value confirmed by the overlay; the seed's own spelling is kept. */
   labelAgree: LabelPartition;
+  /** Records seeded with a value, whatever the overlay says of it. */
+  labelSeeded: LabelPartition;
   /** Seeded value kept because the overlay asserts none for this identifier —
    *  including every record it has no row for. */
   labelOverlaySilent: LabelPartition;
@@ -118,6 +120,7 @@ export function emptyLabelMergeCounts(): LabelMergeCounts {
   return {
     labelNoOverlayEntry: 0,
     labelAgree: emptyLabelPartition(),
+    labelSeeded: emptyLabelPartition(),
     labelOverlaySilent: emptyLabelPartition(),
   };
 }
@@ -374,6 +377,7 @@ export function mergeClassicIdLabels<R extends LabelMergeRecord>(
     const moves = curated(r, 'hd') === undefined ? closePairMoves(r, entry, closePair) : NO_MOVES;
     for (const spec of LABEL_FIELD_SPECS) {
       const { spine, candidates, value } = overlayProposal(spec, r, entry);
+      if (spine !== null) counts.labelSeeded[spec.field]++;
       const override = curated(r, spec.field);
       const moved = override === undefined ? moves.get(spec.field) : undefined;
       if (override === undefined && moved === undefined && candidates.length === 0) {

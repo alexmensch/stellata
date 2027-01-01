@@ -265,22 +265,22 @@ evidence.
 
 ## Coverage — the overlay is a union term, not the label authority
 
-Against the inherited spine's <!-- count:inherited-spine/rows -->313,257<!-- /count --> rows — the
-membership term itself, so these are the records the labels actually land on.
+Against every primaries record of the membership manifest, so these are the
+records the labels actually land on.
 Coverage is the label merge's own routing (counts pinned in
-`scripts/catalog/membership/membership-manifest-expected.json`): `keyed` is
-every spine row carrying the identifier, `reproduces` the subset the overlay
-confirms. The remainder is the overlay disagreeing (a flip, [§ 4](/docs/catalog-driver.md#4-how-hd-reaches-gaia) precedence) or
+`scripts/catalog/membership/membership-manifest-expected.json`): `seeded` is
+every record the primaries' own links give the identifier, `reproduces` the subset
+the overlay confirms. The remainder is the overlay disagreeing (a flip, [§ 4](/docs/catalog-driver.md#4-how-hd-reaches-gaia) precedence) or
 asserting nothing:
 
-| Identifier | Spine rows keyed | Overlay reproduces | Flips |
+| Identifier | Records seeded with it | Overlay reproduces | Flips |
 |---|---|---|---|
-| hd | <!-- count:inherited-spine/nonEmpty.hd -->293,328<!-- /count --> | <!-- count:membership-manifest/labelAgree.hd -->336,045<!-- /count --> | <!-- count:membership-manifest/membership.label.overlay-wins.hd -->0<!-- /count --> |
-| hip | <!-- count:inherited-spine/nonEmpty.hip -->117,652<!-- /count --> | <!-- count:membership-manifest/labelAgree.hip -->99,440<!-- /count --> | <!-- count:membership-manifest/membership.label.overlay-wins.hip -->0<!-- /count --> |
-| hr | <!-- count:inherited-spine/nonEmpty.hr -->9,013<!-- /count --> | <!-- count:membership-manifest/labelAgree.hr -->7,371<!-- /count --> | <!-- count:membership-manifest/membership.label.overlay-wins.hr -->0<!-- /count --> |
-| gl | <!-- count:inherited-spine/nonEmpty.gl -->3,147<!-- /count --> | <!-- count:membership-manifest/labelAgree.gl -->5,013<!-- /count --> | <!-- count:membership-manifest/membership.label.overlay-wins.gl -->9<!-- /count --> |
+| hd | <!-- count:membership-manifest/labelSeeded.hd -->0<!-- /count --> | <!-- count:membership-manifest/labelAgree.hd -->0<!-- /count --> | <!-- count:membership-manifest/membership.label.overlay-wins.hd -->0<!-- /count --> |
+| hip | <!-- count:membership-manifest/labelSeeded.hip -->0<!-- /count --> | <!-- count:membership-manifest/labelAgree.hip -->0<!-- /count --> | <!-- count:membership-manifest/membership.label.overlay-wins.hip -->0<!-- /count --> |
+| hr | <!-- count:membership-manifest/labelSeeded.hr -->0<!-- /count --> | <!-- count:membership-manifest/labelAgree.hr -->0<!-- /count --> | <!-- count:membership-manifest/membership.label.overlay-wins.hr -->0<!-- /count --> |
+| gl | <!-- count:membership-manifest/labelSeeded.gl -->0<!-- /count --> | <!-- count:membership-manifest/labelAgree.gl -->0<!-- /count --> | <!-- count:membership-manifest/membership.label.overlay-wins.gl -->0<!-- /count --> |
 
-Additions the spine had no value for: hd <!-- count:membership-manifest/membership.label.added.hd -->0<!-- /count -->, hr <!-- count:membership-manifest/membership.label.added.hr -->0<!-- /count -->, gl <!-- count:membership-manifest/membership.label.added.gl -->0<!-- /count -->.
+Values the overlay adds where a record was seeded with none: hd <!-- count:membership-manifest/membership.label.added.hd -->0<!-- /count -->, hr <!-- count:membership-manifest/membership.label.added.hr -->0<!-- /count -->, gl <!-- count:membership-manifest/membership.label.added.gl -->0<!-- /count -->.
 
 Measured after the merge moved onto the DERIVED binding
 ([The four sources, in precedence order](/scripts/catalog/membership/binding/README.md#the-four-sources-in-precedence-order)).

@@ -202,6 +202,7 @@ describe('mergeClassicIdLabels', () => {
     expect(counts.labelNoOverlayEntry).toBe(1);
     expect(counts.labelOverlaySilent.hd).toBe(1);
     expect(counts.labelOverlaySilent.hip).toBe(1);
+    expect(counts.labelSeeded).toEqual({ hip: 1, hd: 1, hr: 0, gl: 0 });
   });
 
   it('aliases the values a single-valued field cannot display', () => {

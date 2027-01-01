@@ -807,6 +807,7 @@ export type MembershipCounts = StageCounts<typeof MEMBERSHIP_CODES>;
 export type MembershipDerivedCounts = Readonly<Record<
   | 'labelNoOverlayEntry'
   | `labelAgree.${LabelField}`
+  | `labelSeeded.${LabelField}`
   | `labelOverlaySilent.${LabelField}`
   | 'sharedDesignations'
   | 'rowsWithHdAlt'
@@ -909,7 +910,7 @@ export function membershipSummary(counts: MembershipCounts, derived: MembershipD
   for (const field of LABEL_FIELDS) {
     const of = (d: LabelDisposition): number => (dispositionFields(d).includes(field) ? n(labelBranch(d, field)) : 0);
     const covered = derived[`labelAgree.${field}`];
-    const keyed = covered + of('overlay-wins') + derived[`labelOverlaySilent.${field}`];
+    const keyed = derived[`labelSeeded.${field}`];
     lines.push(
       `  ${field.padEnd(6)} ${String(covered).padStart(7)} / ${String(keyed).padStart(7)} (${percentOf(covered, keyed)}) — `
         + list(LABEL_DISPOSITIONS, of),
