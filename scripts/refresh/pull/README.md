@@ -345,14 +345,17 @@ back. Measured 2027-01-01:
 
 - `SELECT MAX(update_date) FROM basic` on IDIA answers 2026-04-22. CDS's home
   page says Harvard's copy holds data ingested up to 2026-10-14 and gives no
-  date for IDIA's. Harvard answered every committed SIMBAD table, and did not
-  answer this query (504).
+  date for IDIA's. Harvard did not answer this query (504). It is the service
+  named by the four committed SIMBAD records that name one (`answeredBy` in
+  `data/stamps/`).
 - Two papers the committed tables cite, `2026ApJ..1007...43G` and
   `2026A&A...711A.229C`, are missing from IDIA's `ref` table. The four stars
   typed from them (HD 202206, HD 306234, BD+57 359, LS V +34 12) have an
   older or an unreferenced type there.
-- IDIA's highest `oid` is 28408265; 193 rows of `simbad_sptype.tsv` and 454 of
-  `simbad_idents.tsv` are of objects numbered past it.
+- IDIA's highest `oid` is 28408265, and committed tables hold objects numbered
+  past it: 193 rows of `simbad_sptype.tsv`, 454 of `simbad_idents.tsv`, and, of
+  the three whose records name no service, 32 of `simbad_wds_sptype.tsv`, 32 of
+  `simbad_wds_xids.tsv` and 26 of `simbad_sample.tsv`.
 
 Its service works: full pulls of `refresh:simbad-sptype` (966,484 rows) and
 `refresh:simbad-idents` (149,419 rows) completed through it on 2026-12-29. Its
