@@ -111,7 +111,7 @@ PIPELINE_STEP_INPUTS=build/catalog-inputs.json PIPELINE_STEP=build:catalog \
 heap at 2,700 (Node 26.15, 2027-01-01, the step run with `--any-baseline` so its
 lineage diff ran against a baseline from the same inputs, and against a
 [release baseline](../../catalog/membership/release-baseline/README.md) whose
-every roster record, 313,256, was under another key): 20% under the
+every roster record was under another key): 20% under the
 budget. The peak is the end of the membership phases, before the release
 baseline is read, the input tables and the
 phases' indexes still held; both are released before the identity rows, lineage
