@@ -60,7 +60,7 @@ function bestSensitivity(fromCyclesPerDeg: number, cdPerM2: number, sizeDeg: num
 describe('the rule against the contrast-sensitivity model', () => {
   const CSS_PX_DEG = 0.0213;
 
-  it('the model reproduces its published minimum detectable contrast', () => {
+  it('reproduces the cited implementation\'s worked example', () => {
     expect(2 / 1.27 / bestSensitivity(0.02, 100, 60)).toBeCloseTo(0.0021814, 6);
   });
 

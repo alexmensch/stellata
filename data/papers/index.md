@@ -161,6 +161,9 @@ SPIE Press (1999) · [doi:10.1117/3.353254](https://doi.org/10.1117/3.353254)
 |---|---|---|---|---|
 | contrast sensitivity as a function of spatial frequency, luminance and the object's angular size |  | verified | module docstring | “Define the *Barten (1999)* contrast sensitivity function model for predicting human visual contrast perception thresholds.” |
 | constants for an assumed display viewer | k 3.0, T 0.1 s, X_max 12°, N_max 15, n 0.03, φ0 3e-8, u0 7 | verified | `contrast_sensitivity_function_Barten1999`, `settings_BT2246` | “"k": 3.0, "T": 0.1, "X_max": 12, "N_max": 15, "n": 0.03,” |
+| eye blur at zero pupil, and its growth with pupil diameter | 0.5 arcmin, 0.08 arcmin/mm | verified | `sigma_Barten1999`, defaults | “sigma_0: ArrayLike = 0.5 / 60, C_ab: ArrayLike = 0.08 / 60,” |
+| photon conversion factor | 1.2274e6 | verified | `contrast_sensitivity_function_Barten1999`, defaults | “p: ArrayLike = 1.2274 * 10**6,” |
+| the implementation's own worked example: minimum detectable contrast of a 60° field at 100 cd/m² | 0.0021814 | verified | `contrast_sensitivity_function_Barten1999`, Examples | “array([0.0218764” |
 
 <a id="benedict1999"></a>
 ### Benedict 1999 — Interferometric Astrometry of Proxima Centauri and Barnard's Star Using Hubble Space Telescope Fine Guidance Sensor 3: Detection Limits for Substellar Companions
