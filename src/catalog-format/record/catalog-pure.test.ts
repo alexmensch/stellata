@@ -571,6 +571,13 @@ describe('catalog-pure / transport chunking', () => {
   });
 });
 
+describe('hasMeasuredVariability', () => {
+  it('needs both a period and an amplitude', () => {
+    const has = (periodDays: number, amplitudeMag: number) => catalogRecord.hasMeasuredVariability({ periodDays, amplitudeMag });
+    expect([has(3, 1), has(0, 1), has(3, 0), has(NaN, 1)]).toEqual([true, false, false, false]);
+  });
+});
+
 describe('isPairVariable', () => {
   it('holds for the eclipsing and ellipsoidal codes alone, and no two codes collide', () => {
     const codes = Object.entries(catalogRecord)

@@ -1,6 +1,6 @@
 // The records stage's count block over the sorted records, and the variability units each record writes. See README.md.
 
-import { encodeAmpUnits, encodePeriodUnits } from '../../../src/catalog-format/record/catalog-pure';
+import { encodeAmpUnits, encodePeriodUnits, hasMeasuredVariability } from '../../../src/catalog-format/record/catalog-pure';
 import { percentOf } from '../../util/counts/tally-pure';
 import type { Sorted } from './record-phase';
 
@@ -47,7 +47,7 @@ interface ApsisTeff {
 
 /** A record's quantised amplitude and period; both zero unless GCVS gave it a period and an amplitude. */
 export function variabilityUnits(r: Pick<RecordsStageRecord, 'periodDays' | 'amplitudeMag'>): { ampUnits: number; periodUnits: number } {
-  if (!(r.periodDays > 0 && r.amplitudeMag > 0)) return { ampUnits: 0, periodUnits: 0 };
+  if (!hasMeasuredVariability(r)) return { ampUnits: 0, periodUnits: 0 };
   return { ampUnits: encodeAmpUnits(r.amplitudeMag), periodUnits: encodePeriodUnits(r.periodDays) };
 }
 

@@ -3,7 +3,7 @@
 
 import { RELIEF_BODIES } from '../../astro-core/baker-constants';
 import { apparentMagnitude } from '../../astro-core/perceptual-magnitude';
-import { VAR_TYPE_ECLIPSING, VAR_TYPE_ELLIPSOIDAL } from '../../catalog-format/record/catalog-pure';
+import { VAR_TYPE_ECLIPSING, VAR_TYPE_ELLIPSOIDAL, hasMeasuredVariability } from '../../catalog-format/record/catalog-pure';
 import { fmtDist } from '../ui/distance-util';
 
 const EARTH_RADIUS_KM = RELIEF_BODIES.earth.radiusKm;
@@ -89,7 +89,7 @@ export function formatVariability(
   amplitudeMag: number,
   eclipsingCompanion: string | null,
 ): { label: string; value: string } | null {
-  if (!(periodDays > 0) || !(amplitudeMag > 0)) return null;
+  if (!hasMeasuredVariability({ periodDays, amplitudeMag })) return null;
   const periodStr =
     periodDays >= 10 ? `${periodDays.toFixed(0)}d` : `${periodDays.toFixed(2)}d`;
   return {

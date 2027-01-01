@@ -1,7 +1,7 @@
 // The sorted records' eclipse verdicts, off the resolved pairs, the MSC and Gaia's orbits. See README.md.
 
 import { hasRenderableOrbit } from '../../../../src/catalog-format/binaries/binaries-format';
-import { VAR_TYPE_ECLIPSING } from '../../../../src/catalog-format/record/catalog-pure';
+import { VAR_TYPE_ECLIPSING, hasMeasuredVariability } from '../../../../src/catalog-format/record/catalog-pure';
 import { NSS_SOLUTION_TYPES, parseNssOrbits } from '../../../binaries/load/gaia-pure';
 import type { MscSystemRow } from '../../../binaries/load/msc-pure';
 import type { MultiplesRecordFields } from '../../../binaries/multiples-record-pure';
@@ -59,8 +59,8 @@ export function drawnOrbits(
 export function eclipsingStars(
   records: readonly { readonly varType: number; readonly periodDays: number; readonly amplitudeMag: number }[],
 ): EclipsingStar[] {
-  return records.flatMap(({ varType, periodDays, amplitudeMag }, record) =>
-    (varType === VAR_TYPE_ECLIPSING && periodDays > 0 && amplitudeMag > 0 ? [{ record, periodDays }] : []));
+  return records.flatMap((r, record) =>
+    (r.varType === VAR_TYPE_ECLIPSING && hasMeasuredVariability(r) ? [{ record, periodDays: r.periodDays }] : []));
 }
 
 export type EclipsingCounts = {
