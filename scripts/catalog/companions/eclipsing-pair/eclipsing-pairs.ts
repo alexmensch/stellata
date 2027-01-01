@@ -14,14 +14,15 @@ import {
   eclipseVerdicts, type DrawnOrbit, type EclipseVerdict, type EclipsingStar, type ListedPair,
 } from './eclipsing-pair-pure';
 
-const MSC_ECLIPSING = 'E';
+/** /data/msc/README.md#observing-codes */
+const MSC_ECLIPSING: ReadonlySet<string> = new Set(['e', 'E']);
 
 /** Each WDS system's MSC pairs that state a period. */
 export function listedPairs(systems: readonly MscSystemRow[]): ReadonlyMap<string, readonly ListedPair[]> {
   const out = new Map<string, ListedPair[]>();
   for (const { wdsId, periodDays, obsType } of systems) {
     if (periodDays === null) continue;
-    const pair = { periodDays, eclipsing: obsType.split(',').some((code) => code.trim() === MSC_ECLIPSING) };
+    const pair = { periodDays, eclipsing: obsType.split(',').some((code) => MSC_ECLIPSING.has(code.trim())) };
     pushTo(out, wdsId, pair);
   }
   return out;

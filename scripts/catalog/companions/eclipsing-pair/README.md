@@ -31,8 +31,8 @@ read the flag ([Shared field formatters](/src/client/format/README.md)).
 
 ## The order
 
-1. **A catalogue's flag.** The MSC marks a pair `E` in `obs_type`
-   (`data/msc/`); Gaia's `EclipsingBinary` and `EclipsingSpectro` orbits are
+1. **A catalogue's flag.** The MSC marks a pair `e` or `E` in `obs_type`
+   ([its observing codes](/data/msc/README.md#observing-codes)); Gaia's `EclipsingBinary` and `EclipsingSpectro` orbits are
    fitted to eclipses. A flag on a drawn orbit of the star names its
    companion. Where the MSC flags only other pairs of the system, none is
    named: ζ Phe is drawn on its 290-year orbit alone, and the flagged pair is

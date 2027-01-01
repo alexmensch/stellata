@@ -56,9 +56,9 @@ describe('drawnOrbits', () => {
 });
 
 describe('listedPairs', () => {
-  it('reads E as a code of its own, never an uncertain one, and skips a pair with no period', () => {
+  it('reads e and E as eclipsing, not E* (eclipse timing) nor an uncertain code, and skips a pair with no period', () => {
     const msc = (obsType: string, periodDays: number | null = 3) => ({ wdsId: 'W', periodDays, obsType }) as MscSystemRow;
-    const flags = listedPairs([msc('S2,E,V'), msc('E'), msc('E?'), msc('E*,S2'), msc('S1'), msc('E', null)]).get('W');
+    const flags = listedPairs([msc('S2,E,V'), msc('S1,e'), msc('E?'), msc('E*,S2'), msc('S1'), msc('E', null)]).get('W');
     expect(flags?.map((p) => p.eclipsing)).toEqual([true, true, false, false, false]);
   });
 });

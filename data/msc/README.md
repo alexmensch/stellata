@@ -37,6 +37,18 @@ single-lined binary can be**. The note does not define `k` (42 secondaries)
 or `-` (no mass, but for one row). `parseMscSystems` gives a row with an `m` no masses: a lower limit is not
 an estimate.
 
+## Observing codes
+
+`obs_type` is a comma-separated list of how the pair was found
+([Tokovinin 2018](/data/papers/index.md#tokovinin2018), Table 3): `C[mhrp]` a
+common-proper-motion pair and the criteria it meets, `c` a wide pair of
+uncertain status, `v` / `o` resolved, `V` a visual orbit, `a` / `A`
+astrometric without / with an orbit, `s` / `s2` and `S1` / `S2` spectroscopic
+without / with one, `e` / `E` **an eclipsing pair**, `E*` **eclipse time
+variations**, `X[mhrp]` spurious. `E*` is not an eclipsing pair: its companion
+was found by the timing of another pair's eclipses. A `?` marks an uncertain
+pair (Sect. 3.6).
+
 ## Label convention — NOT raw WDS letters
 
 `prim` / `sec` / `parent` / `syst` are [Tokovinin 2018](/data/papers/index.md#tokovinin2018)'s hierarchy
