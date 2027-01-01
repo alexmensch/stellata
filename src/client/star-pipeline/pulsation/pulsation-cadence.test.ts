@@ -19,7 +19,11 @@ function rig(over: { widthPx?: number | null; at?: THREE.Vector3; suppress?: num
     localPositionInto: (_, out) => out.copy(over.at ?? AHEAD),
     radiusPc: () => 1e-7,
     drawnWidthPx: () => (over.widthPx === undefined ? 400 : over.widthPx),
-    modelDays: () => over.modelDays ?? PERIOD / 4,
+    clock: {
+      uModelDays: { value: over.modelDays ?? PERIOD / 4 },
+      uModelDaysPerRealSec: { value: 1 / 86400 },
+      uMinPeriodSec: { value: 4 },
+    },
   });
   cadence.absorb(0, 2);
   return cadence;

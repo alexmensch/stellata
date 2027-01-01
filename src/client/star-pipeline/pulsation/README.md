@@ -25,6 +25,10 @@ src/client/star-pipeline/pulsation/
                                  is orbital geometry, not a radius swing,
                                  and BinaryOrbitField already renders it).
                                  Vitest-pinned.
+  pulsation-phase-pure.ts        Cycle fraction, the amplitude a star is
+    (+ test)                     actually swung by, and the pulse's
+                                 magnitude — the one CPU copy, read by the
+                                 disc mirror, the pick and the cadence.
   pulsation-rate-pure.ts         A pulse's brightness slope and change, and
     (+ test)                     canOutpaceCap. Pure.
   pulsation-cadence.ts           PulsationCadence, the star layer's

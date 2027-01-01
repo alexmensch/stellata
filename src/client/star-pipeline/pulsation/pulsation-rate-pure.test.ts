@@ -10,21 +10,21 @@ describe('pulsation flux rate', () => {
   it('peaks at A·π/P a quarter cycle from maximum light and is zero at it', () => {
     const peak = (FLUX_FRAC_PER_MAG * 0.19 * Math.PI) / (0.00868 * 86400);
     expect(peakPulsationFluxRate(GAM_EQU.amp, GAM_EQU.period)).toBeCloseTo(peak, 15);
-    expect(pulsationFluxRate(GAM_EQU.amp, GAM_EQU.period, GAM_EQU.period / 4)).toBeCloseTo(peak, 15);
+    expect(pulsationFluxRate(GAM_EQU.amp, GAM_EQU.period, 1 / 4)).toBeCloseTo(peak, 15);
     expect(pulsationFluxRate(GAM_EQU.amp, GAM_EQU.period, 0)).toBe(0);
   });
 
   it('agrees with the change measured over one second', () => {
-    const t = 0.3 * GAM_EQU.period;
-    const measured = pulsationFluxChange(GAM_EQU.amp, GAM_EQU.period, t - PER_DAY / 2, t + PER_DAY / 2);
-    expect(pulsationFluxRate(GAM_EQU.amp, GAM_EQU.period, t) / measured).toBeCloseTo(1, 3);
+    const halfSecond = PER_DAY / 2 / GAM_EQU.period;
+    const measured = pulsationFluxChange(GAM_EQU.amp, 0.3 - halfSecond, 0.3 + halfSecond);
+    expect(pulsationFluxRate(GAM_EQU.amp, GAM_EQU.period, 0.3) / measured).toBeCloseTo(1, 3);
   });
 });
 
 describe('pulsationFluxChange', () => {
   it('spans the whole amplitude over half a cycle', () => {
-    expect(pulsationFluxChange(1, 10, 0, 5)).toBeCloseTo(1 - 10 ** -0.4, 12);
-    expect(pulsationFluxChange(1, 10, 3, 13)).toBeCloseTo(0, 12);
+    expect(pulsationFluxChange(1, 0, 0.5)).toBeCloseTo(1 - 10 ** -0.4, 12);
+    expect(pulsationFluxChange(1, 0.3, 1.3)).toBeCloseTo(0, 12);
   });
 });
 

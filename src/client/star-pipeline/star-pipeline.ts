@@ -108,7 +108,7 @@ export class StarPipeline {
       localPositionInto: (idx, out) => frame.localPositionInto(idx, out),
       radiusPc: (idx) => catalog.physicalRadius[idx] * R_SUN_PC,
       drawnWidthPx: (idx) => this.drawnWidthPx(idx),
-      modelDays: () => uniforms.uModelDays.value,
+      clock: uniforms,
     });
 
     this.localCluster = new StarLocalCluster(

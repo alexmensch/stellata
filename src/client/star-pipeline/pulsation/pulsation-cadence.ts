@@ -11,6 +11,7 @@ import {
 } from '../../render-gate/cadence/clock-cadence-pure';
 import type { CadenceCtx } from '../../scene/scene-layer';
 import { visibleSteps } from '../../visible-step/visible-step-pure';
+import { activePulsationAmp, effectivePeriodDays, pulsationPhase, type PulsationClock } from './pulsation-phase-pure';
 import { canOutpaceCap, pulsationFluxChange, pulsationFluxRate } from './pulsation-rate-pure';
 
 export interface PulsationCadenceDeps {
@@ -21,7 +22,7 @@ export interface PulsationCadenceDeps {
   readonly radiusPc: (idx: number) => number;
   /** The width the star is drawn at in CSS px; null when it puts nothing on screen. */
   readonly drawnWidthPx: (idx: number) => number | null;
-  readonly modelDays: () => number;
+  readonly clock: PulsationClock;
 }
 
 export class PulsationCadence {
@@ -33,17 +34,14 @@ export class PulsationCadence {
   absorb(first: number, end: number): void {
     const { catalog, suppressPulsation } = this.deps;
     for (let i = first; i < end; i++) {
-      if (suppressPulsation[i] < 0.5 && canOutpaceCap(catalog.amplitudeMag[i], catalog.periodDays[i])) {
-        this.fast.push(i);
-      }
+      if (canOutpaceCap(activePulsationAmp(catalog, i, suppressPulsation), catalog.periodDays[i])) this.fast.push(i);
     }
   }
 
   report(ctx: CadenceCtx): CadenceReport {
     if (this.fast.length === 0) return CADENCE_REPORT_STILL;
-    const { catalog, modelDays } = this.deps;
-    const now = modelDays();
-    const stepDays = ctx.simDtS / SECONDS_PER_DAY;
+    const { catalog, clock } = this.deps;
+    const lastDays = clock.uModelDays.value - ctx.simDtS / SECONDS_PER_DAY;
     let brightnessStepsPerSimS = 0;
     let observedBrightnessSteps = 0;
     for (const i of this.fast) {
@@ -54,11 +52,12 @@ export class PulsationCadence {
       if (widthPx === null) continue;
       const amp = catalog.amplitudeMag[i];
       const period = catalog.periodDays[i];
+      const phase = pulsationPhase(clock, period);
       brightnessStepsPerSimS = fasterRate(
-        brightnessStepsPerSimS, visibleSteps(pulsationFluxRate(amp, period, now), widthPx));
-      if (Number.isFinite(stepDays)) {
+        brightnessStepsPerSimS, visibleSteps(pulsationFluxRate(amp, effectivePeriodDays(clock, period), phase), widthPx));
+      if (Number.isFinite(lastDays)) {
         observedBrightnessSteps = fasterRate(
-          observedBrightnessSteps, visibleSteps(pulsationFluxChange(amp, period, now - stepDays, now), widthPx));
+          observedBrightnessSteps, visibleSteps(pulsationFluxChange(amp, pulsationPhase(clock, period, lastDays), phase), widthPx));
       }
     }
     return { ...CADENCE_REPORT_STILL, brightnessStepsPerSimS, observedBrightnessSteps };

@@ -18,6 +18,12 @@ import {
   perceptualAppSizePx,
   perceptualDmEff,
 } from '../../star-pipeline/perceptual-disc/perceptual-disc-pure';
+import {
+  pulsationMag,
+  pulsationPhaseInto,
+  type PulsationClock,
+  type PulsationPhase,
+} from '../../star-pipeline/pulsation/pulsation-phase-pure';
 
 // Screen-fill fraction of the viewport minor axis the manual-zoom orbit
 // floor solves for, and the `uMaxPhysFrac` per-star disc clamp the shader
@@ -29,12 +35,9 @@ export const ZOOM_FLOOR_FRACTION = 0.9;
 // Subset of the star-shader uniforms read by renderedSizePx /
 // renderedDiscPxAtPeak. The fields shape-match `THREE.IUniform<T>` so
 // callers pass `material.uniforms` directly under a typed assertion.
-export interface StarPhysicsUniforms {
+export interface StarPhysicsUniforms extends PulsationClock {
   uFovYRad: { value: number };
   uViewport: { value: THREE.Vector2 };
-  uModelDays: { value: number };
-  uModelDaysPerRealSec: { value: number };
-  uMinPeriodSec: { value: number };
   uSizeKnee: { value: number };
 }
 
@@ -146,22 +149,6 @@ export interface StarSizeInputs {
   suppressPulsation?: Float32Array;
 }
 
-/** The GCVS amplitude the vertex shader will actually swing this star
- *  by — zero wherever `iSuppressPulsation` gates the pulsation block off
- *  (`../../webgpu/star/star-vertex-tsl.ts`). Every CPU mirror of that gate
- *  routes through here: the disc-size mirror below, and the pick path's
- *  bright-extreme reach. Two mirrors of one shader gate is how the two
- *  came to disagree over 1,342 eclipsing rows. */
-export function activePulsationAmp(
-  catalog: Pick<Catalog, 'periodDays' | 'amplitudeMag'>,
-  idx: number,
-  suppressPulsation?: Float32Array | null,
-): number {
-  const amp = catalog.amplitudeMag[idx];
-  if (catalog.periodDays[idx] <= 0 || amp <= 0) return 0;
-  return suppressPulsation && suppressPulsation[idx] > 0.5 ? 0 : amp;
-}
-
 /** The perceptual, brightness-driven half of a star's quad size in px.
  *  Split out of `renderedSizeComponents` because the pick path re-solves
  *  it at the eclipse-dimmed magnitude: `../../webgpu/star/star-vertex-tsl.ts` folds the dim into
@@ -190,39 +177,7 @@ export interface RenderedSizeComponents {
   physSizePxUncapped: number;
 }
 
-export interface PulsationPhase {
-  /** Active V-band amplitude — 0 on a non-pulsator or a suppressed one. */
-  amp: number;
-  /** `cos 2πφ`, and 0 wherever `amp` is, so both swings vanish together. */
-  cos: number;
-}
-
 const phaseScratch: PulsationPhase = { amp: 0, cos: 0 };
-
-/** Where a star sits in its pulsation cycle THIS frame. Mirrors
- *  ../../webgpu/star/star-vertex-tsl.ts: model-clock phase (days since J2000) with the
- *  uMinPeriodSec anti-strobe floor, φ = 0 at maximum light. */
-export function pulsationPhaseInto(
-  catalog: Pick<Catalog, 'periodDays' | 'amplitudeMag'>,
-  idx: number,
-  suppressPulsation: Float32Array | null | undefined,
-  u: Pick<StarPhysicsUniforms, 'uModelDays' | 'uModelDaysPerRealSec' | 'uMinPeriodSec'>,
-  out: PulsationPhase,
-): PulsationPhase {
-  out.amp = activePulsationAmp(catalog, idx, suppressPulsation);
-  if (out.amp <= 0) {
-    out.cos = 0;
-    return out;
-  }
-  const periodDaysEff = Math.max(
-    catalog.periodDays[idx],
-    u.uModelDaysPerRealSec.value * u.uMinPeriodSec.value,
-  );
-  const phaseRaw = u.uModelDays.value / periodDaysEff;
-  const phase = phaseRaw - Math.floor(phaseRaw); // fract, mirroring the shader
-  out.cos = Math.cos(2 * Math.PI * phase);
-  return out;
-}
 
 /**
  * The star's radius this frame in catalogue radii — its disc as DRAWN,
@@ -243,7 +198,7 @@ export function livePulsationRadiusFactor(
   catalog: Pick<Catalog, 'periodDays' | 'amplitudeMag' | 'pulsRho'>,
   idx: number,
   suppressPulsation: Float32Array | null | undefined,
-  u: Pick<StarPhysicsUniforms, 'uModelDays' | 'uModelDaysPerRealSec' | 'uMinPeriodSec'>,
+  u: PulsationClock,
 ): number {
   return pulsationRadiusFactor(
     catalog.pulsRho[idx],
@@ -287,7 +242,7 @@ export function renderedSizeComponents(
   const phase = pulsationPhaseInto(catalog, idx, inputs.suppressPulsation, u, phaseScratch);
   // magMod carries the full V-band amplitude; radiusFactor swings the
   // ρ-bounded disc. Both vanish on a non-pulsator, where amp and cos are 0.
-  appMag += -0.5 * phase.amp * phase.cos;
+  appMag += pulsationMag(phase);
   const radiusFactor = pulsationRadiusFactor(catalog.pulsRho[idx], phase);
 
   // Same perceptualDmEff soft-knee + √Δm curve as ../../webgpu/star/star-vertex-tsl.ts — the

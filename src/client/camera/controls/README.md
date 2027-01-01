@@ -37,7 +37,7 @@ in both navigate and observe modes.
   per-star dust extinction, the live adaptation cut, the faint-end toe —
   and reports both whether the frame renders the star and the disc radius
   it actually draws. The scan's bright-extreme reach for variables comes
-  from `activePulsationAmp`, the one CPU mirror of the shader's
+  from [`activePulsationAmp`](../../star-pipeline/pulsation/README.md#running-on-the-model-clock), the one CPU mirror of the shader's
   `iSuppressPulsation` gate — an eclipser gets no reach, because its disc
   never swings bright. Prefiltering on the intrinsic value is sound only
   because every omitted term dims ([What "visible" means](../../hdr/exposure/README.md#what-visible-means-and-when-an-emitter-may-be-skipped)
@@ -109,9 +109,7 @@ in both navigate and observe modes.
   local cluster's disc/glow membership test reads the two size terms
   separately), `appSizePxForMag` (the perceptual half of that split,
   exposed because the pick re-solves it at the eclipse-dimmed
-  magnitude), `activePulsationAmp` (the shared
-  `iSuppressPulsation` mirror both the disc-size and pick paths read —
-  two mirrors of one shader gate is how they came to disagree),
+  magnitude),
   `renderedDiscPxAtPeak`, canonical `ZOOM_FLOOR_FRACTION`, `VAR_TROUGH_FLOOR_FRACTION`. The
   planet siblings `minOrbitDistForPlanet` / `parkDistForPlanet`
   (+ `PLANET_PARK_FILL_FRACTION`) live here too — same angular
@@ -122,7 +120,7 @@ in both navigate and observe modes.
   `../depth-range.test.ts` pinning the near-plane margin).
 
   <a id="the-live-versus-peak-pair-and-which-one-a-caller-owes"></a>**The live-versus-peak pair, and which one a caller owes.**
-  `pulsationPhaseInto` reports where a star sits in its cycle this frame;
+  `pulsationPhaseInto` ([pulsation/](../../star-pipeline/pulsation/README.md#running-on-the-model-clock)) reports where a star sits in its cycle this frame;
   `pulsationRadiusFactor` / `livePulsationRadiusFactor` turn that into the
   radius DRAWN, swinging over `[ρ^−½, ρ^+½]` with the MINIMUM at maximum
   light. `peakAmplitudeFactor` is the other thing entirely — largest over
