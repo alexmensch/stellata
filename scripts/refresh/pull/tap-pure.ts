@@ -11,7 +11,7 @@ import {
 export interface TapMirror {
   readonly name: string;
   readonly url: string;
-  /** `asu`: VizieR's ASU interface, asked for FITS, for a mirror that serves no TAP. */
+  /** `asu`: VizieR's ASU interface, for a mirror that serves no TAP. */
   readonly protocol: 'tap' | 'asu';
   /** False until the live checks in README.md#the-tap-backend pass against it; a committed record it answered fails the suite. */
   readonly verified: boolean;
