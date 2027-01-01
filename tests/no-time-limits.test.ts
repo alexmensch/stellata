@@ -81,10 +81,12 @@ describe('time limits on tests', () => {
     expect(limitLines(text)).toEqual([]);
   });
 
-  it('are set by no test file: the stuck-run watchdog is the hang detector', () => {
-    const files = presentFiles(REPO_ROOT, gitFiles(REPO_ROOT, ['*.test.ts']));
-    expect(files.length).toBeGreaterThan(0);
-    const offenders = files.flatMap((file) => limitLines(readFileSync(resolve(REPO_ROOT, file), 'utf8')).map((line) => `${file}:${line}`));
+  it('are set by no module that imports vitest: the stuck-run watchdog is the hang detector', () => {
+    const modules = presentFiles(REPO_ROOT, gitFiles(REPO_ROOT, ['*.ts']))
+      .map((file) => ({ file, text: readFileSync(resolve(REPO_ROOT, file), 'utf8') }))
+      .filter(({ text }) => /from ['"]vitest['"]/.test(text));
+    expect(modules.map(({ file }) => file)).toContain('scripts/util/tsv/committed-round-trip.ts');
+    const offenders = modules.flatMap(({ file, text }) => limitLines(text).map((line) => `${file}:${line}`));
     expect(offenders).toEqual([]);
   });
 });
