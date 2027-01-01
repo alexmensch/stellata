@@ -1,6 +1,5 @@
 // The committed baseline against git's release tags, and the SID keys that left the manifest since it. See README.md#the-gate.
 
-import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -11,7 +10,7 @@ import { EVENTS } from '../../../sid/events-tsv';
 import { LEDGERS } from '../../../sid/ledger-tsv';
 import { SAMEAS_OVERRIDES } from '../../../sid/sameas-source';
 import { headCommit, mergeBaseWithMain } from '../../../util/git-provenance';
-import { lfsPointerOid } from '../../../util/input-hashes-at';
+import { lfsOidOf } from '../../../util/input-hashes-at';
 import { REPO_ROOT } from '../../../util/paths';
 import { artifactRows, isReadable, readArtifact } from '../../../util/sources/source';
 import { manifestDesignations, MEMBERSHIP_MANIFEST } from '../membership-manifest-tsv';
@@ -21,11 +20,7 @@ import { RELEASE_MANIFEST } from './release-manifest-source';
 import { RELEASE_REKEYS } from './release-rekeys-tsv';
 import { manifestOfRelease, newestReleaseManifest } from './release-manifests';
 
-/** An LFS file's object id, whether or not its content is pulled. */
-function oidOnDisk(file: string): string {
-  const bytes = readFileSync(resolve(REPO_ROOT, file));
-  return lfsPointerOid(bytes) ?? createHash('sha256').update(bytes).digest('hex');
-}
+const oidOnDisk = (file: string): string => lfsOidOf(readFileSync(resolve(REPO_ROOT, file)));
 
 function oidAtRelease(release: string): string | null {
   try {
