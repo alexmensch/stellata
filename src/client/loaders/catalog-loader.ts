@@ -57,13 +57,7 @@ export interface Catalog {
   companion: Int32Array;         // length = count, -1 = no companion
   periodDays: Float32Array;      // length = count, 0 = not variable
   amplitudeMag: Float32Array;    // length = count, 0 = not variable
-  // Per-star GCVS variability class. 0=unknown/non-variable,
-  // 1=pulsating, 2=eclipsing, 3=other (cataclysmic, eruptive,
-  // rotating, …); 4+ refine pulsating into families (Mira/semiregular/
-  // Cepheid/RR Lyr/DSCT-class). Gates the runtime pulsation-suppress for
-  // eclipsing binaries with orbital elements and keys the per-type
-  // pulsation table below.
-  varType: Uint8Array;           // length = count
+  varType: Uint8Array;           // length = count, VAR_TYPE_* (catalog-pure.ts)
   // Per-star pulsation params derived from varType at load
   // (buildPulsationParams). pulsRho = peak-to-peak physical-radius ratio;
   // pulsColorSwing = peak-to-peak B−V swing. Consumed by the star shader
