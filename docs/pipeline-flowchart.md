@@ -272,14 +272,13 @@ whole ladder is [the star-naming contract](star-naming.md).
 **Membership.** A star is in the catalogue for one of two reasons. Either a
 primary catalogue names it by a classical designation — HD, HR, Bayer,
 Flamsteed, Hipparcos, Gliese or an IAU name — or Gaia measures it at
-visual magnitude 11 or brighter. The first term starts from AT-HYG's
-<!-- count:inherited-spine/rows -->313,257<!-- /count --> rows, re-keyed on the designations the primaries publish for each,
-and adds the 63,653 stars those primaries name that AT-HYG never carried —
-most of them HD stars a defect in AT-HYG's own cross-matching dropped. The
+visual magnitude 11 or brighter. The first term is built from those catalogues'
+own cross-references: which Tycho-2 entry, Hipparcos number, HD and Gliese number
+name one star. The
 second term adds the Gaia stars down to that floor that no classical catalogue
 names. Both
 are written to one committed membership list, regenerated and compared on
-every change, and every addition carries a stated reason.
+every change.
 
 Before membership can be decided, the build writes the list of Gaia
 sources the identity checks need to weigh — every candidate either
@@ -465,8 +464,9 @@ output counts — stars kept, matches made, companions minted, records set
 aside and why — against an expected snapshot, so any unexplained drift
 fails the build instead of shipping silently. The lineage tripwires above
 run on every build, and a parity test holds the membership list to
-account: every difference from the last release's is on a list, every addition has a
-reason, and the built catalogue carries exactly the designations the
+account: every difference from the last release's is on a list, every star
+the Henry Draper and Hipparcos catalogues place is on a record or on the list of
+close companions that share one, and the built catalogue carries exactly the designations the
 membership list does, less the records set aside. A corpus of named stars and a
 random SIMBAD sample are compared against the built catalogue, and
 refined distances are compared against supergiants with independently

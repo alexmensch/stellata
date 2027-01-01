@@ -396,8 +396,8 @@ Chart-mode glyph rendering and its system-level designation preference
 
 Sequencing note: the ladder is independent of the driver swap
 (`stellata-3bsf.4`) — it reads designations, whichever source produced them
-— and the ingest keys HIP/HR/HD, never `gaia_source_id` alone: **<!-- count:membership-manifest/membership.overlay.bright.no-entry -->114<!-- /count --> stars at V ≤ 3 have no
-source_id-keyed overlay row**, against <!-- count:membership-manifest/membership.overlay.bright.entry -->64<!-- /count --> that do ([Coverage](/data/classic-ids/README.md#coverage--the-overlay-is-a-union-term-not-the-label-authority)), and
+— and the ingest keys HIP/HR/HD, never `gaia_source_id` alone: **<!-- count:membership-manifest/membership.overlay.bright.without-row -->116<!-- /count --> stars at V ≤ 3 have no
+source_id-keyed overlay row**, against <!-- count:membership-manifest/membership.overlay.bright.with-row -->64<!-- /count --> that do ([Coverage](/data/classic-ids/README.md#coverage--the-overlay-is-a-union-term-not-the-label-authority)), and
 those are exactly the stars the authority names.
 
 **Dead patterns — do not rebuild:** composing a display string anywhere but

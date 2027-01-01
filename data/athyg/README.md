@@ -97,17 +97,12 @@ bibcoded coordinates, PM and parallax ([The widening ladder, and its corroborati
 
 ## Consumed by
 
-`inherited-spine.tsv` → **`pnpm run build:membership`**, which reads it for
-which stars are on the roster
-([What is still read from the spine](/scripts/catalog/membership/seeding/README.md#what-is-still-read-from-the-spine)).
-Its `gaia_source_id` and `mag` columns it reads not at all:
-the binding is derived from committed evidence alone
-([The four sources, in precedence order](/scripts/catalog/membership/binding/README.md#the-four-sources-in-precedence-order)).
+**No build reads `inherited-spine.tsv`.**
 The two `audit:spine-*` instruments measure it. `scripts/catalog/spine/inherited-spine-guard.test.ts` pins its
 bytes, committed counts and the queue above. The order those readers leave
 in: [§ 3.2](/docs/catalog-driver.md#32-retiring-the-spines-consumers--per-column-per-consumer-in-order).
 
-**`build:catalog` does not read it.** `readStars` walks
+`readStars` walks
 `../membership/membership-manifest.tsv`; membership is that file less the
 [§ 6.1](/docs/catalog-driver.md#61-record-parity) parks. Reference epoch J2000.0.
 

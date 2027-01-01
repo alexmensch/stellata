@@ -26,9 +26,8 @@ fields            = per-field source cascades keyed on gaia_source_id
   AT-HYG-derived record in the final AT-HYG-driven build. After the
   swap the spine file is data; AT-HYG the catalogue is not consulted.
   Its retirement has since replaced this term with the primaries-derived
-  membership of [§ 3.1](#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries): the record build walks the manifest, and the spine
-  is the
-  [few things the generator still reads from it](/scripts/catalog/membership/seeding/README.md#what-is-still-read-from-the-spine).
+  membership of [§ 3.1](#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries): the record build walks the manifest, which
+  [the primaries' own links seed](/scripts/catalog/membership/seeding/README.md), and no build reads the spine.
 - **Magnitude pull**: the Gaia-native `V ≤ floor` union term, built by
   `scripts/catalog/membership/magnitude-term/`. It ships **on, at `V ≤ 11`**
   — one constant, `MAGNITUDE_FLOOR_V`; `null` would make membership exactly
@@ -105,8 +104,8 @@ Caveats verified at the gate:
 The frozen files landed in `data/classic-ids/` (plus the `I/239` V slice
 in `data/hipparcos/`), joined into a source_id-keyed overlay by
 `pnpm run build:classic-ids`. **The overlay covers 62–96% of AT-HYG's
-labels per identifier and has no row at all for <!-- count:membership-manifest/membership.overlay.bright.no-entry -->114<!-- /count --> stars at
-V ≤ 3**, against <!-- count:membership-manifest/membership.overlay.bright.entry -->64<!-- /count --> it does carry — Gaia saturates near G ≈ 3, so a source_id-keyed table
+labels per identifier and has no row at all for <!-- count:membership-manifest/membership.overlay.bright.without-row -->116<!-- /count --> stars at
+V ≤ 3**, against <!-- count:membership-manifest/membership.overlay.bright.with-row -->64<!-- /count --> it does carry — Gaia saturates near G ≈ 3, so a source_id-keyed table
 structurally cannot carry Vega, Sirius or Betelgeuse. Those records
 take their labels from [the seeds](/scripts/catalog/membership/seeding/README.md), so label parity ([§ 6.2](#62-label-parity)) is a
 property of overlay ∪ seeds.
@@ -259,13 +258,12 @@ the column but derives it, and the derivation's fourth source — SIMBAD's
 frozen cross-IDs — takes the fills to 940 ungated and 791 through both gates,
 leaving 576 derived refusals that ship designation-keyed on the [§ 5](#5-per-field-cascades-and-rescue-tiers) tiers. The
 binding's authority is the membership stage's own `binding.*` codes
-([The spine side](/scripts/catalog/membership/README.md#the-spine-side)), not this audit's
+([The primaries' rows](/scripts/catalog/membership/README.md#the-primaries-rows)), not this audit's
 identity bullet, which measures the frozen column.
 
 **Additions: the primaries admit ~64k records the spine lacks, and 55,008 of
 them are one upstream defect.** Every figure in this paragraph is counted per
-primary, before the grouping and admission *The rule* below applies; what ships
-is the admitted records below, and that paragraph reconciles the two. IV/25 numbers
+primary, before one star's rows are put together. IV/25 numbers
 **60,344** Tycho-2 stars no
 spine row carries (a further 394 HD numbers, on 393 TYCs, land on existing
 records). AT-HYG's version notes take HD "from HYG if known, otherwise
@@ -310,54 +308,28 @@ That
 is AT-HYG's *stated* selection rule reproduced from the primaries. AT-HYG's
 *realised* membership is that rule minus its link defect and merge drops, and
 reproducing the realised set
-would freeze a defect into a second spine — so the additions ship, each on
-a [§ 6.1](#61-record-parity) ledger row under a closed reason enum: `admitted:hd_link_gap` ·
-`admitted:hd_omitted` · `admitted:hip_omitted` · `admitted:cns5_census` ·
-`component:<anchor>`. The audit's cohorts above (55,008 / 5,336 / 566 /
-3,362) are counted per primary, before grouping and admission.
-`pnpm run build:membership` (measured 2026-09-29) groups one star's items
-across primaries and **admits a group only on designations no record already
-answers to** — a designation on two records keys no SID ([§ 4.1](/docs/sid.md#41-same-as-equivalence-graph)),
-so attaching one another record holds would cost that record its key. The claim
-set is the spine's after the label merge and grows as each group is admitted,
-so an earlier addition blocks a later one exactly as a spine row does. That
-lands its records under four reasons — `hd_link_gap` · `hd_omitted` ·
-`hip_omitted` · `cns5_census` — and ledgers **<!-- count:membership-manifest/membership.component -->351<!-- /count -->** groups as
-`component:<anchor>`, not as records. They are not the ~90 bright-double
-secondaries above, which reach the manifest as HD-addition records or as second
-HD numbers on spine TYCs: five are the second of such a pair with neither
-component on the spine — HD 23068, 37703, 45900, 63846, 86269, which IV/25
-flags `n_tyc > 1` and which would otherwise have minted `gaia_dr3:`-keyed
-SIDs, one of them keyless — and the rest are the second Tycho-2 entry of a
-pair Tycho-2 resolved whose HD (and, through Tycho-2's `hip` column, HIP) a
-spine record already carries. The per-outcome table, the two
-source-left-empty outcomes (105 + 13), the order that decides which of two
-groups takes a contested designation, and the admission rule in full:
-[The additions](/scripts/catalog/membership/additions/README.md#grouping-and-admission). An addition then
-walks the [§ 5](#5-per-field-cascades-and-rescue-tiers) cascades like any row, and one no owned parallax or V reaches
-parks on the existing ledger under the existing codes — Tycho-2 publishes no
+would freeze a defect into a second spine. So every star the rule names is
+admitted, by one path that never asks whether AT-HYG had it
+([Seeding](/scripts/catalog/membership/seeding/README.md)): a Tycho-2 entry IV/25
+numbers and the HIP that sits on it are one record, V/70A's and CNS5's other stars
+follow, and an entry whose every HD another record ships is that star's
+component — <!-- count:membership-manifest/membership.component -->336<!-- /count --> of them, on `data/membership/component-ledger.tsv`
+([An entry that is a component](/scripts/catalog/membership/seeding/README.md#an-entry-that-is-a-component)).
+A record walks the [§ 5](#5-per-field-cascades-and-rescue-tiers) cascades, and one no owned parallax or V reaches
+parks on the parked ledger — Tycho-2 publishes no
 parallax, so most of the ~4.5k with neither a DR3 neighbour nor a HIP park,
 as do CNS5's 514 without a DR3 id, which no V tier reaches. Identity rides
 on the manifest's `binding` column
-([its classes](/scripts/catalog/membership/README.md#columns)); at the swap it
-held `crosswalk_gated` 358,472 (a TYC, HIP or CNS5 candidate through the gates) ·
-`simbad_corroborated` 16,616 (SIMBAD's source for the record's own
-designation, through the gates) · `reviewed` 53 (a disposition row's value) ·
-`none` 1,779 (derived refusals, Sol, and additions the derivation cannot
-bind) — spine rows and additions through the one derivation. The review queue is
-`data/membership/binding-review.tsv`, with its dispositions beside it. The swap itself was 63,672 mints,
-zero retirements, zero reinstatements; deriving the binding then retired
-**8** Gaia-keyed ledger rows with a successor each — AT-HYG had carried the
-Gaia source as a row of its own beside the HIP record it belongs to, and the
-derived binding joins the two classes, which is a merge under [§ 7](#7-identity-and-ordering-rules)
-(`merge` events in `data/sid/events.tsv`).
+([its classes](/scripts/catalog/membership/README.md#columns)). The review queue is
+`data/membership/binding-review.tsv`, with its dispositions beside it; a
+disposition settles any record.
 
 **The replacement parity gate.** The spine could not be regenerated ([§ 3](#3-the-inherited-spine))
 because it snapshots a build that no longer exists; the primaries-derived
 membership is a pure function of committed inputs, so it can be, and that
 is what replaces the byte guard with a regenerate-and-diff. The swap emits a
 committed **membership manifest** (`data/membership/membership-manifest.tsv`,
-the records seeded from the primaries, plus the admitted additions) — one
+the records seeded from the primaries, plus the magnitude term) — one
 row per admitted record: admitting designations, route, source_id and its
 provenance class — regenerated in CI and diffed like
 `classic_id_overlay.tsv`. Those counts are sums of the membership stage's
@@ -368,15 +340,13 @@ and sort order: [Columns](/scripts/catalog/membership/README.md#columns). The ga
 asserts three things: (i) the manifest is the last release's plus exactly the
 listed differences, records paired by the SID class they resolve to
 ([The release baseline](/scripts/catalog/membership/release-baseline/README.md)); (ii) every
-primaries row that no seed founds ([Seeding](/scripts/catalog/membership/seeding/README.md)) is on the additions ledger under a reason above; (iii) the built catalogue's designation multiset
+IV/25 entry and I/239 HIP is on a record or on the component ledger; (iii) the built catalogue's designation multiset
 equals the manifest's, over every manifest row less the [§ 6.1](#61-record-parity) parks. A fourth
-assertion holds the admission rule itself: no designation an addition carries
-sits on a second manifest row, which is what says every mint keys `hd:` /
-`hip:` / `gl:` rather than falling through to a Gaia id. `build:membership` reads no merge
-decision from the frozen spine: which designations name one star is
-[seeded from the primaries' own links](/scripts/catalog/membership/seeding/README.md),
-and what the build still takes from the spine, the roster itself first, is that README's
-[one list](/scripts/catalog/membership/seeding/README.md#what-is-still-read-from-the-spine).
+assertion holds that a designation two records share is one each of them has a HIP
+beside, which is what says every mint keys `hip:` / `hd:` /
+`gl:` rather than falling through to a Gaia id. `build:membership` reads nothing
+from the frozen spine: which stars there are, and which designations name one, is
+[seeded from the primaries](/scripts/catalog/membership/seeding/README.md).
 `build:classic-ids` does not read the spine at all. The record build's own label merge retires with the swap: labels and
 membership come from one join, and `readStars` reads the manifest's cells as
 final, so there is no second designation set to flip against. The merge itself
@@ -414,13 +384,13 @@ read from the spine ([Seeding](/scripts/catalog/membership/seeding/README.md)):
   **HIP2's position decides, else Gaia, else review**
   ([The pair rule](/scripts/catalog/membership/merge-derivation/pair-rule/README.md#connected-is-not-unique--the-pair-rule));
 - an **HD** is IV/25's for the entry, else the HIP's in I/239 or IV/27A, less one
-  IV/25 and SIMBAD both give another star
+  IV/25 gives another star and SIMBAD does not give this one
   ([The HD of a seed](/scripts/catalog/membership/seeding/README.md#the-hd-of-a-seed)),
   and the **HR** is V/50's for it;
 - a **GJ** is CNS5's by Gaia source or HIP, else V/70A's by HD or by position
   ([The GJ of a seed](/scripts/catalog/membership/seeding/README.md#the-gj-of-a-seed)):
-  <!-- count:membership-manifest/membership.seed.gl.v70a-hd -->1,315<!-- /count --> by V/70A's HD, <!-- count:membership-manifest/membership.seed.gl.v70a-position -->698<!-- /count --> by its position,
-  <!-- count:membership-manifest/membership.seed.gl.cns5-source -->269<!-- /count --> and <!-- count:membership-manifest/membership.seed.gl.cns5-hip -->34<!-- /count --> by CNS5;
+  <!-- count:membership-manifest/membership.seed.gl.v70a-hd -->1,334<!-- /count --> by V/70A's HD, <!-- count:membership-manifest/membership.seed.gl.v70a-position -->700<!-- /count --> by its position,
+  <!-- count:membership-manifest/membership.seed.gl.cns5-source -->276<!-- /count --> and <!-- count:membership-manifest/membership.seed.gl.cns5-hip -->34<!-- /count --> by CNS5;
 - what no link decides is a **reviewed cell disposition**
   ([Disposing a queued cell](/scripts/catalog/membership/merge-derivation/README.md#disposing-a-queued-cell)),
   each resting on a cited measurement.
@@ -429,7 +399,7 @@ read from the spine ([Seeding](/scripts/catalog/membership/seeding/README.md)):
 
 | Column | Readers today | Owned replacement | Child |
 |---|---|---|---|
-| `tyc` `hip` `hd` `hr` `gl` | `build:membership` — which stars are on the roster, one lookup each by `tyc` and `hip` | the seeds above, and the [V/70A cohort](/scripts/catalog/membership/seeding/README.md#the-v70a-cohort); one path for every record | `stellata-hooj.17.11` ✓ (the merge decisions), `stellata-hooj.17.19` ✓ (the stars on no Tycho-2 entry and no HIP), `stellata-hooj.17.20` (the roster), `stellata-hooj.17.5` ✓ (the comparison and gate (i)) |
+| `tyc` `hip` `hd` `hr` `gl` | **none — `17.20` landed.** | the seeds above, and the [V/70A cohort](/scripts/catalog/membership/seeding/README.md#the-v70a-cohort); one path for every record ([Seeding](/scripts/catalog/membership/seeding/README.md)) | `stellata-hooj.17.11` ✓ (the merge decisions), `stellata-hooj.17.19` ✓ (the stars on no Tycho-2 entry and no HIP), `stellata-hooj.17.20` ✓ (which stars there are), `stellata-hooj.17.5` ✓ (the comparison and gate (i)) |
 | `flam` | **none — `17.12` landed.** | Flamsteed's own catalogue, then the IAU list, IV/27A and SIMBAD, within his count for the constellation ([The rule](/scripts/catalog/flamsteed/README.md#the-rule)); the refused are on `data/membership/flamsteed-refusals.tsv` | `stellata-hooj.17.4` ✓, `stellata-hooj.17.12` ✓ |
 | `bayer` | **none — `17.3.1` landed.** The manifest carries no Bayer column; naming takes every Bayer designation from WGSN, then IV/27A, then V/50, by HR/HD/HIP ([The union policy](/scripts/catalog/naming/README.md#the-union-policy)) | the AT-HYG Bayer cells the union reaches no record with are frozen in `data/naming/bayer_drops.tsv` — ξ UMa B alone, whose designation the authority keys on the A record | `stellata-hooj.17.3.1` ✓ |
 | `proper` | **none. The manifest carries no `proper` column, and naming and companion promotion read none of it — `17.3.2` and `17.14` landed** | The generator writes the Sun's row itself. Naming: the 445 matched at retirement (2026-11-18) → WGSN by identifier; Albireo B, Kaewkosin and Maru → `data/naming/name_overrides.tsv`, SID-keyed; 24 string designations displayed from `data/naming/eponyms.tsv`, each citing a SIMBAD ident or the authority's Gould row; 19 names no source composes or attests on `data/naming/name_drops.tsv`, shipped as search-only aliases; 3 component-letter names compose by borrowing, the other 5 being among those 19 ([String designations](/scripts/catalog/naming/README.md#string-designations)) | `stellata-hooj.17.11` ✓ (the Sun's row), `stellata-hooj.17.14` ✓ |
@@ -441,7 +411,7 @@ read from the spine ([Seeding](/scripts/catalog/membership/seeding/README.md)):
 
 | Consumer | What it needs | Replacement | Child |
 |---|---|---|---|
-| `build:membership`, spine side | which stars are on the roster | the seeds ✓; the Flamsteed rule ✓; the V/70A cohort ✓; one path for every record | 17.11 ✓, 17.12 ✓, 17.19 ✓ / 17.20 |
+| `build:membership` | **none — `17.20` landed** | the seeds; the Flamsteed rule; the V/70A cohort; one path for every record | 17.11 ✓, 17.12 ✓, 17.19 ✓, 17.20 ✓ |
 | `build:membership`, binding | a reference to diff the derivation against | none — see `gaia_source_id` above | 17.6 |
 | manifest gate (i) | **none — `17.5` landed** | the last release's manifest, pinned by sha256 to its release tag; every difference, `origin_key` included, is on two generated lists ([The release baseline](/scripts/catalog/membership/release-baseline/README.md)) | 17.5 ✓ |
 | `parity-ledger.test.ts` | **none — `17.5` landed** | the manifest | 17.5 ✓ |
@@ -464,8 +434,8 @@ is held by the gates that remain:
    drop ledger regenerates from spine cells.
 4. `17.2` — the merge decisions measured: the shadow derivation and its
    divergence ledger, moving no row.
-5. `17.11` — the switch: the records seeded from the primaries. **Landed**, `17.12` took the Flamsteed numbers off the spine and `17.19` the Gliese numbers. `17.20`
-   takes the roster off it.
+5. `17.11` — the switch: the records seeded from the primaries. **Landed**, `17.12` took the Flamsteed numbers off the spine, `17.19` the Gliese numbers and `17.20`
+   which stars there are.
 6. `17.5` — the baseline swap, after `17.11` so the manifest the gate adopts is
    the re-derived one. **Landed**.
 7. `17.9` — `build:binaries` off the AT-HYG CSV (below). **Landed**.
@@ -502,7 +472,7 @@ None from `17.6`, `17.5`, `17.7`.
 Bindings: none — `17.6` restated the verdicts and moved no id, confirmed on a
 build. Pins that retired with `17.6`: `derivedVsFrozen`, `derivedContestedMatch`
 and the frozen-relative verdict names. Pins still to retire with the file:
-the spine admission codes (`membership.admit.spine.*`), the byte pin, both audits' counts.
+the byte pin, both audits' counts.
 
 **The residual curation file — one or three.** Neither: no new file of the
 167-row shape. The 1 HD is disposed. The Flamsteed numbers and the 26
@@ -520,8 +490,8 @@ on the wrong star or on none.
 
 **The binaries build reads no AT-HYG file** (`17.9`): it takes its stars from
 the membership manifest, its astrometry from the owned pulls, and the V its
-magnitude gate weighs from Hipparcos. The spine is the last AT-HYG-derived
-build input, so the licence is restated once, in `17.7`.
+magnitude gate weighs from Hipparcos. No build input derives from AT-HYG; the licence is
+restated once, in `17.7`.
 
 ## 4. How HD reaches Gaia
 
@@ -609,7 +579,7 @@ ourselves cannot be defended or refreshed — traceability beats a
 marginally better but unattributable number (decision 2026-08-15,
 `stellata-3bsf.21`). The spine's printed columns are therefore **not a
 tier**: every cascade below is sourced first-hand end to end, and no build
-step reads one — the spine is read for its identifier cells alone ([The spine side](/scripts/catalog/membership/README.md#the-spine-side)).
+step reads one.
 
 **One order per measured quantity, for both pipelines.** Position, parallax,
 proper motion, V, B−V and spectral type each have one ranking function, and
@@ -1018,8 +988,8 @@ test fixture:
    `split:<siblings>`, `out-of-scope`, and the four **park** codes
    `refused_no_defensible_parallax`, `no_parallax_published`,
    `no_v_magnitude`, `no_position`, plus the
-   spine retirement's `admitted:*` / `component:*` / `binding:*` codes of
-   [§ 3.1](#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries), which ledger additions and identity outcomes the same way). No
+   component ledger of
+   [§ 3.1](#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries), which names the record that holds each primary's row founding none). No
    silent drops: a count that moves without a ledger entry fails the gate. The
    four park codes are **not** dissolutions: the record reaches no owned
    parallax, no V or no direction and so cannot be built, but it stops being
