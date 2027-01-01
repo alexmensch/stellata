@@ -40,7 +40,7 @@ describe('componentPhotometry', () => {
     const row = gaia('1');
     const ix = indices({ srcToAstrometry: astrometryMap([row]) });
     const v = rielloVMagnitude(row);
-    const bv = gaiaBMinusV(row);
+    const bv = gaiaBMinusV({ bpMinusRp: row.bpMag! - row.rpMag! });
     if (v.kind === 'refused' || bv.kind === 'refused') throw new Error('fixture outside the transforms\' range');
     expect(componentPhotometry(side(ix, '1'), null, 25, ix)).toEqual({ absmag: absoluteMagnitude(v.value, 25), ci: bv.value, photometryVia: 'gaia_riello' });
   });

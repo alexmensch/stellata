@@ -10,7 +10,7 @@ import {
   type PhotometryRefusal,
 } from './gaia-photometry/gaia-photometry-pure';
 import type { CascadeResult, CascadeRefusal, CitedValue, UniformValues } from '../cascade-result';
-import { starColour, type StarColour, type Tycho2Colour } from './gaia-photometry/star-colour-pure';
+import { throughRelation, type StarColour, type Tycho2Colour } from './gaia-photometry/star-colour-pure';
 import type { GspcColour } from './gspc-parse';
 import type { PrintedHipValue } from './hip-photometry-parse-pure';
 import { RIELLO_BP_RP_MIN, rielloGMinusV, type CitedPhotometry } from './v-magnitude-pure';
@@ -46,20 +46,13 @@ export function gaiaGMinusB(bpMinusRp: number): number {
   return polynomial(GAIA_G_MINUS_B_COEFFS, bpMinusRp);
 }
 
-/** Johnson B−V transformed from a Gaia photometry row, or the gate that
- *  refused it: a band missing or non-finite, or G below the saturation bound
- *  (`uncalibrated`), or the colour outside the range both relations hold over.
+/** Johnson B−V at a star's colour, or its refusal outside the range both
+ *  relations hold over.
  *
  *  `B − V = (G − V) − (G − B)`. G cancels, so the transform is a function of
  *  colour alone — the saturation gate stays because it marks the regime the
  *  relations were fitted in, not because G enters the algebra. */
-export function gaiaBMinusV(photometry: GaiaPhotometry): GatedValue {
-  return relationBMinusV(calibratedPhotometry(photometry));
-}
-
-function relationBMinusV(star: Pick<StarColour, 'bpMinusRp'> | null): GatedValue {
-  if (star === null) return { kind: 'refused', reason: 'uncalibrated' };
-  const { bpMinusRp } = star;
+export function gaiaBMinusV({ bpMinusRp }: Pick<StarColour, 'bpMinusRp'>): GatedValue {
   const blueBound = Math.max(RIELLO_BP_RP_MIN, GAIA_G_MINUS_B_BP_RP_MIN);
   if (bpMinusRp < blueBound || bpMinusRp > GIANT_ONLY_BP_RP) {
     return { kind: 'refused', reason: 'colour_out_of_range' };
@@ -181,13 +174,12 @@ export function resolveColourIndex(
   ): ColourIndexResolution => ({ via, value: { bMinusV }, evidence, refusals });
 
   if (photometry !== null) {
-    const star = starColour(photometry, tycho2Colour);
-    const transformed = relationBMinusV(star);
-    if (star !== null && transformed.kind === 'value') {
-      const { colourFrom, evidence } = star;
-      return { via: 'gaia_relation', value: { bMinusV: transformed.value, colourFrom }, evidence, refusals };
+    const transformed = throughRelation(photometry, tycho2Colour, gaiaBMinusV);
+    if (transformed.kind === 'value') {
+      const { value: bMinusV, colourFrom, evidence } = transformed;
+      return { via: 'gaia_relation', value: { bMinusV, colourFrom }, evidence, refusals };
     }
-    if (transformed.kind === 'refused') refusals.push({ tier: 'gaia_relation', reason: transformed.reason, ref: photometry.ref });
+    refusals.push({ tier: 'gaia_relation', reason: transformed.reason, ref: photometry.ref });
   }
   if (printedHipBv !== null) {
     if (Number.isFinite(printedHipBv.value)) return hit('printed_hip_bv', printedHipBv.value, [printedHipBv.ref]);

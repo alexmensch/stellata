@@ -4,7 +4,7 @@ import type { ManifestRecord } from '../../membership/membership-manifest-tsv';
 import type { TycSources } from '../../parse/gaia-xmatch';
 import type { Tycho2Row } from '../../tycho2-parse';
 import { sourceRowRef, type AnySourceRowRef, type RowKeyed } from '../../../util/sources/row-ref-pure';
-import { GIANT_ONLY_BP_RP, calibratedPhotometry, polynomial, type CalibratedPhotometry, type GaiaPhotometry } from './gaia-photometry-pure';
+import { GIANT_ONLY_BP_RP, calibratedPhotometry, polynomial, type CalibratedPhotometry, type GaiaPhotometry, type GatedValue } from './gaia-photometry-pure';
 
 /** Riello 2021 (/data/papers/index.md#riello2021): the VEGAMAG zero points the archive's magnitudes are on. */
 export const EDR3_ZERO_POINT = { g: 25.6874, bp: 25.3385, rp: 24.7479 } as const;
@@ -124,4 +124,14 @@ export function starColour(
   return mixed && tycho2Colour !== null && Math.abs(tycho2Colour.gMag - gMag) < ENTRY_G_TOLERANCE
     ? { gMag, bpMinusRp: tycho2Colour.bpMinusRp, colourFrom: 'tycho2', evidence: [photometry.ref, ...tycho2Colour.evidence] }
     : { gMag, bpMinusRp, colourFrom: 'gaia', evidence: [photometry.ref] };
+}
+
+/** A published relation's value at the star's colour with whose colour it was, or the gate that refused it. */
+export function throughRelation(
+  photometry: GaiaPhotometry & { readonly ref: AnySourceRowRef }, tycho2Colour: Tycho2Colour | null, relation: (star: StarColour) => GatedValue,
+): (Extract<GatedValue, { kind: 'value' }> & Pick<StarColour, 'colourFrom' | 'evidence'>) | Extract<GatedValue, { kind: 'refused' }> {
+  const star = starColour(photometry, tycho2Colour);
+  if (star === null) return { kind: 'refused', reason: 'uncalibrated' };
+  const answer = relation(star);
+  return answer.kind === 'refused' ? answer : { ...answer, colourFrom: star.colourFrom, evidence: star.evidence };
 }

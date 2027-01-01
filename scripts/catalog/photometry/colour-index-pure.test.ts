@@ -65,7 +65,7 @@ describe('Gaia DR3 Table 5.9 G−B relation', () => {
 describe('gaiaBMinusV', () => {
   it('is the difference of the two Table 5.9 relations', () => {
     const x = 0.8;
-    expect(valueOf(gaiaBMinusV(atColour(x)))).toBeCloseTo(rielloGMinusV(x) - gaiaGMinusB(x), 12);
+    expect(valueOf(gaiaBMinusV({ bpMinusRp: x }))).toBeCloseTo(rielloGMinusV(x) - gaiaGMinusB(x), 12);
   });
 
   // Solar BP−RP is 0.82 (Casagrande 2018
@@ -73,37 +73,31 @@ describe('gaiaBMinusV', () => {
   // 0.65, so this pins both the sign of the difference and the ~0.05 mag
   // offset the |Δci| distribution in README.md#the-ci-cascade reports.
   it('lands near the solar B−V at the solar colour', () => {
-    const solar = valueOf(gaiaBMinusV(atColour(0.82)));
+    const solar = valueOf(gaiaBMinusV({ bpMinusRp: 0.82 }));
     expect(solar).toBeGreaterThan(0.55);
     expect(solar).toBeLessThan(0.65);
   });
 
   it('reddens monotonically across the accepted range', () => {
-    const blue = valueOf(gaiaBMinusV(atColour(0.0)));
-    const mid = valueOf(gaiaBMinusV(atColour(0.9)));
-    const red = valueOf(gaiaBMinusV(atColour(1.7)));
+    const blue = valueOf(gaiaBMinusV({ bpMinusRp: 0.0 }));
+    const mid = valueOf(gaiaBMinusV({ bpMinusRp: 0.9 }));
+    const red = valueOf(gaiaBMinusV({ bpMinusRp: 1.7 }));
     expect(blue).toBeLessThan(mid);
     expect(mid).toBeLessThan(red);
   });
 
   it('stops at the giant-only bound rather than the relation’s stated max', () => {
-    expect(gaiaBMinusV(atColour(GIANT_ONLY_BP_RP)).kind).toBe('value');
-    expect(gaiaBMinusV(atColour(GIANT_ONLY_BP_RP + 0.001))).toEqual(OUT_OF_RANGE);
-    expect(gaiaBMinusV(atColour(GAIA_G_MINUS_B_BP_RP_MAX - 0.5))).toEqual(OUT_OF_RANGE);
+    expect(gaiaBMinusV({ bpMinusRp: GIANT_ONLY_BP_RP }).kind).toBe('value');
+    expect(gaiaBMinusV({ bpMinusRp: GIANT_ONLY_BP_RP + 0.001 })).toEqual(OUT_OF_RANGE);
+    expect(gaiaBMinusV({ bpMinusRp: GAIA_G_MINUS_B_BP_RP_MAX - 0.5 })).toEqual(OUT_OF_RANGE);
   });
 
   // Both relations state the same blue end, so the difference has one bound —
   // asserting they agree is what would catch a revision moving only one.
   it('rejects colours below the blue bound the two relations share', () => {
     expect(GAIA_G_MINUS_B_BP_RP_MIN).toBe(RIELLO_BP_RP_MIN);
-    expect(gaiaBMinusV(atColour(RIELLO_BP_RP_MIN)).kind).toBe('value');
-    expect(gaiaBMinusV(atColour(RIELLO_BP_RP_MIN - 0.001))).toEqual(OUT_OF_RANGE);
-  });
-
-  it('refuses a saturated source and a missing band as uncalibrated', () => {
-    expect(gaiaBMinusV(photometry({ gMag: GAIA_PHOTOMETRY_SATURATION_G - 0.1 })))
-      .toEqual(UNCALIBRATED);
-    expect(gaiaBMinusV(photometry({ bpMag: null }))).toEqual(UNCALIBRATED);
+    expect(gaiaBMinusV({ bpMinusRp: RIELLO_BP_RP_MIN }).kind).toBe('value');
+    expect(gaiaBMinusV({ bpMinusRp: RIELLO_BP_RP_MIN - 0.001 })).toEqual(OUT_OF_RANGE);
   });
 });
 
@@ -160,7 +154,7 @@ describe('resolveColourIndex cascade', () => {
 
   it('takes the Gaia relation when it applies, marked observed', () => {
     const r = resolveColourIndex(sources({ photometry: atColour(0.8) }));
-    expect(r).toEqual({ via: 'gaia_relation', value: { bMinusV: valueOf(gaiaBMinusV(atColour(0.8))), colourFrom: 'gaia' }, evidence: [PHOTOMETRY_REF], refusals: [] });
+    expect(r).toEqual({ via: 'gaia_relation', value: { bMinusV: valueOf(gaiaBMinusV({ bpMinusRp: 0.8 })), colourFrom: 'gaia' }, evidence: [PHOTOMETRY_REF], refusals: [] });
     expect(ciIsObserved(r.via)).toBe(true);
   });
 
@@ -211,6 +205,13 @@ describe('resolveColourIndex cascade', () => {
     expect(resolveColourIndex(sources({ gspc: null, printedHipBv: null, spectralCi: null })))
       .toEqual({ via: 'none', refusals: [] });
     expect(ciIsObserved('none')).toBe(false);
+  });
+
+  it('refuses a saturated source and a missing band as uncalibrated', () => {
+    for (const bands of [{ gMag: GAIA_PHOTOMETRY_SATURATION_G - 0.1 }, { bpMag: null }]) {
+      expect(resolveColourIndex(sources({ photometry: photometry(bands) })).refusals)
+        .toEqual([{ tier: 'gaia_relation', reason: 'uncalibrated', ref: PHOTOMETRY_REF }]);
+    }
   });
 
   it('names every candidate it passed over, on whichever tier it lands', () => {

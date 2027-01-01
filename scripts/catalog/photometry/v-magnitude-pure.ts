@@ -11,7 +11,7 @@ import {
 import type { CascadeResult, CascadeRefusal, UniformValues } from '../cascade-result';
 import { lookupGliese, type GlieseIndex } from '../gliese-parse-pure';
 import { printedByHip, type PrintedHipValue } from './hip-photometry-parse-pure';
-import { starColour, type StarColour, type Tycho2Colour } from './gaia-photometry/star-colour-pure';
+import { throughRelation, type StarColour, type Tycho2Colour } from './gaia-photometry/star-colour-pure';
 import type { Tycho2Row } from '../tycho2-parse';
 import type { AnySourceRowRef } from '../../util/sources/row-ref-pure';
 
@@ -89,12 +89,11 @@ export function rielloGMinusV(bpMinusRp: number): number {
  *  it: a band missing or non-finite, or G below the saturation bound
  *  (`uncalibrated`), or the colour outside the published range. */
 export function rielloVMagnitude(photometry: GaiaPhotometry): GatedValue {
-  return rielloVAtColour(calibratedPhotometry(photometry));
+  const calibrated = calibratedPhotometry(photometry);
+  return calibrated === null ? { kind: 'refused', reason: 'uncalibrated' } : rielloVAtColour(calibrated);
 }
 
-function rielloVAtColour(star: Pick<StarColour, 'gMag' | 'bpMinusRp'> | null): GatedValue {
-  if (star === null) return { kind: 'refused', reason: 'uncalibrated' };
-  const { gMag, bpMinusRp } = star;
+function rielloVAtColour({ gMag, bpMinusRp }: Pick<StarColour, 'gMag' | 'bpMinusRp'>): GatedValue {
   if (bpMinusRp < RIELLO_BP_RP_MIN || bpMinusRp > RIELLO_BP_RP_MAX) {
     return { kind: 'refused', reason: 'colour_out_of_range' };
   }
@@ -225,13 +224,12 @@ export function resolveVMagnitude(
 ): VMagnitudeResolution {
   const refusals: VMagnitudeRefusal[] = [];
   if (photometry !== null) {
-    const star = starColour(photometry, tycho2Colour);
-    const transformed = rielloVAtColour(star);
-    if (star !== null && transformed.kind === 'value') {
-      const { colourFrom, evidence } = star;
-      return { via: 'gaia_riello', value: { vMag: transformed.value, colourFrom }, evidence, refusals };
+    const transformed = throughRelation(photometry, tycho2Colour, rielloVAtColour);
+    if (transformed.kind === 'value') {
+      const { value: vMag, colourFrom, evidence } = transformed;
+      return { via: 'gaia_riello', value: { vMag, colourFrom }, evidence, refusals };
     }
-    if (transformed.kind === 'refused') refusals.push({ tier: 'gaia_riello', reason: transformed.reason, ref: photometry.ref });
+    refusals.push({ tier: 'gaia_riello', reason: transformed.reason, ref: photometry.ref });
   }
   if (printed !== null) {
     const evidence = [printed.ref];

@@ -13,8 +13,9 @@ scripts/catalog/photometry/gaia-photometry/
                             and the ascending-powers polynomial evaluator.
   star-colour-pure.ts       correctedFluxExcess (Riello 2021's C*),
     (+ test)                separatedColour (BP−RP off a Tycho-2 entry),
-                            tycho2ColourOf (which entry is the star's) and
-                            starColour, the choice between the two.
+                            tycho2ColourOf (which entry is the star's),
+                            starColour, the choice between the two, and
+                            throughRelation, a relation at that choice.
 ```
 
 `calibratedPhotometry` asks for every band present and finite, and `G` above
