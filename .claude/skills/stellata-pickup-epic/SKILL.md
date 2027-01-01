@@ -117,7 +117,8 @@ checkout, run without piping its output, started in the background right
 after each landing
 ([Rebuild main's artifacts](/.claude/skills/stellata-pr-cleanup/SKILL.md#rebuild-mains-artifacts--last-in-the-background)).
 A launch waits only while it runs — from its `heavy: running` line to its
-exit — never while it is queued. Stellata's seeding detects a main
+exit — never while it is queued. Exit 75 is a failed beads push over a good
+build: tell the user, and hold no launch or landing for it. Stellata's seeding detects a main
 checkout one landing behind
 ([Building in a worktree](/scripts/README.md#building-in-a-worktree)), so
 `pickup-epic`'s Launch rule applies unnarrowed.

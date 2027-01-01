@@ -1,22 +1,23 @@
 #!/usr/bin/env bash
-# `pnpm run worktree:include` then `pnpm run build:data` through heavy.sh's gate, first stopping every older build:seed in this checkout.
+# Stops every older build:seed in this checkout, pushes the beads database, then runs `worktree:include` and `build:data`, the latter through heavy.sh's gate.
 set -euo pipefail
-# Job control gives the build its own process group, which stop_group needs to signal it without signalling this script.
+# Job control gives each job its own process group, which stop_group needs to signal it without signalling this script.
 set -m
 
 cd "$(dirname "$0")/.."
 . scripts/run-queue.sh
 runs=build/build-seed
+SYNC_FAILED=75
 mkdir -p "$runs"
 me=
 
-stop_build() {
+stop_run() {
   stop_jobs
   if [ -n "$me" ]; then rm -f "$me"; fi
 }
-trap 'stop_build; echo "build:seed: superseded by a newer build:seed"; exit 0' TERM
-trap 'stop_build; exit 130' INT
-trap 'stop_build; exit 129' HUP
+trap 'stop_run; echo "build:seed: superseded by a newer build:seed"; exit 0' TERM
+trap 'stop_run; exit 130' INT
+trap 'stop_run; exit 129' HUP
 
 # Register before scanning: of two concurrent runs, at least one then sees the other.
 me=$(queue_locked "$runs" queue_add "$runs" '')
@@ -39,8 +40,16 @@ for entry in "$runs"/*; do
   fi
 done
 
+bd dolt push &
+synced=0
+wait $! || synced=$?
+
 { pnpm run worktree:include && bash scripts/heavy.sh pnpm run build:data; } &
 status=0
 wait $! || status=$?
 rm -f "$me"
+if [ "$synced" != 0 ]; then
+  echo "build:seed: beads sync failed: bd dolt push exited $synced"
+  [ "$status" != 0 ] || status=$SYNC_FAILED
+fi
 exit "$status"

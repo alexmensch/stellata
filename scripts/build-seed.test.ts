@@ -1,6 +1,6 @@
-// build-seed.sh against a stub checkout whose build:data flags any overlap and waits while a hold file exists, through heavy.sh on a private queue.
+// build-seed.sh against a stub bd and a stub checkout whose build:data flags any overlap and waits while a hold file exists, through heavy.sh on a private queue.
 import { spawn, spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -18,6 +18,13 @@ echo done >> log
 exit "\${STUB_EXIT:-0}"
 `;
 
+const BD_STUB = `#!/bin/sh
+echo "$*" >> bd-calls
+sleep "\${SYNC_SECONDS:-0}"
+exit "\${SYNC_EXIT:-0}"
+`;
+const SYNC_FAILED = 75;
+
 interface Run {
   code: number | null;
   stdout: string;
@@ -32,6 +39,9 @@ beforeEach(() => {
   copyFileSync(join(__dirname, 'heavy.sh'), join(dir, 'scripts', 'heavy.sh'));
   copyFileSync(join(__dirname, 'run-queue.sh'), join(dir, 'scripts', 'run-queue.sh'));
   writeFileSync(join(dir, 'stub.sh'), STUB);
+  mkdirSync(join(dir, 'bin'));
+  writeFileSync(join(dir, 'bin', 'bd'), BD_STUB);
+  chmodSync(join(dir, 'bin', 'bd'), 0o755);
   writeFileSync(join(dir, 'package.json'), JSON.stringify({
     scripts: { 'worktree:include': 'echo written >> include; exit "${INCLUDE_EXIT:-0}"', 'build:data': 'sh stub.sh' },
   }));
@@ -41,7 +51,7 @@ afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
 function startSeed(seconds: number, exit = 0, includeExit = 0, env: NodeJS.ProcessEnv = {}) {
   const child = spawn('bash', [join(dir, 'scripts', 'build-seed.sh')], {
-    env: { ...process.env, STUB_SECONDS: String(seconds), STUB_EXIT: String(exit), INCLUDE_EXIT: String(includeExit), HEAVY_DIR: join(dir, 'heavy'), HEAVY_POLL_S: '0.1', HEAVY_LOAD_CMD: 'echo 0', ...env },
+    env: { ...process.env, PATH: `${join(dir, 'bin')}:${process.env.PATH}`, STUB_SECONDS: String(seconds), STUB_EXIT: String(exit), INCLUDE_EXIT: String(includeExit), HEAVY_DIR: join(dir, 'heavy'), HEAVY_POLL_S: '0.1', HEAVY_LOAD_CMD: 'echo 0', ...env },
   });
   let stdout = '';
   child.stdout.on('data', (chunk: Buffer) => (stdout += chunk.toString()));
@@ -52,6 +62,10 @@ function startSeed(seconds: number, exit = 0, includeExit = 0, env: NodeJS.Proce
 const seed = (...args: Parameters<typeof startSeed>): Promise<Run> => startSeed(...args).done;
 
 const log = (): string[] => logLines(dir);
+const bdCalls = (): string[] => {
+  const path = join(dir, 'bd-calls');
+  return existsSync(path) ? readFileSync(path, 'utf8').trim().split('\n') : [];
+};
 const entries = (): string[] => queueEntries(join(dir, 'build', 'build-seed'));
 
 describe('build-seed.sh', () => {
@@ -125,6 +139,39 @@ describe('build-seed.sh', () => {
     child.kill('SIGTERM');
     expect((await done).stdout).toContain('superseded by a newer build:seed');
     expect(log()).toEqual(['start']);
+  });
+
+  it('pushes the beads database before its build gets a slot', async () => {
+    writeFileSync(join(dir, 'hold'), '');
+    const { child, done } = startSeed(0);
+    await until(() => log().includes('start'));
+    expect(bdCalls()).toEqual(['dolt push']);
+    child.kill('SIGTERM');
+    await done;
+  });
+
+  it('still builds after a failed push, then names it and exits with its own status', async () => {
+    const run = await seed(0, 0, 0, { SYNC_EXIT: '5' });
+    expect(run.code).toBe(SYNC_FAILED);
+    expect(run.stdout).toContain('beads sync failed: bd dolt push exited 5');
+    expect(log()).toEqual(['start', 'done']);
+    expect(entries()).toEqual([]);
+  });
+
+  it("names a failed push and keeps the build's status when both fail", async () => {
+    const run = await seed(0, 3, 0, { SYNC_EXIT: '5' });
+    expect(run.code).toBe(3);
+    expect(run.stdout).toContain('beads sync failed');
+  });
+
+  it("stops an older run's push, and the newer run pushes", async () => {
+    const older = seed(0, 0, 0, { SYNC_SECONDS: String(OUTLASTS_ANY_STOP_S) });
+    await until(() => bdCalls().length === 1);
+    const [a, b] = await Promise.all([older, seed(0)]);
+    expect(a.stdout).toContain('superseded by a newer build:seed');
+    expect([a.code, b.code]).toEqual([0, 0]);
+    expect(bdCalls()).toEqual(['dolt push', 'dolt push']);
+    expect(log()).toEqual(['start', 'done']);
   });
 
   it('removes and ignores an entry whose run is dead', async () => {
