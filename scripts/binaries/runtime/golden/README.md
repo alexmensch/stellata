@@ -28,10 +28,10 @@ data, so any restructuring of it can prove it writes the same
 - `binaries.golden.bin` — the encoder's output on the two fixtures:
   65 pairs.
 - `/tests/integration/binaries-bin-golden.test.ts` — runs the encoder on the
-  fixtures with Algol's Aa1,Aa2 as the eclipsing pair, pins its counts (every one nonzero), and compares against the
-  golden, naming the first differing record and field; then parses the
-  golden with the client loader (`src/client/binaries/binaries-loader.ts`)
-  so writer and reader agree.
+  fixtures with Algol's Aa1,Aa2 as the eclipsing pair, pins its counts (every
+  one nonzero), and compares against the golden, naming the first differing
+  record and field; then parses the golden with the client loader
+  (`src/client/binaries/binaries-loader.ts`) so writer and reader agree.
 
 The fixtures are frozen inputs: the golden pins the encoder, not the current
 data. The test reads the fixture through the `MULTIPLES_TSV` codec, which

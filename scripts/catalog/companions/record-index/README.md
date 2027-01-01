@@ -81,9 +81,10 @@ build consumed, taken from the runner's handed input map:
 - `build/catalog-pair-ends.json`, each pair's `rendered` ends keyed by
   system_id (`[primary, secondary]`, `null` where an end addresses no
   record; `pair-ends-pure.ts`, declared as `CATALOG_PAIR_ENDS` in
-  `catalog-pair-ends-source.ts`), and `eclipsing`, the pairs that
-  eclipse a GCVS star and which ends are that star ([Which companion eclipses](../eclipsing-pair/README.md)). `build:binaries-runtime` reads this file
-  alone and resolves nothing.
+  `catalog-pair-ends-source.ts`), and `eclipsing`, the pairs that eclipse a
+  GCVS star and which ends are that star
+  ([Which companion eclipses](../eclipsing-pair/README.md)).
+  `build:binaries-runtime` reads this file alone and resolves nothing.
 
 Record indices are only true for that copy of `multiples.tsv`, so
 `build:binaries-runtime` refuses to emit unless the one it reads has the
