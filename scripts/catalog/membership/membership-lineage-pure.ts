@@ -181,12 +181,23 @@ const LABEL_DESCRIPTIONS = {
   'extra-dropped': 'The overlay names a further value for a single-valued field; it is dropped.',
 } as const satisfies Record<LabelDisposition, string>;
 
-type LabelBranch =
+/** The dispositions whose first codes described the seeded value as the spine's, and the code word and description each has now. */
+const RESTATED_LABELS = {
+  added: ['filled', 'The classic-ID overlay gives a designation the record was seeded without.'],
+  'overlay-wins': ['replaced', 'The overlay and the seeded value disagree on a designation, and the overlay\'s is taken.'],
+  'override-spine': ['seed-kept', 'A curated override keeps the seeded designation over the overlay\'s.'],
+} as const satisfies Partial<Record<LabelDisposition, readonly [string, string]>>;
+type RestatedLabel = keyof typeof RESTATED_LABELS;
+const isRestated = (d: LabelDisposition): d is RestatedLabel => d in RESTATED_LABELS;
+
+type FirstLabelBranch =
   | `label.${Exclude<LabelDisposition, HdHrDisposition>}.${LabelField}`
   | `label.${HdHrDisposition}.${AliasField}`;
+type RetiredLabelBranch = `label.${RestatedLabel}.${LabelField}`;
+type LabelBranch = Exclude<FirstLabelBranch, RetiredLabelBranch> | `label.${(typeof RESTATED_LABELS)[RestatedLabel][0]}.${LabelField}`;
 function labelBranch(d: LabelDisposition, f: LabelField): LabelBranch {
   if (!dispositionFields(d).includes(f)) throw new Error(`label merge: no ${d} disposition reaches the ${f} field`);
-  return `label.${d}.${f}` as LabelBranch;
+  return `label.${isRestated(d) ? RESTATED_LABELS[d][0] : d}.${f}` as LabelBranch;
 }
 
 type RetiredLabelDisposition = Exclude<LabelDisposition, 'close-pair'>;
@@ -199,7 +210,7 @@ const RETIRED_LABEL_CODES = Object.fromEntries((Object.keys(RETIRED_LABEL_ADDED)
   (d) => [`label.${d}`, outcomeCode(RETIRED_LABEL_ADDED[d], LABEL_DESCRIPTIONS[d], 'none', retired('2026-11-12'))],
 )) as Record<`label.${RetiredLabelDisposition}`, CodeDeclaration<Retired>>;
 
-const LABEL_ADDED: Readonly<Record<LabelBranch, IsoDate>> = {
+const LABEL_ADDED: Readonly<Record<FirstLabelBranch, IsoDate>> = {
   'label.added.gl': '2026-11-12', 'label.added.hd': '2026-11-12', 'label.added.hip': '2026-11-12',
   'label.added.hr': '2026-11-12', 'label.close-pair.hd': '2026-12-30', 'label.close-pair.hr': '2026-12-30', 'label.extra-alias.hd': '2026-11-12', 'label.extra-alias.hr': '2026-11-12',
   'label.extra-dropped.gl': '2026-11-12', 'label.extra-dropped.hd': '2026-11-12',
@@ -216,12 +227,15 @@ const LABEL_ADDED: Readonly<Record<LabelBranch, IsoDate>> = {
 const RETIRED_FLAM_DISPOSITIONS = ['added', 'overlay-wins', 'override-spine', 'override-value', 'suppressed-collision', 'extra-dropped'] as const;
 const LABEL_FLIP_PARAMS = { label: textParam(), spine: textParam(), overlay: textParam(), applied: textParam() };
 
-const LABEL_CODES = Object.fromEntries(LABEL_DISPOSITIONS.flatMap((d) => dispositionFields(d).map(
-  (f): [LabelBranch, CodeDeclaration<typeof LIVE>] => {
-    const branch = labelBranch(d, f);
-    return [branch, withParams(outcomeCode(LABEL_ADDED[branch], `${LABEL_DESCRIPTIONS[d]} Identifier: ${f}.`), LABEL_FLIP_PARAMS)];
-  },
-))) as Record<LabelBranch, CodeDeclaration<typeof LIVE>>;
+const labelCode = (f: LabelField, added: IsoDate, description: string) => withParams(
+  outcomeCode(added, `${description} Identifier: ${f}.`), LABEL_FLIP_PARAMS);
+const LABEL_CODES = Object.fromEntries(LABEL_DISPOSITIONS.flatMap((d) => dispositionFields(d).map((f) => [
+  labelBranch(d, f), isRestated(d) ? labelCode(f, '2027-01-01', RESTATED_LABELS[d][1]) : labelCode(f, LABEL_ADDED[`label.${d}.${f}` as FirstLabelBranch], LABEL_DESCRIPTIONS[d]),
+]))) as unknown as Record<LabelBranch, CodeDeclaration<typeof LIVE>>;
+
+const RETIRED_RESTATED_CODES = Object.fromEntries(LABEL_DISPOSITIONS.filter(isRestated).flatMap((d) => LABEL_FIELDS.map((f) => [
+  `label.${d}.${f}`, withParams(outcomeCode(LABEL_ADDED[`label.${d}.${f}`], `${LABEL_DESCRIPTIONS[d]} Identifier: ${f}.`, 'none', retired('2027-01-01')), LABEL_FLIP_PARAMS),
+]))) as unknown as Record<RetiredLabelBranch, CodeDeclaration<Retired>>;
 
 const RETIRED_FLAM_LABEL_CODES = Object.fromEntries(RETIRED_FLAM_DISPOSITIONS.map((d) => [
   `label.${d}.flam`, withParams(outcomeCode('2026-11-12', `${LABEL_DESCRIPTIONS[d]} Identifier: flam.`, 'none', retired('2027-01-01')), LABEL_FLIP_PARAMS),
@@ -468,6 +482,7 @@ export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
   'disposition.none.settled': outcomeCode('2026-11-12', `${DISPOSITION_DESCRIPTIONS.none} ${DISPOSITION_QUEUE_DESCRIPTIONS.settled}`),
   ...RETIRED_LABEL_CODES,
   ...RETIRED_FLAM_LABEL_CODES,
+  ...RETIRED_RESTATED_CODES,
   ...LABEL_CODES,
   ...FLAMSTEED_CODES,
   'unattested.hip': outcomeCode('2026-11-12', 'The record ships a HIP no primary attests for it.'),

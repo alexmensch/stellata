@@ -217,7 +217,7 @@ V/50, and pins the move held.
 `data/classic-ids/classic_id_overrides.tsv` pins one record's one identifier —
 an explicit value, or empty for "keep the seeded value". It is for the case
 [§ 4](/docs/catalog-driver.md#4-how-hd-reaches-gaia) names: review finding the CDS join wrong. It holds
-**1 row**. The count is the `membership.label.override-spine.*` and
+**1 row**. The count is the `membership.label.seed-kept.*` and
 `membership.label.override-value.*` codes summed in
 `../../membership/membership-manifest-expected.json`.
 
@@ -309,7 +309,7 @@ entry's letters COMBINED (Gl 423 is one entry reading `ABCD`) and a bare number
 names the system too, so strict comparison would read a hundred-odd such pairs
 as disagreements and swap a component for a system spelling.
 
-`membership.label.overlay-wins.gl` reaches **<!-- count:membership-manifest/membership.label.overlay-wins.gl -->9<!-- /count --> records**, each on
+`membership.label.replaced.gl` reaches **<!-- count:membership-manifest/membership.label.replaced.gl -->9<!-- /count --> records**, each on
 CNS5's own Gaia-keyed row rather than a walk: Gliese renumberings (`Gl 157.1` →
 `GJ 9140`) and the component letters of two pairs, `GJ 3196A`→`B` beside
 `GJ 3197B`→`A`, and `GJ 4378A`→`B` beside `GJ 4379B`→`A`. All key `gl:` and nothing

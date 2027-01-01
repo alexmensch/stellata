@@ -275,12 +275,12 @@ asserting nothing:
 
 | Identifier | Records seeded with it | Overlay reproduces | Flips |
 |---|---|---|---|
-| hd | <!-- count:membership-manifest/labelSeeded.hd -->0<!-- /count --> | <!-- count:membership-manifest/labelAgree.hd -->0<!-- /count --> | <!-- count:membership-manifest/membership.label.overlay-wins.hd -->0<!-- /count --> |
-| hip | <!-- count:membership-manifest/labelSeeded.hip -->0<!-- /count --> | <!-- count:membership-manifest/labelAgree.hip -->0<!-- /count --> | <!-- count:membership-manifest/membership.label.overlay-wins.hip -->0<!-- /count --> |
-| hr | <!-- count:membership-manifest/labelSeeded.hr -->0<!-- /count --> | <!-- count:membership-manifest/labelAgree.hr -->0<!-- /count --> | <!-- count:membership-manifest/membership.label.overlay-wins.hr -->0<!-- /count --> |
-| gl | <!-- count:membership-manifest/labelSeeded.gl -->0<!-- /count --> | <!-- count:membership-manifest/labelAgree.gl -->0<!-- /count --> | <!-- count:membership-manifest/membership.label.overlay-wins.gl -->0<!-- /count --> |
+| hd | <!-- count:membership-manifest/labelSeeded.hd -->0<!-- /count --> | <!-- count:membership-manifest/labelAgree.hd -->0<!-- /count --> | <!-- count:membership-manifest/membership.label.replaced.hd -->0<!-- /count --> |
+| hip | <!-- count:membership-manifest/labelSeeded.hip -->0<!-- /count --> | <!-- count:membership-manifest/labelAgree.hip -->0<!-- /count --> | <!-- count:membership-manifest/membership.label.replaced.hip -->0<!-- /count --> |
+| hr | <!-- count:membership-manifest/labelSeeded.hr -->0<!-- /count --> | <!-- count:membership-manifest/labelAgree.hr -->0<!-- /count --> | <!-- count:membership-manifest/membership.label.replaced.hr -->0<!-- /count --> |
+| gl | <!-- count:membership-manifest/labelSeeded.gl -->0<!-- /count --> | <!-- count:membership-manifest/labelAgree.gl -->0<!-- /count --> | <!-- count:membership-manifest/membership.label.replaced.gl -->0<!-- /count --> |
 
-Values the overlay adds where a record was seeded with none: hd <!-- count:membership-manifest/membership.label.added.hd -->0<!-- /count -->, hr <!-- count:membership-manifest/membership.label.added.hr -->0<!-- /count -->, gl <!-- count:membership-manifest/membership.label.added.gl -->0<!-- /count -->.
+Values the overlay adds where a record was seeded with none: hd <!-- count:membership-manifest/membership.label.filled.hd -->0<!-- /count -->, hr <!-- count:membership-manifest/membership.label.filled.hr -->0<!-- /count -->, gl <!-- count:membership-manifest/membership.label.filled.gl -->0<!-- /count -->.
 
 Measured after the merge moved onto the DERIVED binding
 ([The four sources, in precedence order](/scripts/catalog/membership/binding/README.md#the-four-sources-in-precedence-order)).
