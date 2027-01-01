@@ -53,11 +53,13 @@ is called, and a step's own output whose name says it refuses or overrules.
 ## The check against the catalogue
 
 A feed reads what the catalogue prints, before our corrections, through
-`sourceText`. Three places notice an upstream fix:
+`sourceText`. Three checks notice an upstream fix:
 
 - **the corrections' own loaders** fail once the corrected cell reads anything
-  but `printed` ([Cell corrections](/scripts/util/tsv/README.md#cell-corrections),
-  [Crossed HD numbers](../classic-ids/crossed-hd/README.md#crossed-hd-numbers));
+  but `printed` ([Cell corrections](/scripts/util/tsv/README.md#cell-corrections)).
+  A Tycho-2 HD exchange is the exception: its loader passes a pair the catalogue
+  has put right, and `crossed-hd-pure.test.ts` fails the row that then corrects
+  nothing;
 - **`heldCells`** looks up every erratum on an HD number in IV/25, SIMBAD or
   I/239, or a magnitude in I/239, and `buildRegister` fails one no longer printed;
 - **`refresh:simbad-wds-xids`** fails an override whose object SIMBAD's own ids
