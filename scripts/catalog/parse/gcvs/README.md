@@ -64,15 +64,19 @@ GCVS EA/EB/EW/E → `VAR_TYPE_ECLIPSING`; ELL with none of those →
 `VAR_TYPE_ELLIPSOIDAL` (a close pair whose stretched shapes change the
 light as they turn, with no eclipse); the pulsator families →
 `VAR_TYPE_PULSATING` or the family's own code; everything else →
-`VAR_TYPE_OTHER`.
+`VAR_TYPE_OTHER`. GCVS's uncertainty mark (`SR:`) does not change the
+class. `LPB`, a blue long-period pulsating B star, is matched ahead of the
+red `L` types and takes SPB's class.
 
-**Where a type names both a pulsator or spotted rotator and a close pair, its
-one period is the first one's.** Measured on the shipped stars (2027-01-01): where the pair is
+**Where a type names more than one of a pulsator, a spotted rotator and a close
+pair, its one period is the first one's.** Measured on the shipped stars (2027-01-01): where the pair is
 listed first (`EA+DSCTC`, 23 stars) the period fits an orbit; where the
 pulsator is (`BCEP+E:`, 6 stars) it is a pulsation, 0.21 d for Shaula against
 orbits of 5.95 and 1,053 d. A spotted rotator listed first is the same case:
 V1379 Aql (`RS+E`) carries 26.2342 d, its giant's rotation, against an orbit
-of about 20.7 d. So a pulsator or spotted rotator listed first decides the
+of about 20.7 d. Likewise over a pulsator: AI Com (`ACV+DSCT:`, 5.0633 d) and
+TZ CrB (`RS+DSCT:`, 1.139789 d) carry periods far longer than a delta Scuti
+star's hours. So a pulsator or spotted rotator listed first decides the
 class, and otherwise a close pair anywhere in the type does. `pairComponent`
 (`hasPairComponent`) records separately that the type names a close pair, so
 those stars keep their wings. It is read off every named entry,

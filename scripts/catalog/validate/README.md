@@ -178,8 +178,8 @@ preserved. To add a star or system:
 2. For multiples, list each companion's letter, HIP, source_id, and
    absmag in the `companions` column as
    `comp_letter:hip:gaia_id:absmag` tuples joined by semicolons.
-3. For GCVS variables, pin `var_type` (`pulsating` / `eclipsing` /
-   `ellipsoidal` / `other`) plus the published `var_period_days` and
+3. For GCVS variables, pin `var_type` (a key of `VAR_TYPE_TOKENS` in
+   `known-stars.test.ts`) plus the published `var_period_days` and
    `var_amp_mag` (max − min). `var_type=none` on a non-variable guards against
    false-positive cross-matches. Use the spectral string the resolver
    actually consumed (`data/simbad/simbad_sptype.tsv`) when SIMBAD's
