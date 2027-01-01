@@ -48,6 +48,12 @@ TYC or GJ of the record that source binds (`simbad_tyc_shared`,
 `simbad_gj_shared`), which promotion does not read as
 the component's own.
 
+`simbad_sptype.tsv` holds the sources the manifest binds, and a companion's
+may be none of them. `withWdsTypes` fills the `simbad_source` tier for those
+from `simbad_wds_sptype.tsv`, by the Gaia source of the typed object
+(`typedWdsSources`): QZ Car's Ab1 holds the source SIMBAD types under the
+letter Ab.
+
 An ESP-ELS letter gives a type and a colour and never a mass: it does not say
 dwarf or giant. `massType` is the type a mass may be read off, with its tag: `none`
 where the letter won.

@@ -9,13 +9,15 @@ import { printedVLookups, type PrintedVLookups } from '../../catalog/photometry/
 import { GAIA_APSIS } from '../../catalog/record/gaia-apsis-source';
 import { normaliseGjKey } from '../../catalog/simbad/simbad-namespace-ladder-pure';
 import { SIMBAD_SPTYPE } from '../../catalog/spectral/simbad-sptype-source';
-import type { SpectralSources } from '../../catalog/spectral/spectral-resolve';
+import type { SimbadSpectralRow, SpectralSources } from '../../catalog/spectral/spectral-resolve';
 import { SPTYPE_OVERRIDES } from '../../catalog/spectral/sptype-overrides-source';
 import { componentHip, designationsOf } from '../astrometry/routes-pure';
 import { ownGaia, valueOf, componentsOf, type DecomposedPair } from '../resolve/components-pure';
 import { OWN } from '../multiples-record-pure';
 import type { IdentifierIndices } from '../load/indices-pure';
-import type { SimbadWdsXid } from '../load/simbad-pure';
+import type { SimbadWdsXid, TypedWdsObject } from '../load/simbad-pure';
+import { SIMBAD_WDS_SPTYPE } from '../load/simbad-wds-sptype-source';
+import { sourceRowRef } from '../../util/sources/row-ref-pure';
 
 /** The catalogue resolver's sources, and each Gaia source's ESP-ELS class letter. */
 export interface ComponentSpectralSources extends SpectralSources {
@@ -78,11 +80,25 @@ function esphsLetters(apsis: ReadonlyMap<string, ApsisRow>, sources: ReadonlySet
   return new Map([...only(apsis, sources)].flatMap(([sourceId, { spectraltypeEsphs }]) => (spectraltypeEsphs === null ? [] : [[sourceId, spectraltypeEsphs]])));
 }
 
+/** A source no manifest record binds is in no `simbad_sptype.tsv` request; the WDS-keyed pull types the same SIMBAD object. */
+export function withWdsTypes(
+  bySourceId: ReadonlyMap<string, SimbadSpectralRow>, typed: ReadonlyMap<string, TypedWdsObject>, sources: ReadonlySet<string>,
+): Map<string, SimbadSpectralRow> {
+  const out = only(bySourceId, sources);
+  for (const [sourceId, { simbadOid, spType }] of only(typed, sources)) {
+    if (out.get(sourceId)?.spType) continue;
+    out.set(sourceId, { spType, spQual: null, otype: null, sourceId, ref: sourceRowRef(SIMBAD_WDS_SPTYPE, simbadOid) });
+  }
+  return out;
+}
+
 /** Each table is read, cut to the components' keys and dropped before the next is read. */
-export function loadComponentLight({ sources, hips, tycs, gjs }: LightKeys, { directions, gliese }: IdentifierIndices['values']): ComponentLight {
+export function loadComponentLight(
+  { sources, hips, tycs, gjs }: LightKeys, { directions, gliese }: IdentifierIndices['values'], typed: ReadonlyMap<string, TypedWdsObject>,
+): ComponentLight {
   const spectral = (): ComponentSpectralSources['simbad'] => {
     const { bySourceId, byHip, byTyc, byGj } = SIMBAD_SPTYPE.read().spectral;
-    return { bySourceId: only(bySourceId, sources), byHip: only(byHip, hips), byTyc: only(byTyc, tycs), byGj: only(byGj, gjs) };
+    return { bySourceId: withWdsTypes(bySourceId, typed, sources), byHip: only(byHip, hips), byTyc: only(byTyc, tycs), byGj: only(byGj, gjs) };
   };
   const { vmag, bv } = HIP_PHOTOMETRY.read();
   return Object.freeze({
