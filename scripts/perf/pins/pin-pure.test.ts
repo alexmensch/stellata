@@ -876,6 +876,12 @@ describe('a GPU-paced pin — throughput, CPU and the bottleneck', () => {
       .toContain('load-state transition');
   });
 
+  it('accepts a marked CPU row by its own key, never by its frame row\'s', () => {
+    const diff = compareToPin(pinOf([paced(12, 2, 'mw50')]), file([paced(12, 3.4, 'mw50')]));
+    expect(unacceptedMarks(diff, { 'mw50|webgpu': { bead: 'b' } })).toEqual(['mw50|webgpu|cpu']);
+    expect(unacceptedMarks(diff, { 'mw50|webgpu|cpu': { bead: 'b' } })).toEqual([]);
+  });
+
   it("bands the CPU row on its vantage's own floor, in both gates", () => {
     const mw120 = compareToPin(pinOf([paced(9, 1.6, 'mw120')]), file([paced(9, 2.6, 'mw120')])).rows[1];
     expect([mw120.key, mw120.verdict, mw120.bandMs]).toEqual(['mw120|webgpu|cpu', 'same', cpuFloorMs('mw120', 1.6)]);

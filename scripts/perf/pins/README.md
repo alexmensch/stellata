@@ -47,8 +47,8 @@ A row at no canon position is left out rather than pinned
 
 `--accept <scenario>|<backend>[|compute|cpu]:<bead>` records an accepted mark
 as provenance for the value now pinned; it never filters a verdict. The
-compute row is its own key, so accepting a context's frame never accepts
-its compute pass with it.
+compute and cpu rows are each their own key, so accepting a context's frame
+accepts neither.
 
 ## From saved runs
 
