@@ -22,6 +22,7 @@ import { buildWgsnIndex } from '../naming/wgsn-index-pure';
 import { SAMEAS_OVERRIDES } from '../../sid/sameas-source';
 import { catalogRecordDesignations } from '../../sid/catalog-designations';
 import {
+  glDesignation,
   SYNTH_RUNTIME_PREFIX,
   syntheticGaiaBridges,
 } from '../../sid/sid-pure';
@@ -353,6 +354,7 @@ describe.skipIf(!inputsReadable)('membership manifest', () => {
     expect(components).toHaveLength(snapshot[MEMBERSHIP_CODES.liveCode('component')] + snapshot[MEMBERSHIP_CODES.liveCode('cns5-on-record')]);
     expect(components.filter((c) => manifestKeys.has(recordKey(c)) || (c.tyc !== null && tycs.has(c.tyc)))).toEqual([]);
     expect(components.filter((c) => !designations.has(c.componentOf))).toEqual([]);
+    expect(components.filter((c) => c.gl !== null && glDesignation(c.gl) === c.componentOf)).toEqual([]);
     const ledgered = new Set(components.map((c) => c.tyc));
     expect([...new Set(TYC2_HD.read().map((r) => r.tyc))].filter((tyc) => !tycs.has(tyc) && !ledgered.has(tyc))).toEqual([]);
     expect([...HIP_PHOTOMETRY.read().hips].filter((hip) => !hips.has(hip))).toEqual([]);

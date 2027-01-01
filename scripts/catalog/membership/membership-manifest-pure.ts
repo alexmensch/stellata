@@ -2,7 +2,6 @@
 
 import type { ClassicIdOverlay } from '../classic-ids/classic-id-overlay-pure';
 import type { LabelMergeCounts, LabelOverrides } from '../classic-ids/label-merge/label-merge-pure';
-import { glDesignation } from '../../sid/sid-pure';
 import { prefixed } from '../../util/counts/tally-pure';
 import type { IdentityRow } from '../lineage/identity/identity-pure';
 import { identityRow } from '../lineage/identity/identity-pure';
@@ -130,11 +129,7 @@ export function decideMembership(input: MembershipInput): MembershipDecisions {
     },
     siblingRenderedSourceIds: input.siblingRenderedSourceIds, tables, idx,
   });
-  const shippedGl = new Map(seeds.flatMap(({ gl }, i) => {
-    const shipped = primaries.rows[i].gl;
-    return gl === '' || shipped === null ? [] : [[glDesignation(gl), glDesignation(shipped)] as const];
-  }));
-  const onRecord = componentRows(components, derive, keys, shippedGl);
+  const onRecord = componentRows(components, derive, keys);
   const magnitude = magnitudeTermRows(
     input.magnitudeTerm, primaries.rows, ownCandidates([...settlement.unshipped, ...onRecord.unshipped]), keys.gaia,
   );

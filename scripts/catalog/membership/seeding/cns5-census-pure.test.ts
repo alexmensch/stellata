@@ -21,7 +21,7 @@ const census = (cns5: Cns5Row[], over: Partial<Parameters<typeof cns5Census>[0]>
   const sourceOf = new Map(cns5.map((r) => [`GJ ${r.gj}${r.gjComp ?? ''}`, r.gaiaSourceId]));
   const derive = (({ tyc, gl }) => ({ derived: { sourceId: tyc === '' ? sourceOf.get(gl.replace(/^Gl /, 'GJ ')) ?? null : 'S1' } })) as RowDeriver;
   const r = cns5Census({
-    tables: { cns5, gliese }, idx, placeGls: [], systemGls: [], cohort: { gls: [], onSource: new Map(), covered: [] },
+    tables: { cns5, gliese, glAliases: new Map([['157.1', ['9140']]]) }, idx, placeGls: [], systemGls: [], cohort: { gls: [], onSource: new Map(), covered: [] },
     places, designationOf: () => 'hip:10', derive, ...over,
   });
   return { gls: r.gls, onRecord: r.onRecord.map(({ row: { cns5: id }, of }) => [id, of]) };
@@ -36,6 +36,10 @@ describe('cns5Census', () => {
     expect(census([row(1, '10001'), row(2, '20', 'AB')], { placeGls: ['GJ 10001', 'GJ 20A'] })).toEqual({ gls: [], onRecord: [] });
   });
 
+  it('passes over the row of a number a stored link joins to one a record ships', () => {
+    expect(census([row(1, '9140')], { cohort: { gls: ['Gl 157.1'], onSource: new Map(), covered: [] } })).toEqual({ gls: [], onRecord: [] });
+  });
+
   it('leaves a whole V/70A system to a record with a Tycho-2 entry, and only the one number to any other', () => {
     const b = [row(1, '86', 'B'), row(2, '537', 'B')];
     expect(census(b, { placeGls: ['Gl 86A', 'Gl 537A'], systemGls: ['Gl 86A'] }).gls).toEqual(['Gl 537B']);
@@ -48,7 +52,7 @@ describe('cns5Census', () => {
   });
 
   it('seeds nothing for a row the V/70A cohort answers for, or on a source it took', () => {
-    const cohort = { gls: ['Gl 157.1'], onSource: new Map([['S9', 'Gl 157.1']]), covered: [{ row: row(5, '65', 'C'), seeded: 'Gl 65A', own: false }] };
-    expect(census([row(5, '65', 'C'), row(6, '9140', null, { gaiaSourceId: 'S9' })], { cohort })).toEqual({ gls: [], onRecord: [[6, 'gl:Gl_157.1']] });
+    const cohort = { gls: ['Gl 200'], onSource: new Map([['S9', 'Gl 200']]), covered: [{ row: row(5, '65', 'C'), seeded: 'Gl 65A', own: false }] };
+    expect(census([row(5, '65', 'C'), row(6, '9200', null, { gaiaSourceId: 'S9' })], { cohort })).toEqual({ gls: [], onRecord: [[6, 'gl:Gl_200']] });
   });
 });

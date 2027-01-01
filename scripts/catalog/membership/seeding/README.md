@@ -159,7 +159,8 @@ by its number or as the row that founds it, in V/70A's own `name` and `comp`, so
 Each CNS5 row whose star no place or cohort star is seeds one (`cns5Census`):
 chiefly the `GJ 1xxxx` numbers CNS5 issued itself. A row founds none where
 
-- it is the row of a number a record ships;
+- it is the row of a number a record ships, or of one a `gl:` link of
+  `data/sid/sameas-overrides.tsv` joins to it (GJ 9140 is Gl 157.1);
 - a record on a Tycho-2 entry carries its bare number and V/70A prints that
   number: the whole system counts as held, so CNS5's other components of it are
   not enumerated (`stellata-hooj.50.2`). A number only CNS5 issues holds nothing

@@ -4,7 +4,7 @@ import { glDesignation } from '../../../sid/sid-pure';
 import { cns5Gl, type Cns5Row } from '../../classic-ids/classic-ids-parse';
 import { lookupGliese } from '../../gliese-parse-pure';
 import { normaliseGjKey } from '../../simbad/simbad-namespace-ladder-pure';
-import { bareGjKey, CNS5_SUN, type PrimaryIndex, type PrimaryTables } from '../../spine/primaries-audit-pure';
+import { bareGjKey, CNS5_SUN, cns5RowFor, type PrimaryIndex, type PrimaryTables } from '../../spine/primaries-audit-pure';
 import type { RowDeriver } from '../binding/binding-outcomes-pure';
 import { glNumbers, underPrintedPrefix, type SeedPlace } from './seed-records-pure';
 import { placeBinding, type Places, type V70aCohort } from './v70a-cohort-pure';
@@ -19,7 +19,7 @@ export interface Cns5Census {
 }
 
 export function cns5Census({ tables, idx, placeGls, systemGls, cohort, places, designationOf, derive }: {
-  readonly tables: Pick<PrimaryTables, 'cns5' | 'gliese'>;
+  readonly tables: Pick<PrimaryTables, 'cns5' | 'gliese' | 'glAliases'>;
   readonly idx: Pick<PrimaryIndex, 'cns5ByOwnKey'>;
   /** Each GJ a place's record carries. */
   readonly placeGls: readonly string[];
@@ -33,8 +33,9 @@ export function cns5Census({ tables, idx, placeGls, systemGls, cohort, places, d
 }): Cns5Census {
   const systemsHeld = new Set(systemGls.filter((gl) => lookupGliese(tables.gliese, gl) !== null).map((gl) => bareGjKey(normaliseGjKey(gl)!)));
   const covered = new Set(cohort.covered.map(({ row }) => row.cns5));
-  const held = new Set([...placeGls, ...cohort.gls].map((gl) => normaliseGjKey(gl)!));
-  const ownRows = new Set([...held].map((key) => idx.cns5ByOwnKey.get(key)));
+  const shipped = [...placeGls, ...cohort.gls];
+  const held = new Set(shipped.map((gl) => normaliseGjKey(gl)!));
+  const ownRows = new Set(shipped.map((gl) => cns5RowFor(gl, idx.cns5ByOwnKey, tables.glAliases)));
   const printedAsGl = glNumbers(tables.gliese);
   const seeded = new Set<string>();
   const gls: string[] = [];

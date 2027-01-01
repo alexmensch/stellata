@@ -12,8 +12,6 @@ const NO_CELLS = { tyc: '', hip: '', hd: '', gl: '', gaia_source_id: '' };
 
 export function componentRows(
   components: readonly SeededComponent[], derive: RowDeriver, keys: Pick<OriginKeys, 'tycho2' | 'cns5'>,
-  /** The GJ each seeded one ships as, once the label merge has run. */
-  shippedGl: ReadonlyMap<string, string>,
 ): { outcomes: KeyedOutcome[]; identity: IdentityRow[]; unshipped: UnshippedCandidate[] } {
   const rows = components.map((c) => {
     if (c.kind === 'cns5') {
@@ -25,7 +23,7 @@ export function componentRows(
   });
   return {
     outcomes: rows.flatMap(({ key, kind, of, derived }): KeyedOutcome[] => [
-      { key, outcome: { kind: 'component', of: kind, designation: shippedGl.get(of) ?? of } }, ...unweighedCandidates(key, derived),
+      { key, outcome: { kind: 'component', of: kind, designation: of } }, ...unweighedCandidates(key, derived),
     ]),
     identity: rows.map(({ key, cells, names }) => identityRow(key, cells, names)),
     unshipped: rows.flatMap(({ key, derived }) => unshippedCandidates(key, derived, null, 'component')),
