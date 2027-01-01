@@ -16,7 +16,7 @@ import type { MultiplesRecord } from './multiples-record-pure';
 import type { Stage5Result } from './optical/attach-optical';
 import { ANSWERS } from './optical/evidence-pure';
 import {
-  DISAGREE_TAGS, DISAGREEMENTS, disagreementOf, HEARD_WITNESSES, isRejectedVia, keeps, OPTICAL_KEPT_VIA, OPTICAL_REJECT_VIA,
+  DISAGREE_TAGS, DISAGREEMENTS, disagreementOf, HEARD_WITNESSES, isRejectedVia, OPTICAL_KEPT_VIA, OPTICAL_REJECT_VIA,
   OPTICAL_VIA_PROPERTIES, tagOf,
   type Judgement, type OpticalVia, type RejectedVia,
 } from './optical/witnesses-pure';
@@ -120,7 +120,7 @@ export type PairsCounts = StageCounts<typeof PAIRS_CODES>;
 export interface PairDecisions {
   readonly reference: Pick<ReferenceCatalogs, 'wdsDedup' | 'mergedEntries' | 'blankRescue'>;
   readonly optical: Stage5Result;
-  readonly multiples: Pick<Stage6Result, 'droppedNoPosition'> & {
+  readonly multiples: Pick<Stage6Result, 'placed' | 'droppedNoPosition'> & {
     readonly rows: readonly Pick<MultiplesRecord, 'systemId' | 'comp' | 'orbitRole'>[];
   };
 }
@@ -178,15 +178,15 @@ const sideSyntheticIds = (p: DecomposedPair) => pairSyntheticIds(p.primary.wdsId
 /** One identity row per entry merged into another, and per pair Stage 5 rejected or Stage 6 could not place, that names a component no multiples.tsv row composes, carrying that component's synthetic key, so a SID keyed on it joins the pair's merge, retire or park. */
 export function pairsIdentity({ reference, optical, multiples }: { readonly reference: Pick<ReferenceCatalogs, 'mergedEntries'> } & Pick<PairDecisions, 'optical' | 'multiples'>): IdentityRow[] {
   const named = multiplesSyntheticIds(multiples.rows);
-  const unplaced = new Set(multiples.droppedNoPosition);
+  const placed = new Set(multiples.placed);
   const rows: IdentityRow[] = [];
   const depart = ({ origin }: WdsPair, ids: readonly string[]): void => {
     const departed = [...new Set(ids)].filter((id) => !named.has(id));
     if (departed.length > 0) rows.push(identityRow(sourceRowRefText(origin), recordKeyCells(NO_IDS), departed.map(synthDesignation)));
   };
   for (const { dropped } of reference.mergedEntries) depart(dropped, [pairSyntheticIds(dropped.wdsId, ...splitComponents(dropped.components)!)[1]]);
-  for (const [p, judgement] of optical.optical) {
-    if (!keeps(judgement) || unplaced.has(p)) depart(p.pair, sideSyntheticIds(p));
+  for (const p of optical.optical.keys()) {
+    if (!placed.has(p)) depart(p.pair, sideSyntheticIds(p));
   }
   return rows;
 }

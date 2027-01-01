@@ -30,7 +30,6 @@ import { attachStage6, type Stage6Result } from './multiples/attach-multiples';
 import { MASSES_CODES, MASSES_INVARIANTS, MASSES_LINEAGE_BUDGET, massesLineageLines } from './multiples/masses-lineage-pure';
 import { stage6Report } from './multiples/stage6-report-pure';
 import type { Stage5Reads, Stage5Result } from './optical/attach-optical';
-import { keeps } from './optical/witnesses-pure';
 import { WIDE_BINARIES } from './optical/wide-binaries-source';
 import { stage5Report } from './optical/stage5-report-pure';
 import { resolveStage2, type Stage2Result } from './resolve/resolve-pairs';
@@ -96,10 +95,8 @@ export async function runStages(log: (line: string) => void): Promise<StageResul
 }
 
 /** load/coincident/README.md#the-check */
-export function shippedCoincidences({ reference, optical, multiples }: Pick<StageResults, 'reference' | 'optical' | 'multiples'>): Coincidences {
-  const unplaced = new Set(multiples.droppedNoPosition);
-  const shipped = [...optical.optical].flatMap(([p, judgement]) => (keeps(judgement) && !unplaced.has(p) ? [p.pair] : []));
-  return coincidences(shipped, reference.pairs, reference.coincidentCompanions, reference.indices.msc);
+export function shippedCoincidences({ reference, multiples }: Pick<StageResults, 'reference' | 'multiples'>): Coincidences {
+  return coincidences(multiples.placed.map((p) => p.pair), reference.pairs, reference.coincidentCompanions, reference.indices.msc);
 }
 
 const log = (line: string): void => console.log(`[build-binaries] ${line}`);

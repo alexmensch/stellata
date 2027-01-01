@@ -54,7 +54,7 @@ describe('a synthetic SID whose pair Stage 5 now rejects', () => {
     const decisions: PairDecisions = {
       reference: { wdsDedup: [], mergedEntries: [], blankRescue: [] },
       optical: { optical: new Map([[pair, judged(via)]]) },
-      multiples: { droppedNoPosition: [], rows },
+      multiples: { placed: via.endsWith('_kept') ? [pair] : [], droppedNoPosition: [], rows },
     };
     return { stage: 'pairs', lines: pairsLineageLines(decisions), identity: pairsIdentity(decisions) };
   };
