@@ -29,7 +29,10 @@ physical-format.ts        Radii (stars "X R☉" — catalog physicalRadius
                           signed magnitude, variability label + value
                           ("Eclipsing binary" / "Ellipsoidal variable"
                           for the two pair classes, by the type byte
-                          alone; else "Variable"), coarse
+                          alone; else "Variable"; the period in minutes
+                          under an hour, hours under a day, days under
+                          a year, then years; the swing to two
+                          decimals, three under 0.01), coarse
                           provenance ("Gaia DR3 · Hipparcos · HD ·
                           Gliese" from populated id fields; a synthetic
                           promoted companion reads "WDS" — its record
