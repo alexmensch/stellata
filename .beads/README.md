@@ -44,7 +44,7 @@ Issues in Beads are:
 
 🚀 **Developer Focused**
 - Issues live in your repo, right next to your code
-- Works offline, syncs when you push
+- Works offline
 - Fast, lightweight, and stays out of your way
 
 🔧 **Git Integration**
