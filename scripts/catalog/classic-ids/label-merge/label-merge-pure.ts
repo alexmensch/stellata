@@ -15,14 +15,14 @@ import {
 } from '../classic-id-overlay-pure';
 import { ascending } from '../../../../src/astro-core/order-pure';
 
-export const LABEL_FIELDS = ['hip', 'hd', 'hr', 'gl', 'flam'] as const;
+export const LABEL_FIELDS = ['hip', 'hd', 'hr', 'gl'] as const;
 export type LabelField = (typeof LABEL_FIELDS)[number];
 
 /** Per-identifier count partition, one bucket per merged field. */
 export type LabelPartition = Record<LabelField, number>;
 
 export function emptyLabelPartition(): LabelPartition {
-  return { hip: 0, hd: 0, hr: 0, gl: 0, flam: 0 };
+  return { hip: 0, hd: 0, hr: 0, gl: 0 };
 }
 
 /** The mutable identifier subset of a catalog record the merge writes. `Star`
@@ -37,7 +37,6 @@ export interface LabelMergeRecord {
   hd: number | null;
   hr: number | null;
   gl: string | null;
-  flam: number | null;
   /** Written by the merge, never read by it: the further values of an
    *  ambiguous designation the single-valued field above cannot hold. */
   hdAlt: number[];
@@ -134,11 +133,6 @@ export function formatGlieseDisplay(cell: string): string {
 const glieseKey = (value: string): string => glieseNumber(value) ?? value;
 const glieseIdentity = (value: string): string => glieseCellKey(value) ?? value;
 
-function flamsteedNumber(cell: string): number | null {
-  const m = /^(\d+)/.exec(cell.trim());
-  return m ? Number(m[1]) : null;
-}
-
 /** How one identifier is read off a record, proposed from the overlay, and
  *  compared across the two catalogues' conventions. One table drives every
  *  field so the merge rule is stated exactly once. */
@@ -216,21 +210,6 @@ export const LABEL_FIELD_SPECS: readonly FieldSpec[] = [
       return proposed === null || held === null || proposed === held;
     },
   },
-  {
-    field: 'flam',
-    read: (r) => (r.flam === null ? null : String(r.flam)),
-    write: (r, value) => {
-      r.flam = Number(value);
-    },
-    writeAlt: null,
-    candidates: (e) => {
-      const nums = e.flamsteed
-        .map(flamsteedNumber)
-        .filter((n): n is number => n !== null);
-      return [...new Set(nums)].sort(ascending).map(String);
-    },
-    same: (value) => value,
-  },
 ];
 
 const specOf = (field: LabelField): FieldSpec => LABEL_FIELD_SPECS.find((s) => s.field === field)!;
@@ -266,7 +245,7 @@ export function seedLabelMergeRecord(
   const [hip, hd] = [intCell(row.hip), intCell(row.hd)];
   return {
     record: {
-      tyc: textCell(row.tyc), gaiaSourceId, hip, hd, hr: intCell(row.hr), gl: textCell(row.gl), flam: intCell(row.flam),
+      tyc: textCell(row.tyc), gaiaSourceId, hip, hd, hr: intCell(row.hr), gl: textCell(row.gl),
       hdAlt: [], hrAlt: [],
     },
     label: labelForReview({ hip, hd, gaiaSourceId }),

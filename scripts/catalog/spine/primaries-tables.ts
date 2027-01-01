@@ -11,7 +11,7 @@ import { CNS5 } from '../classic-ids/cns5-source';
 import { CROSS_INDEX } from '../classic-ids/cross-index-source';
 import { GLIESE } from '../gliese-source';
 import { SIMBAD_SPTYPE } from '../spectral/simbad-sptype-source';
-import { classifySimbadFlamsteed } from '../simbad/simbad-flamsteed-pure';
+import { flamsteedIndex } from '../flamsteed/flamsteed-pure';
 import { SIMBAD_IDENTS } from '../simbad/simbad-idents-source';
 import { HIP2 } from '../sources/hip2-source';
 import { HIP_PHOTOMETRY } from '../photometry/hip-photometry-source';
@@ -19,7 +19,7 @@ import { artifactRows } from '../../util/sources/source';
 import { TYCHO2 } from '../tycho2-source';
 import { loadStoredEdges } from '../../sid/stored-edges';
 import {
-  addKeyed, glAliasesFromEdges,
+  glAliasesFromEdges,
   type BindingTables, type PrimaryTables, type WgsnKeys,
 } from './primaries-audit-pure';
 
@@ -27,8 +27,6 @@ function readWgsn(): WgsnKeys {
   const names = new Set<string>();
   const hd = new Set<number>();
   const hip = new Set<number>();
-  const flamByHd = new Map<number, Set<number>>();
-  const flamByHip = new Map<number, Set<number>>();
   for (const row of artifactRows(WGSN_NAMES)) {
     names.add(row.name);
     for (const alias of row.aliases) if (alias) names.add(alias);
@@ -38,11 +36,8 @@ function readWgsn(): WgsnKeys {
   for (const row of artifactRows(WGSN_DESIGNATIONS)) {
     if (row.hip !== null) hip.add(row.hip);
     if (row.hd !== null) hd.add(row.hd);
-    if (row.kind !== 'flamsteed' || row.num === null) continue;
-    if (row.hd !== null) addKeyed(flamByHd, row.hd, row.num);
-    if (row.hip !== null) addKeyed(flamByHip, row.hip, row.num);
   }
-  return { names, hd, hip, flamByHd, flamByHip };
+  return { names, hd, hip };
 }
 
 /** The binding derivation's inputs alone. `keepTycs` narrows the 2.5 M-row TYC
@@ -67,7 +62,6 @@ export async function loadPrimaryTables(): Promise<PrimaryTables> {
   for (const tyc of tycho2.keys()) keep.add(tyc);
   const i239 = HIP_PHOTOMETRY.read();
   const iv27a = CROSS_INDEX.read();
-  const simbadObjects = SIMBAD_IDENTS.read();
   return {
     ...await loadBindingTables(keep),
     iv25,
@@ -80,6 +74,6 @@ export async function loadPrimaryTables(): Promise<PrimaryTables> {
     hip2: HIP2.read(),
     wgsn: readWgsn(),
     tycho2,
-    simbadFlamsteed: classifySimbadFlamsteed(simbadObjects, iv27a),
+    flamsteed: flamsteedIndex(artifactRows(WGSN_DESIGNATIONS), iv27a, SIMBAD_IDENTS.read()),
   };
 }

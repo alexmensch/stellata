@@ -1,38 +1,63 @@
-simbad_oid	hip	hd	designation	reason	evidence
-365467	76695	141652	18 UMi	iv27a_names_another_star	IV/27A gives 18 UMi to HD 145622
-451256	40875	69548	58 Cam	beyond_iv27a_range	IV/27A's highest Cam Flamsteed number is 57
-712372	20922	28497	228 Eri	beyond_iv27a_range	IV/27A's highest Eri Flamsteed number is 82
-920259	32968	49968	87 Gem	beyond_iv27a_range	IV/27A's highest Gem Flamsteed number is 85
-1004482	37636	62141	192 Gem	beyond_iv27a_range	IV/27A's highest Gem Flamsteed number is 85
-1068690	41307	71155	30 Mon	beyond_iv27a_range	IV/27A's highest Mon Flamsteed number is 29
-1116810	42835	74395	31 Mon	beyond_iv27a_range	IV/27A's highest Mon Flamsteed number is 29
-1524185	13121	17471	16 Tri	beyond_iv27a_range	IV/27A's highest Tri Flamsteed number is 15
-1785049	54487	96738	53 LMi	beyond_iv27a_range	IV/27A's highest LMi Flamsteed number is 52
-2228203	67819	120987	286 Cen	beyond_iv27a_range	IV/27A's highest Cen Flamsteed number is 89
-2490962	84605	156252	38 Oph	iv27a_names_another_star	IV/27A gives 38 Oph to HD 156247
-2509939	80975	148898	90 Oph	beyond_iv27a_range	IV/27A's highest Oph Flamsteed number is 74
-2511489	85242	157588	191 Oph	beyond_iv27a_range	IV/27A's highest Oph Flamsteed number is 74
-2515688	88943	165921	11 Sgr	iv27a_names_another_star	IV/27A gives 11 Sgr to HD 166464
-2519444	89980	168574	70 Sgr	beyond_iv27a_range	IV/27A's highest Sgr Flamsteed number is 65
-2579131		144069	51 Lib	beyond_iv27a_range	IV/27A's highest Lib Flamsteed number is 50
-2600853	91726	172748	2 Sct	beyond_iv27a_range	IV/27A publishes no Flamsteed number in Sct
-3005989	41616	72108	33 Vel	beyond_iv27a_range	IV/27A's highest Vel Flamsteed number is 16
-3019740	42177	73340	47 Vel	beyond_iv27a_range	IV/27A's highest Vel Flamsteed number is 16
-3099755	47717	84461	154 Vel	beyond_iv27a_range	IV/27A's highest Vel Flamsteed number is 16
-3145869	48589	86118	163 Car	beyond_iv27a_range	IV/27A's highest Car Flamsteed number is 23
-3166971	12871	17504	20 Hor	beyond_iv27a_range	IV/27A publishes no Flamsteed number in Hor
-3176303	45571	80671	128 Car	beyond_iv27a_range	IV/27A's highest Car Flamsteed number is 23
-3207222	50847	90264	191 Car	beyond_iv27a_range	IV/27A's highest Car Flamsteed number is 23
-3207423	50083	88981	184 Car	beyond_iv27a_range	IV/27A's highest Car Flamsteed number is 23
-3221547	54461	96919	261 Car	beyond_iv27a_range	IV/27A's highest Car Flamsteed number is 23
-3223820	51438	91375	202 Car	beyond_iv27a_range	IV/27A's highest Car Flamsteed number is 23
-3269824	56862	101379|101380	12 Mus	beyond_iv27a_range	IV/27A publishes no Flamsteed number in Mus
-3280200	1902	2051	47 Tuc	beyond_iv27a_range	IV/27A publishes no Flamsteed number in Tuc
-3282644	59184	105416	93 Cen	beyond_iv27a_range	IV/27A's highest Cen Flamsteed number is 89
-3316721	65522	116458	67 Mus	beyond_iv27a_range	IV/27A publishes no Flamsteed number in Mus
-3379867	72773	130701|130702	26 Cir	beyond_iv27a_range	IV/27A publishes no Flamsteed number in Cir
-3405240	110478	212087	161 Gru	beyond_iv27a_range	IV/27A publishes no Flamsteed number in Gru
-3423278	73095	131562	36 Lup	beyond_iv27a_range	IV/27A's highest Lup Flamsteed number is 5
-3525017	84720	156274	41 Ara	beyond_iv27a_range	IV/27A publishes no Flamsteed number in Ara
-3525685	86092	159217	1 Ara	beyond_iv27a_range	IV/27A publishes no Flamsteed number in Ara
-11584640	69929	125248	236 Vir	beyond_iv27a_range	IV/27A's highest Vir Flamsteed number is 110
+source	simbad_oid	hip	hd	designation	reason	evidence
+iv27a		8240	10934	120 Phe	beyond_run	Phe has no unbroken run
+iv27a		37379	61772	140 Pup	beyond_run	the unbroken run in Pup ends at 22
+iv27a		35210	56577	145 CMa	beyond_run	the unbroken run in CMa ends at 31
+iv27a		40282	69194	16 Vel	beyond_run	Vel has no unbroken run
+iv27a		37853	63077	171 Pup	beyond_run	the unbroken run in Pup ends at 22
+iv27a		38146	63660	188 Pup	beyond_run	the unbroken run in Pup ends at 22
+iv27a		92204	174343	205 Dra	beyond_run	the unbroken run in Dra ends at 80
+iv27a		33779	53047	23 Car	beyond_run	Car has no unbroken run
+iv27a			108250	256 Cru	beyond_run	Cru has no unbroken run
+iv27a		26001	37297	28 Dor	beyond_run	Dor has no unbroken run
+iv27a		25776	39780	31 Men	beyond_run	Men has no unbroken run
+iv27a		61136	108968	35 Cru	beyond_run	Cru has no unbroken run
+iv27a		27890	40409	36 Dor	beyond_run	Dor has no unbroken run
+iv27a		61966	110335	39 Cru	beyond_run	Cru has no unbroken run
+iv27a		79490	145384	39 Nor	beyond_run	Nor has no unbroken run
+iv27a		30932	46355	61 Pic	beyond_run	Pic has no unbroken run
+iv27a		28756	41534	72 Col	beyond_run	Col has no unbroken run
+iv27a		15510	20794	82 Eri	beyond_run	the unbroken run in Eri ends at 69
+iv27a		58799	104747	89 Cen	beyond_run	the unbroken run in Cen ends at 5
+simbad	365467	76695	141652	18 UMi	another_star	IV/27A gives 18 UMi to HD 145622
+simbad	451256	40875	69548	58 Cam	beyond_run	the unbroken run in Cam ends at 57
+simbad	712372	20922	28497	228 Eri	beyond_run	the unbroken run in Eri ends at 69
+simbad	920259	32968	49968	87 Gem	beyond_run	the unbroken run in Gem ends at 85
+simbad	950292	34081	53704	59 Pup	beyond_run	the unbroken run in Pup ends at 22
+simbad	965817	34802	55719	70 Pup	beyond_run	the unbroken run in Pup ends at 22
+simbad	998742	37223	61641	138 Pup	beyond_run	the unbroken run in Pup ends at 22
+simbad	1004482	37636	62141	192 Gem	beyond_run	the unbroken run in Gem ends at 85
+simbad	1524185	13121	17471	16 Tri	beyond_run	the unbroken run in Tri ends at 15
+simbad	1785049	54487	96738	53 LMi	beyond_run	the unbroken run in LMi ends at 52
+simbad	1797581	54360	96616	46 Cen	beyond_run	the unbroken run in Cen ends at 5
+simbad	2228203	67819	120987	286 Cen	beyond_run	the unbroken run in Cen ends at 5
+simbad	2490962	84605	156252	38 Oph	another_star	IV/27A gives 38 Oph to HD 156247
+simbad	2509939	80975	148898	90 Oph	beyond_run	the unbroken run in Oph ends at 74
+simbad	2511489	85242	157588	191 Oph	beyond_run	the unbroken run in Oph ends at 74
+simbad	2515688	88943	165921	11 Sgr	another_star	IV/27A gives 11 Sgr to HD 166464
+simbad	2579131		144069	51 Lib	beyond_run	the unbroken run in Lib ends at 50
+simbad	2600853	91726	172748	2 Sct	beyond_run	Sct has no unbroken run
+simbad	2963260	34899	56022	72 Pup	beyond_run	the unbroken run in Pup ends at 22
+simbad	2978470	34834	55892	71 Pup	beyond_run	the unbroken run in Pup ends at 22
+simbad	2994793	37174	61715	142 Pup	beyond_run	the unbroken run in Pup ends at 22
+simbad	2995935	34059	53811	61 Pup	beyond_run	the unbroken run in Pup ends at 22
+simbad	3019740	42177	73340	47 Vel	beyond_run	Vel has no unbroken run
+simbad	3068024	26368	37935	29 Dor	beyond_run	Dor has no unbroken run
+simbad	3099755	47717	84461	154 Vel	beyond_run	Vel has no unbroken run
+simbad	3145869	48589	86118	163 Car	beyond_run	Car has no unbroken run
+simbad	3166971	12871	17504	20 Hor	beyond_run	Hor has no unbroken run
+simbad	3176303	45571	80671	128 Car	beyond_run	Car has no unbroken run
+simbad	3207222	50847	90264	191 Car	beyond_run	Car has no unbroken run
+simbad	3207423	50083	88981	184 Car	beyond_run	Car has no unbroken run
+simbad	3214925	56518	100733	44 Cen	beyond_run	the unbroken run in Cen ends at 5
+simbad	3221547	54461	96919	261 Car	beyond_run	Car has no unbroken run
+simbad	3223820	51438	91375	202 Car	beyond_run	Car has no unbroken run
+simbad	3232615	56573	100825	45 Cen	beyond_run	the unbroken run in Cen ends at 5
+simbad	3269824	56862	101379|101380	12 Mus	beyond_run	Mus has no unbroken run
+simbad	3282644	59184	105416	93 Cen	beyond_run	the unbroken run in Cen ends at 5
+simbad	3316721	65522	116458	67 Mus	beyond_run	Mus has no unbroken run
+simbad	3379867	72773	130701|130702	26 Cir	beyond_run	Cir has no unbroken run
+simbad	3405240	110478	212087	161 Gru	beyond_run	Gru has no unbroken run
+simbad	3423278	73095	131562	36 Lup	beyond_run	the unbroken run in Lup ends at 5
+simbad	3525017	84720	156274	41 Ara	beyond_run	Ara has no unbroken run
+simbad	3525685	86092	159217	1 Ara	beyond_run	Ara has no unbroken run
+simbad	11584640	69929	125248	236 Vir	beyond_run	the unbroken run in Vir ends at 110

@@ -4,7 +4,6 @@ export const DATA_FILES = {
   membershipManifest: 'data/membership/membership-manifest.tsv',
   additionsLedger: 'data/membership/additions-ledger.tsv',
   bindingReview: 'data/membership/binding-review.tsv',
-  labelDrops: 'data/membership/label-drops.tsv',
   mergeDivergence: 'data/membership/merge-divergence.tsv',
   pairReview: 'data/membership/pair-review.tsv',
   parkedLedger: 'data/membership/parked-ledger.tsv',

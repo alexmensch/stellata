@@ -4,6 +4,7 @@
 import {
   buildAliasedIdIndex,
   designationConIndex,
+  flamsteedConIndex,
   NO_CONSTELLATION_INDEX,
   type SearchEntry,
 } from '../record/catalog-pure';
@@ -111,6 +112,7 @@ export function buildComponentLabels(
   primary: SearchEntry,
   conCode: string,
   conName: string,
+  flamCon: { code: string; name: string },
   comp: string,
 ): string[] {
   const labels = new Set<string>();
@@ -119,9 +121,9 @@ export function buildComponentLabels(
       labels.add(`${base} ${comp}`);
     }
   }
-  if (primary.f !== undefined && conCode) {
-    labels.add(`${primary.f} ${conCode} ${comp}`);
-    labels.add(`${primary.f} ${conName} ${comp}`);
+  if (primary.f !== undefined && flamCon.code) {
+    labels.add(`${primary.f} ${flamCon.code} ${comp}`);
+    labels.add(`${primary.f} ${flamCon.name} ${comp}`);
   }
   if (primary.gd !== undefined && conCode) {
     labels.add(`${gouldDesignation(primary.gd, primary.gh, conCode)} ${comp}`);
@@ -138,7 +140,10 @@ function designationCon(
   entry: SearchEntry,
   constellations: { code: string; name: string }[],
 ): { code: string; name: string } {
-  const idx = designationConIndex(entry.dc, entry.c);
+  return constellationAt(designationConIndex(entry.dc, entry.c), constellations);
+}
+
+function constellationAt(idx: number, constellations: { code: string; name: string }[]): { code: string; name: string } {
   const con = idx !== NO_CONSTELLATION_INDEX ? constellations[idx] : null;
   return { code: con?.code ?? '', name: con?.name ?? '' };
 }
@@ -275,7 +280,8 @@ export function buildSearchIndex<Kind extends string = 'star'>(
       if (primaryEntry) {
         const anchorCon = designationCon(primaryEntry, constellations);
         const labels = buildComponentLabels(
-          primaryEntry, anchorCon.code, anchorCon.name, entry.cl,
+          primaryEntry, anchorCon.code, anchorCon.name,
+          constellationAt(flamsteedConIndex(primaryEntry), constellations), entry.cl,
         );
         if (labels.length > 0) {
           const compDisplay = primary ?? labels[0];
@@ -294,19 +300,20 @@ export function buildSearchIndex<Kind extends string = 'star'>(
     // Anonymous Flamsteed stars (no proper, no Bayer) fall back to the
     // canonical "<num> <Con>" designation as their display, so they stay
     // findable without echoing the raw query.
-    if (entry.f !== undefined && conCode) {
-      const desig = `${entry.f} ${conCode}`;
+    const flamCon = constellationAt(flamsteedConIndex(entry), constellations);
+    if (entry.f !== undefined && flamCon.code) {
+      const desig = `${entry.f} ${flamCon.code}`;
       const flamEntry: FuzzyEntry<Kind | 'star'> = {
         kind: 'star', index: entry.i, label: desig, primary: primary ?? desig, displayCon,
       };
-      addFlam(`${entry.f} ${conCode.toLowerCase()}`, flamEntry);
-      addFlam(`${entry.f} ${conName.toLowerCase()}`, flamEntry);
+      addFlam(`${entry.f} ${flamCon.code.toLowerCase()}`, flamEntry);
+      addFlam(`${entry.f} ${flamCon.name.toLowerCase()}`, flamEntry);
       if (hasNamedDisplay) {
         fuzzyEntries.push(flamEntry);
         fuzzyEntries.push({
           ...flamEntry,
-          label: `${entry.f} ${conName}`,
-          conExpansion: conName !== '',
+          label: `${entry.f} ${flamCon.name}`,
+          conExpansion: flamCon.name !== '',
         });
       }
     }

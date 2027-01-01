@@ -36,12 +36,12 @@ derived from the record's position. The cascade:
 
 ```
 IAU WGSN designation -> IV/27A `cst` by HD -> by HIP
-  -> SIMBAD's constellation for the record's own Flamsteed number
+  -> the constellation the record's own Flamsteed number is in
   -> GCVS trailing abbreviation -> positional conIndex
 ```
 
 `DesignationCon` holds the index with the tier that wrote it (`wgsn-bayer`,
-`wgsn-gould`, `iv27a`, `simbad`, `gcvs`, or `anchor` for a companion that took its system
+`wgsn-gould`, `iv27a`, `flamsteed`, `gcvs`, or `anchor` for a companion that took its system
 anchor's), and for an authority tier the IV/27A index it overwrote with a
 different one; `{ via: 'none' }` until a tier writes it.
 [Naming lineage](../../naming/README.md#naming-lineage) records both.
@@ -65,12 +65,13 @@ Keyed on the DESIGNATION, deliberately, where the label overlay is keyed on
   disagreements and nothing the overlay reaches that it does not. One tier
   instead of two.
 
-The faint Flamsteed-only records absent from IV/27A take the constellation
-SIMBAD names their number in, where the Flamsteed rule accepts it
-([Which SIMBAD numbers are Flamsteed numbers](../../simbad/README.md#which-simbad-numbers-are-flamsteed-numbers)):
-<!-- count:build-catalog/naming.dc.simbad -->121<!-- /count --> records (`naming.dc.simbad`).
+**A Flamsteed number carries its own constellation**, on the record's `flam`
+from the manifest on, so this field never misplaces one: 54 And is φ Per, and its
+number renders in Andromeda whatever `desigCon` says. The Flamsteed-only records
+absent from IV/27A take `desigCon` from that number too:
+<!-- count:build-catalog/naming.dc.flamsteed -->174<!-- /count --> records (`naming.dc.flamsteed`).
 
-**GCVS fills the field only where IV/27A and SIMBAD left it empty**; the records whose
+**GCVS fills the field only where the tiers above left it empty**; the records whose
 Bayer, Flamsteed or Gould designation then renders against it are
 `naming.dc.gcvs` (<!-- count:build-catalog/naming.dc.gcvs -->0<!-- /count -->). On the
 8 where the two disagree the star carries a Bayer/Flamsteed designation and a

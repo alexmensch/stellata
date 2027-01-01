@@ -119,8 +119,9 @@ and the composer supplies everything below them.
 
 `/src/catalog-format/naming/search-corpus.ts` builds what `search.ts` ranks with: fuse.js over name +
 constellation + Bayer designation. Every constellation-relative *designation* — Bayer,
-Flamsteed, GCVS, the component aliases below — resolves through
-`designationConIndex(entry.dc, entry.c)`, never `entry.c` alone: byte 34
+GCVS, the component aliases below — resolves through
+`designationConIndex(entry.dc, entry.c)`, and a Flamsteed number through
+`flamsteedConIndex(entry)`, never `entry.c` alone: byte 34
 is where the star *is*, `dc` is what its name is *named for*, and the two
 diverge on a small minority of entries — [Search index](/src/catalog-format/record/README.md#search-index-publicsearch-indexjson)
 owns that count (`designationConMismatch`), and restating it

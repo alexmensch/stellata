@@ -4,8 +4,10 @@ import { defineArtifact, nullableCell } from '../../util/tsv/artifact-pure';
 import { compareSourceIds, idCell, idListCell, sourceIdCell } from '../../util/tsv/table-pure';
 import { canonicalKeyOf, compareDesignations, starDesignations } from '../../sid/sid-pure';
 import { DATA_FILES } from '../../../src/catalog-format/pipeline-outputs/data-files';
+import { flamsteedText, parseFlamsteed } from '../flamsteed/flamsteed-pure';
 import { BINDING_CLASSES, type BindingClass } from './ledger-rows-pure';
 import type { LabelMergeRecord } from '../classic-ids/label-merge/label-merge-pure';
+import type { Flamsteed } from '../../../src/catalog-format/record/catalog-pure';
 import { compareCodeUnits } from '../../../src/astro-core/order-pure';
 
 /** Multi-value separator inside `hd_alt` / `hr_alt` / `routes`. */
@@ -38,7 +40,7 @@ export interface ManifestRecord {
   hr: number | null;
   hrAlt: number[];
   gl: string | null;
-  flam: number | null;
+  flam: Flamsteed | null;
   /** Kept as a string: a DR3 source_id exceeds Number.MAX_SAFE_INTEGER. */
   gaiaSourceId: string | null;
   binding: BindingClass;
@@ -76,7 +78,7 @@ export function manifestRecord(
     hr: int('hr'),
     hrAlt: ints('hr_alt'),
     gl: text('gl'),
-    flam: int('flam'),
+    flam: parsed('flam', (raw) => (raw === '' ? null : parseFlamsteed(raw) ?? fail(`flam "${raw}" is not a number and a constellation`))),
     gaiaSourceId: parsed('gaia_source_id', sourceIdCell),
     binding: oneOf('binding', BINDING_CLASSES),
     routes: cell('routes'),
@@ -100,7 +102,7 @@ export function labelledManifestRecord(
     hr: r.hr,
     hrAlt: [...r.hrAlt],
     gl: r.gl,
-    flam: r.flam,
+    flam: null,
     gaiaSourceId: r.gaiaSourceId,
     binding,
     routes: '',
@@ -163,7 +165,7 @@ export const MEMBERSHIP_MANIFEST = defineArtifact({
     hr: nullableCell(r.hr),
     hr_alt: joinManifestValues(r.hrAlt),
     gl: nullableCell(r.gl),
-    flam: nullableCell(r.flam),
+    flam: r.flam === null ? '' : flamsteedText(r.flam),
     gaia_source_id: nullableCell(r.gaiaSourceId),
     binding: r.binding,
     routes: r.routes,

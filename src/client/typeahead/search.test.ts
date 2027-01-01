@@ -127,9 +127,10 @@ describe('search / buildBayerLabels', () => {
 });
 
 describe('search / buildComponentLabels', () => {
+  const CEN = { code: 'Cen', name: 'Centauri' };
   it('expands "<system> <letter>" across every Bayer + Flamsteed form', () => {
     const primary: SearchEntry = { i: 0, b: 'α', bx: 1, f: 21, c: 0 };
-    const labels = buildComponentLabels(primary, 'Cen', 'Centauri', 'C');
+    const labels = buildComponentLabels(primary, 'Cen', 'Centauri', CEN, 'C');
     expect(labels).toContain('Alpha Cen C');
     expect(labels).toContain('Alpha Centauri C');
     expect(labels).toContain('α Cen C');
@@ -140,7 +141,7 @@ describe('search / buildComponentLabels', () => {
 
   it('drops the Bayer index — the base is the system, not α¹', () => {
     const primary: SearchEntry = { i: 0, b: 'α', bx: 1, c: 0 };
-    const labels = buildComponentLabels(primary, 'Cen', 'Centauri', 'B');
+    const labels = buildComponentLabels(primary, 'Cen', 'Centauri', CEN, 'B');
     expect(labels).not.toContain('α¹ Cen B');
     expect(labels).toContain('α Cen B');
   });
@@ -148,7 +149,7 @@ describe('search / buildComponentLabels', () => {
   it('returns nothing when the primary has no Bayer or Flamsteed', () => {
     // A proper-name-only primary yields no base: "Rigil Kentaurus C" would be
     // wrong (the proper names component A, not the system).
-    expect(buildComponentLabels({ i: 0, p: 'Sol', c: 0 }, 'Cen', 'Centauri', 'B')).toEqual([]);
+    expect(buildComponentLabels({ i: 0, p: 'Sol', c: 0 }, 'Cen', 'Centauri', CEN, 'B')).toEqual([]);
   });
 });
 

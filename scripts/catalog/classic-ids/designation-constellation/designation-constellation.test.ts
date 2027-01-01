@@ -4,8 +4,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import { committedBuildCounts } from '../../build-counts';
-import type { SearchEntry } from '../../../../src/catalog-format/record/catalog-pure';
-import { CON_INDEX } from '../../parse/constellations/constellations';
+import { flamsteedConIndex, type SearchEntry } from '../../../../src/catalog-format/record/catalog-pure';
+import { starDesignations } from '../../../../src/catalog-format/naming/star-designations';
+import { CON_INDEX, CONSTELLATIONS } from '../../parse/constellations/constellations';
 import { publicFile } from '../../../util/paths';
 import { PUBLIC_FILES } from '../../../../src/catalog-format/public-artifacts/public-artifacts';
 
@@ -68,6 +69,18 @@ describe.skipIf(!built)('designation constellation on the wire', () => {
     // has to leave with the Flamsteed number or the wrong star keeps `m Ori`.
     expect(byHd.get(35148)?.b).toBeUndefined();
     expect(byHd.get(222561)?.b).toBeUndefined();
+  });
+
+  it('puts a Flamsteed number in its own constellation where the Bayer letter is another\'s', () => {
+    const forms = (hip: number): string[] => starDesignations(byHip.get(hip)!, CONSTELLATIONS, 0n);
+    expect(forms(33485)).toEqual(expect.arrayContaining(['ψ¹⁰ Aur', '16 Lyn']));
+    expect(forms(7607)).toEqual(expect.arrayContaining(['υ Per', '51 And']));
+  });
+
+  it('finds only its own star under the number a Bayer constellation used to misplace', () => {
+    const holders = (form: string): (number | undefined)[] => index
+      .filter((e) => e.f !== undefined && `${e.f} ${CONSTELLATIONS[flamsteedConIndex(e)].code}` === form).map((e) => e.hip);
+    expect(['16 Lyn', '16 Aur', '51 And', '51 Per'].map(holders)).toEqual([[33485], [24727], [7607], [19812]]);
   });
 
   it('emits dc on exactly the pinned population', () => {

@@ -39,7 +39,7 @@ function entry(over: Partial<OverlayEntry> = {}): OverlayEntry {
 
 function record(over: Partial<LabelMergeRecord> = {}): LabelMergeRecord {
   return {
-    tyc: null, gaiaSourceId: SRC_A, hip: null, hd: null, hr: null, gl: null, flam: null,
+    tyc: null, gaiaSourceId: SRC_A, hip: null, hd: null, hr: null, gl: null,
     hdAlt: [], hrAlt: [],
     ...over,
   };
@@ -396,7 +396,7 @@ describe('mergeClassicIdLabels', () => {
   it('rejects an override naming an identifier the merge does not own', () => {
     expect(() => parseLabelOverridesTsv(
       `gaia_source_id\tfield\tvalue\n${SRC_A}\tbayer\talf\n`, OVERRIDES_FROM,
-    )).toThrow(/classic_id_overrides\.tsv:2: field: "bayer" is not one of hip \| hd \| hr \| gl \| flam/);
+    )).toThrow(/classic_id_overrides\.tsv:2: field: "bayer" is not one of hip \| hd \| hr \| gl/);
   });
 });
 

@@ -281,10 +281,8 @@ asserting nothing:
 | hip | <!-- count:inherited-spine/nonEmpty.hip -->117,652<!-- /count --> | <!-- count:membership-manifest/labelAgree.hip -->99,193<!-- /count --> | <!-- count:membership-manifest/membership.label.overlay-wins.hip -->0<!-- /count --> |
 | hr | <!-- count:inherited-spine/nonEmpty.hr -->9,013<!-- /count --> | <!-- count:membership-manifest/labelAgree.hr -->7,312<!-- /count --> | <!-- count:membership-manifest/membership.label.overlay-wins.hr -->1<!-- /count --> |
 | gl | <!-- count:inherited-spine/nonEmpty.gl -->3,147<!-- /count --> | <!-- count:membership-manifest/labelAgree.gl -->2,125<!-- /count --> | <!-- count:membership-manifest/membership.label.overlay-wins.gl -->7<!-- /count --> |
-| flam | <!-- count:inherited-spine/nonEmpty.flam -->2,724<!-- /count --> | <!-- count:membership-manifest/labelAgree.flam -->2,030<!-- /count --> | <!-- count:membership-manifest/membership.label.overlay-wins.flam -->2<!-- /count --> |
 
-Additions the spine had no value for: hd <!-- count:membership-manifest/membership.label.added.hd -->0<!-- /count -->, hr <!-- count:membership-manifest/membership.label.added.hr -->0<!-- /count -->, gl <!-- count:membership-manifest/membership.label.added.gl -->0<!-- /count -->,
-flam <!-- count:membership-manifest/membership.label.added.flam -->67<!-- /count -->.
+Additions the spine had no value for: hd <!-- count:membership-manifest/membership.label.added.hd -->0<!-- /count -->, hr <!-- count:membership-manifest/membership.label.added.hr -->0<!-- /count -->, gl <!-- count:membership-manifest/membership.label.added.gl -->0<!-- /count -->.
 
 Measured after the merge moved onto the DERIVED binding
 ([The four sources, in precedence order](/scripts/catalog/membership/binding/README.md#the-four-sources-in-precedence-order)).

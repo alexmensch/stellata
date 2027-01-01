@@ -3,7 +3,7 @@
 import { NO_CONSTELLATION_INDEX } from '../../../../src/catalog-format/record/catalog-pure';
 import { CON_INDEX } from '../../parse/constellations/constellations';
 import type { CrossIndexRow } from '../classic-ids-parse';
-import { acceptedFlamsteed, type SimbadFlamsteed } from '../../simbad/simbad-flamsteed-pure';
+import type { Flamsteed } from '../../../../src/catalog-format/record/catalog-pure';
 
 /** IV/27A's `cst` in the `CONSTELLATIONS` index space, keyed by both
  *  identifiers the table carries. HD is the table's own key; HIP covers the
@@ -52,22 +52,21 @@ export function resolveDesignationConIndex(
  *  An authority tier names the IV/27A value it overwrote with a different one. */
 export type DesignationCon =
   | { via: 'none' }
-  | { via: 'iv27a' | 'simbad' | 'gcvs' | 'anchor'; index: number }
+  | { via: 'iv27a' | 'flamsteed' | 'gcvs' | 'anchor'; index: number }
   | { via: 'wgsn-bayer' | 'wgsn-gould'; index: number; displaced: number | null };
 
 export type StatedDesignationCon = Exclude<DesignationCon, { via: 'none' }>;
 
 export const NO_DESIGNATION_CON: DesignationCon = { via: 'none' };
 
-/** IV/27A's tier of the cascade, then SIMBAD's constellation for the record's own Flamsteed number: where the naming ladder starts each walked record's `desigCon`. */
+/** IV/27A's tier of the cascade, then the constellation the record's own Flamsteed number is in: where the naming ladder starts each walked record's `desigCon`. */
 export function designationConstellation(
-  index: DesignationConIndex, simbad: SimbadFlamsteed,
-  star: { readonly hd: number | null; readonly hip: number | null; readonly flam: number | null },
+  index: DesignationConIndex,
+  star: { readonly hd: number | null; readonly hip: number | null; readonly flam: Flamsteed | null },
 ): DesignationCon {
   const conIndex = resolveDesignationConIndex(index, star.hd, star.hip);
   if (conIndex !== NO_CONSTELLATION_INDEX) return { via: 'iv27a', index: conIndex };
-  const named = star.flam === null ? undefined : acceptedFlamsteed(simbad, star.hd, star.hip, star.flam);
-  return named === undefined ? NO_DESIGNATION_CON : { via: 'simbad', index: named.conIndex };
+  return star.flam === null ? NO_DESIGNATION_CON : { via: 'flamsteed', index: star.flam.conIndex };
 }
 
 /** A companion's designation constellation, taken from its system anchor. */

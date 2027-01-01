@@ -1,4 +1,4 @@
-// The spine side: each seeded row's labels merged on its settled binding, its unattested labels dropped, one manifest row each. See README.md#the-spine-side.
+// The spine side: each seeded row's labels merged on its settled binding, its Flamsteed number taken, one manifest row each. See README.md#the-spine-side.
 
 import { SOL_APPARENT_V_MAGNITUDE } from '../../../src/catalog-format/record/catalog-pure';
 import {
@@ -16,14 +16,14 @@ import {
 import type { SeedRow } from './seeding/seed-rows-pure';
 import type { PrimaryIndex, PrimaryTables } from '../spine/primaries-audit-pure';
 import type { SpineSettlement } from './binding/spine-settle-pure';
-import { attestedLabels, routedRow } from './label-attestation/label-attestation-pure';
+import { labelledRow } from './label-attestation/label-attestation-pure';
 import type { KeyedOutcome } from './membership-lineage-pure';
 import { labelledManifestRecord, type ManifestRecord } from './membership-manifest-tsv';
 
 export interface SpineSide {
   /** Per seeded row, in order. */
   rows: ManifestRecord[];
-  /** The label merge's records, before the unattested labels leave. */
+  /** The label merge's records. */
   records: LabelMergeRecord[];
   mergeCounts: LabelMergeCounts;
   outcomes: KeyedOutcome[];
@@ -67,9 +67,7 @@ export function spineSide(input: {
       outcomes.push({ key, outcome: { kind: 'bright', overlayEntry } });
     }
     const merged = labelledManifestRecord(b.outcome === 'sol' ? 'sol' : 'primaries', record, settled[i].ships.binding, key);
-    const labels = attestedLabels(merged, tables, idx);
-    for (const d of labels.drops) outcomes.push({ key, outcome: { kind: 'label-drop', ...d } });
-    const attested = routedRow(labels);
+    const attested = labelledRow(merged, tables, idx);
     outcomes.push(...attested.outcomes);
     return attested.row;
   });

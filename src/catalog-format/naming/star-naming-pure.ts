@@ -4,6 +4,7 @@
 
 import {
   designationConIndex,
+  flamsteedConIndex,
   NO_CONSTELLATION_INDEX,
   type SearchEntry,
 } from '../record/catalog-pure';
@@ -72,7 +73,9 @@ export interface DesignationSet {
    *  (`p`, `A`). */
   bayer?: string;
   bayerSup?: number;
-  flamsteed?: number;
+  /** `dc` is the number's own constellation, which a Bayer letter's can differ
+   *  from: 54 And is φ Per. */
+  flamsteed?: { num: number; dc: string };
   gould?: number;
   /** Serpens' Gould halves are numbered separately, so the half is part of
    *  the designation (`4 G. Ser Cau`). */
@@ -82,7 +85,7 @@ export interface DesignationSet {
   hd?: number;
   hr?: number;
   gl?: string;
-  /** IAU 3-letter code of the constellation the Bayer / Flamsteed / Gould
+  /** IAU 3-letter code of the constellation the Bayer / Gould
    *  designation is NAMED for. Absent leaves those tiers unrenderable and
    *  the ladder falls through. */
   dc?: string;
@@ -146,6 +149,9 @@ export function designationAtTier(
     if (d.hr !== undefined) return `HR ${d.hr}`;
     return d.gl || null;
   }
+  if (tier === 'flamsteed') {
+    return d.flamsteed === undefined ? null : `${d.flamsteed.num} ${d.flamsteed.dc}`;
+  }
   // The constellation-relative tiers are unrenderable without the
   // constellation the designation is NAMED for, so the ladder falls past
   // them rather than siting them by position (/docs/star-naming.md#6-rendering--glyphs-everywhere-no-fallback-path).
@@ -160,9 +166,6 @@ export function designationAtTier(
     const greek = GREEK_GLYPHS.has(d.bayer);
     if (greek !== (tier === 'bayer')) return null;
     return bayerDesignation(d.bayer, d.bayerSup, d.dc);
-  }
-  if (tier === 'flamsteed') {
-    return d.flamsteed === undefined ? null : `${d.flamsteed} ${d.dc}`;
   }
   return d.gould === undefined ? null : gouldDesignation(d.gould, d.gouldHalf, d.dc);
 }
@@ -350,7 +353,8 @@ export function designationSetOfEntry(
   if (entry.p !== undefined) set.iauName = entry.p;
   if (entry.b !== undefined) set.bayer = entry.b;
   if (entry.bx !== undefined) set.bayerSup = entry.bx;
-  if (entry.f !== undefined) set.flamsteed = entry.f;
+  const flamCon = constellations[flamsteedConIndex(entry)];
+  if (entry.f !== undefined && flamCon !== undefined) set.flamsteed = { num: entry.f, dc: flamCon.code };
   if (entry.gd !== undefined) set.gould = entry.gd;
   if (entry.gh !== undefined) set.gouldHalf = entry.gh;
   if (entry.g !== undefined) set.gcvs = entry.g;

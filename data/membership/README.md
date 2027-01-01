@@ -79,15 +79,10 @@ binding-review-dispositions.tsv
                          basis stands behind; counts are the
                          `membership.disposition.*` codes. A kept value rides the manifest
                          as binding=reviewed.
-flamsteed-refusals.tsv   Regular git. Pipeline-derived. Every SIMBAD
-                         `* NN Con` number the Flamsteed rule refuses on a
-                         manifest star, with IV/27A's evidence
-                         (/scripts/catalog/simbad/README.md#the-refused-numbers).
-                         37 rows.
-label-drops.tsv          Regular git. The /docs/catalog-driver.md#62-label-parity label ledger: every
-                         spine Flamsteed cell no primary attests, keyed on
-                         the manifest row it left, under
-                         flamsteed_unattested (3).
+flamsteed-refusals.tsv   Regular git. Pipeline-derived. Every IV/27A
+                         and SIMBAD number the Flamsteed rule refuses on a
+                         manifest star, with the evidence
+                         (/scripts/catalog/flamsteed/README.md#the-refused-numbers).
 merge-divergence.tsv     Regular git. Pipeline-derived. Every label a record
                          ships otherwise than the inherited spine's row
                          printed it: the cell, the change (added · removed ·

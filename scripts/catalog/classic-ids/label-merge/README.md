@@ -34,7 +34,7 @@ measurement.
 `hd_alt` / `hr_alt` included, as FINAL. A second pass would re-apply an overlay
 already applied.
 
-Per identifier (`hip`, `hd`, `hr`, `gl`, `flam`), first hit wins:
+Per identifier (`hip`, `hd`, `hr`, `gl`), first hit wins:
 
 ```
 a curated row names the cell   -> its value, or the spine's where it is empty
@@ -47,10 +47,10 @@ the two disagree               -> the overlay wins (/docs/catalog-driver.md#4-ho
 
 **Bayer STRINGS are not merged.** IV/27A spells Bayer letters `alf` where the
 spine spells them `Alp`; choosing between the conventions is the naming
-ladder's gate ([§ 4](/docs/star-naming.md#4-canonical-designation-forms)). So the overlay's `flamsteed` cell is
-read for its NUMBER only, its `bayer` cell for nothing at all, and the
-constellation those cells carry reaches the build through the separate
-designation-keyed route ([The designation constellation](../designation-constellation/README.md#the-designation-constellation)).
+ladder's gate ([§ 4](/docs/star-naming.md#4-canonical-designation-forms)). The overlay's `flamsteed` cell is read for nothing either: a record's
+Flamsteed number is [one rule's](../../flamsteed/README.md#the-rule), keyed on
+its HD and HIP. The constellation of a Bayer letter reaches the build through the
+separate designation-keyed route ([The designation constellation](../designation-constellation/README.md#the-designation-constellation)).
 
 Record fields are single-valued while overlay cells are not, so where the
 overlay asserts several values the field takes ONE and the rest go
@@ -65,9 +65,8 @@ and which ones is the next section's rule.
 
 **HD and HR are the only fields with an alias list**, and that follows from the
 join rather than from today's data: HD numbered both components of many close
-pairs, and the `hr` route resolves through `hd`. `sourcesWithMultipleGj` and
-`sourcesWithMultipleFlamsteed` are 0 because a GJ carries its component letter
-and a Flamsteed number names one star. `hip`, `gl` and `flam` therefore have
+pairs, and the `hr` route resolves through `hd`. `sourcesWithMultipleGj` is 0
+because a GJ carries its component letter. `hip` and `gl` therefore have
 nowhere to put an extra and queue it as `extra-dropped` instead — a label the
 record will not answer to.
 
@@ -300,9 +299,7 @@ keys on `extra-sibling-rendered`, which is why they are two suites and not one.
 
 `gl` compares on its bare GJ number (the `Gl`/`GJ` prefix is a display form and
 CNS5's trailing `.0` a formatting artifact — not collapsing it scored 14
-same-star pairs as disagreements), `flam` on the number alone (its row is
-already keyed on one source_id, so a same-number-different-constellation match
-is not reachable). Each routing writes a `membership.label.<disposition>.<field>`
+same-star pairs as disagreements). Each routing writes a `membership.label.<disposition>.<field>`
 lineage row, folded into `../../membership/membership-manifest-expected.json`, the
 build that runs it; the coverage partition (`labelAgree`, `labelOverlaySilent`,
 `labelNoOverlayEntry`) writes no row and sits in its `membership-derived` block.
