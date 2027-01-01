@@ -90,6 +90,7 @@ export function indices(over: {
       gliese, simbadValues: over.simbadValues ?? emptySimbadValueIndex(), excludedGaiaFits: over.excludedSources ?? new Set(),
     },
     tycToGaia: new Map(),
+    matchedTycs: over.matchedTycs ?? new Map(),
     srcToNss,
     srcToAstrometry,
     excludedSources: over.excludedSources ?? new Set(),
@@ -101,7 +102,7 @@ export function indices(over: {
   return {
     ...built,
     light: {
-      photometry: { printedV: printedVLookups(over.hipVMag ?? new Map(), tycho2, gliese), hipBv: over.hipBv ?? new Map(), gspc: over.gspc ?? new Map(), matchedTycs: over.matchedTycs ?? new Map() },
+      photometry: { printedV: printedVLookups(over.hipVMag ?? new Map(), tycho2, gliese), hipBv: over.hipBv ?? new Map(), gspc: over.gspc ?? new Map() },
       spectral: { simbad: emptySimbadSpectralIndex(), sptypeOverrides: new Map(), esphs: new Map(), ...over.spectral },
     },
   };

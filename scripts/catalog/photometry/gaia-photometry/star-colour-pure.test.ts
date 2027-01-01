@@ -79,8 +79,8 @@ describe('tycho2ColourOf', () => {
   it('matches a source to its one separated entry, never one another record owns nor one of two', () => {
     const separated = separatedEntries(tycho2);
     expect([...separated]).toEqual(['1-1-1', '1-1-2', '2-1-1', '2-1-2']);
-    expect([...matchedEntries(separated, new Set(['1-1-1']), matches)]).toEqual([['B', '1-1-2']]);
-    expect([...matchedEntries(separated, new Set(['2-1-1']), matches)].map(([source]) => source)).toEqual(['A', 'B']);
+    expect([...matchedEntries(separated, [{ tyc: '1-1-1' }, { tyc: null }], matches)]).toEqual([['B', '1-1-2']]);
+    expect([...matchedEntries(separated, [{ tyc: '2-1-1' }], matches)].map(([source]) => source)).toEqual(['A', 'B']);
   });
 
   it('reads the star\'s own TYC first, and the match only where it has none', () => {

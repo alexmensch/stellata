@@ -1,5 +1,6 @@
 // The BP−RP a star's published relations read: Gaia's own, or Tycho-2's where Gaia's mixes in a neighbour. See README.md#whose-colour-it-is.
 
+import type { ManifestRecord } from '../../membership/membership-manifest-tsv';
 import type { TycSources } from '../../parse/gaia-xmatch';
 import type { Tycho2Row } from '../../tycho2-parse';
 import type { AnySourceRowRef } from '../../../util/sources/row-ref-pure';
@@ -82,7 +83,11 @@ export function separatedEntries(tycho2: ReadonlyMap<string, Tycho2Row>): Set<st
 }
 
 /** TYC by Gaia source: README.md#whose-colour-it-is. */
-export function matchedEntries(separated: ReadonlySet<string>, owned: ReadonlySet<string>, sourceOf: Pick<TycSources, 'get'>): ReadonlyMap<string, string> {
+export function matchedEntries(
+  separated: ReadonlySet<string>, records: Iterable<Pick<ManifestRecord, 'tyc'>>, sourceOf: Pick<TycSources, 'get'>,
+): ReadonlyMap<string, string> {
+  const owned = new Set<string>();
+  for (const { tyc } of records) if (tyc !== null && separated.has(tyc)) owned.add(tyc);
   const bySource = new Map<string, string[]>();
   for (const tyc of separated) {
     const source = sourceOf.get(tyc);

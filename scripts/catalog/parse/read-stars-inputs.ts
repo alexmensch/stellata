@@ -30,7 +30,7 @@ import { addMagnitudeTermAstrometry, readMagnitudeTermSourceIds } from '../membe
 import type { ReadStarsOptions } from './stars-parse';
 import { GAIA_TYC_XMATCH } from './gaia-tyc-xmatch-source';
 import { MEMBERSHIP_MANIFEST } from '../membership/membership-manifest-tsv';
-import { streamArtifact } from '../../util/sources/source';
+import { artifactRows } from '../../util/sources/source';
 import { stopwatch } from '../../util/stopwatch';
 
 /** The inputs stage's count block: the size of each upstream table loaded. */
@@ -111,13 +111,10 @@ function timed<T>(label: string, read: () => T, size: (value: T) => string): T {
   return value;
 }
 
-/** `matchedEntries` over the tables, the cross-match and the manifest each streamed for the few entries that matter. */
 async function readMatchedTycs(tycho2: DirectionSources['tycho2']): Promise<ReadonlyMap<string, string>> {
   const done = timer('Matching close pairs\' Tycho-2 entries to Gaia sources');
   const separated = separatedEntries(tycho2);
-  const owned = new Set<string>();
-  await streamArtifact(MEMBERSHIP_MANIFEST, ({ tyc }) => { if (tyc !== null && separated.has(tyc)) owned.add(tyc); });
-  const matched = matchedEntries(separated, owned, await GAIA_TYC_XMATCH.read(separated));
+  const matched = matchedEntries(separated, artifactRows(MEMBERSHIP_MANIFEST), await GAIA_TYC_XMATCH.read(separated));
   done(`${matched.size} sources by match, of ${separated.size} separated entries`);
   return matched;
 }

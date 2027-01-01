@@ -5,7 +5,6 @@ import { GAIA_GSPC } from '../../catalog/photometry/gspc-source';
 import type { GspcColour } from '../../catalog/photometry/gspc-parse';
 import type { PrintedHipValue } from '../../catalog/photometry/hip-photometry-parse-pure';
 import { HIP_PHOTOMETRY } from '../../catalog/photometry/hip-photometry-source';
-import { matchedEntries, separatedEntries, type Tycho2Entries } from '../../catalog/photometry/gaia-photometry/star-colour-pure';
 import { printedVLookups, type PrintedVLookups } from '../../catalog/photometry/v-magnitude-pure';
 import { GAIA_APSIS } from '../../catalog/record/gaia-apsis-source';
 import { normaliseGjKey } from '../../catalog/simbad/simbad-namespace-ladder-pure';
@@ -29,7 +28,6 @@ export interface PhotometrySources {
   readonly printedV: PrintedVLookups;
   readonly hipBv: ReadonlyMap<number, PrintedHipValue>;
   readonly gspc: ReadonlyMap<string, GspcColour>;
-  readonly matchedTycs: Tycho2Entries['matched'];
 }
 
 export interface ComponentLight {
@@ -96,16 +94,15 @@ export function withWdsTypes(
 
 /** Each table is read, cut to the components' keys and dropped before the next is read. */
 export function loadComponentLight(
-  { sources, hips, tycs, gjs }: LightKeys, { values: { directions, gliese }, manifestDesignations, tycToGaia }: Pick<IdentifierIndices, 'values' | 'manifestDesignations' | 'tycToGaia'>, typed: ReadonlyMap<string, TypedWdsObject>,
+  { sources, hips, tycs, gjs }: LightKeys, { directions, gliese }: IdentifierIndices['values'], typed: ReadonlyMap<string, TypedWdsObject>,
 ): ComponentLight {
   const spectral = (): ComponentSpectralSources['simbad'] => {
     const { bySourceId, byHip, byTyc, byGj } = SIMBAD_SPTYPE.read().spectral;
     return { bySourceId: withWdsTypes(bySourceId, typed, sources), byHip: only(byHip, hips), byTyc: only(byTyc, tycs), byGj: only(byGj, gjs) };
   };
   const { vmag, bv } = HIP_PHOTOMETRY.read();
-  const owned = new Set([...manifestDesignations.bySource.values(), ...manifestDesignations.byHip.values()].flatMap(({ tyc }) => (tyc === null ? [] : [tyc])));
   return Object.freeze({
-    photometry: { printedV: printedVLookups(vmag, directions.tycho2, gliese), hipBv: bv, gspc: only(GAIA_GSPC.read(), sources), matchedTycs: matchedEntries(separatedEntries(directions.tycho2), owned, tycToGaia) },
+    photometry: { printedV: printedVLookups(vmag, directions.tycho2, gliese), hipBv: bv, gspc: only(GAIA_GSPC.read(), sources) },
     spectral: { simbad: spectral(), sptypeOverrides: SPTYPE_OVERRIDES.read(), esphs: esphsLetters(GAIA_APSIS.read(), sources) },
   });
 }

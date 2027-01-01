@@ -17,7 +17,7 @@ function indices(over: Partial<IndexInputs> = {}) {
       directions: { gaiaAstrometry: over.srcToAstrometry ?? new Map(), hip2: over.hip2 ?? new Map(), nss: new Map(), tycho2: new Map(), cns5: new Map() },
       gliese: emptyGlieseIndex(), simbadValues: emptySimbadValueIndex(), excludedGaiaFits: new Set(),
     },
-    tycToGaia: new Map(), srcToNss: new Map(),
+    tycToGaia: new Map(), matchedTycs: new Map(), srcToNss: new Map(),
     srcToAstrometry: new Map(), excludedSources: new Set(), ccdm: { hipToCcdm: new Map(), ccdmToHips: new Map(), rows: 0 },
     simbadWdsSpectra: new Map(), componentSptypeOverrides: new Map(),
     msc: buildMscLookup([], [], []),

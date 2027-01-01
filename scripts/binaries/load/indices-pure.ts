@@ -30,6 +30,8 @@ export interface IdentifierIndices {
   /** Every HIP whose entry names a reference component. */
   readonly hipparcosReference: ReadonlyMap<number, HipparcosReference>;
   readonly tycToGaia: TycSources;
+  /** `matchedEntries`: the Tycho-2 entry of a source whose record names none. */
+  readonly matchedTycs: ReadonlyMap<string, string>;
   /** The inverse of `hipToGaia`; a source several HIPs reach keeps the first. */
   readonly srcToHip: ReadonlyMap<string, number>;
   readonly srcToNss: ReadonlyMap<string, NssOrbitRow>;
@@ -103,6 +105,7 @@ export interface IndexInputs {
   /** Over the same `hip2`, `srcToNss` and `srcToAstrometry`: `starSources`. */
   readonly values: StarSources;
   readonly tycToGaia: TycSources;
+  readonly matchedTycs: IdentifierIndices['matchedTycs'];
   readonly srcToNss: ReadonlyMap<string, NssOrbitRow>;
   readonly srcToAstrometry: ReadonlyMap<string, CalibratedGaiaRow>;
   readonly excludedSources: ReadonlySet<string>;
@@ -169,6 +172,7 @@ export function buildIndices(inputs: IndexInputs): IdentifierIndices {
     hipToGaia,
     hipparcosReference,
     tycToGaia: inputs.tycToGaia,
+    matchedTycs: inputs.matchedTycs,
     srcToHip,
     srcToNss: inputs.srcToNss,
     srcToAstrometry: inputs.srcToAstrometry,

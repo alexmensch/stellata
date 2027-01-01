@@ -42,9 +42,9 @@ interface Light {
 }
 
 /** README.md#photometry */
-function lightOf({ gaia, hip, tyc, gl }: PhotometryKeys, { light: { photometry }, values }: LitIndices): Light | null {
+function lightOf({ gaia, hip, tyc, gl }: PhotometryKeys, { light: { photometry }, values, matchedTycs }: LitIndices): Light | null {
   const listed = <T>(key: T | null): T[] => (key === null ? [] : [key]);
-  const tycho2Colour = tycho2ColourOf({ sourceId: gaia === null ? null : String(gaia.ref.row), tyc }, { tycho2: values.directions.tycho2, matched: photometry.matchedTycs });
+  const tycho2Colour = tycho2ColourOf({ sourceId: gaia === null ? null : String(gaia.ref.row), tyc }, { tycho2: values.directions.tycho2, matched: matchedTycs });
   const v = resolveVMagnitude({
     photometry: gaia, tycho2Colour, printed: printedV({ printed_hip: listed(hip), tycho2: listed(tyc), gliese: listed(gl) }, photometry.printedV), curatedV: null,
   });

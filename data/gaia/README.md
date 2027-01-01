@@ -324,7 +324,7 @@ re-deriving:
   (`scripts/catalog/photometry/README.md`). `gaia_dr3_gspc.tsv` is the ci
   cascade's tier below the Table-5.9 relation, for the red and saturated
   rows the relation's colour bound excludes.
-- `scripts/catalog/parse/read-stars-inputs.ts` and the binaries' light tables —
+- `scripts/catalog/parse/read-stars-inputs.ts` and the binaries' Stage 1 —
   `gaia_dr3_tyc_xmatch.tsv` names the Tycho-2 entry of a close pair's star whose
   record carries no TYC
   ([Whose colour it is](/scripts/catalog/photometry/gaia-photometry/README.md#whose-colour-it-is)).
