@@ -23,9 +23,12 @@ drift from the URL its reader fetches.
 - `TEXTURE_MEMBERS` — the three texture name patterns (colour-map rungs,
   ring strips, relief maps): the texture bake's families under
   `data/textures/` and the mirror's under `public/textures/`.
-- `rosterFileName(id)` — a rostered folder member's name: each probe
-  trajectory and planet element table, over its roster's ids, the one name
-  the fetch writes, the mirror copies and the loader fetches.
+- `rosterFileName(id)` (`roster-file-name.ts`) — a rostered folder member's
+  name: each probe trajectory and planet element table, over its roster's
+  ids, the one name the fetch writes, the mirror copies and the loader
+  fetches. Its module imports nothing, so neither fetch takes
+  `baker-constants.json` as an input
+  ([A pull's inputs are declared](/scripts/pipeline/step-table/README.md#a-pulls-inputs-are-declared)).
 
 Owned elsewhere, by the contract they belong to:
 
