@@ -8,7 +8,7 @@ import { LINEAGE_REPO_LAYOUT, MEMBERSHIP_LINEAGE, stageFile, stageFileName } fro
 import { hashBytes } from '../../../util/stamp-hash';
 import type { HeaderRead } from '../baseline/lineage-header-pure';
 import { identityRows, type IdentityRow } from './identity-pure';
-import { OLD_KEYS, SPINE_KEY, refoundingOf, type BaselineKeys } from './refounding-pure';
+import { holdsOldKey, refoundingOf, type BaselineKeys } from './refounding-pure';
 
 const IDENTITY_FILE = stageFileName(MEMBERSHIP_LINEAGE.identity);
 const IDENTITY_INPUT = stageFile(LINEAGE_REPO_LAYOUT.current, MEMBERSHIP_LINEAGE.identity);
@@ -35,11 +35,11 @@ export function baselineKeys(
     const gzipped = readFileSync(path);
     if (sha !== hashBytes(gzipped)) continue;
     const bytes = gunzipSync(gzipped);
-    const keys = OLD_KEYS.some((prefix) => bytes.includes(`\n${prefix}`)) ? refounded(bytes, path, current()) : { kind: 'current' } as const;
+    const keys = holdsOldKey(bytes) ? refounded(bytes, path, current()) : { kind: 'current' } as const;
     held.set(sha, keys);
     return keys;
   }
-  return gunzipSync(readFileSync(baseline)).includes(SPINE_KEY) ? { kind: 'lost' } : { kind: 'current' };
+  return holdsOldKey(gunzipSync(readFileSync(baseline))) ? { kind: 'lost' } : { kind: 'current' };
 }
 
 function refounded(bytes: Buffer, path: string, current: Iterable<IdentityRow>): BaselineKeys {

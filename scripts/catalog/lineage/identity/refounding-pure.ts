@@ -3,11 +3,10 @@
 import { compareUtf8, decodeLineageLine, encodeLineageLine, evidenceTexts, sortLineageLines, type LineageLine } from '../lineage-row-pure';
 import { IDENTITY_COLUMNS, type IdentityRow } from './identity-pure';
 
-export const SPINE_KEY = 'spine:';
 /** The prefixes a record's key no longer has: a spine line, and an IV/25 row. */
-export const OLD_KEYS = [SPINE_KEY, 'iv25:'] as const;
+const OLD_KEYS = ['spine:', 'iv25:'] as const;
 const OLD_KEY = /\b(?:spine|iv25):[\d-]+/g;
-const holdsOldKey = (text: string): boolean => OLD_KEYS.some((prefix) => text.includes(prefix));
+export const holdsOldKey = (text: string | Buffer): boolean => OLD_KEYS.some((prefix) => text.includes(prefix));
 
 /** Each old key's new one. */
 export type Refounding = ReadonlyMap<string, string>;
