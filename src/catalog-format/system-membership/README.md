@@ -23,7 +23,7 @@ decision, made on live positions.
   component token (`B` for Castor B's `Ba`/`Bb`; `AB` for an unresolved
   compound). Every record appears at most once in the whole file.
 - **`companions`** — per record, the kinds of known companion the catalogue
-  holds no record for: `eclipsing-partner` (GCVS eclipsing type),
+  holds no record for: `eclipsing-partner` (GCVS eclipsing or ellipsoidal type),
   `simbad-multiple` (SIMBAD `otype = '**'` with nothing resolving it — the
   `MULTIPLICITY_UNRESOLVED` population), `ccdm-companion` (the record is the
   only catalogue member of its CCDM / curated visual-double system). Emitted

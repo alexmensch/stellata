@@ -197,10 +197,10 @@ undimmed radius would accept clicks outside the drawn footprint.
 
 `iSuppressPulsation` is a per-instance flag built once at
 catalog-load time from `catalog.varType` alone: 1.0 on every
-record whose GCVS variability type is `VAR_TYPE_ECLIPSING`,
-independent of the binaries data. Eclipsers are extrinsically
-variable — the brightness dip is a line-of-sight occlusion, not
-the star's own output — so the GCVS-amplitude radial pulsation is
+record `isPairVariable` holds for (GCVS eclipsing or ellipsoidal),
+independent of the binaries data. Both are extrinsically
+variable — one star covers the other, or their stretched shapes
+turn — so the GCVS-amplitude radial pulsation is
 always a fabrication and is gated off unconditionally.
 
 For an EA/EB/EW primary WITH orbital elements, the honest signal

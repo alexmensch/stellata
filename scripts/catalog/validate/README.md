@@ -102,8 +102,8 @@ Three tiers, all snapshot-pinned:
   round-trips (first-seen `hipToIndex` semantics matching `main.ts`),
   and a pinned-count ratchet on promoted-companion HIP collisions.
   A catalog-wide variability-honesty sweep asserts every
-  `VAR_TYPE_ECLIPSING` record carries `FLAG_BINARY_PRIMARY` (eclipsers
-  earn wings, never a variable ring), with Algol as the named showcase.
+  record `isPairVariable` holds for carries `FLAG_BINARY_PRIMARY` (pair
+  variables earn wings, never a variable ring), with Algol as the named showcase.
   Column contract + per-row tolerance discipline live in the TSV header.
 - **Tier B — population statistics.**
   `scripts/util/counts/compare-counts-pure.ts` (`compareBuildCounts`) against
@@ -179,7 +179,7 @@ preserved. To add a star or system:
    absmag in the `companions` column as
    `comp_letter:hip:gaia_id:absmag` tuples joined by semicolons.
 3. For GCVS variables, pin `var_type` (`pulsating` / `eclipsing` /
-   `other`) plus the published `var_period_days` and
+   `ellipsoidal` / `other`) plus the published `var_period_days` and
    `var_amp_mag` (max − min). `var_type=none` on a non-variable guards against
    false-positive cross-matches. Use the spectral string the resolver
    actually consumed (`data/simbad/simbad_sptype.tsv`) when SIMBAD's

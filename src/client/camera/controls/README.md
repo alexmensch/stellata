@@ -38,8 +38,8 @@ in both navigate and observe modes.
   and reports both whether the frame renders the star and the disc radius
   it actually draws. The scan's bright-extreme reach for variables comes
   from [`activePulsationAmp`](../../star-pipeline/pulsation/README.md#running-on-the-model-clock), the one CPU mirror of the shader's
-  `iSuppressPulsation` gate — an eclipser gets no reach, because its disc
-  never swings bright. Prefiltering on the intrinsic value is sound only
+  `iSuppressPulsation` gate — a pair variable (`isPairVariable`) gets no
+  reach, because its disc never swings bright. Prefiltering on the intrinsic value is sound only
   because every omitted term dims ([What "visible" means](../../hdr/exposure/README.md#what-visible-means-and-when-an-emitter-may-be-skipped)
   to a pick path); making it the *gate* is the bug that
   had clicks landing on stars in empty sky. `pickFromCandidatesResolved`

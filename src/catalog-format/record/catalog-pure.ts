@@ -38,12 +38,7 @@ export const SOLAR_BV_FALLBACK = 0.65;
 // 0 = unknown, so a build predating the varType column reads as
 // "non-variable" by default without a magic-version bump.
 //
-// Eclipsing = 2 is the load-bearing value — paired with binaries.bin's
-// has_orbit flag, the runtime suppresses GCVS-amplitude pulsation for
-// EA/EB/EW stars whose photometric signal now comes from the geometric-
-// occlusion field instead.
-//
-// Codes 0–3 are stable; 4+ refine VAR_TYPE_PULSATING into pulsator
+// Codes 0–3 are stable; 4–8 refine VAR_TYPE_PULSATING into pulsator
 // families so the runtime can drive the per-type radius-swing / colour-
 // swing table (/docs/science-stellar-modelling.md#variable-star-pulsation).
 // VAR_TYPE_PULSATING (1) remains the fallback for a pulsator
@@ -60,6 +55,7 @@ export const VAR_TYPES = {
   cepheid: 6,
   rrlyrae: 7,
   dsct: 8,
+  ellipsoidal: 9,
 } as const;
 export type VarTypeName = keyof typeof VAR_TYPES;
 export const VAR_TYPE_NAMES = Object.keys(VAR_TYPES) as VarTypeName[];
@@ -73,6 +69,12 @@ export const VAR_TYPE_SEMIREGULAR = VAR_TYPES.semiregular;
 export const VAR_TYPE_CEPHEID = VAR_TYPES.cepheid;
 export const VAR_TYPE_RR_LYRAE = VAR_TYPES.rrlyrae;
 export const VAR_TYPE_DSCT = VAR_TYPES.dsct;
+export const VAR_TYPE_ELLIPSOIDAL = VAR_TYPES.ellipsoidal;
+
+/** The light varies because a close pair turns, not because a star's own output changes. */
+export function isPairVariable(varType: number): boolean {
+  return varType === VAR_TYPE_ECLIPSING || varType === VAR_TYPE_ELLIPSOIDAL;
+}
 
 // Multiplicity status stored at RECORD_LAYOUT.multiplicityStatus.
 // `resolved` = the record participates in a multiples.tsv system (a

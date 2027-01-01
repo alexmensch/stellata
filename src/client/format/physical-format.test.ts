@@ -9,6 +9,11 @@ import {
   formatSolarRadii,
   formatVariability,
 } from './physical-format';
+import {
+  isPairVariable, VAR_TYPE_ECLIPSING, VAR_TYPE_ELLIPSOIDAL, VAR_TYPE_MIRA, VAR_TYPE_RR_LYRAE, VAR_TYPE_UNKNOWN, VAR_TYPES,
+} from '../../catalog-format/record/catalog-pure';
+
+const INTRINSIC_VAR_TYPES = Object.values(VAR_TYPES).filter((code) => !isPairVariable(code));
 
 describe('formatSolarRadii', () => {
   it('widens precision as the value shrinks', () => {
@@ -54,13 +59,29 @@ describe('appMagCameraDisplay', () => {
 
 describe('formatVariability', () => {
   it('formats period + amplitude, day precision widening below 10d', () => {
-    expect(formatVariability(332, 7.6)).toBe('Period 332d · Δmag 7.6');
-    expect(formatVariability(0.567, 1.0)).toBe('Period 0.57d · Δmag 1.0');
+    expect(formatVariability(VAR_TYPE_MIRA, 332, 7.6)?.value).toBe('Period 332d · Δmag 7.6');
+    expect(formatVariability(VAR_TYPE_RR_LYRAE, 0.567, 1.0)?.value).toBe('Period 0.57d · Δmag 1.0');
+  });
+
+  it('labels each pair class by name and every other type "Variable"', () => {
+    expect(formatVariability(VAR_TYPE_ECLIPSING, 2.867, 1.3)).toEqual({
+      label: 'Eclipsing binary',
+      value: 'Period 2.87d · Δmag 1.3',
+    });
+    expect(formatVariability(VAR_TYPE_ELLIPSOIDAL, 4.0146, 0.1)).toEqual({
+      label: 'Ellipsoidal variable',
+      value: 'Period 4.01d · Δmag 0.1',
+    });
+    expect(INTRINSIC_VAR_TYPES).toContain(VAR_TYPE_MIRA);
+    for (const varType of INTRINSIC_VAR_TYPES) {
+      expect(formatVariability(varType, 332, 7.6)?.label).toBe('Variable');
+    }
   });
 
   it('returns null for non-variables', () => {
-    expect(formatVariability(0, 0)).toBeNull();
-    expect(formatVariability(332, 0)).toBeNull();
+    expect(formatVariability(VAR_TYPE_UNKNOWN, 0, 0)).toBeNull();
+    expect(formatVariability(VAR_TYPE_MIRA, 332, 0)).toBeNull();
+    expect(formatVariability(VAR_TYPE_ECLIPSING, 0, 0)).toBeNull();
   });
 });
 

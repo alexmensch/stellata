@@ -16,7 +16,7 @@ attribute writers here.
 - `extinction/` — the per-star camera→star A_V raymarch and its prepass
   cache, plus the build-time de-extinction cancellation invariant.
 - `pulsation/` — the per-type variable-star {ρ, ΔB−V} tables, the
-  eclipsing-binary suppress mask and the pulsators' redraw rate.
+  pair-variable suppress mask and the pulsators' redraw rate.
 - `local-pass/` — `StarLocalCluster` + the `StarMirror` contract: which
   stars join the local depth pass each frame and the mirror draw that
   re-renders them inside its bracket. `MIRROR_CAPACITY` and the
@@ -412,11 +412,12 @@ to 1.0 at allocation and on every re-attach, so the shader's
 `iSuppressPulsation` (float, per-instance) gates the GCVS-amplitude
 radial pulsation block. Built once at catalog-load time from
 `catalog.varType` (via `buildPulsationSuppressMask` in
-`pulsation-suppress-pure.ts`): 1 on every `VAR_TYPE_ECLIPSING` record,
-regardless of whether it has a renderable orbit. Eclipsers are extrinsically
+`pulsation-suppress-pure.ts`): 1 on every record
+`isPairVariable` holds for (eclipsing or ellipsoidal), regardless of
+whether it has a renderable orbit. Both are extrinsically
 variable, so the cosmetic pulse is always dishonest; orbital pairs
 additionally get the geometric dip from `iEclipseDim`, orbit-less
-eclipsers simply render static.
+ones simply render static.
 
 `uPinFocusToCenter` (int, default `NO_INSTANCE`) replaces the standard
 projection chain with `projectionMatrix * vec4(0, 0, -dPc, 1)` for the

@@ -703,6 +703,7 @@ describe.runIf(FIXTURES_READY)('known-stars corpus', () => {
       expect(types.has('cepheid'), 'expected ≥1 Cepheid pin').toBe(true);
       expect(types.has('dsct'), 'expected ≥1 DSCT-class pin').toBe(true);
       expect(types.has('eclipsing'), 'expected ≥1 eclipsing pin').toBe(true);
+      expect(types.has('ellipsoidal'), 'expected ≥1 ellipsoidal pin').toBe(true);
       expect(types.has('none'), 'expected ≥1 none guard').toBe(true);
     });
     it.each(VAR_PINNED)('$systemName', (row) => {
