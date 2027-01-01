@@ -18,16 +18,17 @@ const erratum = (cell: CellAtFault, statement: Statement): Erratum => ({ ...cell
 const unquoted = (cell: string): string => (/^".*"$/.test(cell) ? cell.slice(1, -1).replaceAll('""', '"') : cell);
 
 export interface FaultTable<C extends string> {
-  readonly columns: readonly C[];
+  /** What `states` reads. */
+  readonly columns?: readonly C[];
   /** The column holding the row's reason. */
-  readonly evidence: C;
+  readonly evidence: string;
   /** What the row restates of the cell at fault; omitted where the file's rows restate nothing. */
   readonly states?: (cells: Readonly<Record<C, string>>) => Pick<Erratum, 'printed' | 'corrected'>;
 }
 
 /** A file whose rows are not all source errors: each says which cell is at fault. */
 export function faultErrata<C extends string>(text: string, from: Declared, table: FaultTable<C>): Erratum[] {
-  const columns = [...table.columns, table.evidence, 'fault'];
+  const columns = [...(table.columns ?? []), table.evidence, 'fault'];
   return [...readTable({ file: from.file, hint: from.hint, columns, comments: true }, text)].flatMap((row) => {
     const cells = row.cells() as Readonly<Record<C | 'fault', string>>;
     let faults: CellAtFault[];
