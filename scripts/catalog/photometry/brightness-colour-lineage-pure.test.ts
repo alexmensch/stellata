@@ -36,7 +36,7 @@ const summary = (b: BrightnessColour) => brightnessColourLineageRows(b).map((r) 
 describe('brightnessColourLineageRows', () => {
   it('writes the V cascade alone for a row a later placement step parked, refusals first', () => {
     expect(summary({
-      kind: 'v-only', key: 'spine:9',
+      kind: 'v-only', key: 'i259:9',
       v: { via: 'none', refusals: [{ tier: 'gaia_riello', reason: 'uncalibrated', ref: PHOTOMETRY_REF }] },
     })).toEqual([
       {
@@ -123,7 +123,7 @@ describe('brightnessColourLineageRows', () => {
 
   it('codes a Tycho-2 V by whether BT−VT sat inside the range the reduction is counted against', () => {
     const tycho2 = (outsideRange: boolean) => summary({
-      kind: 'v-only', key: 'spine:9',
+      kind: 'v-only', key: 'i259:9',
       v: { via: 'tycho2', value: { vMag: 9, outsideRange }, evidence: [TYCHO2_REF], refusals: [] },
     }).map((r) => r.code);
     expect(tycho2(false)).toEqual(['v.tycho2.inside-bt-vt-range']);
@@ -131,7 +131,7 @@ describe('brightnessColourLineageRows', () => {
   });
 
   it('encodes its rows as stage lines that decode back', () => {
-    const b: BrightnessColour = { kind: 'v-only', key: 'spine:9', v: { via: 'tycho2', value: { vMag: 9, outsideRange: false }, evidence: [TYCHO2_REF], refusals: [] } };
+    const b: BrightnessColour = { kind: 'v-only', key: 'i259:9', v: { via: 'tycho2', value: { vMag: 9, outsideRange: false }, evidence: [TYCHO2_REF], refusals: [] } };
     const [line] = brightnessColourLineageLines(b);
     expect(decodeLineageLine(line)).toEqual(brightnessColourLineageRows(b)[0]);
     expect(decodeLineageLine(line).stage).toBe(BRIGHTNESS_COLOUR_CODES.stage);
@@ -140,7 +140,7 @@ describe('brightnessColourLineageRows', () => {
 
 describe('the brightness-colour count block', () => {
   const tycho2 = (outsideRange: boolean): BrightnessColour => ({
-    kind: 'v-only', key: 'spine:9',
+    kind: 'v-only', key: 'i259:9',
     v: { via: 'tycho2', value: { vMag: 9, outsideRange }, evidence: [TYCHO2_REF], refusals: [] },
   });
   const shipped: BrightnessColour = {

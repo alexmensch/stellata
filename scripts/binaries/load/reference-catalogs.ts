@@ -21,6 +21,8 @@ import {
 import {
   COMPONENT_SPTYPE_OVERRIDES, OPTICAL_PAIR_REJECTIONS, ORB6_COMPONENT_OVERRIDES,
 } from './curated-source';
+import { mergeOneStarEntries, xidsOnKeptLetters, type CuratedCoincidence, type FiledName, type MergedEntry } from './coincident/coincident-companions-pure';
+import { COINCIDENT_COMPANIONS } from './coincident/coincident-companions-source';
 import { ASTROMETRY_EXCLUSIONS } from './astrometry-exclusions-source';
 import { applyAstrometryExclusions, parseNssOrbits, type AstrometryExclusionOutcome, type NssOrbitRow } from './gaia-pure';
 import {
@@ -94,6 +96,7 @@ export interface Stage1Inputs {
   readonly astrometry: ReadonlyMap<string, GaiaAstrometryRow>;
   readonly astrometryExclusions: ReadonlyMap<string, string>;
   readonly opticalPairRejections: ReadonlyMap<PairRowKey, string>;
+  readonly coincidentCompanions: readonly CuratedCoincidence[];
   readonly simbadWdsXids: ReadonlyMap<ComponentKey, SimbadWdsXid>;
   readonly simbadSptypeByOid: ReadonlyMap<number, string>;
   readonly componentSptypeOverrides: ReadonlyMap<ComponentKey, string>;
@@ -106,7 +109,7 @@ export interface Stage1Inputs {
 }
 
 export interface ReferenceCatalogs {
-  /** The deduplicated WDS rows (blank-components rows rescued to AB), then
+  /** The deduplicated WDS rows (two entries of one star merged, blank-components rows rescued to AB), then
    *  the ORB6 orphan pairs, then the MSC inner pairs. */
   readonly pairs: readonly WdsPair[];
   readonly synthesizedOrb6Pairs: readonly WdsPair[];
@@ -121,6 +124,9 @@ export interface ReferenceCatalogs {
   /** Pair rows Stage 5 rejects before any measured tier, each with its reason. */
   readonly opticalPairRejections: ReadonlyMap<PairRowKey, string>;
   readonly wdsDedup: readonly WdsDedupDecision[];
+  /** coincident/README.md */
+  readonly coincidentCompanions: readonly CuratedCoincidence[];
+  readonly mergedEntries: readonly MergedEntry[];
   readonly orb6Grades: readonly Orb6GradeOutcome[];
   readonly orb6Overrides: readonly Orb6OverrideOutcome[];
   /** One per source in the astrometry pull. */
@@ -134,6 +140,21 @@ export interface ReferenceCatalogs {
 function freezeAll<T extends object>(rows: readonly T[]): readonly T[] {
   for (const row of rows) Object.freeze(row);
   return Object.freeze(rows);
+}
+
+/** Every component letter a source other than the WDS summary and SIMBAD files something under. */
+function* filedNames(inputs: Stage1Inputs, orb6: readonly Orb6Entry[]): Generator<FiledName> {
+  for (const { wdsId, components } of orb6) yield { source: 'ORB6', wdsId, components };
+  for (const { wdsId, prim, sec } of inputs.msc.systems) for (const components of [prim, sec]) yield { source: 'MSC', wdsId, components };
+  for (const { wdsId, syst } of inputs.msc.orbits) yield { source: 'an MSC orbit', wdsId, components: syst };
+  for (const { wdsId, comp } of inputs.msc.components) yield { source: 'the MSC component list', wdsId, components: comp };
+  const keyed = { 'a curated spectral type': inputs.componentSptypeOverrides, 'a curated optical rejection': inputs.opticalPairRejections };
+  for (const [source, rows] of Object.entries(keyed)) {
+    for (const key of rows.keys()) {
+      const [wdsId, components] = key.split('\t');
+      yield { source, wdsId, components };
+    }
+  }
 }
 
 /** README.md#the-order-of-the-passes */
@@ -158,6 +179,8 @@ export function assembleReferenceCatalogs(inputs: Stage1Inputs): ReferenceCatalo
   const manifest = inputs.manifest.kind === 'withheld' ? WITHHELD_MANIFEST : buildManifestIndex(inputs.manifest.records, values);
 
   const msc = buildMscLookup(inputs.msc.systems, inputs.msc.orbits, inputs.msc.components);
+  const oneStar = mergeOneStarEntries(deduped.pairs, inputs.coincidentCompanions, filedNames(inputs, overridden.entries));
+  const simbadWdsXids = xidsOnKeptLetters(inputs.simbadWdsXids, oneStar.merged);
   const indices = buildIndices({
     hip2: inputs.hip2,
     hipToGaia: inputs.hipToGaia,
@@ -175,13 +198,13 @@ export function assembleReferenceCatalogs(inputs: Stage1Inputs): ReferenceCatalo
     srcToAstrometry,
     excludedSources: new Set(inputs.astrometryExclusions.keys()),
     ccdm: inputs.ccdm,
-    simbadWdsSpectra: joinSimbadWdsSpectra(inputs.simbadSptypeByOid, inputs.simbadWdsXids),
+    simbadWdsSpectra: joinSimbadWdsSpectra(inputs.simbadSptypeByOid, simbadWdsXids),
     componentSptypeOverrides: inputs.componentSptypeOverrides,
     msc,
   });
 
-  const simbadWdsIds = new Set([...inputs.simbadWdsXids.values()].map((x) => x.wdsId));
-  const rescue = rescueBlankComponents([...deduped.pairs, ...orphans], overridden.entries, simbadWdsIds, orphans);
+  const simbadWdsIds = new Set([...simbadWdsXids.values()].map((x) => x.wdsId));
+  const rescue = rescueBlankComponents([...oneStar.pairs, ...orphans], overridden.entries, simbadWdsIds, orphans);
   const mscPairs = synthesizeMscInnerPairs(rescue.pairs, msc);
 
   return Object.freeze({
@@ -191,10 +214,12 @@ export function assembleReferenceCatalogs(inputs: Stage1Inputs): ReferenceCatalo
     orb6: freezeAll([...rescue.orb6]),
     indices: Object.freeze(indices),
     manifestStars: manifest.stars,
-    simbadWdsXids: inputs.simbadWdsXids,
-    typedWdsSources: typedWdsSources(inputs.simbadSptypeByOid, inputs.simbadWdsXids.values()),
+    simbadWdsXids,
+    typedWdsSources: typedWdsSources(inputs.simbadSptypeByOid, simbadWdsXids.values()),
     opticalPairRejections: inputs.opticalPairRejections,
     wdsDedup: Object.freeze([...deduped.decisions]),
+    coincidentCompanions: inputs.coincidentCompanions,
+    mergedEntries: Object.freeze([...oneStar.merged]),
     orb6Grades: Object.freeze([...inputs.orb6.grades]),
     orb6Overrides: Object.freeze([...overridden.outcomes]),
     astrometryExclusion: Object.freeze([...exclusion.outcomes]),
@@ -234,6 +259,7 @@ export async function loadReferenceCatalogs(manifest: ManifestInput['kind']): Pr
     astrometry,
     astrometryExclusions: ASTROMETRY_EXCLUSIONS.read(),
     opticalPairRejections: OPTICAL_PAIR_REJECTIONS.read(),
+    coincidentCompanions: COINCIDENT_COMPANIONS.read(),
     simbadWdsXids: simbadXids,
     simbadSptypeByOid: SIMBAD_WDS_SPTYPE.read(),
     componentSptypeOverrides: COMPONENT_SPTYPE_OVERRIDES.read(),

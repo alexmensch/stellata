@@ -1,6 +1,6 @@
 """Holds a run's step locks: lock_holder.py <dir> ex:<name>|sh:<name>...
-Takes each flock in the order given, prints "locked", and holds them until
-stdin closes. See README.md."""
+Takes each flock in the order given, prints "locked", answers each line on
+stdin with "held", and holds them until stdin closes. See README.md."""
 
 import fcntl
 import sys
@@ -15,4 +15,5 @@ for spec in sys.argv[2:]:
     fcntl.flock(f, fcntl.LOCK_EX if mode == "ex" else fcntl.LOCK_SH)
     held.append(f)
 print("locked", flush=True)
-sys.stdin.read()
+for _ in sys.stdin:
+    print("held", flush=True)

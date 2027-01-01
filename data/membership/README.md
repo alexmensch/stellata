@@ -12,7 +12,8 @@ membership-manifest.tsv  LFS. One row per admitted record: final
                          the primary attesting each cell, `term` — which
                          side of /docs/catalog-driver.md#1-the-driver-model's union admitted
                          the row, or `sol` — and `origin_key`, the record's lineage
-                         key. The `magnitude` rows sit at the V <= 11 floor
+                         key: the catalogue row that founds it
+                         (scripts/catalog/lineage/identity/README.md). The `magnitude` rows sit at the V <= 11 floor
                          (scripts/catalog/membership/magnitude-term/README.md);
                          counts are the `membership.admit.*` codes in
                          scripts/catalog/membership/membership-manifest-expected.json.

@@ -81,7 +81,9 @@ scripts/binaries/
                                   and masses
                                   (multiples/README.md#masses-lineage)
                                   lineage stages
-                                  to emitArtifacts behind the row bands and
+                                  to emitArtifacts behind the row bands, the
+                                  companions-at-one-place check
+                                  (load/coincident/README.md#the-check) and
                                   Stage 7's count snapshot check. The test
                                   runs the stages over the committed
                                   inputs, holds the records to the
@@ -105,7 +107,8 @@ scripts/binaries/
   pairs-lineage-pure.ts (+ test)  PAIRS_CODES and pairsLineageLines: every
                                   pair row the stages decide, as the pairs
                                   lineage stage (#pairs-lineage); pairsIdentity,
-                                  the components a rejection removes;
+                                  the components a merge, rejection or
+                                  missing distance removes;
                                   pairParams, which the orbits stage writes too.
   load/ resolve/ astrometry/      Stages 1-7, one folder each (#the-stages).
   orbits/ optical/ multiples/
@@ -157,7 +160,8 @@ scripts/binaries/
                                   multiples.tsv row composes, a pair's
                                   rows keyed as its sides are),
                                   canonicalCompLetter (WDS
-                                  truncation re-anchored: Aa1,2 → Aa2),
+                                  truncation re-anchored: Aa1,2 → Aa2 and
+                                  Aa,b1 → Ab1),
                                   parentComponentToken, isComponentToken,
                                   and relatedHier / compoundContains — the
                                   test planRecords uses to tell one link
@@ -213,12 +217,6 @@ scripts/binaries/
                                   the key the resolve and astrometry stages
                                   write, and parseComponentRowKey, its
                                   inverse.
-  build-runtime-binaries.ts        build:binaries-runtime: multiples.tsv +
-                                  the catalogue's pair ends →
-                                  public/binaries.bin and the runtime-pairs
-                                  lineage stage through emitArtifacts,
-                                  after its pair-count snapshot check
-                                  (#runtime-side-artifact).
   pairs-pure.ts (+ test)          The pair model: pairs joined from the
                                   rows (a system with a role missing or
                                   doubled, or no WDS id, throws; a companion's
@@ -229,39 +227,23 @@ scripts/binaries/
                                   resolution (../catalog/companions/record-index/).
   pair-fixture.ts                 Test-only: one MultiplesPair from its
                                   system_id and the cells a test names.
-  runtime-binaries-pure.ts        The writer itself: planRecords — over
-    (+ test)                      each pair's resolved ends, each pair's
-                                  fate (emitted, or dropped unaddressable
-                                  or as a duplicate relation), flags
-                                  set — whose records the format's
-                                  encodeBinaries writes.
-  runtime-pairs-lineage-pure.ts   RUNTIME_PAIRS_CODES and
-    (+ test)                      runtimePairsLineageLines: each pair's
-                                  fate as the runtime-pairs lineage stage,
-                                  and its invariant
-                                  (#runtime-pairs-lineage).
-  runtime-binaries-outputs.ts     RUNTIME_BINARIES_OUTPUTS, its declaration.
-  golden/                         binaries.bin golden test: the writer on a
-                                  committed non-LFS fixture, byte for byte.
-                                  Own README.
-  *-expected.json                 Count snapshots refreshed with
+  runtime/                        build:binaries-runtime: the binaries.bin
+                                  writer, its lineage stage and its golden
+                                  test. Own README.
+  build-binaries-expected.json    The count snapshot (per-strategy /
+                                  per-tier counts), refreshed with
                                   --update-snapshots, staged by pipeline
-                                  stage (../util/counts/count-stages-pure.ts;
-                                  build-runtime-binaries' one stage is
-                                  `encode`, beside the runtime-pairs
-                                  stage's folded codes): build-binaries
-                                  (per-strategy / per-tier counts),
-                                  build-runtime-binaries (pair flags and
-                                  fates).
-  *-expected-json.ts              Each snapshot's declaration
+                                  stage (../util/counts/count-stages-pure.ts),
+                                  and its declaration,
+                                  build-binaries-expected-json.ts
                                   (../util/sources/README.md#a-snapshot).
 ```
 
 Inputs and outputs live in their own folders, each with its own README
 this file does not restate: `data/wds/` (WDS summary / notes / refs +
 ORB6 orbits, read through `../wds/`), `data/msc/` (MSC hierarchy / orbit /
-component tables), `data/binaries/` (the `multiples.tsv` output plus the
-curated `component_sptype_overrides.tsv` and `orb6_component_overrides.tsv`).
+component tables), `data/binaries/` (the `multiples.tsv` output and the curated
+tables).
 
 ## Pipeline at a glance
 
@@ -297,8 +279,7 @@ Three build steps in order, with `data/binaries/multiples.tsv` and
    The Gaia ids Stage 2 weighs are not an output: `build:astrometry-request`
    runs Stages 1–2 itself and unions them into the one astrometry request
    (`../catalog/astrometry-request/`). Every output lands through `emitArtifacts`
-   only once the input row bands and the count snapshot check pass, so a
-   drifted count writes nothing. `pnpm run build:binaries`.
+   only once every check passes, so a drifted count writes nothing. `pnpm run build:binaries`.
 2. **Single-star catalogue build** (`scripts/catalog/build-catalog.ts`).
    Reads the membership manifest + multiples.tsv + the SIMBAD sp_type / Gaia Apsis /
    [Bailer-Jones 2021](/data/papers/index.md#bailerjones2021) / Gaia
@@ -314,19 +295,10 @@ Three build steps in order, with `data/binaries/multiples.tsv` and
    code change. Gates, identifier minting, placement, and the
    field-inheritance contract:
    [Companion promotion](/scripts/catalog/companions/README.md#companion-promotion).
-3. <a id="runtime-side-artifact"></a>**Runtime side artifact** (`build-runtime-binaries.ts`). Reads
-   multiples.tsv + `build/catalog-pair-ends.json` —
-   each pair's two ends as catalogue records, already resolved by the
-   catalogue build ([The parent re-home](../catalog/companions/record-index/README.md#the-parent-re-home),
-   [The sidecar and how a component resolves](../catalog/companions/record-index/README.md#the-sidecar-and-how-a-component-resolves))
-   — and emits `public/binaries.bin`: one
-   fixed-size record per physical pair carrying Kepler elements + sep/PA
-   + a hierarchical parent-relation index, in the layout
-   `/src/catalog-format/binaries/` owns. It resolves nothing itself, so a
-   pair the file does not carry throws, and it refuses to emit when the
-   file's `multiplesSha1` is not the `multiples.tsv` it reads (a catalogue
-   built from another copy). `pnpm run build:binaries-runtime`; loaded by
-   `src/client/binaries/binaries-loader.ts`.
+3. **Runtime side artifact** (`runtime/build-runtime-binaries.ts`). Reads
+   multiples.tsv + `build/catalog-pair-ends.json` and emits
+   `public/binaries.bin` ([Runtime side artifact](runtime/README.md#runtime-side-artifact)).
+   `pnpm run build:binaries-runtime`.
 
 The Tier A validation harness
 (`scripts/catalog/validate/known-stars.test.ts`) reads multiples.tsv
@@ -335,43 +307,6 @@ absmag-from-Δmag).
 
 Build-time statistics for every step land in snapshot JSONs, each
 gating the step's emission; `--update-snapshots` refreshes them.
-
-## Shared slots and duplicate relations
-
-An inner pair's primary
-must resolve to its parent component's catalog slot — the shared-slot
-invariant the runtime walk + focal-frame ride depend on (see
-[Hierarchical walk](/src/client/binaries/README.md#hierarchical-walk)). When a sibling
-shares its identifier with the system primary (Castor A & B blend to one
-Gaia source; A & B of 02398-4254 share a HIP Gaia later split), the inner
-pair's own id-first resolve lands on the wrong sibling. Two coupled
-corrections: `assignParentRelations` (`pairs-pure.ts`)
-picks the *bound* parent (has-orbit, then tightest sep) over a
-coincidental element-less wide pair, and the pair resolution re-homes
-each inner pair's primary onto that parent's member slot
-([The parent re-home](../catalog/companions/record-index/README.md#the-parent-re-home)).
-`companion-promotion.ts`'s post-pass makes the baked catalog placement
-agree (see [Companion promotion](/scripts/catalog/companions/README.md#companion-promotion)).
-
-A blended primary the synth re-home can't reach (its component was dropped
-by promotion, or it's a compound / secondary-side collapse) still resolves
-onto the anchor, producing a duplicate `(primary, secondary)`. `planRecords`
-emits one record per relation, and when duplicates collide it keeps the
-orbit-bearing member (`hasRenderableOrbit`; ties keep first in walk order) so the
-system's live motion survives the dedup rather than an element-less wide
-pair winning by walk position. Each drop is classified
-(`sameRelationAlias`): when on each side the two pairs' canonical comp
-tokens are equal, hierarchy-related, or compound-contained, the two rows
-name the SAME physical link at different granularity (18025+4414 `AB` vs
-`Aa,B`) — a correct, permanent dedup counted
-`runtime-pairs.dropped.same-relation-alias`. Disjoint letters on either side mean
-two DISTINCT stars collapsed onto one record — each a missing minted slot.
-Those rows are `runtime-pairs.dropped.duplicate-relation`, and the stage's
-invariant allows only the row it names: 07096+3828's
-`A,BD`, whose `BD` shares one Gaia source with `BC` and `B` — two compounds
-overlapping on a letter, which the token test cannot call one link
-(stellata-hooj.17.9.6 classifies them by evidence)
-([Runtime-pairs lineage](#runtime-pairs-lineage)).
 
 ## Pairs lineage
 
@@ -391,6 +326,7 @@ form, components as printed), an MSC inner pair's first orbit row's key
 | Code | Written for |
 | --- | --- |
 | `pairs.duplicate-row` | a WDS row the duplicate collapse dropped; the kept row shares its key |
+| `pairs.one-star` | a WDS row naming the star another entry names, merged into it, that entry's `multiples.tsv` row as evidence ([The merge](load/coincident/README.md#the-merge)); effect `merge` |
 | `pairs.blank-deferred` / `-donor` / `-enumerated` | a blank-components row the rescue did not rescue ([Blank-components rescue](load/README.md#blank-components-rescue)); a donor cites the ORB6 orphans it donated to as evidence |
 | `pairs.optical.<tag>` | every pair Stage 5 kept, one code per keeping `OPTICAL_VIA` tag, underscores as dashes |
 | `pairs.rejected.<tier>` | every pair Stage 5 rejected, one code per rejecting tag less its `_rejected`; effect `retire` |
@@ -399,16 +335,17 @@ form, components as printed), an MSC inner pair's first orbit row's key
 
 A decomposed pair's `params` carry each side's letter and, where bound, its
 Gaia source bare and its HIP as `hip:` — the forms trace matches a query on.
-Every code but `pairs.rejected.*` and `pairs.unplaced` is an outcome with
-no removal effect. A side of such a pair that no
+Every code but `pairs.one-star`, `pairs.rejected.*` and `pairs.unplaced` is an
+outcome with no removal effect. A side of such a pair that no
 `multiples.tsv` row composes (`pairSyntheticIds` / `rowSyntheticId`; the
 secondary on its canonical letter) left the file because of that
 decision, so the stage writes an identity row
 (`pairs.identity.tsv.gz`, `pairsIdentity`) under the pair's key carrying
 each such side's `synth:` key. SID allocation joins a ledger key that left
-the build to that row and retires it under the rejection's code, or parks it:
-an unplaced pair is still two stars, with no distance this build stands behind,
-and a park outranks a retire
+the build to that row: a merged entry's merges into the star that entry named,
+a rejected pair's retires, and an unplaced pair's parks. An unplaced pair is
+still two stars, with no distance this build stands behind, and a park outranks
+a retire
 ([SID events](/scripts/sid/README.md#sid-events)). A side a kept pair still
 ships stays promotion's to decide. Its counts fold into the snapshot's
 `pairs` stage ([Composition, not counting](counts/README.md#composition-not-counting)).
@@ -420,30 +357,3 @@ identity and a disagreement a row of its own. The 3 s is CI's: on
 the "Catalogue, clouds & Local Group build" job the render phase alone runs
 1.16–1.41 s against ~0.1 s locally, and the stage 1,885–2,311 ms across five
 runs that rebuilt the binaries (2026-12-13, owner H1 on `stellata-hooj.62.6`).
-
-## Runtime-pairs lineage
-
-`build:binaries-runtime` writes every `multiples.tsv` pair's fate in
-`binaries.bin` as the `runtime-pairs` lineage stage, the last in
-`LINEAGE_STAGES` before the sibling builds
-([Record lineage](/scripts/catalog/lineage/README.md#the-runtime-pairs-stage)), from
-`runtime-pairs-lineage-pure.ts`. A row is keyed on the pair's secondary row
-(`multiples:<system_id>/<comp>`, the key a promoted companion's own rows
-carry), so trace joins it to promotion and component-binding on the key.
-
-| Code | Written for |
-| --- | --- |
-| `runtime-pairs.emitted` | a pair `binaries.bin` carries |
-| `runtime-pairs.dropped.primary-unresolved` / `.secondary-unresolved` | a pair with an end the catalogue holds no record for |
-| `runtime-pairs.dropped.degenerate-idx` | a pair whose two ends are one record |
-| `runtime-pairs.dropped.same-relation-alias` / `.duplicate-relation` | a pair whose relation another pair won ([Shared slots and duplicate relations](#shared-slots-and-duplicate-relations)); its evidence is the kept pair's row |
-
-Every code is an outcome with no removal effect, and the stage writes no
-identity rows. Its counts are the snapshot's `runtime-pairs` stage, beside
-`encode`'s pair flags. `RUNTIME_PAIRS_INVARIANTS` allows a
-`dropped.duplicate-relation` row only for the row it names
-([Invariants](/scripts/catalog/lineage/invariants/README.md)): another fails the build
-by key, and a fix that clears one fails until it is struck off the list.
-
-`RUNTIME_PAIRS_LINEAGE_BUDGET` pins 175 kB and 1 s: 22,779 rows came to
-153,825 bytes gzipped in 99 ms, not diffing against a baseline (2026-11-30).

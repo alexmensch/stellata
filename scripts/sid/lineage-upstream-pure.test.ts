@@ -68,13 +68,13 @@ describe('lineageCauses', () => {
       ['hip:1', 'hip:2'],
       [{ stage: 'first', rows: [identityRow('a', ['hip:1']), identityRow('b', ['hip:2'])] }],
       [
-        line('first', 'a', 'folded', { evidence: ['spine:9'] }),
-        line('second', 'b', 'adopted', { params: '{"record":"spine:8"}', evidence: ['spine:7', 'spine:6'] }),
+        line('first', 'a', 'folded', { evidence: ['i259:9'] }),
+        line('second', 'b', 'adopted', { params: '{"record":"i259:8"}', evidence: ['i259:7', 'i259:6'] }),
       ],
       effects, ORDER,
     );
-    expect(causes.get('hip:1')!.decisions[0].into).toBe('spine:9');
-    expect(causes.get('hip:2')!.decisions[0].into).toBe('spine:8');
+    expect(causes.get('hip:1')!.decisions[0].into).toBe('i259:9');
+    expect(causes.get('hip:2')!.decisions[0].into).toBe('i259:8');
   });
 });
 

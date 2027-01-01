@@ -39,7 +39,7 @@ requires the real file's exact header, so a column `multiples.tsv` gains has
 to reach the fixture too. When the encoder does not read it, add it to the
 existing rows with the real file's values and set the map's `multiplesSha1`
 to the edited file's sha1: the golden stands. Re-cut
-(`tsx scripts/binaries/golden/cut-fixture.ts`, which needs the LFS
+(`tsx scripts/binaries/runtime/golden/cut-fixture.ts`, which needs the LFS
 `multiples.tsv` and a built catalogue) only when the encoder starts reading
 a new column or `FIXTURE_SYSTEMS` changes; the cut takes the current row
 indices, so re-baseline the golden in the same commit. When a change is
