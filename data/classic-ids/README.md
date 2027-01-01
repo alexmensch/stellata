@@ -164,7 +164,7 @@ One row per Gaia DR3 source_id, written by
 (`pnpm run build:classic-ids`). Columns:
 
 ```
-gaia_source_id  hd  hr  hip  gj  bayer  flamsteed
+gaia_source_id  hd  hr  hip  gj  bayer
 ```
 
 - Cells are `|`-separated lists. Nothing is single-valued by
@@ -174,8 +174,9 @@ gaia_source_id  hd  hr  hip  gj  bayer  flamsteed
 - `gj` is a bare CNS5 number with its component letter appended
   (`551C`). The `Gl` vs `GJ` prefix AT-HYG prints is a display choice and
   is deliberately not baked in here.
-- `bayer` / `flamsteed` carry IV/27A's constellation (`alf Lyr`,
-  `3 Lyr`).
+- `bayer` carries IV/27A's constellation (`alf Lyr`). Its Flamsteed numbers
+  reach a record through
+  [one rule](/scripts/catalog/flamsteed/README.md#the-rule).
 - Rows are sorted by numeric source_id (ids exceed 2^53, so the sort is
   BigInt, matching the astrometry request files).
 

@@ -95,7 +95,7 @@ function tycho2(vtMag: number, hip: number | null = null): Tycho2Row {
 }
 
 function entry(e: Partial<OverlayEntry>): OverlayEntry {
-  return { hd: [], hr: [], hip: [], gj: [], bayer: [], flamsteed: [], ...e };
+  return { hd: [], hr: [], hip: [], gj: [], bayer: [], ...e };
 }
 
 const GLIESE_TSV = glieseTsv('Gl 165\tAB\t9.0\t\t\t\t\t\t');
@@ -210,7 +210,7 @@ const tables: PrimaryTables = {
 };
 
 const overlay: ClassicIdOverlay = new Map([
-  ['111', entry({ hd: [100001], hr: [1], hip: [10], flamsteed: ['1 And'] })],
+  ['111', entry({ hd: [100001], hr: [1], hip: [10] })],
   ['444', entry({ hd: [60], hr: [2], hip: [30] })],
   ['666', entry({ hd: [200500] })],
   ['555', entry({ gj: ['10001'] })],

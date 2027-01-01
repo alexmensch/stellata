@@ -34,7 +34,7 @@ const SRC_A = '4911306239828325632';
 const SRC_B = '4911306239828325760';
 
 function entry(over: Partial<OverlayEntry> = {}): OverlayEntry {
-  return { hd: [], hr: [], hip: [], gj: [], bayer: [], flamsteed: [], ...over };
+  return { hd: [], hr: [], hip: [], gj: [], bayer: [], ...over };
 }
 
 function record(over: Partial<LabelMergeRecord> = {}): LabelMergeRecord {

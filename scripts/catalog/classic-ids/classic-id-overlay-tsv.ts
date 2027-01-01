@@ -16,7 +16,6 @@ export const OVERLAY_COLUMNS = [
   'hip',
   'gj',
   'bayer',
-  'flamsteed',
 ] as const;
 
 export interface OverlayRow extends OverlayEntry {
@@ -38,7 +37,6 @@ export const CLASSIC_ID_OVERLAY = defineArtifact({
       hip: row.idList('hip', OVERLAY_VALUE_SEPARATOR),
       gj: list('gj'),
       bayer: list('bayer'),
-      flamsteed: list('flamsteed'),
     };
   },
   encode: (r) => ({
@@ -48,7 +46,6 @@ export const CLASSIC_ID_OVERLAY = defineArtifact({
     hip: r.hip.join(OVERLAY_VALUE_SEPARATOR),
     gj: r.gj.join(OVERLAY_VALUE_SEPARATOR),
     bayer: r.bayer.join(OVERLAY_VALUE_SEPARATOR),
-    flamsteed: r.flamsteed.join(OVERLAY_VALUE_SEPARATOR),
   }),
 });
 

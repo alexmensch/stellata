@@ -126,11 +126,11 @@ classic-ids.bayer.hd-route.gated	classic-ids	none	outcome	live	2026-11-14		The B
 classic-ids.bayer.hip-route.bound	classic-ids	none	outcome	live	2026-11-14		The Bayer designation's IV/27A HD reaches no Gaia source and its HIP reaches one, and the binding gate keeps at least one.
 classic-ids.bayer.hip-route.gated	classic-ids	none	outcome	live	2026-11-14		The Bayer designation's IV/27A HD reaches no Gaia source and its HIP reaches one, and the binding gate refuses every one.
 classic-ids.bayer.no-source	classic-ids	none	outcome	live	2026-11-14		Neither the Bayer designation's IV/27A HD nor its HIP reaches a Gaia source.
-classic-ids.flamsteed.hd-route.bound	classic-ids	none	outcome	live	2026-11-14		The Flamsteed designation reaches Gaia sources through its IV/27A HD, and the binding gate keeps at least one.
-classic-ids.flamsteed.hd-route.gated	classic-ids	none	outcome	live	2026-11-14		The Flamsteed designation reaches Gaia sources through its IV/27A HD, and the binding gate refuses every one.
-classic-ids.flamsteed.hip-route.bound	classic-ids	none	outcome	live	2026-11-14		The Flamsteed designation's IV/27A HD reaches no Gaia source and its HIP reaches one, and the binding gate keeps at least one.
-classic-ids.flamsteed.hip-route.gated	classic-ids	none	outcome	live	2026-11-14		The Flamsteed designation's IV/27A HD reaches no Gaia source and its HIP reaches one, and the binding gate refuses every one.
-classic-ids.flamsteed.no-source	classic-ids	none	outcome	live	2026-11-14		Neither the Flamsteed designation's IV/27A HD nor its HIP reaches a Gaia source.
+classic-ids.flamsteed.hd-route.bound	classic-ids	none	outcome	retired	2026-11-14	2027-01-01	The Flamsteed designation reaches Gaia sources through its IV/27A HD, and the binding gate keeps at least one.
+classic-ids.flamsteed.hd-route.gated	classic-ids	none	outcome	retired	2026-11-14	2027-01-01	The Flamsteed designation reaches Gaia sources through its IV/27A HD, and the binding gate refuses every one.
+classic-ids.flamsteed.hip-route.bound	classic-ids	none	outcome	retired	2026-11-14	2027-01-01	The Flamsteed designation's IV/27A HD reaches no Gaia source and its HIP reaches one, and the binding gate keeps at least one.
+classic-ids.flamsteed.hip-route.gated	classic-ids	none	outcome	retired	2026-11-14	2027-01-01	The Flamsteed designation's IV/27A HD reaches no Gaia source and its HIP reaches one, and the binding gate refuses every one.
+classic-ids.flamsteed.no-source	classic-ids	none	outcome	retired	2026-11-14	2027-01-01	Neither the Flamsteed designation's IV/27A HD nor its HIP reaches a Gaia source.
 classic-ids.gate-mag	classic-ids	none	refused	live	2026-11-14		A Gaia source the designation reached, refused because its G is more than a magnitude fainter than the printed V.
 classic-ids.gate-sibling	classic-ids	none	refused	live	2026-11-14		A Gaia source the designation reached, refused because SIMBAD gives it to a different component of the system the HIP names.
 classic-ids.gj.edr3.bound	classic-ids	none	outcome	live	2026-11-14		CNS5 states the GJ designation's Gaia source, and the binding gate keeps it.

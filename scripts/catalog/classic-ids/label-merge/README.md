@@ -47,7 +47,7 @@ the two disagree               -> the overlay wins (/docs/catalog-driver.md#4-ho
 
 **Bayer STRINGS are not merged.** IV/27A spells Bayer letters `alf` where the
 spine spells them `Alp`; choosing between the conventions is the naming
-ladder's gate ([§ 4](/docs/star-naming.md#4-canonical-designation-forms)). The overlay's `flamsteed` cell is read for nothing either: a record's
+ladder's gate ([§ 4](/docs/star-naming.md#4-canonical-designation-forms)). A record's
 Flamsteed number is [one rule's](../../flamsteed/README.md#the-rule), keyed on
 its HD and HIP. The constellation of a Bayer letter reaches the build through the
 separate designation-keyed route ([The designation constellation](../designation-constellation/README.md#the-designation-constellation)).
