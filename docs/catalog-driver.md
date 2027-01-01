@@ -1145,9 +1145,10 @@ place: name the study as what was read, and say the origin was not.
    π Aql A and B are `VT`, not Johnson V.
 4. **Origin not read → say so.** Write "origin not read", name the document that
    would settle it, and ask the owner for it if it is out of reach. Until then
-   nothing decides, and no correction is committed. SB9's terms read from the
-   journal's copyright policy alone come out wrong: its authors state that the
-   journal describes the tables and does not publish them.
+   nothing decides, and no correction is committed. The journal's
+   copyright policy does not answer for SB9's tables while the page of SB9's
+   own authors is unread: that page names no licence
+   ([Provenance](/data/sb9/README.md#provenance)).
 
 Reporting an error to the catalogue that prints it has a further gate, the
 errata register (`data/errata/`): a source independent of every catalogue that
