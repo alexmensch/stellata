@@ -151,7 +151,7 @@ describe('detectSelfConsistencyOutlier', () => {
 });
 
 describe('detectCoherenceOutlier', () => {
-  const moves: CoherenceMoves = new Map([['spine:1', { fromPc: 100, row: 'multiples:00001+0001-AB/B' }]]);
+  const moves: CoherenceMoves = new Map([['i259:1', { fromPc: 100, row: 'multiples:00001+0001-AB/B' }]]);
   const moved = (d: number, o: Partial<Star> = {}) => starAt(d, { gaiaSourceId: '7', plxDistPc: 100, plxVia: 'gaia_dr3_inversion', ...o });
   const limit = 100 * 10 ** COHERENCE_MOVE_THRESHOLD;
 
@@ -166,7 +166,7 @@ describe('detectCoherenceOutlier', () => {
   });
 
   it('has nothing to say of a record coherence left alone', () => {
-    expect(detectCoherenceOutlier(moved(10_000, { originKey: 'spine:2' }), moves)).toBeNull();
+    expect(detectCoherenceOutlier(moved(10_000, { originKey: 'i259:2' }), moves)).toBeNull();
   });
 });
 

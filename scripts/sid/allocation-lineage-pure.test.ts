@@ -9,7 +9,7 @@ import { SEEDED_BRANCH, seededCodeCheck } from '../catalog/lineage/count-block-f
 import { foldStageLines, stageLineageLine } from '../catalog/lineage/lineage-row-pure';
 
 const objects: SidObject[] = [
-  { designations: ['hip:1'], kind: 'star', label: 'a', origin: 'spine:1', admission: { kind: 'lineage' } },
+  { designations: ['hip:1'], kind: 'star', label: 'a', origin: 'i259:1', admission: { kind: 'lineage' } },
   { designations: ['cloud:x'], kind: 'cloud', label: 'x', origin: 'clouds:x', admission: { kind: 'declared', code: 'allocation.mint.cloud' } },
   { designations: ['sol:pluto'], kind: 'planet', label: 'p', origin: 'sol-objects:pluto', admission: { kind: 'declared', code: 'allocation.mint.sol-list' } },
 ];
@@ -26,7 +26,7 @@ const allocation = allocate({
   date: '2026-11-01',
 }, {
   causes: () => new Map([['gaia_dr3:2', {
-    decisions: [{ stage: 'placement', origin: 'spine:7', code: 'placement.park.no-position', effect: 'park', into: null }],
+    decisions: [{ stage: 'placement', origin: 'i259:7', code: 'placement.park.no-position', effect: 'park', into: null }],
     seenBy: ['membership'],
   }]]),
   admissions: () => new Map(),
@@ -37,10 +37,10 @@ describe('allocation lineage', () => {
   it('writes a row per object and per settled SID, each a declared code', () => {
     const rows = allocationLineageRows(objects, allocation);
     expect(rows.map((r) => [r.key, r.code, r.params])).toEqual([
-      ['spine:1', 'allocation.resolved', ''],
+      ['i259:1', 'allocation.resolved', ''],
       ['clouds:x', 'allocation.minted', '{"canonical_key":"cloud:x","route":"allocation.mint.cloud"}'],
       ['sol-objects:pluto', 'allocation.minted', '{"canonical_key":"sol:pluto","route":"allocation.mint.sol-list"}'],
-      ['spine:7', 'allocation.parked', '{"sid":"2","canonical_key":"gaia_dr3:2","cause":"placement.park.no-position"}'],
+      ['i259:7', 'allocation.parked', '{"sid":"2","canonical_key":"gaia_dr3:2","cause":"placement.park.no-position"}'],
     ]);
     for (const r of rows) stageLineageLine(ALLOCATION_CODES, r);
   });
@@ -90,9 +90,9 @@ describe('allocation lineage', () => {
   it('round-trips its identity file, key to SID', () => {
     const rows = allocationSidRows(objects, allocation.outcomes);
     const text = allocationSidsText(rows);
-    expect(text).toBe('key\tsid\nclouds:x\t3\nsol-objects:pluto\t4\nspine:1\t1\n');
+    expect(text).toBe('key\tsid\nclouds:x\t3\ni259:1\t1\nsol-objects:pluto\t4\n');
     expect([...allocationSids(text, 'fixture')]).toEqual([
-      { key: 'clouds:x', sid: 3 }, { key: 'sol-objects:pluto', sid: 4 }, { key: 'spine:1', sid: 1 },
+      { key: 'clouds:x', sid: 3 }, { key: 'i259:1', sid: 1 }, { key: 'sol-objects:pluto', sid: 4 },
     ]);
   });
 });

@@ -49,8 +49,8 @@ const litAbsmag = (r: CompanionAbsmag | null): number | undefined => (r === null
 function promote(rows: MultiplesTsvRow[], stars: readonly Star[], inputs: PromotionInputs) {
   const result = promoteCompanions(tracedTogether(rows), enterPhase('named', stars), inputs);
   const lines = [
-    ...result.rows.flatMap((r) => decisionRows(promotionDecision(r, () => 'spine:0'))),
-    ...[...result.rewrites].flatMap(([star, rewrite]) => rewriteRows(star.originKey, rewrite, () => 'spine:0')),
+    ...result.rows.flatMap((r) => decisionRows(promotionDecision(r, () => 'i259:0'))),
+    ...[...result.rewrites].flatMap(([star, rewrite]) => rewriteRows(star.originKey, rewrite, () => 'i259:0')),
     ...[...result.motions.own].flatMap(([star, cited]) => ownMotionRows(star, cited)),
     ...result.motions.still.map(stillMemberRow),
   ].map((row) => stageLineageLine(PROMOTION_CODES, row));
@@ -1334,7 +1334,7 @@ describe('companionCi', () => {
 
 describe('promoteCompanions rows', () => {
   it('gives every multiples row one entry, citing the records its cursor resolved to', () => {
-    const anchor = makeStar({ gaiaSourceId: '111', x: 40, y: 0, z: 0, originKey: 'spine:7' });
+    const anchor = makeStar({ gaiaSourceId: '111', x: 40, y: 0, z: 0, originKey: 'i259:7' });
     const primary = multiplesRow({
       systemId: '00001+0001-AB', comp: 'A', orbitRole: 'primary', gaiaSourceId: '111',
       x_pc: 40, y_pc: 0, z_pc: 0, distPc: 40,
@@ -1350,8 +1350,8 @@ describe('promoteCompanions rows', () => {
     const { rows } = promote([primary, secondary, standalone, unresolved], [anchor], inputs());
     expect(rows[0].outcome).toEqual({ kind: 'pair-anchor', ownStar: true });
     expect(rows.map((r) => [r.row.comp, r.via, r.outcome.kind, r.anchor, r.systemAnchor])).toEqual([
-      ['A', 'primary', 'pair-anchor', 'spine:7', 'spine:7'],
-      ['B', 'secondary', 'minted', 'spine:7', 'spine:7'],
+      ['A', 'primary', 'pair-anchor', 'i259:7', 'i259:7'],
+      ['B', 'secondary', 'minted', 'i259:7', 'i259:7'],
       ['A', 'unpaired', 'unpaired', null, null],
       ['A', 'primary', 'primary-unresolved', null, null],
     ]);
@@ -2432,7 +2432,7 @@ describe('promoteCompanions', () => {
       }),
       multiplesRow({ systemId: '22329+5348-_A', comp: 'A', orbitRole: 'standalone', hip: 111293, astrometryVia: 'simbad', ...at }),
     ];
-    const hip = makeStar({ hip: 111293, x: at.x_pc, y: at.y_pc, z: at.z_pc, motion: moving(1e-4, 2e-5, -3e-5), originKey: 'spine:300113' });
+    const hip = makeStar({ hip: 111293, x: at.x_pc, y: at.y_pc, z: at.z_pc, motion: moving(1e-4, 2e-5, -3e-5), originKey: 'i259:300113' });
     const { newStars, codes } = promote(rows, [hip], inputs());
     expect(newStars).toHaveLength(1);
     expect(newStars[0].motion).toEqual(hip.motion);
@@ -3047,14 +3047,14 @@ describe('promoteCompanions / a parked record does not arrive by promotion', () 
     const { newStars, rows: promoted, codes } = promote(
       rows, [anchor], inputs({ refusals: refusalIndex([{
         gaiaSourceId: PARKED_SOURCE, hip: PARKED_HIP,
-        refusedPlxMas: [3.04], originKey: 'spine:1',
+        refusedPlxMas: [3.04], originKey: 'i259:1',
       }]) }),
     );
     expect(newStars).toHaveLength(0);
     expect(familyTotal(codes, 'dropped.parked-record')).toBe(1);
     expect(familyTotal(codes, 'minted')).toBe(0);
     expect(promoted.map((r) => r.outcome)).toContainEqual(expect.objectContaining({
-      kind: 'dropped', reason: 'parked-record', parked: 'spine:1',
+      kind: 'dropped', reason: 'parked-record', parked: 'i259:1',
     }));
   });
 
@@ -3062,7 +3062,7 @@ describe('promoteCompanions / a parked record does not arrive by promotion', () 
     const { codes } = promote(
       rows, [anchor], inputs({ refusals: refusalIndex([{
         gaiaSourceId: null, hip: PARKED_HIP,
-        refusedPlxMas: [3.04], originKey: 'spine:1',
+        refusedPlxMas: [3.04], originKey: 'i259:1',
       }]) }),
     );
     expect(familyTotal(codes, 'dropped.parked-record')).toBe(1);
@@ -3114,7 +3114,7 @@ describe('promoteCompanions / a parked record does not arrive by promotion', () 
     const { newStars, codes } = promote(
       blendedRows, [blendedPrimary], inputs({ refusals: refusalIndex([{
         gaiaSourceId: BLEND_SOURCE, hip: BLEND_HIP,
-        refusedPlxMas: [0.97], originKey: 'spine:1',
+        refusedPlxMas: [0.97], originKey: 'i259:1',
       }]) }),
     );
     expect(newStars).toHaveLength(0);
@@ -3145,7 +3145,7 @@ describe('promoteCompanions / a parked record does not arrive by promotion', () 
       const { codes } = promote(
         ownFit, [blendedPrimary], inputs({ refusals: refusalIndex([{
           gaiaSourceId: '405578335904111745', hip: 7980,
-          refusedPlxMas: [0.97], originKey: 'spine:1',
+          refusedPlxMas: [0.97], originKey: 'i259:1',
         }]) }),
       );
       expect(familyTotal(codes, 'dropped.parked-record')).toBe(1);
@@ -3167,7 +3167,7 @@ describe('promoteCompanions / a parked record does not arrive by promotion', () 
     const { codes } = promote(
       statesSecondRefusal, [blendedPrimary], inputs({ refusals: refusalIndex([{
         gaiaSourceId: BLEND_SOURCE, hip: BLEND_HIP,
-        refusedPlxMas: [0.97, SECOND_REFUSAL_MAS], originKey: 'spine:1',
+        refusedPlxMas: [0.97, SECOND_REFUSAL_MAS], originKey: 'i259:1',
       }]) }),
     );
     expect(familyTotal(codes, 'dropped.parked-record')).toBe(1);
@@ -3178,7 +3178,7 @@ describe('promoteCompanions / a parked record does not arrive by promotion', () 
     const { newStars, codes } = promote(
       blendedRows, [blendedPrimary], inputs({ refusals: refusalIndex([{
         gaiaSourceId: BLEND_SOURCE, hip: BLEND_HIP,
-        refusedPlxMas: [SECOND_REFUSAL_MAS, 6.8354], originKey: 'spine:1',
+        refusedPlxMas: [SECOND_REFUSAL_MAS, 6.8354], originKey: 'i259:1',
       }]) }),
     );
     expect(familyTotal(codes, 'dropped.parked-record')).toBe(0);
@@ -3191,11 +3191,11 @@ describe('promoteCompanions / a parked record does not arrive by promotion', () 
       statesSecondRefusal, [blendedPrimary], inputs({ refusals: refusalIndex([
         {
           gaiaSourceId: BLEND_SOURCE, hip: null,
-          refusedPlxMas: [0.97], originKey: 'spine:1',
+          refusedPlxMas: [0.97], originKey: 'i259:1',
         },
         {
           gaiaSourceId: null, hip: BLEND_HIP,
-          refusedPlxMas: [SECOND_REFUSAL_MAS], originKey: 'spine:1',
+          refusedPlxMas: [SECOND_REFUSAL_MAS], originKey: 'i259:1',
         },
       ]) }),
     );
@@ -3236,7 +3236,7 @@ describe('promoteCompanions / a parked record does not arrive by promotion', () 
     const { newStars, codes } = promote(
       alfHerRows, [rasalgethi], inputs({ refusals: refusalIndex([{
         gaiaSourceId: ALF_HER_BLEND_SOURCE, hip: null,
-        refusedPlxMas: [ALF_HER_REFUSED_MAS], originKey: 'spine:1',
+        refusedPlxMas: [ALF_HER_REFUSED_MAS], originKey: 'i259:1',
       }]) }),
     );
     expect(familyTotal(codes, 'dropped.parked-record')).toBe(0);
@@ -3250,7 +3250,7 @@ describe('promoteCompanions / a parked record does not arrive by promotion', () 
         alfHerRows.map((r) => ({ ...r, distPc })), [rasalgethi],
         inputs({ refusals: refusalIndex([{
           gaiaSourceId: ALF_HER_BLEND_SOURCE, hip: null,
-          refusedPlxMas: [1000 / 110.253583], originKey: 'spine:1',
+          refusedPlxMas: [1000 / 110.253583], originKey: 'i259:1',
         }]) }),
       );
       expect(familyTotal(codes, 'dropped.parked-record'), String(distPc)).toBe(1);
