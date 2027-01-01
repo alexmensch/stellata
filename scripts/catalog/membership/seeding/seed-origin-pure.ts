@@ -1,4 +1,4 @@
-// seedOrigin: the primary's row a seeded record is founded on, as its lineage origin key. See README.md#the-origin-of-a-seed.
+// seedOrigins: the primary's row a seeded record is founded on, as its lineage origin key. See README.md#the-origin-of-a-seed.
 
 import { lookupGlieseOwnRow } from '../../gliese-parse-pure';
 import { normaliseGjKey } from '../../simbad/simbad-namespace-ladder-pure';
