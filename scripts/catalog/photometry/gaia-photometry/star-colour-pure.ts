@@ -3,7 +3,7 @@
 import type { ManifestRecord } from '../../membership/membership-manifest-tsv';
 import type { TycSources } from '../../parse/gaia-xmatch';
 import type { Tycho2Row } from '../../tycho2-parse';
-import type { AnySourceRowRef } from '../../../util/sources/row-ref-pure';
+import { sourceRowRef, type AnySourceRowRef, type RowKeyed } from '../../../util/sources/row-ref-pure';
 import { GIANT_ONLY_BP_RP, calibratedPhotometry, polynomial, type CalibratedPhotometry, type GaiaPhotometry } from './gaia-photometry-pure';
 
 /** Riello 2021 (/data/papers/index.md#riello2021): the VEGAMAG zero points the archive's magnitudes are on. */
@@ -39,17 +39,18 @@ export const ENTRY_G_TOLERANCE = 0.3;
 export interface Tycho2Colour {
   readonly bpMinusRp: number;
   readonly gMag: number;
-  readonly ref: AnySourceRowRef;
+  readonly evidence: readonly AnySourceRowRef[];
 }
 
 export type ColourFrom = 'gaia' | 'tycho2';
 
-/** G with the colour the relations are to read, and the rows both came from. */
+/** G with the colour the relations are to read, and every row that choice rests on. */
 export interface StarColour {
   readonly gMag: number;
   readonly bpMinusRp: number;
   readonly colourFrom: ColourFrom;
-  readonly colourRef: AnySourceRowRef;
+  /** The Gaia row first, then the rows behind another source's colour. */
+  readonly evidence: readonly AnySourceRowRef[];
 }
 
 /** Riello 2021's C*: how far the BP and RP light together exceeds what the star's own G allows at its colour. */
@@ -73,7 +74,7 @@ export function separatedColour(
   return {
     bpMinusRp: polynomial(RIELLO_BP_RP_FROM_BT_VT_COEFFS, colour),
     gMag: vtMag + polynomial(RIELLO_G_MINUS_VT_COEFFS, colour),
-    ref,
+    evidence: [ref],
   };
 }
 
@@ -82,10 +83,13 @@ export function separatedEntries(tycho2: ReadonlyMap<string, Tycho2Row>): Set<st
   return new Set([...tycho2].flatMap(([tyc, row]) => (separatedColour(row) === null ? [] : [tyc])));
 }
 
-/** TYC by Gaia source: README.md#whose-colour-it-is. */
+/** An entry by Gaia source, with the cross-match row that names it. */
+export type MatchedEntries = ReadonlyMap<string, { readonly tyc: string; readonly ref: AnySourceRowRef }>;
+
+/** README.md#whose-colour-it-is. */
 export function matchedEntries(
-  separated: ReadonlySet<string>, records: Iterable<Pick<ManifestRecord, 'tyc'>>, sourceOf: Pick<TycSources, 'get'>,
-): ReadonlyMap<string, string> {
+  separated: ReadonlySet<string>, records: Iterable<Pick<ManifestRecord, 'tyc'>>, sourceOf: Pick<TycSources, 'get'>, match: RowKeyed<string>,
+): MatchedEntries {
   const owned = new Set<string>();
   for (const { tyc } of records) if (tyc !== null && separated.has(tyc)) owned.add(tyc);
   const bySource = new Map<string, string[]>();
@@ -93,19 +97,20 @@ export function matchedEntries(
     const source = sourceOf.get(tyc);
     if (source !== undefined) bySource.set(source, [...(bySource.get(source) ?? []), tyc]);
   }
-  return new Map([...bySource].flatMap(([source, tycs]) => (tycs.length === 1 && !owned.has(tycs[0]) ? [[source, tycs[0]] as const] : [])));
+  return new Map([...bySource].flatMap(([source, tycs]) => (tycs.length === 1 && !owned.has(tycs[0]) ? [[source, { tyc: tycs[0], ref: sourceRowRef(match, tycs[0]) }] as const] : [])));
 }
 
 export interface Tycho2Entries {
   readonly tycho2: ReadonlyMap<string, Tycho2Row>;
-  /** `matchedEntries`. */
-  readonly matched: ReadonlyMap<string, string>;
+  readonly matched: MatchedEntries;
 }
 
 /** The separated colour of a star by its own TYC, or by its source's match where it has none. */
 export function tycho2ColourOf(star: { readonly sourceId: string | null; readonly tyc: string | null }, { tycho2, matched }: Tycho2Entries): Tycho2Colour | null {
-  const tyc = star.tyc ?? (star.sourceId === null ? undefined : matched.get(star.sourceId));
-  return tyc === undefined ? null : separatedColour(tycho2.get(tyc));
+  if (star.tyc !== null) return separatedColour(tycho2.get(star.tyc));
+  const match = star.sourceId === null ? undefined : matched.get(star.sourceId);
+  const colour = match === undefined ? null : separatedColour(tycho2.get(match.tyc));
+  return colour === null ? null : { ...colour, evidence: [...colour.evidence, match!.ref] };
 }
 
 /** Null where the Gaia row fails `calibratedPhotometry`, so no relation applies whatever the colour. */
@@ -117,6 +122,6 @@ export function starColour(
   const { gMag, bpMinusRp } = calibrated;
   const mixed = bpMinusRp <= GIANT_ONLY_BP_RP && correctedFluxExcess(calibrated) > MIXED_COLOUR_EXCESS;
   return mixed && tycho2Colour !== null && Math.abs(tycho2Colour.gMag - gMag) < ENTRY_G_TOLERANCE
-    ? { gMag, bpMinusRp: tycho2Colour.bpMinusRp, colourFrom: 'tycho2', colourRef: tycho2Colour.ref }
-    : { gMag, bpMinusRp, colourFrom: 'gaia', colourRef: photometry.ref };
+    ? { gMag, bpMinusRp: tycho2Colour.bpMinusRp, colourFrom: 'tycho2', evidence: [photometry.ref, ...tycho2Colour.evidence] }
+    : { gMag, bpMinusRp, colourFrom: 'gaia', evidence: [photometry.ref] };
 }

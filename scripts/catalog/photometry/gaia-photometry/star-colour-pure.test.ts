@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { sourceRowRef } from '../../../util/sources/row-ref-pure';
+import { GAIA_TYC_XMATCH } from '../../parse/gaia-tyc-xmatch-source';
 import { tycho2Row } from '../../tycho2-fixture';
 import { TYCHO2 } from '../../tycho2-source';
 import { resolveColourIndex } from '../colour-index-pure';
@@ -54,7 +55,7 @@ describe('separatedColour', () => {
   const of = (over: Partial<typeof split> | { nearestEntryArcsec: null }) => separatedColour(tycho2Row('1-1-1', { ...split, ...over }));
 
   it('turns a split entry\'s BT−VT into BP−RP, citing the entry', () => {
-    expect(of({})).toEqual({ bpMinusRp: expect.closeTo(0.02621 + 1.458 * 0.6 - 0.6176 * 0.36 + 0.1817 * 0.216, 10), gMag: expect.closeTo(9 - 0.01072 - 0.2870 * 0.6 + 0.05807 * 0.36 - 0.06791 * 0.216, 10), ref: sourceRowRef(TYCHO2, '1-1-1') });
+    expect(of({})).toEqual({ bpMinusRp: expect.closeTo(0.02621 + 1.458 * 0.6 - 0.6176 * 0.36 + 0.1817 * 0.216, 10), gMag: expect.closeTo(9 - 0.01072 - 0.2870 * 0.6 + 0.05807 * 0.36 - 0.06791 * 0.216, 10), evidence: [sourceRowRef(TYCHO2, '1-1-1')] });
   });
 
   it('is null where Tycho-2 lists no entry that near, since its light is then the pair\'s', () => {
@@ -76,17 +77,19 @@ describe('tycho2ColourOf', () => {
   const tycho2 = new Map([near('1-1-1'), near('1-1-2'), near('2-1-1'), near('2-1-2'), ['3-1-1', tycho2Row('3-1-1', { btMag: 9.6, vtMag: 9 })] as const]);
   const matches = new Map([['1-1-1', 'A'], ['1-1-2', 'B'], ['2-1-1', 'C'], ['2-1-2', 'C'], ['3-1-1', 'D']]);
 
+  const B_MATCH = { tyc: '1-1-2', ref: sourceRowRef(GAIA_TYC_XMATCH, '1-1-2') };
+
   it('matches a source to its one separated entry, never one another record owns nor one of two', () => {
     const separated = separatedEntries(tycho2);
     expect([...separated]).toEqual(['1-1-1', '1-1-2', '2-1-1', '2-1-2']);
-    expect([...matchedEntries(separated, [{ tyc: '1-1-1' }, { tyc: null }], matches)]).toEqual([['B', '1-1-2']]);
-    expect([...matchedEntries(separated, [{ tyc: '2-1-1' }], matches)].map(([source]) => source)).toEqual(['A', 'B']);
+    expect([...matchedEntries(separated, [{ tyc: '1-1-1' }, { tyc: null }], matches, GAIA_TYC_XMATCH)]).toEqual([['B', B_MATCH]]);
+    expect([...matchedEntries(separated, [{ tyc: '2-1-1' }], matches, GAIA_TYC_XMATCH)].map(([source]) => source)).toEqual(['A', 'B']);
   });
 
   it('reads the star\'s own TYC first, and the match only where it has none', () => {
-    const entries = { tycho2, matched: new Map([['B', '1-1-2']]) };
-    expect(tycho2ColourOf({ sourceId: 'B', tyc: '1-1-1' }, entries)?.ref).toEqual(sourceRowRef(TYCHO2, '1-1-1'));
-    expect(tycho2ColourOf({ sourceId: 'B', tyc: null }, entries)?.ref).toEqual(sourceRowRef(TYCHO2, '1-1-2'));
+    const entries = { tycho2, matched: new Map([['B', B_MATCH]]) };
+    expect(tycho2ColourOf({ sourceId: 'B', tyc: '1-1-1' }, entries)?.evidence).toEqual([sourceRowRef(TYCHO2, '1-1-1')]);
+    expect(tycho2ColourOf({ sourceId: 'B', tyc: null }, entries)?.evidence).toEqual([sourceRowRef(TYCHO2, '1-1-2'), B_MATCH.ref]);
     expect(tycho2ColourOf({ sourceId: 'B', tyc: '3-1-1' }, entries)).toBeNull();
     expect(tycho2ColourOf({ sourceId: null, tyc: null }, entries)).toBeNull();
   });
@@ -98,7 +101,7 @@ describe('starColour', () => {
 
   it('keeps Gaia\'s colour on an unmixed star, whatever Tycho-2 offers', () => {
     expect(excess(clean)).toBeLessThan(MIXED_COLOUR_EXCESS);
-    expect(starColour(clean, tycho2)).toMatchObject({ colourFrom: 'gaia', colourRef: PHOTOMETRY_REF });
+    expect(starColour(clean, tycho2)).toMatchObject({ colourFrom: 'gaia', evidence: [PHOTOMETRY_REF] });
   });
 
   // The companion of 22 PsA (HIP 112948), whose cross-match names 22 PsA's own entry; and HIP 108448, whose own TYC names its fainter neighbour.
@@ -144,9 +147,9 @@ describe('a mixed colour through both cascades', () => {
     expect(Math.abs(v.value.vMag - PI_AQL[letter].hipparcosV)).toBeLessThan(0.1);
   });
 
-  it('cites G and the colour for V, and the colour alone for B−V', () => {
+  it('cites both rows for V and for B−V, since Gaia\'s said the colour was mixed', () => {
     const { v, ci } = resolve(PI_AQL.B);
     expect(v).toMatchObject({ evidence: [PHOTOMETRY_REF, PI_AQL.B.tycho2.ref] });
-    expect(ci).toMatchObject({ via: 'gaia_relation', value: { bMinusV: expect.closeTo(0.038, 3), colourFrom: 'tycho2' }, evidence: [PI_AQL.B.tycho2.ref] });
+    expect(ci).toMatchObject({ via: 'gaia_relation', value: { bMinusV: expect.closeTo(0.038, 3), colourFrom: 'tycho2' }, evidence: [PHOTOMETRY_REF, PI_AQL.B.tycho2.ref] });
   });
 });

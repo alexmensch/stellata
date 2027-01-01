@@ -74,7 +74,7 @@ import {
   lookupGlieseOwnRow,
   type GlieseIndex,
 } from '../gliese-parse-pure';
-import { tycho2ColourOf } from '../photometry/gaia-photometry/star-colour-pure';
+import { tycho2ColourOf, type MatchedEntries } from '../photometry/gaia-photometry/star-colour-pure';
 import { ciIsObserved, resolveColourIndex } from '../photometry/colour-index-pure';
 import type { GspcColour } from '../photometry/gspc-parse';
 import { printedByHip, type PrintedHipValue } from '../photometry/hip-photometry-parse-pure';
@@ -283,7 +283,7 @@ export interface ReadStarsOptions {
   gspcMap?: Map<string, GspcColour>;
   directions?: DirectionSources;
   /** `matchedEntries`: the Tycho-2 entry of a source whose record names none. */
-  matchedTycs?: ReadonlyMap<string, string>;
+  matchedTycs?: MatchedEntries;
   /** Printed Johnson V per HIP — the V cascade's bright tier. Absent leaves
    *  every saturated row on the tier below, which shows up as vVia drift
    *  against the pinned count snapshot. */

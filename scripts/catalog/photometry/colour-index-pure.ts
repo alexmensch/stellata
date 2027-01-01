@@ -184,8 +184,8 @@ export function resolveColourIndex(
     const star = starColour(photometry, tycho2Colour);
     const transformed = relationBMinusV(star);
     if (star !== null && transformed.kind === 'value') {
-      const { colourFrom, colourRef } = star;
-      return { via: 'gaia_relation', value: { bMinusV: transformed.value, colourFrom }, evidence: [colourRef], refusals };
+      const { colourFrom, evidence } = star;
+      return { via: 'gaia_relation', value: { bMinusV: transformed.value, colourFrom }, evidence, refusals };
     }
     if (transformed.kind === 'refused') refusals.push({ tier: 'gaia_relation', reason: transformed.reason, ref: photometry.ref });
   }

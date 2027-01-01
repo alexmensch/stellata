@@ -12,6 +12,7 @@ import type { ManifestDesignations, ManifestHds, ManifestIndex } from './manifes
 import type { DirectionLookups } from '../../catalog/distance/direction-cascade';
 import { resolveStar, type ResolvedProperMotion, type StarSources } from '../../catalog/distance/space-motion';
 import { gaiaPosition } from '../../catalog/measured-position/source-positions-pure';
+import type { MatchedEntries } from '../../catalog/photometry/gaia-photometry/star-colour-pure';
 import { printedByHip, type PrintedHipValue, type ReferenceComponent } from '../../catalog/photometry/hip-photometry-parse-pure';
 
 export interface RejectedBinding {
@@ -31,7 +32,7 @@ export interface IdentifierIndices {
   readonly hipparcosReference: ReadonlyMap<number, HipparcosReference>;
   readonly tycToGaia: TycSources;
   /** `matchedEntries`: the Tycho-2 entry of a source whose record names none. */
-  readonly matchedTycs: ReadonlyMap<string, string>;
+  readonly matchedTycs: MatchedEntries;
   /** The inverse of `hipToGaia`; a source several HIPs reach keeps the first. */
   readonly srcToHip: ReadonlyMap<string, number>;
   readonly srcToNss: ReadonlyMap<string, NssOrbitRow>;

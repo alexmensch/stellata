@@ -7,5 +7,6 @@ import { streamGaiaTycXmatch } from './gaia-xmatch';
 export const GAIA_TYC_XMATCH = defineSource({
   file: DATA_FILES.gaiaTycXmatch,
   hint: 'Re-run `pnpm run refresh:gaia-tyc`.',
+  rowKey: { id: 'gaia-dr3-tyc', cardinality: 'one', text: (tyc: string) => tyc },
   parse: (input, keep?: ReadonlySet<string>) => streamGaiaTycXmatch(input, keep),
 });

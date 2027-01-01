@@ -52,7 +52,7 @@ export function indices(over: {
   hipToManifestGaia?: ReadonlyMap<number, string>;
   manifestHds?: Partial<ManifestHds>;
   manifestDesignations?: Partial<ManifestDesignations>;
-  matchedTycs?: ReadonlyMap<string, string>;
+  matchedTycs?: IdentifierIndices['matchedTycs'];
   tycho2?: ReadonlyMap<string, Tycho2Row>;
   cns5?: ReadonlyMap<string, Cns5Astrometry>;
   gliese?: GlieseIndex;

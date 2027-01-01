@@ -173,7 +173,7 @@ export function assembleReferenceCatalogs(inputs: Stage1Inputs): ReferenceCatalo
     values,
     tycToGaia: inputs.tycToGaia,
     matchedTycs: inputs.manifest.kind === 'withheld'
-      ? new Map() : matchedEntries(separatedEntries(inputs.manifest.tycho2), inputs.manifest.records, inputs.tycToGaia),
+      ? new Map() : matchedEntries(separatedEntries(inputs.manifest.tycho2), inputs.manifest.records, inputs.tycToGaia, GAIA_TYC_XMATCH),
     srcToNss: inputs.nss,
     srcToAstrometry,
     excludedSources: new Set(inputs.astrometryExclusions.keys()),

@@ -44,7 +44,8 @@ scripts/catalog/parse/
   gaia-tyc-xmatch-source.ts       cross-walks declared one per module, so a
                                   step reaches only the one it reads. The HIP
                                   walk keys classic-ID lineage's HIP rows
-                                  (`gaia-dr3-hip:<hip>`).
+                                  (`gaia-dr3-hip:<hip>`); the TYC walk a star's
+                                  matched Tycho-2 colour (`gaia-dr3-tyc:<tyc>`).
   gaia-xmatch.ts (+ test)         Gaia DR3 best-neighbour cross-walk parsing
                                   (HIP + TYC, one shared accumulator). The HIP
                                   walk now serves the GCVS byGaia bridge in

@@ -228,8 +228,7 @@ export function resolveVMagnitude(
     const star = starColour(photometry, tycho2Colour);
     const transformed = rielloVAtColour(star);
     if (star !== null && transformed.kind === 'value') {
-      const { colourFrom, colourRef } = star;
-      const evidence = colourFrom === 'gaia' ? [photometry.ref] : [photometry.ref, colourRef];
+      const { colourFrom, evidence } = star;
       return { via: 'gaia_riello', value: { vMag: transformed.value, colourFrom }, evidence, refusals };
     }
     if (transformed.kind === 'refused') refusals.push({ tier: 'gaia_riello', reason: transformed.reason, ref: photometry.ref });
