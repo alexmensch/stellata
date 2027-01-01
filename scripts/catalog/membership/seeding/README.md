@@ -165,8 +165,8 @@ chiefly the `GJ 1xxxx` numbers CNS5 issued itself. A row founds none where
   number: the whole system counts as held, so CNS5's other components of it are
   not enumerated (`stellata-hooj.50.2`). A number only CNS5 issues holds nothing
   but itself, so GJ 9681B ships beside GJ 9681A;
-- its number is an earlier row's, its `hip` is a place's, or a place or a cohort
-  star binds its Gaia source: the component ledger names that record. CNS5 prints
+- its number or its Gaia source is an earlier row's, its `hip` is a place's, or a
+  place or a cohort star binds its source: the component ledger names that record. CNS5 prints
   the system's HIP on each component, so a companion with a Gaia source of its own
   is on that ledger too.
 

@@ -38,6 +38,7 @@ export function cns5Census({ tables, idx, placeGls, systemGls, cohort, places, d
   const ownRows = new Set(shipped.map((gl) => cns5RowFor(gl, idx.cns5ByOwnKey, tables.glAliases)));
   const printedAsGl = glNumbers(tables.gliese);
   const seeded = new Set<string>();
+  const onSource = new Map(cohort.onSource);
   const gls: string[] = [];
   const onRecord: CensusOnRecord[] = [];
   for (const row of tables.cns5) {
@@ -46,7 +47,7 @@ export function cns5Census({ tables, idx, placeGls, systemGls, cohort, places, d
     const key = normaliseGjKey(gl)!;
     if (systemsHeld.has(bareGjKey(key)) || held.has(key) || ownRows.has(row)) continue;
     const { sourceId } = derive({ tyc: '', hip: '', gl }).derived;
-    const same = seeded.has(key) ? gl : cohort.onSource.get(sourceId ?? '');
+    const same = seeded.has(key) ? gl : onSource.get(sourceId ?? '');
     const place = same !== undefined ? null : placeBinding(sourceId, places, derive);
     if (same !== undefined) onRecord.push({ row, of: glDesignation(same) });
     else if (row.hip !== null && places.hips.has(row.hip)) onRecord.push({ row, of: `hip:${row.hip}` });
@@ -54,6 +55,7 @@ export function cns5Census({ tables, idx, placeGls, systemGls, cohort, places, d
     else {
       gls.push(gl);
       seeded.add(key);
+      if (sourceId !== null) onSource.set(sourceId, gl);
     }
   }
   return { gls, onRecord };

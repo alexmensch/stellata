@@ -51,6 +51,11 @@ describe('cns5Census', () => {
     });
   });
 
+  it('seeds one star for two numbers on one source', () => {
+    const pair = [row(1, '40', null, { gaiaSourceId: 'S4' }), row(2, '41', null, { gaiaSourceId: 'S4' })];
+    expect(census(pair)).toEqual({ gls: ['GJ 40'], onRecord: [[2, 'gl:GJ_40']] });
+  });
+
   it('seeds nothing for a row the V/70A cohort answers for, or on a source it took', () => {
     const cohort = { gls: ['Gl 200'], onSource: new Map([['S9', 'Gl 200']]), covered: [{ row: row(5, '65', 'C'), seeded: 'Gl 65A', own: false }] };
     expect(census([row(5, '65', 'C'), row(6, '9200', null, { gaiaSourceId: 'S9' })], { cohort })).toEqual({ gls: [], onRecord: [[6, 'gl:Gl_200']] });
