@@ -1,16 +1,18 @@
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { applyTyc2HdCorrections, type Tyc2HdCorrection } from '../../catalog/classic-ids/crossed-hd/crossed-hd-pure';
 import { TYC2_HD_CORRECTIONS } from '../../catalog/classic-ids/crossed-hd/tyc2-hd-corrections-source';
 import { TYC2_HD } from '../../catalog/classic-ids/tyc2-hd-source';
+import { MEMBERSHIP_MANIFEST } from '../../catalog/membership/membership-manifest-tsv';
 import { TYCHO2 } from '../../catalog/tycho2-source';
 import { manualFreshness, pullQueryHash, requestHash, writeManualRecord, type Description } from '../../pipeline/freshness';
 import { pipelineTree } from '../../pipeline/pipeline-tree';
 import type { ManualStep } from '../../pipeline/step-table/step-table-pure';
 import { declareOutputs } from '../../util/emit-artifacts';
+import { REPO_ROOT, lfsContentReadable } from '../../util/paths';
 import { describePhasedPull } from '../pull/pull';
 import { tycHdPull } from '../simbad-tyc-hd/simbad-tyc-hd-pure';
 import { readTycho2Inputs, tycInputs } from './tyc-request';
@@ -61,7 +63,7 @@ describe.each(Object.entries(PULLS))('%s and the Tycho-2 HD corrections', (name,
   });
 });
 
-describe('the Tycho-2 pull over the committed inputs', () => {
+describe.skipIf(![MEMBERSHIP_MANIFEST.file, TYC2_HD.file].every((file) => lfsContentReadable(resolve(REPO_ROOT, file))))('the Tycho-2 pull over the committed inputs', () => {
   it('asks for the entry IV/25 prints each re-keyed HD on', () => {
     const printedOn = TYC2_HD_CORRECTIONS.read().flatMap((c) => (c.op === 'rekey' ? [c.printedOn] : []));
     const { mentioned } = readTycho2Inputs().request;
