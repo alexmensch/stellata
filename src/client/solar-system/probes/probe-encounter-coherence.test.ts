@@ -22,7 +22,7 @@ import {
 import { ECLIPTIC_NORTH_POLE_ICRS } from '../ephemerides/orbit-rings-layer';
 import { HELIOPAUSE_APEX_SOL_PC } from '../heliopause/heliopause';
 import type { ProbeTrajectoryFile } from '../../../catalog-format/probes/probe-trajectory-schema';
-import { rosterFileName } from '../../../catalog-format/public-artifacts/public-artifacts';
+import { rosterFileName } from '../../../catalog-format/public-artifacts/roster-file-name';
 import {
   buildProbeTrajectory,
   probeStateAt,

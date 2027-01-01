@@ -34,6 +34,3 @@ export const TEXTURE_MEMBERS = {
   ringStrip: /^[a-z]+-rings\.png$/,
   reliefMap: /^[a-z]+-(normal|skyview|horizon-[ab])\.webp$/,
 } as const;
-
-/** A rostered folder member's name: a probe trajectory, a planet element table. */
-export const rosterFileName = (id: string): string => `${id}.json`;
