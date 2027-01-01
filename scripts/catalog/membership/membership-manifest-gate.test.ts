@@ -486,10 +486,13 @@ describe.skipIf(!inputsReadable)('membership manifest', () => {
   // `reviewed`, or none — and no `reviewed` binding exists without one.
   it('carries every disposed binding as reviewed, and no other', () => {
     // Keyed on the seeded cells, whose GJ the label merge can still replace and whose HD may be an alias since.
-    const bySeed = (r: { tyc: string; hip: string; hd: string; gl: string }) => manifest.filter((m) => m.term === 'primaries'
-      && (r.tyc === '' ? m.tyc === null : m.tyc === r.tyc) && (r.hip === '' || m.hip === Number(r.hip))
-      && (r.tyc !== '' || r.hip !== '' || (m.gl !== null && confirmsLabel('gl', r.gl, m.gl))))
-      .filter((m, _, all) => r.tyc !== '' || r.hip !== '' || m.gl === r.gl || !all.some((o) => o.gl === r.gl));
+    const bySeed = (r: { tyc: string; hip: string; hd: string; gl: string }) => {
+      const placed = manifest.filter((m) => m.term === 'primaries'
+        && (r.tyc === '' ? m.tyc === null : m.tyc === r.tyc) && (r.hip === '' || m.hip === Number(r.hip)));
+      if (r.tyc !== '' || r.hip !== '') return placed;
+      const exact = placed.filter((m) => m.gl === r.gl);
+      return exact.length > 0 ? exact : placed.filter((m) => m.gl !== null && confirmsLabel('gl', r.gl, m.gl));
+    };
     for (const [key, d] of dispositions) {
       const [row, ...others] = bySeed(d);
       expect([row === undefined, others.length], key).toEqual([false, 0]);
