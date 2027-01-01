@@ -94,7 +94,8 @@ slots, the PR being landed first and the rest in arrival order, and the
   of every job that has not started. Two users only: the landing subagent,
   and the worker answering a `SYNC` or `LANDING_FIX` whose message says
   `landing`. The coordinator puts ` — landing` at the end of that message's
-  first line only for the PR at the head of the landing queue. Never for a
+  first line only for the PR at the head of the landing queue — for a
+  `LANDING_FIX`, judged after that PR has moved to the back. Never for a
   `PREMERGE`, a review fix or a first build: the other jobs wait behind it, so
   it holds only while one PR at a time uses it.
 
