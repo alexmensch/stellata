@@ -3,7 +3,7 @@
     "src/catalogue-interface/schema/schema-versions.json": "a4fb640354e06977ae7e5297f857e649b505b250"
   },
   "outputs": {
-    "data/tycho2/tycho2_main.tsv": "afed7d5f918dc092042be0d81830e65903ea1a34",
+    "data/tycho2/tycho2_main.tsv": "7e3b326830215eff59f29ca70f2e2651caf369bf",
     "data/tycho2/tycho2_suppl1.tsv": "bbc669983c0cfabdb73ed013769b5629382974ba"
   },
   "query": "584e936b2a79aa3bcb2643cf42157b7c2cd6a91f",
@@ -11,7 +11,7 @@
     "IDIA"
   ],
   "release": "VizieR I/259/tyc2, VizieR I/259/suppl_1",
-  "request": "7eb188a250e1b57b7e73cfbc35a82e86972453bc",
+  "request": "a5da87d6f7e944cef1f84c67dc337653759ebd54",
   "requestFrom": [
     "data/membership/membership-manifest.tsv",
     "data/classic-ids/tyc2_hd.tsv",
