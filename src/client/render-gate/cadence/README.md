@@ -115,9 +115,9 @@ wasted frames, and with an accurate one it shows as a visible FREEZE.
 what makes the handoff to the cap clean ([Emerging from behind
 something](#emerging-from-behind-something)).
 
-Brightness schedules at **one visible step**, with no factor of two: the step
-is already measured for a viewer comparing two patches side by side, which is
-easier than noticing a change between two frames.
+Brightness schedules at **one visible step**, with no factor of two. What the
+step's sources do and do not measure is in
+[Where it comes from](../../visible-step/README.md#where-it-comes-from).
 
 **No idle floor.** With honest rates the closest realistic vantage
 budgets seconds, not milliseconds, so nothing needs a floor to keep it
