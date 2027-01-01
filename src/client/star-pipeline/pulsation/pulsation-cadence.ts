@@ -2,6 +2,7 @@
 // report. See README.md#the-redraw-rate.
 
 import * as THREE from 'three';
+import { SECONDS_PER_DAY } from '../../../astro-core/astronomy-constants';
 import type { Catalog } from '../../loaders/catalog-loader';
 import {
   CADENCE_REPORT_STILL,
@@ -12,8 +13,6 @@ import { FrameFrustum } from '../../scene/contribution/frame-frustum';
 import type { CadenceCtx } from '../../scene/scene-layer';
 import { visibleSteps } from '../../visible-step/visible-step-pure';
 import { canOutpaceCap, pulsationFluxChange, pulsationFluxRate } from './pulsation-rate-pure';
-
-const SECONDS_PER_DAY = 86400;
 
 export interface PulsationCadenceDeps {
   readonly catalog: Pick<Catalog, 'periodDays' | 'amplitudeMag'>;

@@ -1,10 +1,9 @@
 // How fast a pulsating star's brightness changes, for the clock cadence.
 // See README.md#the-redraw-rate.
 
+import { SECONDS_PER_DAY } from '../../../astro-core/astronomy-constants';
 import { CADENCE_BRIGHTNESS_STEPS, CADENCE_CAP_SIM_S } from '../../render-gate/cadence/clock-cadence-pure';
 import { FLUX_FRAC_PER_MAG, VISIBLE_STEP_FLOOR } from '../../visible-step/visible-step-pure';
-
-const SECONDS_PER_DAY = 86400;
 
 /** The pulse's magnitude term at a model time, `star-vertex-tsl.ts`'s own. */
 function pulsationMag(amplitudeMag: number, periodDays: number, modelDays: number): number {
