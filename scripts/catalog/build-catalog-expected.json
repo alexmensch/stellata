@@ -115,8 +115,8 @@
       "rvGaiaErrorMaxKmS": 39.9898
     },
     "brightness-colour": {
-      "brightness-colour.v.gaia-riello.gaia-colour": 960364,
-      "brightness-colour.v.gaia-riello.tycho2-colour": 3446,
+      "brightness-colour.v.gaia-riello.gaia-colour": 960432,
+      "brightness-colour.v.gaia-riello.tycho2-colour": 3378,
       "brightness-colour.v.printed-hip": 966,
       "brightness-colour.v.tycho2.inside-bt-vt-range": 186,
       "brightness-colour.v.tycho2.outside-bt-vt-range": 6,
@@ -125,8 +125,8 @@
       "brightness-colour.v.none": 637,
       "brightness-colour.v.refused.uncalibrated": 733,
       "brightness-colour.v.refused.colour-out-of-range": 283,
-      "brightness-colour.ci.gaia-relation.gaia-colour": 878743,
-      "brightness-colour.ci.gaia-relation.tycho2-colour": 3446,
+      "brightness-colour.ci.gaia-relation.gaia-colour": 878811,
+      "brightness-colour.ci.gaia-relation.tycho2-colour": 3378,
       "brightness-colour.ci.printed-hip-bv": 9333,
       "brightness-colour.ci.gspc": 12099,
       "brightness-colour.ci.spectral-derived": 3766,
