@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import {
-  changedSince, clearStamp, fileHashes, inputHashes, readStamp, recordedInputs, writeStamp, type FileHashes,
+  changedSince, clearStamp, fileHashes, inputHashes, landStamp, readStamp, recordedInputs, stampOf, type FileHashes,
 } from './build-stamp';
 
 describe('build-stamp', () => {
@@ -13,7 +13,7 @@ describe('build-stamp', () => {
   let output: string;
   let stamp: string;
 
-  const write = (): void => writeStamp(stamp, fileHashes([input]), [output]);
+  const write = (): void => landStamp(stamp, stampOf(fileHashes([input]), [output]));
   const current = (...inputs: string[]): boolean => {
     const recorded = readStamp(stamp);
     const now: FileHashes = fileHashes(inputs.length > 0 ? inputs : [input]);
@@ -65,7 +65,7 @@ describe('build-stamp', () => {
     const later = join(dir, 'later.tsv');
     const before = fileHashes([input, later]);
     expect(Object.values(before)).toContain(null);
-    writeStamp(stamp, before, [output]);
+    landStamp(stamp, stampOf(before, [output]));
     expect(current(input, later)).toBe(true);
     writeFileSync(later, 'x');
     expect(current(input, later)).toBe(false);
@@ -102,7 +102,7 @@ describe('build-stamp', () => {
   it('refuses to stamp a missing output, or no outputs at all', () => {
     rmSync(output);
     expect(() => write()).toThrow(/outputs missing/);
-    expect(() => writeStamp(stamp, fileHashes([input]), [])).toThrow(/none given/);
+    expect(() => stampOf(fileHashes([input]), [])).toThrow(/none given/);
     expect(existsSync(stamp)).toBe(false);
   });
 
