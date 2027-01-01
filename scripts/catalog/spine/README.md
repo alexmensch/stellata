@@ -6,18 +6,14 @@ plus AT-HYG's printed cells. The contract is [§ 3](/docs/catalog-driver.md#3-th
 the spine is load-bearing rather than a rare fallback is
 [Coverage](/data/classic-ids/README.md#coverage--the-overlay-is-a-union-term-not-the-label-authority).
 
-**Five readers, and the record build is not one of them.** `readStars` walks
+**Four readers, and the record build is not one of them.** `readStars` walks
 the membership manifest (`../membership/README.md`), which this file is an
-input to and a baseline for. `build:membership` reads it for **which stars are on
+input to. `build:membership` reads it for **which stars are on
 the roster**
 ([What is still read from the spine](../membership/seeding/README.md#what-is-still-read-from-the-spine)):
-which designations name one star comes from the primaries' own links. It compares
-the finished records with these rows, and
+which designations name one star comes from the primaries' own links. It
 derives each row's Gaia binding from committed evidence alone
-([The four sources, in precedence order](../membership/binding/README.md#the-four-sources-in-precedence-order)); the
-manifest's parity gate (i) reads it as the baseline every manifest row must
-account for; `../classic-ids/parity-ledger.test.ts` backs two dispositions
-against its cells; the two audits here
+([The four sources, in precedence order](../membership/binding/README.md#the-four-sources-in-precedence-order)); the two audits here
 measure it; the guard below pins it. Which column each reads, what replaces
 it and the order they leave in: [§ 3.2](/docs/catalog-driver.md#32-retiring-the-spines-consumers--per-column-per-consumer-in-order).
 
@@ -43,12 +39,10 @@ scripts/catalog/spine/
   inherited-spine-tsv.ts          INHERITED_SPINE, the codec, in a leaf of
                                   its own so a module needing only the
                                   layout does not reach the file. `rows`
-                                  streams for a single pass (the parity
-                                  ledger's replay); `parse` materialises for
+                                  streams for a single pass; `parse` materialises for
                                   the callers
                                   that index rows or walk them twice —
-                                  build:membership, the audit, the guard and
-                                  the manifest gate.
+                                  build:membership, the audit and the guard.
   inherited-spine-guard.test.ts   Assertions over the COMMITTED artifact —
                                   byte identity, counts, keyless rows, Sol,
                                   duplicate source_ids (README.md#why-a-guard-not-a-rebuild), plus the stale-source_id queue
@@ -202,19 +196,16 @@ a diff in a test rather than in a 40 MB LFS blob.
 
 ## Parity is the manifest's gate now
 
-`../membership/membership-manifest-gate.test.ts` is where the spine is held
-against the shipped build: its **(i)** resolves every spine row to exactly one
-manifest row, and its **(iii)** tallies the built catalogue's designation
-multiset against the manifest less the parked ledger. Together those chain the
-spine to the records that ship, which is what the retired
-`inherited-spine-parity.test.ts` did directly.
+`../membership/membership-manifest-gate.test.ts` holds the shipped build: its
+**(i)** turns the last release's manifest into this one by the enumerated
+differences alone ([The gate](../membership/release-baseline/README.md#the-gate)),
+and its **(iii)** tallies the built catalogue's designation multiset against the
+manifest less the parked ledger.
 
-The property both rest on: **every departure from the spine's designation set
-is accounted for by an enumerated file**, never by a relaxed comparison:
-`data/membership/merge-divergence.tsv`
-([The ledger](../membership/spine-comparison/README.md#the-ledger))
-is the COMPLETE enumeration of that delta. That is what keeps every SID preserved by construction, and a
-queue failing to list one departure fails the gate.
+The property both rest on: **every departure from the baseline is accounted for
+by an enumerated file**, never by a relaxed comparison. That is what keeps every
+SID preserved by construction, and a list failing to name one departure fails
+the gate.
 
 The ledgered drops are subtracted by **key**, not by count: a ledger row is
 matched on the whole five-cell identifier tuple
@@ -360,18 +351,20 @@ unless another home is named; the committed gates are
   `merge` or `reinstate` event; there were no presence events (membership is
   1:1 with the prior build) and no merges or splits. The complete
   identity surface is the five CNS5 Gliese renumberings, bridged in
-  `data/sid/sameas-overrides.tsv` — `parity-ledger.test.ts` pins that
-  exact set and fails on any label change that moves an unbridged
-  canonical key off its record.
-- **Review queues, disposed.** The two queues the ledger owns. All 21
-  HD/HIP route disagreements: one spine record holds both designations,
-  the two cross-walks bind it to different components of a resolved
-  pair, the HD route keeps label authority — no identity event
+  `data/sid/sameas-overrides.tsv`; a later label change that leaves an
+  unbridged canonical key on no record fails
+  [the release baseline's gate](../membership/release-baseline/README.md#the-gate),
+  and one that moves to another record must not be bridged.
+- **Review queues, disposed.** The two queues the ledger owns. Each
+  HD/HIP route disagreement is two cross-walks binding different components
+  of a resolved pair: one record holds both designations and the HD route
+  keeps label authority (`no-identity-event`), or the pair is two records
+  holding one each (`split`)
   (`data/classic-ids/hd_hip_route_disagreements_review.tsv`, joined
   row-for-row to the queue by the same test). The 14 HD-less V/50
   rows are non-stellar (novae/SNe, four clusters, M 31): out of scope
   by class, never records, pinned as an exact set. Both dispositions
-  are backed against the spine rather than asserted — the join and the
+  are backed against the manifest rather than asserted — the join and the
   HR set would each stay green over a stale verdict otherwise.
 
   `rejected_bindings.tsv` is deliberately not on that list: its 426

@@ -81,7 +81,7 @@ export interface StarDesignationFields {
    * —
    *  which is why both key the same-as class. Required, not optional: this
    *  extractor has to derive one designation set for SID allocation and the
-   *  spine parity gate alike, and an omitted field is exactly the silent
+   *  membership parity gate alike, and an omitted field is exactly the silent
    *  divergence `catalog-designations.ts` exists to prevent. */
   hdAlt: readonly number[];
   hrAlt: readonly number[];
