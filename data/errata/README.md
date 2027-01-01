@@ -30,7 +30,8 @@ pair by convention stay out.
 - **`error`** is shared by every catalogue that prints the same error: `47 Oph`
   is one error, carried by IV/27A and SIMBAD.
 - **`printed`, `corrected`** — `(absent)` is a cell that prints nothing, or should.
-  Blank means the row that corrects it does not restate the value.
+  Blank means the correcting row does not state the value: a refused Flamsteed
+  number says whose it is, not what the star should carry instead.
 
 ## How an error gets in
 

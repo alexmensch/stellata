@@ -70,5 +70,6 @@ component letter, AT-HYG's TYC and a WDS pair row. Those close by hand.
 
 `pnpm run errata:report <recipient>` prints one draft to the terminal from the
 recipient's `verified` and `approved` errata not yet sent. It sends nothing and
-writes nothing. Once the owner has approved it and sent it, each erratum's row in
+writes nothing. A passage is the cell, its readings and `verified_note`; our own
+`evidence` is printed under it, marked not for sending. Once the owner has approved it and sent it, each erratum's row in
 `reports.tsv` takes `approved`, `sent` and its passage as sent.

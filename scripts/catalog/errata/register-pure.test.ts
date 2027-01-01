@@ -63,8 +63,14 @@ describe('draftReport', () => {
   const check = () => ({ source: 'ESA 1997', note: 'prints HD 10' });
   const draft = (verdicts: readonly Verdict[]) => draftReport(build([erratum('iv25'), erratum('simbad')], verdicts), 'cds-vizier', check);
 
+  it('keeps our own evidence on a line of its own, and says a value is wrong where the right one is not stated', () => {
+    const [sent, ours] = draftReport(build([{ ...erratum('iv25'), corrected: null }], [verdict({})]), 'cds-vizier', check).split('\n').slice(2);
+    expect(sent).toBe('- IV/25 (Tycho-2 to HD), TYC 1-1-1, column HD: wrongly prints "11". Checked against ESA 1997: prints HD 10.');
+    expect(ours).toBe('  (ours, not for sending) iv25/TYC 1-1-1/HD: why');
+  });
+
   it("drafts only the recipient's verified rows not yet sent", () => {
-    expect(draft([verdict({})])).toContain('- [iv25/TYC 1-1-1/HD] IV/25 (Tycho-2 to HD), TYC 1-1-1, column HD: prints "11" and should print "10". why. Checked against ESA 1997: prints HD 10.');
+    expect(draft([verdict({})])).toContain('- IV/25 (Tycho-2 to HD), TYC 1-1-1, column HD: prints "11" and should print "10". Checked against ESA 1997: prints HD 10.\n');
     expect(draft([verdict({})])).not.toContain('SIMBAD');
     for (const v of [[], [verdict(SENT)], [verdict({ outcome: { kind: 'withdrawn', note: 'ours' } })]]) {
       expect(draft(v)).toBe('Nothing verified and unsent for VizieR, CDS.\n');

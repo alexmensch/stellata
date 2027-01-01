@@ -14,14 +14,14 @@ export type CheckOf = (id: string) => { readonly source: string; readonly note: 
 
 /** An erratum's own passage: what reports.tsv's `text` keeps once it is sent. */
 function passage(row: RegisterRow, checkOf: CheckOf): string {
-  const reads = row.printed === null ? 'is wrong' : `prints ${cellText(row.printed)}`;
+  const reads = row.printed === null ? 'is wrong' : `${row.corrected === null ? 'wrongly prints' : 'prints'} ${cellText(row.printed)}`;
   const should = row.corrected === null ? '' : ` and should print ${cellText(row.corrected)}`;
   const { source, note } = checkOf(row.id);
-  return `${CATALOGUES[row.catalogue].name}, ${row.object}, column ${row.column}: ${reads}${should}. ${sentence(row.evidence)} Checked against ${source}: ${sentence(note)}`;
+  return `${CATALOGUES[row.catalogue].name}, ${row.object}, column ${row.column}: ${reads}${should}. Checked against ${source}: ${sentence(note)}`;
 }
 
 export function draftReport(rows: readonly RegisterRow[], recipient: Recipient, checkOf: CheckOf): string {
   const due = rows.filter((r) => CATALOGUES[r.catalogue].recipient === recipient && reportable(r));
   if (due.length === 0) return `Nothing verified and unsent for ${RECIPIENTS[recipient]}.\n`;
-  return [`DRAFT for ${RECIPIENTS[recipient]}. Not sent: the owner approves every report first.`, '', ...due.map((r) => `- [${r.id}] ${passage(r, checkOf)}`), ''].join('\n');
+  return [`DRAFT for ${RECIPIENTS[recipient]}. Not sent: the owner approves every report first.`, '', ...due.map((r) => `- ${passage(r, checkOf)}\n  (ours, not for sending) ${r.id}: ${r.evidence}`), ''].join('\n');
 }
