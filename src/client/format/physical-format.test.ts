@@ -9,28 +9,13 @@ import {
   formatSolarRadii,
   formatVariability,
 } from './physical-format';
-import {
-  VAR_TYPE_CEPHEID,
-  VAR_TYPE_DSCT,
-  VAR_TYPE_ECLIPSING,
-  VAR_TYPE_MIRA,
-  VAR_TYPE_OTHER,
-  VAR_TYPE_PULSATING,
-  VAR_TYPE_RR_LYRAE,
-  VAR_TYPE_SEMIREGULAR,
-  VAR_TYPE_UNKNOWN,
-} from '../../catalog-format/record/catalog-pure';
+import * as catalogRecord from '../../catalog-format/record/catalog-pure';
 
-const NON_ECLIPSING_VAR_TYPES = [
-  VAR_TYPE_UNKNOWN,
-  VAR_TYPE_PULSATING,
-  VAR_TYPE_OTHER,
-  VAR_TYPE_MIRA,
-  VAR_TYPE_SEMIREGULAR,
-  VAR_TYPE_CEPHEID,
-  VAR_TYPE_RR_LYRAE,
-  VAR_TYPE_DSCT,
-];
+const { VAR_TYPE_ECLIPSING, VAR_TYPE_MIRA, VAR_TYPE_RR_LYRAE, VAR_TYPE_UNKNOWN } = catalogRecord;
+
+const NON_ECLIPSING_VAR_TYPES = Object.entries(catalogRecord)
+  .filter(([name]) => name.startsWith('VAR_TYPE_') && name !== 'VAR_TYPE_ECLIPSING')
+  .map(([, code]) => code as number);
 
 describe('formatSolarRadii', () => {
   it('widens precision as the value shrinks', () => {
@@ -85,6 +70,7 @@ describe('formatVariability', () => {
       label: 'Eclipsing binary',
       value: 'Period 2.87d · Δmag 1.3',
     });
+    expect(NON_ECLIPSING_VAR_TYPES).toContain(VAR_TYPE_MIRA);
     for (const varType of NON_ECLIPSING_VAR_TYPES) {
       expect(formatVariability(varType, 332, 7.6)?.label).toBe('Variable');
     }
