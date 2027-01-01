@@ -181,6 +181,7 @@ export class FrameLoop {
     d.extinction.update(this.frameCtx);
     d.cadence.refresh({
       t: this.frameCtx.t,
+      frustum: this.frameCtx.frustum,
       pxPerRadian: this.frameCtx.pxPerRadian,
       pixelRatio: d.uniforms.uPixelRatio.value,
       cadenceScheduled: d.renderGate.lastFrameWasCadenceScheduled,

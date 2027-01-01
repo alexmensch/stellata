@@ -1,6 +1,7 @@
 // The clock cadence's per-frame state. See README.md#the-controller.
 
 import * as THREE from 'three';
+import { FrameFrustum } from '../../scene/contribution/frame-frustum';
 import type { CadenceCtx } from '../../scene/scene-layer';
 import type { Mutable } from '../../util/mutable';
 import {
@@ -24,6 +25,7 @@ export interface ClockCadenceDeps {
 export interface CadenceFrame {
   /** Sim time this frame drew. */
   readonly t: number;
+  readonly frustum: FrameFrustum;
   readonly pxPerRadian: number;
   readonly pixelRatio: number;
   /** `RenderGate.lastFrameWasCadenceScheduled` — whether the audit applies. */
@@ -54,6 +56,7 @@ export class ClockCadence {
   constructor(private readonly deps: ClockCadenceDeps) {
     this.ctx = {
       camera: deps.camera,
+      frustum: new FrameFrustum(),
       frameId: 0,
       pxPerRadian: 0,
       simDtS: Number.NaN,
@@ -75,6 +78,7 @@ export class ClockCadence {
     this.lastRenderedSimS = frame.t;
     const ctx = this.ctx;
     ctx.frameId++;
+    ctx.frustum = frame.frustum;
     ctx.pxPerRadian = frame.pxPerRadian;
     ctx.simDtS = simDtS;
     if (Number.isFinite(simDtS) && simDtS !== 0) {

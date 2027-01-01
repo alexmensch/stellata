@@ -9,7 +9,6 @@ import {
   fasterRate,
   type CadenceReport,
 } from '../../render-gate/cadence/clock-cadence-pure';
-import { FrameFrustum } from '../../scene/contribution/frame-frustum';
 import type { CadenceCtx } from '../../scene/scene-layer';
 import { visibleSteps } from '../../visible-step/visible-step-pure';
 import { canOutpaceCap, pulsationFluxChange, pulsationFluxRate } from './pulsation-rate-pure';
@@ -27,7 +26,6 @@ export interface PulsationCadenceDeps {
 
 export class PulsationCadence {
   private readonly fast: number[] = [];
-  private readonly frustum = new FrameFrustum();
   private readonly sphere = new THREE.Sphere();
 
   constructor(private readonly deps: PulsationCadenceDeps) {}
@@ -46,13 +44,12 @@ export class PulsationCadence {
     const { catalog, modelDays } = this.deps;
     const now = modelDays();
     const stepDays = ctx.simDtS / SECONDS_PER_DAY;
-    this.frustum.refresh(ctx.camera);
     let brightnessStepsPerSimS = 0;
     let observedBrightnessSteps = 0;
     for (const i of this.fast) {
       this.deps.localPositionInto(i, this.sphere.center);
       this.sphere.radius = this.deps.radiusPc(i);
-      if (!this.frustum.intersectsSphere(this.sphere)) continue;
+      if (!ctx.frustum.intersectsSphere(this.sphere)) continue;
       const widthPx = this.deps.drawnWidthPx(i);
       if (widthPx === null) continue;
       const amp = catalog.amplitudeMag[i];

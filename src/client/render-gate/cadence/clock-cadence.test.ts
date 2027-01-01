@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
+import { FrameFrustum } from '../../scene/contribution/frame-frustum';
 import type { CadenceCtx } from '../../scene/scene-layer';
 import { ACCEPTANCE_PX_PER_RADIAN } from '../../scene/frame-ctx-mock';
 import { ClockCadence, type CadenceFrame } from './clock-cadence';
@@ -18,10 +19,12 @@ interface Seen {
   readonly simDtS: number;
   readonly vel: THREE.Vector3;
   readonly camera: THREE.PerspectiveCamera;
+  readonly frustum: FrameFrustum;
 }
 
 function harness(reportFor: () => CadenceReport = () => CADENCE_REPORT_STILL) {
   const camera = new THREE.PerspectiveCamera();
+  const frustum = new FrameFrustum();
   const seen: Seen[] = [];
   const cadence = new ClockCadence({
     camera,
@@ -31,18 +34,20 @@ function harness(reportFor: () => CadenceReport = () => CADENCE_REPORT_STILL) {
         simDtS: cc.simDtS,
         vel: cc.cameraVelPcPerSimS.clone(),
         camera: cc.camera,
+        frustum: cc.frustum,
       });
       return reportFor();
     },
   });
   const frame = (t: number, over: Partial<CadenceFrame> = {}): CadenceFrame => ({
     t,
+    frustum,
     pxPerRadian: ACCEPTANCE_PX_PER_RADIAN,
     pixelRatio: PIXEL_RATIO,
     cadenceScheduled: false,
     ...over,
   });
-  return { camera, cadence, seen, frame };
+  return { camera, frustum, cadence, seen, frame };
 }
 
 describe('ClockCadence', () => {
@@ -69,12 +74,12 @@ describe('ClockCadence', () => {
     expect(cadence.debugState.report).toBe(moving);
   });
 
-  it('hands every report the camera and a fresh frame id', () => {
-    const { camera, cadence, seen, frame } = harness();
+  it('hands every report the camera, the frame frustum and a fresh frame id', () => {
+    const { camera, frustum, cadence, seen, frame } = harness();
     cadence.refresh(frame(0));
     cadence.refresh(frame(1));
     expect(seen.map((s) => s.frameId)).toEqual([1, 2]);
-    expect(seen.every((s) => s.camera === camera)).toBe(true);
+    expect(seen.every((s) => s.camera === camera && s.frustum === frustum)).toBe(true);
   });
 
   it('reads the first frame step as unmeasurable, with no camera velocity', () => {

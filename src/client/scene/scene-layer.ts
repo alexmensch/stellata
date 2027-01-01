@@ -53,6 +53,8 @@ export interface FrameCtx extends CameraPose {
  *  place for it to drift. */
 export interface CadenceCtx {
   readonly camera: THREE.PerspectiveCamera;
+  /** The frame's own, `FrameCtx.frustum`. */
+  readonly frustum: FrameFrustum;
   /** Monotonic rendered-frame counter. Several registry entries can draw
    *  views of ONE subsystem's content — a moon's orbit ring is centred on
    *  the moon's parent, the star cluster mirrors slots the binary walk
