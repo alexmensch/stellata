@@ -1690,6 +1690,8 @@ National Electrical Manufacturers Association (2024) · [dicom.nema.org/medical/
 | the target a just-noticeable luminance step is defined for | 2° square grating, 4 cycles per degree | verified | Sect. 3, Standard Target | “A 2-deg x 2-deg square filled with a horizontal or vertical grating with sinusoidal modulation of 4 cycles per degree.” |
 | luminance at successive just-noticeable steps near 50 cd/m² | 50.2363, 50.6475 | verified | Table B-1, JND 388–389 | “50.2363 389 50.6475” |
 | luminance at successive just-noticeable steps near 100 cd/m² | 100.4646, 101.2181 | verified | Table B-1, JND 477–478 | “100.4646 478 101.2181” |
+| luminance at successive just-noticeable steps near 200 cd/m² | 199.8134, 201.2242 | verified | Table B-1, JND 572–573 | “199.8134 573 201.2242” |
+| luminance at successive just-noticeable steps near 400 cd/m² | 397.9068, 400.6069 | verified | Table B-1, JND 672–673 | “397.9068 673 400.6069” |
 | the standard's function derives from Barten's model |  | verified | Annex B | “The Grayscale Standard Display Function based on the Barten model was introduced in Section 7” |
 
 <a id="newburn1973"></a>
