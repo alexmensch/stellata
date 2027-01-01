@@ -6,7 +6,8 @@ only hang detector.
 
 - `stuck-run.ts` (+ test) — `StuckRunWatchdog`, a vitest reporter that counts
   silence; `stuckRunWatchdog()`, the plugin `vitest.config.ts` loads, which
-  prints what was running, stops every process below vitest and exits 1.
+  prints what was running, stops every process below vitest and exits 1;
+  `CHILD_WAIT_MS`, how long a test waits on a process it started.
 - `descendants.ts` (+ test) — `stopDescendants(pid)`: SIGKILL to every process
   below `pid`, found in one `ps` listing.
 

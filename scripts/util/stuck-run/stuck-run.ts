@@ -17,6 +17,9 @@ export interface QuietPeriod {
 
 export const QUIET_PERIOD: QuietPeriod = { tickMs: TICK_MS, ticks: QUIET_TICKS };
 
+/** How long a test waits on a process it started: short of the quiet period, so a wait that never ends fails its own test and not the run. */
+export const CHILD_WAIT_MS = (TICK_MS * QUIET_TICKS) / 3;
+
 export type OnStuck = (running: readonly string[]) => void;
 
 export class StuckRunWatchdog implements Reporter {

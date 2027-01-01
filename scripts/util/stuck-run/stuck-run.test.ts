@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createVitest, type TestCase, type TestModule } from 'vitest/node';
 
 import { REPO_ROOT } from '../paths';
-import { StuckRunWatchdog, QUIET_PERIOD } from './stuck-run';
+import { CHILD_WAIT_MS, StuckRunWatchdog, QUIET_PERIOD } from './stuck-run';
 
 const QUIET_MS = QUIET_PERIOD.tickMs * QUIET_PERIOD.ticks;
 
@@ -118,7 +118,7 @@ describe('a run stuck in an endless loop', () => {
     // A loaded machine can reach the short wait before the worker starts its test.
     const started = existsSync(pids) ? readFileSync(pids, 'utf8').split(' ').map(Number) : [];
     // A killed process answers until it is reaped.
-    await vi.waitUntil(() => !started.some(isAlive), { timeout: 60_000 });
+    await vi.waitUntil(() => !started.some(isAlive), { timeout: CHILD_WAIT_MS });
   });
 });
 

@@ -551,9 +551,9 @@ measured at 47.7 s in one full-suite run beside other sessions' builds, and
 
 A stuck run is caught by the watchdog, which fails a run in which nothing at
 all starts or finishes for 15 minutes and names what was running
-([Stuck runs](../scripts/util/stuck-run/README.md)). A test whose subject is
-a wait bounds that wait itself, in its `vi.waitUntil` or its child process's
-own setting.
+([Stuck runs](../scripts/util/stuck-run/README.md)). A test that waits on
+a process it started bounds that wait itself, passing `CHILD_WAIT_MS`
+(`stuck-run.ts`) to its `vi.waitUntil` and `spawn`.
 
 Slowness is reported, never failed: the default reporter prints the time of
 each test over vitest's `slowTestThreshold`.

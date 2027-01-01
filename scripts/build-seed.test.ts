@@ -1,9 +1,11 @@
 // build-seed.sh against a stub checkout whose build:data is a sleep that flags any overlap, through heavy.sh on a private queue.
 import { spawn, spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { CHILD_WAIT_MS } from './util/stuck-run/stuck-run';
 
 const STUB = `mkdir live 2>/dev/null || echo overlap >> log
 echo start >> log
@@ -37,6 +39,7 @@ afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
 function seed(seconds: number, exit = 0, includeExit = 0): Promise<Run> {
   const child = spawn('bash', [join(dir, 'scripts', 'build-seed.sh')], {
+    timeout: CHILD_WAIT_MS,
     env: { ...process.env, STUB_SECONDS: String(seconds), STUB_EXIT: String(exit), INCLUDE_EXIT: String(includeExit), HEAVY_DIR: join(dir, 'heavy'), HEAVY_POLL_S: '0.1', HEAVY_LOAD_CMD: 'echo 0' },
   });
   let stdout = '';
@@ -47,14 +50,7 @@ function seed(seconds: number, exit = 0, includeExit = 0): Promise<Run> {
 const log = (): string[] => readFileSync(join(dir, 'log'), 'utf8').trim().split('\n');
 const entries = (): string[] => readdirSync(join(dir, 'build', 'build-seed')).filter((name) => name !== '.lock');
 
-async function untilStarted(): Promise<void> {
-  for (;;) {
-    try {
-      if (log().includes('start')) return;
-    } catch {}
-    await new Promise((r) => setTimeout(r, 50));
-  }
-}
+const untilStarted = () => vi.waitUntil(() => existsSync(join(dir, 'log')) && log().includes('start'), { timeout: CHILD_WAIT_MS });
 
 describe('build-seed.sh', () => {
   it("returns the build's exit status and leaves no entry", async () => {
