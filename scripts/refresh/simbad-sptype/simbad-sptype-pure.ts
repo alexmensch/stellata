@@ -5,7 +5,7 @@ import { share } from '../../util/counts/tally-pure';
 import type { Check, DeclaredOutputs } from '../../util/emit-artifacts';
 import type { PhasedPull, PullRequest, WrittenTable } from '../pull/pull';
 import type { SpotRow } from '../pull/gates-pure';
-import { SIMBAD } from '../pull/tap-pure';
+import { SIMBAD } from '../pull/tap/tap-pure';
 import { keyedRows, membershipKeys, requestLines } from '../simbad/membership-keys-pure';
 import { requestReport, resolveMembershipKeys } from '../simbad/resolve-membership-pure';
 import { fetchBasic, fetchIdents, parseLedger, phaseRecord, simbadPhases, type BasicCells } from '../simbad/simbad-fetch-pure';

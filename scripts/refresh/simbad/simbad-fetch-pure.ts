@@ -2,7 +2,7 @@
 
 import type { Check } from '../../util/emit-artifacts';
 import type { Ask, Phase } from '../pull/pull';
-import { SIMBAD_OID_BATCH_SIZE } from '../pull/tap-pure';
+import { SIMBAD_OID_BATCH_SIZE } from '../pull/tap/tap-pure';
 import {
   GAIA_RELEASES, OID, compose, fluxColumns, likePattern, parseIdent,
   type BasicColumn, type FluxBand, type Namespace, type ParsedIdent,

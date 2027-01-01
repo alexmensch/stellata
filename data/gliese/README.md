@@ -134,7 +134,7 @@ resulting parallax keeps value and error bar from the same pair of columns.
 
 - **Citation**: [Gliese 1991](/data/papers/index.md#gliese1991), *Preliminary
   Version of the Third Catalogue of Nearby Stars*, CDS `V/70A`.
-- **VizieR**: `V/70A/catalog`, over `scripts/refresh/pull/tap-pure.ts`'s
+- **VizieR**: `V/70A/catalog`, over `scripts/refresh/pull/tap/tap-pure.ts`'s
   `VIZIER`: CDS, or a mirror of it when CDS is unreachable. The stamp
   (`data/stamps/refresh-gliese.json`, `answeredBy`) names which answered.
 - **Retrieved**: 2026-08-27; re-sliced 2026-09-06 with the astrometry and

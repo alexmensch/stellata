@@ -9,7 +9,7 @@ import { EmissionRefused, declareOutputs } from '../../util/emit-artifacts';
 import type { Cell } from '../pull/columns-pure';
 import { describePhasedPull, phaseQueries, runPhasedPull } from '../pull/pull';
 import { QUIET_DEPS, recordedTableCases } from '../pull/recorded-reply';
-import { GAIA, mirrorAdql, textReply, type TapClientDeps } from '../pull/tap-pure';
+import { GAIA, mirrorAdql, textReply, type TapClientDeps } from '../pull/tap/tap-pure';
 import { deepPopulationPull, type DeepPopulationTable } from './deep-population-pure';
 import { APSIS_TABLE, BAILER_JONES_TABLE, MIN_APSIS_SPECTRAL_TYPE, MIN_APSIS_TEFF_LOGG } from './deep-population-tables-pure';
 import { bailerJonesPull } from './refresh-bailer-jones';
