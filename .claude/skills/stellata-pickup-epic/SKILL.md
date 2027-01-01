@@ -65,9 +65,9 @@ send `GPU_DONE` when no further run is planned. `await-go.sh` gives up after
 work that needs no run, and send a new `GPU_REQUEST` when the owner says
 they are ready. A `HIBERNATE` before that request: handoff `phase: awaiting
 owner answer`, `next:` a new `GPU_REQUEST`. On `PAUSE`, reply `PAUSED` once the current command ends —
-never kill a build part-way. A command still queued in `heavy.sh` — no
-`heavy: running` line in its output yet — has not started: stop it (the queue frees its ticket), reply `PAUSED`, and rerun it
-at `RESUME`.
+never kill a build part-way. A command still queued in `heavy.sh`
+([Heavy commands](#heavy-commands-share-the-cpu)) has not started: stop it (the
+queue frees its ticket), reply `PAUSED`, and rerun it at `RESUME`.
 
 ## Heavy commands share the CPU
 
@@ -80,8 +80,11 @@ slots, the PR being landed first and the rest in arrival order, and the
 ([Heavy commands](/scripts/README.md#heavy-commands--heavysh)).
 
 - **Gated:** every `pnpm run build` / `build:*` target, a worktree's artifact
-  rebuild among them, and the full `pnpm test`. A data pull is network-bound
-  and runs ungated, as does a single test file.
+  rebuild among them, and the full `pnpm test`. These are the long gates of
+  `pickup-task`'s Long gates. A data pull is network-bound and runs ungated,
+  as does a single test file; neither is a long gate.
+- **Queued:** a gated command is queued until its output has a
+  `heavy: running` line.
 - **Worker:** `bash scripts/heavy.sh pnpm test`,
   `bash scripts/heavy.sh pnpm run build:catalog`. The queue can outlast a
   foreground command's timeout, so start a gated build with
@@ -101,6 +104,44 @@ slots, the PR being landed first and the rest in arrival order, and the
 
 The gate knows nothing of perf runs: the pause above stays the message
 protocol.
+
+### What a branch stales
+
+Landing a PR stales a build step for every other branch when it changes an
+input the step's stamp records, a source file the step imports included
+([Preprocessor idempotency](/scripts/README.md#preprocessor-idempotency)).
+From a worktree that holds `build/stamps/`, with the work committed:
+
+```bash
+readers() { jq -rn --rawfile p /dev/stdin '($p | split("\n") | map(select(. != ""))) as $p
+  | inputs | .inputs as $in | [$p[] | select(in($in))] | select(length > 0)
+  | "\(input_filename | sub(".*/"; "") | rtrimstr(".json") | sub("-"; ":")): \(join(" "))"' build/stamps/*.json; }
+git diff --name-only --no-renames origin/<base>...HEAD | readers
+```
+
+Each line is a stale step and the changed files it reads; no line is
+`STALES: none`. `<base>` is the PR's base branch; on a branch holding a
+pre-merged head, put that head in place of `origin/<base>`.
+
+- **Downstream steps** go stale only if a listed step's outputs change. Name
+  them from `jq -r '.outputs | keys[]' build/stamps/<step>.json | readers`
+  (`build:wgsn`'s file is `build-wgsn.json`), repeated for each step it prints.
+- **Comment-only edits** to a code file stale nothing, though the command
+  lists them. `pnpm exec vitest run tests/artifact-freshness.test.ts` tells:
+  run before the rebuild, on stamps that were fresh without the change, it
+  fails for exactly the steps the change stales directly.
+- **Run the command again after the rebuild**, before `READY_TO_LAND`: a
+  committed output the rebuild changed is then in the diff, and its readers
+  are listed.
+
+The line names build steps only, since every sync reruns `pnpm test` anyway:
+
+| The PR changes | Line |
+| --- | --- |
+| docs, skills or CI only | `STALES: none` |
+| runtime code no build step imports | `STALES: none` |
+| `scripts/util/build-stamp.ts`, which some steps import | `STALES: build:binaries, build:binaries-runtime, build:catalog, build:classic-ids, build:clouds, build:local-group, build:membership` |
+| `data/iau-wgsn/wgsn_nec_corrections.tsv`, a source table | `STALES: build:wgsn; if its outputs change, also build:astrometry-request, build:binaries, build:binaries-runtime, build:catalog, build:clouds, build:local-group, build:membership` |
 
 ## Versions are derived
 
