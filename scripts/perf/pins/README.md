@@ -45,7 +45,7 @@ another order ([Run position](#run-position)).
 A row at no canon position is left out rather than pinned
 ([Run position](#run-position)).
 
-`--accept <scenario>|<backend>[|compute]:<bead>` records an accepted mark
+`--accept <scenario>|<backend>[|compute|cpu]:<bead>` records an accepted mark
 as provenance for the value now pinned; it never filters a verdict. The
 compute row is its own key, so accepting a context's frame never accepts
 its compute pass with it.
