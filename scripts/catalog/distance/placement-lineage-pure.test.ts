@@ -35,7 +35,7 @@ describe('placementLineageRows', () => {
   it('pins one star\'s placement chain, its refused tiers included', () => {
     const p: Placement = {
       kind: 'placed',
-      key: 'spine:12',
+      key: 'i259:12',
       parallax: { via: 'gaia_dr3_inversion', value: { mas: 2, errMas: 0.1 }, evidence: [GAIA], refusals: [] },
       direction: {
         via: 'hip2_pm_discrepant',
@@ -59,23 +59,23 @@ describe('placementLineageRows', () => {
     };
     expect(placementLineageRows(p)).toEqual([
       {
-        stage: 'placement', key: 'spine:12', role: 'outcome', code: 'placement.parallax.gaia-dr3-inversion',
+        stage: 'placement', key: 'i259:12', role: 'outcome', code: 'placement.parallax.gaia-dr3-inversion',
         params: '', evidence: [`gaia-dr3-astrometry:${SOURCE}`],
       },
       {
-        stage: 'placement', key: 'spine:12', role: 'refused', code: 'placement.direction.refused.pm-disagrees-with-hip2',
+        stage: 'placement', key: 'i259:12', role: 'refused', code: 'placement.direction.refused.pm-disagrees-with-hip2',
         params: '{"tier":"gaia_5p"}', evidence: [`gaia-dr3-astrometry:${SOURCE}`],
       },
       {
-        stage: 'placement', key: 'spine:12', role: 'outcome', code: 'placement.direction.hip2-pm-discrepant',
+        stage: 'placement', key: 'i259:12', role: 'outcome', code: 'placement.direction.hip2-pm-discrepant',
         params: '', evidence: ['i311:37'],
       },
       {
-        stage: 'placement', key: 'spine:12', role: 'outcome', code: 'placement.distance.bailer-jones',
+        stage: 'placement', key: 'i259:12', role: 'outcome', code: 'placement.distance.bailer-jones',
         params: '', evidence: [`i352:${SOURCE}`],
       },
       {
-        stage: 'placement', key: 'spine:12', role: 'outcome', code: 'placement.rv.simbad.literature',
+        stage: 'placement', key: 'i259:12', role: 'outcome', code: 'placement.rv.simbad.literature',
         params: '', evidence: ['simbad:9'],
       },
     ]);
@@ -96,7 +96,7 @@ describe('placementLineageRows', () => {
   it('codes the position-only Gaia route apart from the five-parameter one', () => {
     const placed = (via: 'gaia_5p' | 'gaia_2p'): Placement => ({
       kind: 'placed',
-      key: 'spine:1',
+      key: 'i259:1',
       parallax: { via: 'pair_member_parallax', value: { mas: 2, errMas: 0.1 }, evidence: [GAIA], refusals: [] },
       direction: { via, value: SOLUTION, evidence: [GAIA], refusals: [] },
       pmRescue: { via: 'none', refusals: [] },
@@ -113,7 +113,7 @@ describe('placementLineageRows', () => {
   it('codes the Tycho-2 solution, the rescue outcome, the rv band or citation, and the speed band', () => {
     const base: PlacedPlacement = {
       kind: 'placed',
-      key: 'spine:1',
+      key: 'i259:1',
       parallax: { via: 'pair_member_parallax', value: { mas: 2, errMas: 0.1 }, evidence: [GAIA], refusals: [] },
       direction: { via: 'gaia_5p', value: SOLUTION, evidence: [GAIA], refusals: [] },
       pmRescue: null,
@@ -152,7 +152,7 @@ describe('placementLineageRows', () => {
   it('writes the LMC step for every in-cone row and none outside the cone', () => {
     const placed = (lmc: Extract<Placement, { kind: 'placed' }>['lmc']): Placement => ({
       kind: 'placed',
-      key: 'spine:1',
+      key: 'i259:1',
       parallax: { via: 'pair_member_parallax', value: { mas: 2, errMas: 0.1 }, evidence: [GAIA], refusals: [] },
       direction: { via: 'gaia_5p', value: SOLUTION, evidence: [GAIA], refusals: [] },
       pmRescue: null,
@@ -173,7 +173,7 @@ describe('placementLineageRows', () => {
   it('writes a rejected radial term as its own outcome, and the steps that only fire when they do', () => {
     const p: Placement = {
       kind: 'placed',
-      key: 'spine:2',
+      key: 'i259:2',
       parallax: { via: 'curated', value: { absoluteVMagnitude: SOL_ABSOLUTE_V_MAGNITUDE }, evidence: [], refusals: [] },
       direction: { via: 'curated', value: SOLUTION, evidence: [], refusals: [] },
       pmRescue: null,
@@ -198,7 +198,7 @@ describe('placementLineageRows', () => {
   it('writes a parked record\'s steps up to the park, then the park', () => {
     expect(codes({
       kind: 'parked-no-position',
-      key: 'spine:3',
+      key: 'i259:3',
       ids: { tyc: null, hip: 88759, hd: null, gl: null, gaiaSourceId: null },
       parallax: { via: 'pair_member_parallax', value: { mas: 2, errMas: 0.1 }, evidence: [GAIA], refusals: [] },
       direction: { via: 'none', refusals: [] },
@@ -208,7 +208,7 @@ describe('placementLineageRows', () => {
     ]);
     expect(codes({
       kind: 'parked-parallax',
-      key: 'spine:4',
+      key: 'i259:4',
       ids: { tyc: null, hip: 37, hd: null, gl: null, gaiaSourceId: null },
       parallax: {
         via: 'none',
@@ -235,7 +235,7 @@ describe('parkedLedgerView', () => {
     ];
     const placements = entries.map(({ reason, ...ids }, i): Placement => ({
       kind: reason === 'no_v_magnitude' ? 'parked-no-v' : 'parked-parallax',
-      key: `spine:${i}`,
+      key: `i259:${i}`,
       ids,
       parallax: reason === 'no_v_magnitude'
         ? { via: 'gaia_dr3_inversion', value: { mas: 2, errMas: 0.1 }, evidence: [GAIA], refusals: [] }
@@ -249,7 +249,7 @@ describe('parkedLedgerView', () => {
   it('refuses a malformed identifier cell rather than reading it as a number', () => {
     const [row] = placementLineageRows({
       kind: 'parked-no-v',
-      key: 'spine:1',
+      key: 'i259:1',
       ids: { tyc: null, hip: 7, hd: null, gl: null, gaiaSourceId: null },
       parallax: { via: 'gaia_dr3_inversion', value: { mas: 2, errMas: 0.1 }, evidence: [GAIA], refusals: [] },
     }).filter((r) => r.code === 'placement.park.no-v-magnitude');
@@ -273,21 +273,21 @@ describe('PLACEMENT_INVARIANTS', () => {
 
   it('names the record whose Bailer-Jones posterior the pull lacks, and passes one it covers', () => {
     const lines = [
-      ...placementLineageLines(placed('spine:4', { kind: 'override', ref: BJ })),
-      ...placementLineageLines(placed('spine:5', { kind: 'absent' })),
+      ...placementLineageLines(placed('i259:4', { kind: 'override', ref: BJ })),
+      ...placementLineageLines(placed('i259:5', { kind: 'absent' })),
     ];
     const [bj] = invariantViolations(PLACEMENT_INVARIANTS, lines);
-    expect(bj.rows.map((r) => r.key)).toEqual(['spine:5']);
+    expect(bj.rows.map((r) => r.key)).toEqual(['i259:5']);
     const check = invariantCheck(bj);
     expect(check.kind).toBe('fail');
-    expect(check.kind === 'fail' && check.message).toContain('spine:5\tplacement.distance.bailer-jones-absent');
+    expect(check.kind === 'fail' && check.message).toContain('i259:5\tplacement.distance.bailer-jones-absent');
   });
 });
 
 describe('the shipped tiers read off a placed row', () => {
   const placed: PlacedPlacement = {
     kind: 'placed',
-    key: 'spine:5',
+    key: 'i259:5',
     parallax: { via: 'gaia_dr3_inversion', value: { mas: 2, errMas: 0.1 }, evidence: [GAIA], refusals: [] },
     direction: { via: 'gaia_2p', value: { ...SOLUTION, velVia: 'zero' }, evidence: [GAIA], refusals: [] },
     pmRescue: { via: 'tycho2', value: movingAt(0, 0, 2016, [1, 1]).motion, evidence: [], refusals: [] },
