@@ -93,7 +93,7 @@ const TYCHO2_RANGE = `[${TYCHO2_BT_MINUS_VT_MIN.toFixed(2)}, ${TYCHO2_BT_MINUS_V
 const TYCHO2 = 'Johnson V reduced from the record\'s own Tycho-2 BT and VT, where no tier above answers';
 const RIELLO_V = 'Johnson V from the record\'s own Gaia DR3 G through the Riello 2021 (/data/papers/index.md#riello2021) relation';
 const RELATION_BV = 'B−V as the difference of the Gaia DR3 Table 5.9 G−V and G−B relations';
-const TYCHO2_COLOUR = 'at the BP−RP its own Tycho-2 BT−VT gives, since a close neighbour\'s light is mixed into Gaia\'s';
+const TYCHO2_COLOUR = 'at the BP−RP its own Tycho-2 BT−VT gives, whose error is the smaller where a neighbour\'s light is mixed into Gaia\'s';
 const SIMBAD = 'SIMBAD\'s MK sp_type, on the first namespace of the ladder that reaches a typed row for the record';
 
 const SPECTRAL_REFUSAL_BRANCHES = {

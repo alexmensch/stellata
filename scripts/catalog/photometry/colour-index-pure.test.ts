@@ -13,8 +13,8 @@ import {
   resolveColourIndex,
   ciIsObserved,
 } from './colour-index-pure';
-import { RIELLO_BP_RP_MIN, rielloGMinusV } from './v-magnitude-pure';
-import { GAIA_PHOTOMETRY_SATURATION_G, type GatedValue } from './gaia-photometry/gaia-photometry-pure';
+import { rielloGMinusV } from './v-magnitude-pure';
+import { GAIA_PHOTOMETRY_SATURATION_G, RIELLO_BP_RP_MIN, type GatedValue } from './gaia-photometry/gaia-photometry-pure';
 import { PHOTOMETRY_REF, atColour, photometry, printedHipTable } from './photometry-fixture';
 import { GAIA_GSPC } from './gspc-source';
 import { HIP_PHOTOMETRY } from './hip-photometry-source';

@@ -15,6 +15,10 @@ export interface GaiaPhotometry {
  *  |ΔV| distribution — see README.md#where-the-validity-bound-comes-from. */
 export const GAIA_PHOTOMETRY_SATURATION_G = 4.0;
 
+/** Riello 2021 (/data/papers/index.md#riello2021) Table C.1: the `G − V` cubic's range, past which it diverges. */
+export const RIELLO_BP_RP_MIN = -0.5;
+export const RIELLO_BP_RP_MAX = 5.0;
+
 /** The three bands as plain numbers, and their BP−RP. */
 export interface CalibratedPhotometry {
   readonly gMag: number;

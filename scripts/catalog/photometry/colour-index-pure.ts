@@ -2,6 +2,7 @@
 // cell, and the intrinsic spectral-class tiers. See README.md#the-ci-cascade.
 
 import {
+  RIELLO_BP_RP_MIN,
   calibratedPhotometry,
   polynomial,
   type GaiaPhotometry,
@@ -12,7 +13,7 @@ import type { CascadeResult, CascadeRefusal, CitedValue, UniformValues } from '.
 import { throughRelation, type StarColour, type Tycho2Colour } from './gaia-photometry/star-colour-pure';
 import type { GspcColour } from './gspc-parse';
 import type { PrintedHipValue } from './hip-photometry-parse-pure';
-import { RIELLO_BP_RP_MIN, rielloGMinusV, type CitedPhotometry } from './v-magnitude-pure';
+import { rielloGMinusV, type CitedPhotometry } from './v-magnitude-pure';
 import { sourceRowRefText, type AnySourceRowRef } from '../../util/sources/row-ref-pure';
 
 /** Gaia DR3 documentation, Carrasco 2022 (/data/papers/index.md#gaiadr3doc) Sect. 5.5.1

@@ -2,6 +2,8 @@
 // Tycho-2's BT/VT and Gliese's printed Vmag. See README.md.
 
 import {
+  RIELLO_BP_RP_MAX,
+  RIELLO_BP_RP_MIN,
   calibratedPhotometry,
   polynomial,
   type GaiaPhotometry,
@@ -26,11 +28,6 @@ export const RIELLO_G_MINUS_V_COEFFS = [
  *  so a consumer weighing transformed against printed V has the published
  *  uncertainty rather than a guess. */
 export const RIELLO_G_MINUS_V_SIGMA = 0.03017;
-
-/** Colour range Riello 2021 (/data/papers/index.md#riello2021) Table C.1
- *  states the relation over. Outside it the cubic diverges fast, so this is a validity gate rather than a quality hint. */
-export const RIELLO_BP_RP_MIN = -0.5;
-export const RIELLO_BP_RP_MAX = 5.0;
 
 /** ESA 1997 (/data/papers/index.md#esa1997) SP-1200 Sect. 1.3's linear
  *  reduction of Tycho `VT` to Johnson `V`, `V = VT − 0.090·(BT−VT)`, published

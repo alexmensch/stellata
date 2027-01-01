@@ -91,8 +91,8 @@ population, and `G` cancels out of the difference entirely.
 
 Both cascades read G and `BP − RP` through `starColour`
 ([Whose colour it is](gaia-photometry/README.md#whose-colour-it-is)), which
-applies the gate the relations share and takes the colour from the star's own
-Tycho-2 entry where a close neighbour's light is mixed into Gaia's. Each
+applies the gate the relations share and takes the colour with the smaller
+error, Gaia's or the star's own Tycho-2 entry's. Each
 relation then applies its own colour range on top.
 
 ## The V cascade
