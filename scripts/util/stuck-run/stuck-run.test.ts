@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createVitest, type TestCase, type TestModule } from 'vitest/node';
 
 import { REPO_ROOT } from '../paths';
-import { CHILD_WAIT_MS, StuckRunWatchdog, QUIET_PERIOD } from './stuck-run';
+import { CHILD_WAIT_MS, StuckRunWatchdog, QUIET_PERIOD, stuckMessage } from './stuck-run';
 
 const QUIET_MS = QUIET_PERIOD.tickMs * QUIET_PERIOD.ticks;
 
@@ -76,6 +76,17 @@ describe('the watchdog', () => {
     watchdog.onTestRunEnd();
     vi.advanceTimersByTime(2 * QUIET_MS);
     expect(stuck).toEqual([]);
+  });
+});
+
+describe('stuckMessage', () => {
+  it('lists what was running', () => {
+    expect(stuckMessage(['a.test.ts > t', 'b.test.ts'], 15))
+      .toBe('Stuck run: nothing started or finished for 15 minutes. Still running:\n  a.test.ts > t\n  b.test.ts');
+  });
+
+  it('says so when no file was running', () => {
+    expect(stuckMessage([], 15)).toMatch(/for 15 minutes\. No file was running/);
   });
 });
 

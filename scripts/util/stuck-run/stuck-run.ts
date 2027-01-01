@@ -80,11 +80,16 @@ export class StuckRunWatchdog implements Reporter {
   }
 }
 
+export function stuckMessage(running: readonly string[], minutes: number): string {
+  const silence = `Stuck run: nothing started or finished for ${minutes} minutes.`;
+  if (running.length === 0) return `${silence} No file was running: no worker had reported one, or every one had finished.`;
+  return [`${silence} Still running:`, ...running.map((line) => `  ${line}`)].join('\n');
+}
+
 function failRun(period: QuietPeriod): OnStuck {
   return (running) => {
-    const minutes = (period.tickMs * period.ticks) / 60_000;
     // process.exit drops whatever an async write still holds.
-    writeSync(2, `\nStuck run: nothing started or finished for ${minutes} minutes. Still running:\n${running.map((line) => `  ${line}\n`).join('')}`);
+    writeSync(2, `\n${stuckMessage(running, (period.tickMs * period.ticks) / 60_000)}\n`);
     stopDescendants(process.pid);
     process.exit(1);
   };
