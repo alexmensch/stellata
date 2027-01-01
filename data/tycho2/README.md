@@ -173,7 +173,7 @@ half-committed failing pull can never read as fresh.
 `TYC 3694-2544-1` (HD 14039) is the main table's spot row on `ra_mdeg`, so every
 pull checks its J2000 mean cell. Its printed
 AT-HYG cell matches this table's unpropagated mean position to 8 decimal
-places — the ~27″ staleness measured rather than asserted.
+places, so it lacked the 6.5″ the star moves from J2000 to J2016.
 
 At 408 mas/yr it tells the two epochs of [Which position to propagate
 from](#which-position-to-propagate-from) apart: it lands 0.113″ from Gaia's own place on the J2000 epoch
