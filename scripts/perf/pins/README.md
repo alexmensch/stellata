@@ -399,11 +399,10 @@ a pin run reads `steady`.
   too.
 
   **The bound is 1 %** (`RECORD_COUNT_TOLERANCE`), the same the buffer
-  gets: past it the row is refused, under it it compares. 1 % of the
-  present catalogue is ~3,900 records, and the measured step for 54,458 was
-  0.39–0.59 ms of GPU frame, so pro rata ~0.03–0.04 ms against a floor of
-  `max(0.25 ms, 1 %)` — an order of magnitude under the smallest delta a
-  row can be marked for. It is also the bound `perf-section-check.sh`
+  gets: past it the row is refused, under it it compares. The
+  measured step for 54,458 records was 0.39–0.59 ms of GPU frame, so 1 % of
+  <!-- count:build-catalog/recordCount k2 -->980k<!-- /count --> is pro rata ~0.07–0.11 ms, under half the 0.25 ms floor
+  on the smallest delta a row can be marked for. It is also the bound `perf-section-check.sh`
   requires a re-take past, and it has to be the same number: a membership
   change that owes no `## Perf` section ships without re-taking the pin, so
   a stricter refusal here would leave that pin refusing every row for the

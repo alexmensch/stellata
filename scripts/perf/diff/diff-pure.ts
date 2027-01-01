@@ -21,15 +21,7 @@ import type { ScenarioName } from '../scenarios';
 export const BUFFER_MPX_TOLERANCE = 0.01;
 
 /** How far the two catalogues may differ and still price the same scene.
- *  The same 1 % the buffer gets, and for the same kind of reason: the star
- *  passes' cost scales with the record count, so the question is whether the
- *  difference can reach the band. 1 % of the present catalogue is ~3,900
- *  records, and the measured step for 54,458 was 0.39–0.59 ms of GPU frame
- *  (`/RELEASING.md#perf-pin`), so pro rata ~0.03–0.04 ms against a pin
- *  floor of `max(0.25 ms, 1 %)` — an order of magnitude under the smallest
- *  delta a row can be marked for. Also the bound
- *  `perf-section-check.sh` requires a re-take past, so a membership change
- *  that owes no `## Perf` section cannot leave a pin that refuses. */
+ *  See ../pins/README.md#record-count. */
 export const RECORD_COUNT_TOLERANCE = 0.01;
 
 /** How far the exposure readback's duty cycle may move before a two-class

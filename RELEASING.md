@@ -472,9 +472,8 @@ the membership term's own committed record and cannot move without a
 deliberate `UPDATE_SNAPSHOTS` refresh. A membership change lands in
 `scripts/` and `public/`, so no path rule above reaches it, yet it moves
 how many instanced quads every star pass draws. Under 1 % the trigger
-stands down, because 1 % is ~3,900 records against a measured 0.39–0.59 ms
-for 54,458 — pro rata ~0.03–0.04 ms, an order of magnitude under the
-smallest delta a row can be marked for. That bound is
+stands down: the step is under what a row can be marked for
+([The refusals](scripts/perf/pins/README.md#record-count)). That bound is
 `RECORD_COUNT_TOLERANCE`, shared with the refusal, and the two have to
 agree: a change under the trigger ships with no fresh pin, so a stricter
 refusal would leave that pin refusing every row of the next render-path PR.
