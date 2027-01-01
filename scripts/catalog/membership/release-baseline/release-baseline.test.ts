@@ -15,7 +15,7 @@ import { REPO_ROOT } from '../../../util/paths';
 import { artifactRows, isReadable, readArtifact } from '../../../util/sources/source';
 import { manifestDesignations, MEMBERSHIP_MANIFEST } from '../membership-manifest-tsv';
 import { designationsOf } from './release-changes-pure';
-import { baselineProblems, type ReleaseHead } from './release-head-pure';
+import { baselineProblems, parseHead } from './release-head-pure';
 import { RELEASE_MANIFEST } from './release-manifest-source';
 import { RELEASE_REKEYS } from './release-rekeys-tsv';
 import { manifestAt, manifestOfRelease, newestReleaseManifest } from './release-manifests';
@@ -37,7 +37,7 @@ describe('the release baseline', () => {
       skip('no merge-base with origin/main (shallow clone, or origin/main not fetched)');
       return;
     }
-    const head = JSON.parse(readFileSync(resolve(REPO_ROOT, DATA_FILES.releaseManifestHead), 'utf8')) as ReleaseHead;
+    const head = parseHead(readFileSync(resolve(REPO_ROOT, DATA_FILES.releaseManifestHead), 'utf8'));
     expect(baselineProblems({
       head,
       tagged: oidAtRelease(head.release),

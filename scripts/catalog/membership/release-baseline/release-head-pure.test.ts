@@ -1,9 +1,19 @@
 import { describe, expect, it } from 'vitest';
 
-import { baselineProblems, type BaselineFacts } from './release-head-pure';
+import { baselineProblems, headText, parseHead, type BaselineFacts } from './release-head-pure';
 
 const facts = (over: Partial<BaselineFacts>): BaselineFacts => ({
   head: { release: '1.0.0', sha256: 'a' }, tagged: 'a', copy: 'a', manifest: 'a', manifestAtBase: 'a', newest: { release: '1.0.0', sha256: 'a' }, ...over,
+});
+
+describe('the head file', () => {
+  it('round-trips, and refuses a missing or malformed field', () => {
+    const head = { release: '1.0.0', sha256: 'a'.repeat(64) };
+    expect(parseHead(headText(head))).toEqual(head);
+    for (const bad of [{ release: '1.0.0' }, { ...head, sha256: 'a' }, { sha: head.sha256, release: '1.0.0' }]) {
+      expect(() => parseHead(JSON.stringify(bad))).toThrow(/names no release and sha256/);
+    }
+  });
 });
 
 describe('baselineProblems', () => {

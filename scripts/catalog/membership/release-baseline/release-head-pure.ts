@@ -8,6 +8,15 @@ export interface ReleaseHead {
 
 export const headText = (head: ReleaseHead): string => `${JSON.stringify(head, null, 2)}\n`;
 
+/** Throws on a missing or malformed field. */
+export function parseHead(text: string): ReleaseHead {
+  const { release, sha256 } = JSON.parse(text) as Partial<Record<keyof ReleaseHead, unknown>>;
+  if (typeof release !== 'string' || typeof sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(sha256)) {
+    throw new Error('the release head names no release and sha256');
+  }
+  return { release, sha256 };
+}
+
 export interface BaselineFacts {
   readonly head: ReleaseHead;
   /** The manifest git holds at the head's release tag; null where the tag is gone. */
