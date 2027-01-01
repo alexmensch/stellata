@@ -403,7 +403,7 @@ moon at its park distance.
   for non-Sol hosts is the galactic plane — don't accidentally
   default to the ecliptic. See [Orbital plane convention](ephemerides/README.md#orbital-plane-convention).
 - **Variable-star pulsation is on `t`.** Pulsation phase reads the model
-  clock (`uModelDays` from `getT()`) at real GCVS periods — no separate
+  clock (`uPulsationClock`, from `getT()`) at real GCVS periods — no separate
   cosmetic clock. New render code that needs the pulsation phase reads
-  `uModelDays` / `uModelDaysPerRealSec`, never wall-clock. See
-  `time/README.md`.
+  `pulsationPhase`, never wall-clock
+  ([pulsation/](../star-pipeline/pulsation/README.md#running-on-the-model-clock)).

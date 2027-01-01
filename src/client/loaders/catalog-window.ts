@@ -13,7 +13,8 @@ import {
   type RecordColumnSink,
   type RecordSpan,
 } from '../../catalog-format/record/catalog-pure';
-import { writePulsationParams } from '../star-pipeline/pulsation/pulsation-params-pure';
+import { writePulsationRho } from '../star-pipeline/pulsation/pulsation-params-pure';
+import { phasePerBlock } from '../star-pipeline/pulsation/pulsation-phase-pure';
 
 export interface CatalogWindowColumns {
   positions: Float32Array;
@@ -30,7 +31,7 @@ export interface CatalogWindowColumns {
   amplitudeMag: Float32Array;
   varType: Uint8Array;
   pulsRho: Float32Array;
-  pulsColorSwing: Float32Array;
+  phasePerBlock: Float32Array;
   hip: Uint32Array;
   sid: Uint32Array;
   gaiaSourceId: BigUint64Array;
@@ -93,7 +94,7 @@ export const CATALOG_WINDOW_COLUMNS: readonly (readonly [CatalogWindowColumn, nu
   ['companion', 1],
   ['gaiaSourceId', 1],
   ['pulsRho', 1],
-  ['pulsColorSwing', 1],
+  ['phasePerBlock', 1],
 ];
 
 /** Land one window column in its full-catalogue counterpart at element
@@ -123,7 +124,7 @@ export function allocateCatalogColumns(count: number): CatalogWindowColumns {
     amplitudeMag: new Float32Array(count),
     varType: new Uint8Array(count),
     pulsRho: new Float32Array(count),
-    pulsColorSwing: new Float32Array(count),
+    phasePerBlock: new Float32Array(count),
     hip: new Uint32Array(count),
     sid: new Uint32Array(count),
     gaiaSourceId: new BigUint64Array(count),
@@ -185,7 +186,8 @@ export function decodeCatalogWindow(
       namedOffsets.push(nameOffset[i]);
     }
   }
-  writePulsationParams(columns.varType, columns.pulsRho, columns.pulsColorSwing, 0, count);
+  writePulsationRho(columns.varType, columns.pulsRho);
+  columns.phasePerBlock.set(columns.periodDays.map(phasePerBlock));
 
   return {
     first,

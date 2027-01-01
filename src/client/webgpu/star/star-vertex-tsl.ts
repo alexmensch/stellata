@@ -15,6 +15,10 @@ import {
 import { BV_MAX, BV_MIN } from '../../star-pipeline/blackbody-lut';
 import { GLOW_COLLAPSE_FLOOR_L } from '../../star-pipeline/collapse/glow-collapse-pure';
 import {
+  PULSATION_PARAMS_BY_TYPE, PULSATION_PARAMS_DEFAULT, type PulsationParams,
+} from '../../star-pipeline/pulsation/pulsation-params-pure';
+import { splitClockPhase, type PhaseArithmetic } from '../../star-pipeline/pulsation/pulsation-phase-pure';
+import {
   PHYS_RATIO_THRESHOLD,
 } from '../../star-pipeline/local-pass/star-local-cluster-pure';
 import {
@@ -121,6 +125,22 @@ export interface StarSolveOptions {
   eclipseDim: NF | null;
 }
 
+const NODE_ARITHMETIC: PhaseArithmetic<NF> = {
+  fract: (a) => fract(a),
+  add: (a, b) => a.add(b),
+  mul: (a, b) => a.mul(b),
+  div: (a, b) => a.div(b),
+};
+
+/** {ρ, ΔB−V} of a variability code, a ladder unrolled from the table. */
+function pulsationParamsTsl(varType: NF): Node<'vec2'> {
+  const row = (p: PulsationParams) => vec2(p.rho, p.colorSwing);
+  return Object.entries(PULSATION_PARAMS_BY_TYPE).reduce<Node<'vec2'>>(
+    (rest, [code, p]) => select(varType.equal(Number(code)), row(p), rest),
+    row(PULSATION_PARAMS_DEFAULT),
+  );
+}
+
 /**
  * Calls `onAlive` inside the survivor branch. The compaction kernel and all
  * six vertex stages run THIS graph, so the disc/glow split resolves to the
@@ -148,13 +168,17 @@ export function solveStarTsl(
     .and(stat('iAmplitudeMag').greaterThan(0.0))
     .and(tables.scalar('iSuppressPulsation', self).lessThan(0.5));
   If(pulsating, () => {
-    const minModelDays = u.uModelDaysPerRealSec.mul(u.uMinPeriodSec);
-    const periodEff = max(periodDays, minModelDays);
-    const phase = fract(u.uModelDays.div(periodEff));
+    const clock = u.uPulsationClock;
+    const phase = select(
+      periodDays.lessThan(clock.z),
+      clock.w,
+      splitClockPhase(NODE_ARITHMETIC, clock.x, clock.y, stat('iPhasePerBlock'), periodDays),
+    );
     const c = cos(phase.mul(2 * Math.PI));
+    const params = pulsationParamsTsl(stat('iVarType'));
     appMag.addAssign(stat('iAmplitudeMag').mul(-0.5).mul(c));
-    radiusFactor.assign(pow(stat('iPulsRho'), c.mul(-0.5)));
-    ciMod.assign(stat('iPulsColorSwing').mul(-0.5).mul(c));
+    radiusFactor.assign(pow(params.x, c.mul(-0.5)));
+    ciMod.assign(params.y.mul(-0.5).mul(c));
   });
 
   // appMagRoute stays undimmed all the way to the size solve: it is what

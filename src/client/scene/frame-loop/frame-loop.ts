@@ -24,7 +24,8 @@ import { tToJdUt, type VirtualClock } from '../../solar-system/time/time';
 import type { ExtinctionAttachment } from '../../star-pipeline/extinction/extinction-attachment';
 import type { StarFrame } from '../../star-pipeline/star-frame/star-frame';
 import type { StarPipeline } from '../../star-pipeline/star-pipeline';
-import { J2000_JD } from '../../../astro-core/astronomy-constants';
+import { setPulsationClock } from '../../star-pipeline/pulsation/pulsation-phase-pure';
+import { J2000_JD, SECONDS_PER_DAY } from '../../../astro-core/astronomy-constants';
 import type { Mutable } from '../../util/mutable';
 import type { WebGpuSeam } from '../../webgpu/seam';
 import { FrameFrustum } from '../contribution/frame-frustum';
@@ -173,8 +174,11 @@ export class FrameLoop {
     d.webgpu.startTimestampFrame();
     perfMark('pre-render');
     d.uniforms.uPinFocusToCenter.value = d.focus.pinnedStar() ?? NO_INSTANCE;
-    d.uniforms.uModelDays.value = tToJdUt(this.frameCtx.t) - J2000_JD;
-    d.uniforms.uModelDaysPerRealSec.value = Math.abs(d.clock.getRate()) / 86400;
+    setPulsationClock(
+      d.uniforms.uPulsationClock.value,
+      tToJdUt(this.frameCtx.t) - J2000_JD,
+      Math.abs(d.clock.getRate()) / SECONDS_PER_DAY,
+    );
     // Here, not by either publisher: each would drop the other's entries.
     d.occluders.beginFrame();
     d.layers.updateAll(this.frameCtx);

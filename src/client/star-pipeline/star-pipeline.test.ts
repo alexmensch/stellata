@@ -18,6 +18,7 @@ import { julianEpochYearToT } from '../solar-system/time/time';
 import { LateCell } from '../util/late/late';
 import { fakeWebGpuSeam } from '../webgpu/seam-mock';
 import type { WebGpuStarLayer } from '../webgpu/seam';
+import { setPulsationClock } from './pulsation/pulsation-phase-pure';
 import { StarFrame } from './star-frame/star-frame';
 import { StarPipeline } from './star-pipeline';
 
@@ -173,7 +174,7 @@ describe('StarPipeline — the redraw rate', () => {
     h.catalog.periodDays[3] = 0.00868;
     h.catalog.amplitudeMag[3] = 0.19;
     h.catalog.absmag[3] = -18;
-    h.uniforms.uModelDays.value = 0.00868 / 4;
+    setPulsationClock(h.uniforms.uPulsationClock.value, 0.00868 / 4, 1 / 86400);
   };
 
   it('a fast pulsator in a later chunk reports once it is drawn', () => {

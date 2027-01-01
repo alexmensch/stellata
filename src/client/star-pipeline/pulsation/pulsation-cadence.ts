@@ -11,7 +11,9 @@ import {
 } from '../../render-gate/cadence/clock-cadence-pure';
 import type { CadenceCtx } from '../../scene/scene-layer';
 import { visibleSteps } from '../../visible-step/visible-step-pure';
-import { activePulsationAmp, effectivePeriodDays, pulsationPhase, type PulsationClock } from './pulsation-phase-pure';
+import {
+  activePulsationAmp, earlierClock, effectivePeriodDays, pulsationPhase, type PulsationClock,
+} from './pulsation-phase-pure';
 import { canOutpaceCap, pulsationFluxChange, pulsationFluxRate } from './pulsation-rate-pure';
 
 export interface PulsationCadenceDeps {
@@ -28,6 +30,7 @@ export interface PulsationCadenceDeps {
 export class PulsationCadence {
   private readonly fast: number[] = [];
   private readonly sphere = new THREE.Sphere();
+  private readonly lastClock = new THREE.Vector4();
 
   constructor(private readonly deps: PulsationCadenceDeps) {}
 
@@ -41,7 +44,9 @@ export class PulsationCadence {
   report(ctx: CadenceCtx): CadenceReport {
     if (this.fast.length === 0) return CADENCE_REPORT_STILL;
     const { catalog, clock } = this.deps;
-    const lastDays = clock.uModelDays.value - ctx.simDtS / SECONDS_PER_DAY;
+    const last = Number.isFinite(ctx.simDtS)
+      ? earlierClock(clock, ctx.simDtS / SECONDS_PER_DAY, this.lastClock)
+      : null;
     let brightnessStepsPerSimS = 0;
     let observedBrightnessSteps = 0;
     for (const i of this.fast) {
@@ -55,9 +60,9 @@ export class PulsationCadence {
       const phase = pulsationPhase(clock, period);
       brightnessStepsPerSimS = fasterRate(
         brightnessStepsPerSimS, visibleSteps(pulsationFluxRate(amp, effectivePeriodDays(clock, period), phase), widthPx));
-      if (Number.isFinite(lastDays)) {
+      if (last !== null) {
         observedBrightnessSteps = fasterRate(
-          observedBrightnessSteps, visibleSteps(pulsationFluxChange(amp, pulsationPhase(clock, period, lastDays), phase), widthPx));
+          observedBrightnessSteps, visibleSteps(pulsationFluxChange(amp, pulsationPhase(last, period), phase), widthPx));
       }
     }
     return { ...CADENCE_REPORT_STILL, brightnessStepsPerSimS, observedBrightnessSteps };

@@ -16,6 +16,7 @@ import {
   ZOOM_FLOOR_FRACTION,
   ORBIT_FLOOR_SURFACE_MARGIN,
 } from './star-physics';
+import { setPulsationClock } from '../../star-pipeline/pulsation/pulsation-phase-pure';
 import { R_SUN_PC, AU_PC, KM_PC } from '../../../astro-core/astronomy-constants';
 import { SOL_BODIES } from '../../solar-system/planet-system';
 import { FOV_MIN_DEG, FOV_MAX_DEG } from '../timing';
@@ -51,19 +52,18 @@ function makeUniforms(overrides: Partial<{
   uFovYRad: number;
   uViewportX: number;
   uViewportY: number;
-  uModelDays: number;
-  uModelDaysPerRealSec: number;
-  uMinPeriodSec: number;
+  modelDays: number;
+  daysPerRealSec: number;
   uSizeKnee: number;
 }> = {}) {
   return {
     uFovYRad: { value: overrides.uFovYRad ?? Math.PI / 3 },           // 60°
     uViewport: { value: new THREE.Vector2(overrides.uViewportX ?? 1920, overrides.uViewportY ?? 1080) },
-    uModelDays: { value: overrides.uModelDays ?? 0 },
     // 1× (live) rate by default: model advances 1 day per 86400 real s,
     // so the anti-strobe floor is negligible and every real period rules.
-    uModelDaysPerRealSec: { value: overrides.uModelDaysPerRealSec ?? 1 / 86400 },
-    uMinPeriodSec: { value: overrides.uMinPeriodSec ?? 4 },
+    uPulsationClock: {
+      value: setPulsationClock(new THREE.Vector4(), overrides.modelDays ?? 0, overrides.daysPerRealSec ?? 1 / 86400),
+    },
     uSizeKnee: { value: overrides.uSizeKnee ?? 16 },
   };
 }
@@ -109,7 +109,7 @@ describe('star-physics / the suppress mask', () => {
       localPositions: new Float32Array([0, 0, -10]),
       // Half phase: cos = −1, the swing's far extreme. Quarter phase is
       // the null point and would pass whether the gate fired or not.
-      uniforms: makeUniforms({ uModelDays: 50 }),
+      uniforms: makeUniforms({ modelDays: 50 }),
       filter: makeFilter(),
     };
     const pulsing = renderedSizePx(base, 0);
@@ -321,7 +321,7 @@ describe('star-physics / renderedSizePx', () => {
   it('modulates on the model clock: φ = 0 (max light) is largest, φ = ½ (min) smallest', () => {
     // Algol-ish: 2.87 d, 1.27 mag amp (period suppression aside — this row
     // isn't flagged eclipsing here, so it pulsates). Model phase = φ →
-    // uModelDays = φ · period (the 1× anti-strobe floor is negligible).
+    // modelDays = φ · period (the 1× anti-strobe floor is negligible).
     const cat = makeCatalog(1, c => {
       c.physicalRadius[0] = 2.9;
       c.absmag[0] = -0.15;
@@ -333,7 +333,7 @@ describe('star-physics / renderedSizePx', () => {
     const filter = makeFilter({ sizeMin: 1, sizeMax: 8 });
     const at = (phase: number) => renderedSizePx({
       catalog: cat, camPos, localPositions,
-      uniforms: makeUniforms({ uModelDays: phase * 2.87 }), filter,
+      uniforms: makeUniforms({ modelDays: phase * 2.87 }), filter,
     }, 0);
     // φ=0 = maximum light → brightest + largest; φ=½ = minimum → smallest;
     // φ=¼ = mean → in between. The cos convention (φ=0=max) is what the
@@ -355,20 +355,20 @@ describe('star-physics / renderedSizePx', () => {
     const camPos = new THREE.Vector3(28, 0, 0);
     const localPositions = cat.positions;
     const filter = makeFilter({ sizeMin: 1, sizeMax: 8 });
-    // Heavy warp: 1e6× → uModelDaysPerRealSec = 1e6/86400 ≈ 11.57; floor =
+    // Heavy warp: 1e6× → daysPerRealSec = 1e6/86400 ≈ 11.57; floor =
     // 11.57 × 4 s ≈ 46.3 model-days ≫ the 0.5 d period, so the effective
-    // period is the floor. At uModelDays = floor/2 the star is at φ=½ (min);
+    // period is the floor. At modelDays = floor/2 the star is at φ=½ (min);
     // without the floor it would be at φ = (floor/2)/0.5 = many cycles.
     const rate = 1e6 / 86400;
     const floorDays = rate * 4;
     const min = renderedSizePx({
       catalog: cat, camPos, localPositions,
-      uniforms: makeUniforms({ uModelDays: floorDays / 2, uModelDaysPerRealSec: rate }),
+      uniforms: makeUniforms({ modelDays: floorDays / 2, daysPerRealSec: rate }),
       filter,
     }, 0);
     const max = renderedSizePx({
       catalog: cat, camPos, localPositions,
-      uniforms: makeUniforms({ uModelDays: floorDays, uModelDaysPerRealSec: rate }),
+      uniforms: makeUniforms({ modelDays: floorDays, daysPerRealSec: rate }),
       filter,
     }, 0);
     // With the floor engaged, φ=1 (== φ=0, max) is larger than φ=½ (min).

@@ -2,8 +2,8 @@
 
 The two pure tables driving variable-star pulsation — the per-type
 {ρ radius-swing, ΔB−V colour-swing} params and the eclipsing-binary
-suppress mask — and how often a pulsating star needs a redraw. Both tables are built at catalog load and consumed as
-per-instance attributes by `../../webgpu/star/star-vertex-tsl.ts`.
+suppress mask — the phase a star is at, and how often a pulsating star
+needs a redraw. `../../webgpu/star/star-vertex-tsl.ts` draws from all three.
 
 Full physics, the per-type table, and interferometry citations are in
 [Variable-star pulsation](/docs/science-stellar-modelling.md#variable-star-pulsation); this file
@@ -13,48 +13,65 @@ is the runtime contract.
 
 ```
 src/client/star-pipeline/pulsation/
-  pulsation-params-pure.ts        buildPulsationParams(varType): the
-    (+ test)                     per-instance {ρ, ΔB−V} table driving the
-                                 vertex stage + the CPU disc mirror.
-                                 Called at catalog load
-                                 (catalog.pulsRho / catalog.pulsColorSwing).
-                                 Vitest-pinned.
+  pulsation-params-pure.ts       PULSATION_PARAMS_BY_TYPE, the {ρ, ΔB−V}
+    (+ test)                     table, and writePulsationRho, which fills
+                                 catalog.pulsRho for the CPU disc mirror at
+                                 catalog load. Vitest-pinned.
   pulsation-suppress-pure.ts     buildPulsationSuppressMask(varType): the
     (+ test)                     per-instance iSuppressPulsation mask
                                  (1 on every eclipsing binary — an eclipse
                                  is orbital geometry, not a radius swing,
                                  and BinaryOrbitField already renders it).
                                  Vitest-pinned.
-  pulsation-phase-pure.ts        Cycle fraction, the amplitude a star is
-    (+ test)                     actually swung by, and the pulse's
-                                 magnitude — the one CPU copy, read by the
-                                 disc mirror, the pick and the cadence.
+  pulsation-phase-pure.ts        The split model clock, the cycle fraction
+    (+ test)                     for shader and CPU alike, the amplitude a
+                                 star is actually swung by, and the pulse's
+                                 magnitude. The disc mirror, the pick and
+                                 the cadence read no other copy.
   pulsation-rate-pure.ts         A pulse's brightness slope and change, and
     (+ test)                     canOutpaceCap. Pure.
   pulsation-cadence.ts           PulsationCadence, the star layer's
     (+ test)                     brightness rate (#the-redraw-rate).
 ```
 
-Consumers: `../../loaders/catalog-loader.ts` and `catalog-mock.ts` build
-the arrays at load; `../../webgpu/star/star-tables.ts` interleaves them
-into the static record table; `../star-pipeline.ts` writes the suppress
-mask per landing chunk; `stellata.ts` wires the uniforms.
+Consumers: `../../loaders/catalog-window.ts` derives `pulsRho` and
+`phasePerBlock` as each window decodes; `../../webgpu/star/star-tables.ts`
+interleaves `varType` and `phasePerBlock` into the static record table; `../star-pipeline.ts` writes the suppress
+mask per landing chunk; `../../scene/frame-loop/frame-loop.ts` writes the clock.
 
 ## Running on the model clock
 
-Per-instance `iPeriodDays` + `iAmplitudeMag` (0 = not variable).
+Per-star `iPeriodDays` + `iAmplitudeMag` (0 = not variable).
 Pulsation runs on the **model clock** (`getT()`), at real GCVS periods —
-like binary orbital motion, and responding to the same time-warp.
-`uModelDays` is model time in days since J2000; `phase = uModelDays /
-periodDaysEff`. The consequence is deliberate: at 1× a real period is far
-longer than a frame, so long-period variables (Miras, hundreds of days)
-are imperceptible until the time-scrubber engages — exactly how binary
-orbits behave. `uMinPeriodSec` survives ONLY as an anti-strobe guard:
-`periodDaysEff = max(iPeriodDays, uModelDaysPerRealSec × uMinPeriodSec)`
-floors the effective period so no cycle completes faster than
-`uMinPeriodSec` in real time under heavy warp (at 1× the floor is a few
-seconds of model time, below every real period, so it never bites).
-`uSecondsPerDay` and the old real-seconds `uTime` clock are gone.
+like binary orbital motion, and responding to the same time-warp. The
+consequence is deliberate: at 1× a real period is far longer than a frame,
+so long-period variables (Miras, hundreds of days) are imperceptible until
+the time-scrubber engages — exactly how binary orbits behave.
+
+**The clock reaches the shader split, never as one number.** A float32
+count of days since J2000 steps by 84 s in the 2020s and by 3 h at
+3000 BC, and the shortest shipped period is 6 minutes, so `days / period`
+formed in the shader freezes short variables. `uPulsationClock`, written once
+per frame by `setPulsationClock` in float64, holds:
+
+| | |
+| --- | --- |
+| x | whole 32-day blocks since J2000 |
+| y | days left over, under 32 |
+| z | the anti-strobe floor, days |
+| w | the cycle fraction at the floor |
+
+`phase = fract(fract(x · iPhasePerBlock) + y / iPeriodDays)`, where
+`iPhasePerBlock` = `fract(32 / period)` is computed in float64 as each
+window decodes. In float32 that holds phase to 0.4 % of a cycle over the whole
+clock range, for every shipped period. `splitClockPhase` is the one copy of the expression: it takes its
+arithmetic as an argument, so the shader runs it on nodes, the disc mirror
+on float64 and the precision test on `Math.fround`.
+
+**The anti-strobe floor**: no cycle completes in under 4 s of real time
+(`ANTI_STROBE_PERIOD_S`), so a star whose period is under `z` runs at `z`
+instead. At 1× the floor is 4 s of model time, below every real period, and
+never bites.
 
 ## The redraw rate
 
@@ -77,26 +94,26 @@ pulse, which this does not report.
 ## The three phase-locked modulations
 
 `φ = 0 = maximum light`, cos convention — the convention the GCVS M0
-absolute-phase anchoring folds onto later as
-`phase = (uModelDays − iEpochDays) / periodDaysEff`. This is the R+T
-amplitude split:
+absolute-phase anchoring folds onto later, as a per-star offset added to
+the phase. This is the R+T amplitude split:
 
 - `magMod = −0.5 × iAmplitudeMag × cos(2π × phase)` adjusts `appMag` —
   the **full** GCVS V-band amplitude, affecting point-glow size for
   distant stars (a Mira still fades toward invisibility at minimum).
-- `radiusFactor = pow(iPuls.x, −0.5 × cos(2π × phase))` applies to
-  `physSize`. `iPuls.x` = ρ, the **per-type peak-to-peak radius ratio**
+- `radiusFactor = pow(ρ, −0.5 × cos(2π × phase))` applies to
+  `physSize`. ρ is the **per-type peak-to-peak radius ratio**
   (interferometry, not V-band): the disc spans `[ρ^−0.5, ρ^+0.5]` with
   its **minimum at maximum light** (negative exponent — matches
   interferometry). Miras carry a small ρ (≈1.4) because their V-band
   amplitude is almost all temperature, not radius.
-- the LUT-input B−V is shifted by `−0.5 × iPuls.y × cos(2π × phase)`
-  (`iPuls.y` = ΔB−V, per-type colour swing) so the disc runs
+- the LUT-input B−V is shifted by `−0.5 × ΔB−V × cos(2π × phase)`
+  (ΔB−V = the per-type colour swing) so the disc runs
   bluer/hotter at maximum light and reddens toward minimum.
 
-`iPuls` is a per-instance `vec2` built by `buildPulsationParams` from
-`catalog.varType`; ρ + ΔB−V are packed into one attribute to stay under
-the 16-attribute budget. The ρ-bounded swing (≤1.4) replaces the
+ρ and ΔB−V come from one table, `PULSATION_PARAMS_BY_TYPE`. The shader looks
+both up by `iVarType`, through a `select` ladder unrolled from the table: WGSL
+can index only a variable array, and a per-star copy of each would take two of the
+record table's twelve slots. The CPU reads `catalog.pulsRho`. The ρ-bounded swing (≤1.4) replaces the
 old per-frame amplitude-compression machinery; a single up-clamp
 (`physSize ≤ uMaxPhysFrac × min(viewport)`) keeps a supergiant at the
 orbit floor inside the viewport.

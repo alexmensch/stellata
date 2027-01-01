@@ -47,7 +47,7 @@ export const SOLAR_BV_FALLBACK = 0.65;
 // families so the runtime can drive the per-type radius-swing / colour-
 // swing table (/docs/science-stellar-modelling.md#variable-star-pulsation).
 // VAR_TYPE_PULSATING (1) remains the fallback for a pulsator
-// family with no dedicated bucket (RV Tauri). buildPulsationParams
+// family with no dedicated bucket (RV Tauri). pulsationParamsForType
 // (src/client/star-pipeline/pulsation/pulsation-params-pure.ts) maps every code to
 // its {ρ, ΔB−V}; a non-pulsator or unbucketed code takes the default row.
 export const VAR_TYPES = {

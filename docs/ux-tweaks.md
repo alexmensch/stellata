@@ -76,9 +76,9 @@ for the surrounding context.
   returns 50% of the smaller viewport axis. Biggest catalog star at
   min orbit distance fills this much. Lower to reduce how dominant
   supergiants feel up close.
-- **Variability time compression** — `uSecondsPerDay = 0.2` (1 catalog
-  day = 0.2 s real time) and `uMinPeriodSec = 4` (minimum effective
-  cycle length, prevents strobing) in `stellata.ts` shared-uniforms.
+- **Variability anti-strobe floor** — `ANTI_STROBE_PERIOD_S = 4`, the
+  shortest real time a pulsation cycle may take, in
+  `../src/client/star-pipeline/pulsation/pulsation-phase-pure.ts`.
 - **Variability trough floor** — `VAR_TROUGH_FLOOR_FRACTION = 0.2` in
   the vertex shader (and mirrored in `renderedSizePx`). Trough won't
   shrink below 20% of the star's current baseline size.

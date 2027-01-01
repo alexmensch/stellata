@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { CADENCE_REPORT_STILL, cadenceSimBudgetS } from '../../render-gate/cadence/clock-cadence-pure';
 import { makeCadenceCtx } from '../../scene/frame-ctx-mock';
 import { PulsationCadence } from './pulsation-cadence';
+import { setPulsationClock } from './pulsation-phase-pure';
 
 const PERIOD = 0.00868;
 const AHEAD = new THREE.Vector3(0, 0, -10);
@@ -19,11 +20,7 @@ function rig(over: { widthPx?: number | null; at?: THREE.Vector3; suppress?: num
     localPositionInto: (_, out) => out.copy(over.at ?? AHEAD),
     radiusPc: () => 1e-7,
     drawnWidthPx: () => (over.widthPx === undefined ? 400 : over.widthPx),
-    clock: {
-      uModelDays: { value: over.modelDays ?? PERIOD / 4 },
-      uModelDaysPerRealSec: { value: 1 / 86400 },
-      uMinPeriodSec: { value: 4 },
-    },
+    clock: setPulsationClock(new THREE.Vector4(), over.modelDays ?? PERIOD / 4, 1 / 86400),
   });
   cadence.absorb(0, 2);
   return cadence;

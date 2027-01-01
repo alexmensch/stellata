@@ -35,7 +35,8 @@ export const ZOOM_FLOOR_FRACTION = 0.9;
 // Subset of the star-shader uniforms read by renderedSizePx /
 // renderedDiscPxAtPeak. The fields shape-match `THREE.IUniform<T>` so
 // callers pass `material.uniforms` directly under a typed assertion.
-export interface StarPhysicsUniforms extends PulsationClock {
+export interface StarPhysicsUniforms {
+  uPulsationClock: { value: PulsationClock };
   uFovYRad: { value: number };
   uViewport: { value: THREE.Vector2 };
   uSizeKnee: { value: number };
@@ -198,11 +199,11 @@ export function livePulsationRadiusFactor(
   catalog: Pick<Catalog, 'periodDays' | 'amplitudeMag' | 'pulsRho'>,
   idx: number,
   suppressPulsation: Float32Array | null | undefined,
-  u: PulsationClock,
+  u: Pick<StarPhysicsUniforms, 'uPulsationClock'>,
 ): number {
   return pulsationRadiusFactor(
     catalog.pulsRho[idx],
-    pulsationPhaseInto(catalog, idx, suppressPulsation, u, phaseScratch),
+    pulsationPhaseInto(catalog, idx, suppressPulsation, u.uPulsationClock.value, phaseScratch),
   );
 }
 
@@ -239,7 +240,7 @@ export function renderedSizeComponents(
   const R = Math.max(physicalRadius[idx], MIN_PHYSICAL_RADIUS_R_SUN) * R_SUN_PC;
   const maxPhysSize = ZOOM_FLOOR_FRACTION * Math.min(viewport.x, viewport.y);
 
-  const phase = pulsationPhaseInto(catalog, idx, inputs.suppressPulsation, u, phaseScratch);
+  const phase = pulsationPhaseInto(catalog, idx, inputs.suppressPulsation, u.uPulsationClock.value, phaseScratch);
   // magMod carries the full V-band amplitude; radiusFactor swings the
   // ρ-bounded disc. Both vanish on a non-pulsator, where amp and cos are 0.
   appMag += pulsationMag(phase);

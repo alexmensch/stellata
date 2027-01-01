@@ -1,5 +1,5 @@
 // Per-type variable-star pulsation params (radius-swing ρ, colour-swing
-// ΔB−V) for the star vertex stage's iPulsRho / iPulsColorSwing fields. See
+// ΔB−V), which the star vertex stage looks up by iVarType. See
 // /docs/science-stellar-modelling.md#variable-star-pulsation.
 import {
   VAR_TYPE_MIRA,
@@ -46,32 +46,9 @@ export function pulsationParamsForType(varType: number): PulsationParams {
   return PULSATION_PARAMS_BY_TYPE[varType] ?? PULSATION_PARAMS_DEFAULT;
 }
 
-/** Non-pulsators take the default row; the values are inert on
- *  non-variables because the shader / renderedSizePx gate radius modulation
- *  on period > 0 && amplitude > 0 && !suppressed. */
-export function buildPulsationParams(varType: Uint8Array): {
-  rho: Float32Array;
-  colorSwing: Float32Array;
-} {
-  const rho = new Float32Array(varType.length);
-  const colorSwing = new Float32Array(varType.length);
-  writePulsationParams(varType, rho, colorSwing, 0, varType.length);
-  return { rho, colorSwing };
-}
-
-/** `buildPulsationParams` over one record window, into arrays the caller
- *  owns. The progressive load fills each landing chunk's window without
- *  replacing arrays a GPU attribute is already bound over. */
-export function writePulsationParams(
-  varType: Uint8Array,
-  rho: Float32Array,
-  colorSwing: Float32Array,
-  first: number,
-  end: number,
-): void {
-  for (let i = first; i < end; i++) {
-    const p = pulsationParamsForType(varType[i]);
-    rho[i] = p.rho;
-    colorSwing[i] = p.colorSwing;
-  }
+/** Each star's ρ. Non-pulsators take the default row, inert because every
+ *  reader gates radius modulation on period > 0 && amplitude > 0 &&
+ *  !suppressed. */
+export function writePulsationRho(varType: Uint8Array, rho: Float32Array): void {
+  for (let i = 0; i < varType.length; i++) rho[i] = pulsationParamsForType(varType[i]).rho;
 }
