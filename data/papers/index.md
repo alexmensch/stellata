@@ -2401,6 +2401,8 @@ J. Hist. Astron. 18, 209-223 (1987) · [doi:10.1177/002182868701800305](https://
 | 47 Oph | HR 6496 | verified | p. 219 | “In Serpens, HR 6496, BF 2387, BAC 5888. Sky atlas erroneously assigns 47 Oph to HR 6493.” |
 | 38 Oph | HD 156252, same as 31 Sco | verified | p. 219 | “Same as 31 Sco, in Ophiuchus, HD 156252, 7.1V, BF 2366 and Table A, p. 645, BAC 5822. Sky atlas erroneously assigns 38 Oph to the variable U Oph, HR 6414. The 1st BS made the same mistake, which was repeated in later editions.” |
 | 18 UMi | HD 141652 | verified | p. 223 | “HD 141652, 7.3V, Sky atlas, BF 2220, BAC 5274.” |
+| 30 Sco | HD 156026 | verified | p. 221 | “In Ophiuchus, HD 156026, 6.34V, BF 2363, BAC 5813; in BS Suppl. without its Flamsteed number.” |
+| 11 Vul | CK Vul, never observed by Flamsteed | verified | p. 223 | “Although Flamsteed did not actually observe it, he included it in his catalogue, noting that it had been seen by Hevelius.” |
 | 1 Sgr and 11 Sgr | HR 6801 and HD 165921 | verified | p. 221 | “In sum, 1 Sgr is HR 6801 as correctly noted by Pickering; 11 Sgr is HD 165921” |
 | 9 Lyn | HD 43618, V 6.5 | verified | p. 218 | “HD 43618, 6.5V, Sky atlas, GC 8549.” |
 | 20 Lyn | HD 57066, V 6.86 | verified | p. 219 | “HD 57066, 6.86V, Sky atlas, BS Suppl.” |

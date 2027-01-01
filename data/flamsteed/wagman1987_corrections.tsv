@@ -1,0 +1,6 @@
+# Cells of wagman1987_stars.tsv other evidence refutes, set right as the table is
+# read. `designation` keys the row, `printed` is what the paper states, `value`
+# replaces it. A row whose cell no longer reads `printed` fails the build.
+designation	column	printed	value	evidence
+9 Lyn	hd	43618	46318	two digits transposed: the paper's V 6.5 is HD 46318's 6.56 and not HD 43618's 6.85, and SIMBAD names HD 46318 `* 9 Lyn`
+20 Lyn	hd	57066	57066|57067	the paper's V 6.86 is the combined light of the 15 arcsec pair HD 57066 (7.49) and HD 57067 (7.72), which Flamsteed saw as one star
