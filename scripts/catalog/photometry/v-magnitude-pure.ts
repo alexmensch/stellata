@@ -8,10 +8,10 @@ import {
   type GatedValue,
   type PhotometryRefusal,
 } from './gaia-photometry/gaia-photometry-pure';
-import type { CascadeResult, CascadeRefusal, CitedValue, UniformValues } from '../cascade-result';
+import type { CascadeResult, CascadeRefusal, UniformValues } from '../cascade-result';
 import { lookupGliese, type GlieseIndex } from '../gliese-parse-pure';
 import { printedByHip, type PrintedHipValue } from './hip-photometry-parse-pure';
-import { starColour, type StarColour } from './gaia-photometry/star-colour-pure';
+import { starColour, type StarColour, type Tycho2Colour } from './gaia-photometry/star-colour-pure';
 import type { Tycho2Row } from '../tycho2-parse';
 import type { AnySourceRowRef } from '../../util/sources/row-ref-pure';
 
@@ -73,7 +73,7 @@ export type CitedPhotometry = GaiaPhotometry & { readonly ref: AnySourceRowRef }
 export interface VMagnitudeSources {
   photometry: CitedPhotometry | null;
   /** `separatedColour` of the star's own Tycho-2 entry. */
-  tycho2Colour: CitedValue<number> | null;
+  tycho2Colour: Tycho2Colour | null;
   printed: PrintedV | null;
   /** The record's curated V (`../record/curated-records.ts`). */
   curatedV: number | null;

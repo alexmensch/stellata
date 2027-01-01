@@ -1,6 +1,5 @@
 // The BP−RP a star's published relations read: Gaia's own, or Tycho-2's where Gaia's mixes in a neighbour. See README.md#whose-colour-it-is.
 
-import type { CitedValue } from '../../cascade-result';
 import type { TycSources } from '../../parse/gaia-xmatch';
 import type { Tycho2Row } from '../../tycho2-parse';
 import type { AnySourceRowRef } from '../../../util/sources/row-ref-pure';
@@ -21,13 +20,26 @@ export const MIXED_COLOUR_EXCESS = 0.1;
 
 /** Riello 2021 (/data/papers/index.md#riello2021) Table C.2: BP−RP as a cubic in `BT−VT`, ascending powers. */
 export const RIELLO_BP_RP_FROM_BT_VT_COEFFS = [0.02621, 1.458, -0.6176, 0.1817] as const;
-export const RIELLO_BT_VT_MIN = -0.3;
+/** Table C.2 of the same: `G − VT` as a cubic in `BT−VT`, ascending powers. */
+export const RIELLO_G_MINUS_VT_COEFFS = [-0.01072, -0.2870, 0.05807, -0.06791] as const;
+/** Where both relations above start to hold. */
+export const RIELLO_BT_VT_MIN = -0.2;
 /** Table C.1 note: redder than this the relation holds for M giants only. */
 export const RIELLO_BT_VT_GIANT_ONLY = 1.7;
 
-/** A neighbour nearer than this shares Gaia's BP/RP window. */
-export const MIXING_NEIGHBOUR_ARCSEC = 5;
+/** The long side of Gaia's BP/RP window (Riello 2021, /data/papers/index.md#riello2021). */
+export const MIXING_NEIGHBOUR_ARCSEC = 3.5;
 export const TYCHO2_COLOUR_ERROR_MAX = 0.1;
+
+/** README.md#the-entry-must-be-the-stars-own-light */
+export const ENTRY_G_TOLERANCE = 0.3;
+
+/** What a Tycho-2 entry's BT and VT say Gaia would measure of the same light. */
+export interface Tycho2Colour {
+  readonly bpMinusRp: number;
+  readonly gMag: number;
+  readonly ref: AnySourceRowRef;
+}
 
 export type ColourFrom = 'gaia' | 'tycho2';
 
@@ -47,17 +59,21 @@ export function correctedFluxExcess({ gMag, bpMag, rpMag, bpMinusRp }: Calibrate
   return factor - polynomial(coeffs, bpMinusRp);
 }
 
-/** BP−RP from a Tycho-2 entry measured apart from a close neighbour, or null where it was not or its colour is unusable. */
+/** The colour of a Tycho-2 entry measured apart from a close neighbour, or null where it was not or its colour is unusable. */
 export function separatedColour(
   row: Pick<Tycho2Row, 'btMag' | 'vtMag' | 'btMagError' | 'vtMagError' | 'nearestEntryArcsec' | 'ref'> | undefined,
-): CitedValue<number> | null {
+): Tycho2Colour | null {
   if (row === undefined || row.nearestEntryArcsec === null || row.nearestEntryArcsec > MIXING_NEIGHBOUR_ARCSEC) return null;
   const { btMag, vtMag, btMagError, vtMagError, ref } = row;
   if (btMag === null || vtMag === null || btMagError === null || vtMagError === null) return null;
   if (Math.hypot(btMagError, vtMagError) >= TYCHO2_COLOUR_ERROR_MAX) return null;
   const colour = btMag - vtMag;
   if (colour < RIELLO_BT_VT_MIN || colour > RIELLO_BT_VT_GIANT_ONLY) return null;
-  return { value: polynomial(RIELLO_BP_RP_FROM_BT_VT_COEFFS, colour), ref };
+  return {
+    bpMinusRp: polynomial(RIELLO_BP_RP_FROM_BT_VT_COEFFS, colour),
+    gMag: vtMag + polynomial(RIELLO_G_MINUS_VT_COEFFS, colour),
+    ref,
+  };
 }
 
 /** The entries `separatedColour` answers for. */
@@ -86,19 +102,20 @@ export interface Tycho2Entries {
 }
 
 /** The separated colour of a star by its own TYC, or by its source's match where it has none. */
-export function tycho2ColourOf(star: { readonly sourceId: string | null; readonly tyc: string | null }, { tycho2, matched }: Tycho2Entries): CitedValue<number> | null {
+export function tycho2ColourOf(star: { readonly sourceId: string | null; readonly tyc: string | null }, { tycho2, matched }: Tycho2Entries): Tycho2Colour | null {
   const tyc = star.tyc ?? (star.sourceId === null ? undefined : matched.get(star.sourceId));
   return tyc === undefined ? null : separatedColour(tycho2.get(tyc));
 }
 
 /** Null where the Gaia row fails `calibratedPhotometry`, so no relation applies whatever the colour. */
 export function starColour(
-  photometry: GaiaPhotometry & { readonly ref: AnySourceRowRef }, tycho2Colour: CitedValue<number> | null,
+  photometry: GaiaPhotometry & { readonly ref: AnySourceRowRef }, tycho2Colour: Tycho2Colour | null,
 ): StarColour | null {
   const calibrated = calibratedPhotometry(photometry);
   if (calibrated === null) return null;
   const { gMag, bpMinusRp } = calibrated;
-  return tycho2Colour !== null && bpMinusRp <= GIANT_ONLY_BP_RP && correctedFluxExcess(calibrated) > MIXED_COLOUR_EXCESS
-    ? { gMag, bpMinusRp: tycho2Colour.value, colourFrom: 'tycho2', colourRef: tycho2Colour.ref }
+  const mixed = bpMinusRp <= GIANT_ONLY_BP_RP && correctedFluxExcess(calibrated) > MIXED_COLOUR_EXCESS;
+  return mixed && tycho2Colour !== null && Math.abs(tycho2Colour.gMag - gMag) < ENTRY_G_TOLERANCE
+    ? { gMag, bpMinusRp: tycho2Colour.bpMinusRp, colourFrom: 'tycho2', colourRef: tycho2Colour.ref }
     : { gMag, bpMinusRp, colourFrom: 'gaia', colourRef: photometry.ref };
 }

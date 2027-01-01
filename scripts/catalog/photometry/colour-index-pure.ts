@@ -10,7 +10,7 @@ import {
   type PhotometryRefusal,
 } from './gaia-photometry/gaia-photometry-pure';
 import type { CascadeResult, CascadeRefusal, CitedValue, UniformValues } from '../cascade-result';
-import { starColour, type StarColour } from './gaia-photometry/star-colour-pure';
+import { starColour, type StarColour, type Tycho2Colour } from './gaia-photometry/star-colour-pure';
 import type { GspcColour } from './gspc-parse';
 import type { PrintedHipValue } from './hip-photometry-parse-pure';
 import { RIELLO_BP_RP_MIN, rielloGMinusV, type CitedPhotometry } from './v-magnitude-pure';
@@ -145,7 +145,7 @@ export type ColourIndexResolution = CascadeResult<ColourIndexValues, ColourIndex
 export interface ColourIndexSources {
   photometry: CitedPhotometry | null;
   /** `separatedColour` of the star's own Tycho-2 entry. */
-  tycho2Colour: CitedValue<number> | null;
+  tycho2Colour: Tycho2Colour | null;
   /** Gaia synthetic photometry for this source, or null where the pull has
    *  no row for it (9% of the request set) or only one band. */
   gspc: GspcColour | null;

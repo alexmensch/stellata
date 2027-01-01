@@ -26,7 +26,7 @@ so the algebra downstream reads the numbers the gate accepted.
 Gaia measures `G` by fitting each star's image, and BP and RP by summing the
 light in a window a few arcseconds across. In a close pair `G` is one star's
 and `BP − RP` is both stars'. `starColour` takes the colour from the star's own
-Tycho-2 `BT − VT` (Riello 2021, Table C.2) where all three hold:
+Tycho-2 `BT − VT` (Riello 2021, Table C.2) where all four hold:
 
 - **Gaia's colour is mixed**: the corrected flux excess C\* is above
   `MIXED_COLOUR_EXCESS`. C\* is BP plus RP light over G light, less its value
@@ -42,9 +42,11 @@ Tycho-2 `BT − VT` (Riello 2021, Table C.2) where all three hold:
   (HIP 30546: 7.11 against 8.80). Below it, it is the nearer in every colour bin
   (2027-01-01).
 - **Tycho-2 measured the star apart** (`separatedColour`): its entry has
-  another within `MIXING_NEIGHBOUR_ARCSEC`, a colour error under
-  `TYCHO2_COLOUR_ERROR_MAX`, and `BT − VT` inside the relation's range, cut at
-  1.7 because past it the relation holds for M giants only.
+  another within `MIXING_NEIGHBOUR_ARCSEC` (3.5″, the long side of the BP/RP
+  window), a colour error under `TYCHO2_COLOUR_ERROR_MAX`, and `BT − VT` inside
+  the relations' range, cut at 1.7 because past it they hold for M giants only.
+- **The entry is the star's own light**
+  ([below](#the-entry-must-be-the-stars-own-light)).
 
 Its entry is the one its record's own TYC names. A record with none (every
 magnitude-term one, most of a pair's fainter stars) takes the one Gaia's own
@@ -59,6 +61,24 @@ than the transform's (5,281 rows, 2027-01-01).
 Membership's magnitude term selects on Gaia's row alone
 (`rielloVMagnitude`), before any Tycho-2 entry is known.
 
+### The entry must be the star's own light
+
+A TYC or a cross-match can name a neighbour's entry. So the G that entry's
+bands predict (Riello 2021's `G − VT` in `BT − VT`) has to come within
+`ENTRY_G_TOLERANCE` of the star's own. Over the 3,480 stars the other tests
+pass, the gap's median is 0.04 mag and its 98th percentile 0.27. By gap, with
+the same `Hp` residuals as the next section (2027-01-01):
+
+| gap | n with `Hp` | Gaia's colour, median | Tycho-2's | Tycho-2's nearer |
+|---|---|---|---|---|
+| under 0.1 | 1,783 | 0.021 | 0.016 | 1,050 |
+| 0.1 – 0.2 | 202 | 0.035 | 0.032 | 109 |
+| 0.2 – 0.3 | 29 | 0.060 | 0.043 | 19 |
+| above 0.3 | 14 | 0.051 | 0.120 | 5 |
+
+Without it the companion of 22 PsA takes 22 PsA's entry, three magnitudes
+brighter, and draws blue.
+
 ### Where the excess bound comes from
 
 Hipparcos measured the components of many pairs separately in its own `Hp`
@@ -68,16 +88,16 @@ three (2027-01-01):
 
 | C\* | n | Gaia's colour, median / p90 | Tycho-2's, median / p90 |
 |---|---|---|---|
-| 0.02 – 0.05 | 675 | 0.013 / 0.035 | 0.015 / 0.050 |
-| 0.05 – 0.1 | 562 | 0.012 / 0.039 | 0.016 / 0.048 |
-| 0.1 – 0.2 | 530 | 0.017 / 0.056 | 0.015 / 0.052 |
-| 0.2 – 0.3 | 255 | 0.016 / 0.067 | 0.015 / 0.045 |
-| 0.3 – 0.5 | 356 | 0.021 / 0.070 | 0.014 / 0.042 |
-| 0.5 – 1 | 396 | 0.026 / 0.087 | 0.018 / 0.057 |
-| above 1 | 391 | 0.046 / 0.142 | 0.024 / 0.064 |
+| 0.02 – 0.05 | 709 | 0.013 / 0.035 | 0.014 / 0.048 |
+| 0.05 – 0.1 | 600 | 0.012 / 0.039 | 0.016 / 0.047 |
+| 0.1 – 0.2 | 565 | 0.016 / 0.055 | 0.015 / 0.047 |
+| 0.2 – 0.3 | 272 | 0.016 / 0.066 | 0.015 / 0.045 |
+| 0.3 – 0.5 | 379 | 0.021 / 0.070 | 0.014 / 0.042 |
+| 0.5 – 1 | 410 | 0.026 / 0.083 | 0.018 / 0.054 |
+| above 1 | 388 | 0.046 / 0.142 | 0.024 / 0.064 |
 
 The two cross at 0.1. Tycho-2's own V is worse than either: above C\* 1 its
-p90 against the `Hp`-derived V is 0.143, where the transform gives 0.115 at
+p90 against the `Hp`-derived V is 0.140, where the transform gives 0.115 at
 Gaia's colour and 0.064 at Tycho-2's.
 
 ## Where the validity bound comes from

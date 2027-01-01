@@ -7,7 +7,7 @@ import { resolveColourIndex } from '../colour-index-pure';
 import { calibratedPhotometry, type GaiaPhotometry } from './gaia-photometry-pure';
 import { photometry, PHOTOMETRY_REF } from '../photometry-fixture';
 import {
-  correctedFluxExcess, EDR3_ZERO_POINT, EXCESS_LOCUS, MIXED_COLOUR_EXCESS, RIELLO_BP_RP_FROM_BT_VT_COEFFS,
+  correctedFluxExcess, EDR3_ZERO_POINT, EXCESS_LOCUS, MIXED_COLOUR_EXCESS, RIELLO_BP_RP_FROM_BT_VT_COEFFS, RIELLO_G_MINUS_VT_COEFFS,
   RIELLO_BT_VT_GIANT_ONLY, RIELLO_BT_VT_MIN, separatedColour, starColour, separatedEntries, matchedEntries, tycho2ColourOf,
 } from './star-colour-pure';
 import { resolveVMagnitude } from '../v-magnitude-pure';
@@ -33,7 +33,8 @@ describe('the published constants', () => {
       [0.5, 1.154360, 0.033772, 0.032277], [4, 1.162004, 0.011464, 0.049255, -0.005879], [Infinity, 1.057572, 0.140537],
     ]);
     expect([...RIELLO_BP_RP_FROM_BT_VT_COEFFS]).toEqual([0.02621, 1.458, -0.6176, 0.1817]);
-    expect([RIELLO_BT_VT_MIN, RIELLO_BT_VT_GIANT_ONLY]).toEqual([-0.3, 1.7]);
+    expect([...RIELLO_G_MINUS_VT_COEFFS]).toEqual([-0.01072, -0.2870, 0.05807, -0.06791]);
+    expect([RIELLO_BT_VT_MIN, RIELLO_BT_VT_GIANT_ONLY]).toEqual([-0.2, 1.7]);
   });
 });
 
@@ -53,19 +54,19 @@ describe('separatedColour', () => {
   const of = (over: Partial<typeof split> | { nearestEntryArcsec: null }) => separatedColour(tycho2Row('1-1-1', { ...split, ...over }));
 
   it('turns a split entry\'s BT−VT into BP−RP, citing the entry', () => {
-    expect(of({})).toEqual({ value: expect.closeTo(0.02621 + 1.458 * 0.6 - 0.6176 * 0.36 + 0.1817 * 0.216, 10), ref: sourceRowRef(TYCHO2, '1-1-1') });
+    expect(of({})).toEqual({ bpMinusRp: expect.closeTo(0.02621 + 1.458 * 0.6 - 0.6176 * 0.36 + 0.1817 * 0.216, 10), gMag: expect.closeTo(9 - 0.01072 - 0.2870 * 0.6 + 0.05807 * 0.36 - 0.06791 * 0.216, 10), ref: sourceRowRef(TYCHO2, '1-1-1') });
   });
 
   it('is null where Tycho-2 lists no entry that near, since its light is then the pair\'s', () => {
     expect(of({ nearestEntryArcsec: null })).toBeNull();
-    expect(of({ nearestEntryArcsec: 5.1 })).toBeNull();
+    expect(of({ nearestEntryArcsec: 3.6 })).toBeNull();
     expect(separatedColour(undefined)).toBeNull();
   });
 
   it('is null on a missing band, a poor colour, or one outside the relation', () => {
     expect(separatedColour(tycho2Row('1-1-1', { ...split, btMag: null }))).toBeNull();
     expect(of({ btMagError: 0.1 })).toBeNull();
-    expect(of({ btMag: 8.6 })).toBeNull();
+    expect(of({ btMag: 8.7 })).toBeNull();
     expect(of({ btMag: 10.8 })).toBeNull();
   });
 });
@@ -97,6 +98,18 @@ describe('starColour', () => {
   it('keeps Gaia\'s colour on an unmixed star, whatever Tycho-2 offers', () => {
     expect(excess(clean)).toBeLessThan(MIXED_COLOUR_EXCESS);
     expect(starColour(clean, tycho2)).toMatchObject({ colourFrom: 'gaia', colourRef: PHOTOMETRY_REF });
+  });
+
+  // The companion of 22 PsA (HIP 112948), whose cross-match names 22 PsA's own entry; and HIP 108448, whose own TYC names its fainter neighbour.
+  it.each([
+    ['Gaia DR3 6602839458218256896', { gMag: 8.0, bpMag: 7.5, rpMag: 6.62 }, { btMag: 5.08, vtMag: 5.03 }],
+    ['HIP 108448', { gMag: 7.95, bpMag: 7.6, rpMag: 7.1 }, { btMag: 9.79, vtMag: 9.59 }],
+  ])('keeps Gaia\'s colour where the entry is too bright or faint to be the star\'s own light (%s)', (_, bands, entry) => {
+    const star = photometry(bands);
+    const other = separatedColour(tycho2Row('1-1-1', { ...entry, btMagError: 0.01, vtMagError: 0.01, nearestEntryArcsec: 1.5 }));
+    expect(excess(star)).toBeGreaterThan(MIXED_COLOUR_EXCESS);
+    expect(other).not.toBeNull();
+    expect(starColour(star, other)).toMatchObject({ colourFrom: 'gaia' });
   });
 
   it('keeps Gaia\'s mixed colour where Tycho-2 offers none', () => {
