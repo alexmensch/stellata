@@ -42,7 +42,7 @@
       "bsc5Rows": 9110,
       "cns5Rows": 5909,
       "hipXmatchEntries": 99525,
-      "overlayRows": 357298,
+      "overlayRows": 357297,
       "overlayHd": 336447,
       "overlayHr": 7396,
       "overlayHip": 99565,
@@ -61,7 +61,7 @@
       "gateableVia": {
         "printed_hip": 99799,
         "tycho2": 254135,
-        "gliese": 1053
+        "gliese": 1052
       },
       "gateSkippedNullGMag": 112
     }

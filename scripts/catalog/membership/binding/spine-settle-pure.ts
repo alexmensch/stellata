@@ -1,7 +1,7 @@
 // Each spine row's binding settled: the derivation, the collision rule, the review queue and the dispositions that settle it. See README.md#what-the-derivation-cannot-settle-alone.
 
 import type { PrimaryTables } from '../../spine/primaries-audit-pure';
-import { isSolRow, type SpineRow } from '../../spine/inherited-spine-pure';
+import type { SeedRow } from '../seeding/seed-rows-pure';
 import {
   BINDING_SOURCES,
   type DerivedBinding,
@@ -78,8 +78,8 @@ function bindingOutcome(derived: DerivedBinding, withheld: boolean): BindingOutc
 }
 
 /** Withholds any source two rows derive — see README.md. */
-function deriveSpineBindings(spine: readonly SpineRow[], derive: RowDeriver): SpineBinding[] {
-  const derivations = spine.map((row) => (isSolRow(row) ? null : derive(row)));
+function deriveSpineBindings(spine: readonly SeedRow[], derive: RowDeriver): SpineBinding[] {
+  const derivations = spine.map((row) => (row.sun ? null : derive(row)));
   const collisions = heldMoreThanOnce(derivations.map((d) => d?.derived.sourceId ?? null));
   requireNoPositionCollision(derivations.map((d) => d?.derived ?? null), collisions, 'spine bindings');
   return derivations.map((d): SpineBinding => {
@@ -90,7 +90,7 @@ function deriveSpineBindings(spine: readonly SpineRow[], derive: RowDeriver): Sp
 }
 
 function spineBindingOutcome(
-  row: SpineRow, b: SpineBinding, tables: PrimaryTables, xids: SimbadWdsXidIndex | null,
+  row: SeedRow, b: SpineBinding, tables: PrimaryTables, xids: SimbadWdsXidIndex | null,
 ): MembershipOutcome {
   const { sourceLetters, hipLetters } = reviewLetters(b.outcome === 'sol' ? null : b.derived.sourceId, row.hip, xids);
   if (b.outcome === 'sol') {
@@ -150,7 +150,7 @@ function settleBinding(
 
 /** One derived spine row's outcomes past its binding verdict, and what it ships. */
 function settleRow(
-  row: SpineRow, key: string, b: DerivedSpineBinding,
+  row: SeedRow, key: string, b: DerivedSpineBinding,
   disposition: BindingDispositionRow | undefined, evidence: BindingEvidence, tables: PrimaryTables,
 ): { settled: SettledBinding; outcomes: KeyedOutcome[]; unshipped: UnshippedCandidate[] } {
   const d = b.derived;
@@ -185,7 +185,7 @@ function settleRow(
 }
 
 export function settleSpineBindings(input: {
-  kept: readonly SpineRow[];
+  kept: readonly SeedRow[];
   keyOf: (keptRow: number) => string;
   derive: RowDeriver;
   dispositions: ReadonlyMap<string, BindingDispositionRow>;

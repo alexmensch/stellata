@@ -1,11 +1,10 @@
 // The classic-ID overlay's label merge: overlay ∪ spine per identifier, with
 // the collision guard, the close-pair rule and the curated overrides. See README.md#the-label-merge--overlay--spine-per-identifier
 // and /docs/catalog-driver.md#4-how-hd-reaches-gaia.
-import { starDesignations } from '../../../sid/sid-pure';
 import type { Declared } from '../../../util/sources/source';
 import { intCell, readTable, textCell } from '../../../util/tsv/table-pure';
 import { closePairHdVerdict, type ClosePairWitnesses } from '../../simbad/close-pair-hd-pure';
-import type { SpineRow } from '../../spine/inherited-spine-pure';
+import type { SeedRow } from '../../membership/seeding/seed-rows-pure';
 import {
   glieseCellKey,
   glieseComponent,
@@ -87,8 +86,8 @@ export function dispositionFields(d: LabelDisposition): readonly LabelField[] {
 }
 
 /** One row of the committed review queue — every place the merge's output
- *  departs from the spine's labels, plus the values a single-valued field could
- *  not carry. The queue is therefore the COMPLETE delta. Sort by `disposition`
+ *  departs from the seeded labels, plus the values a single-valued field could
+ *  not carry. Sort by `disposition`
  *  to read it as a review list — `overlay-wins`, `close-pair` and the two
  *  `override-*` rows are the adjudications, `added` rows are monotone coverage gains. */
 export interface LabelFlip {
@@ -259,34 +258,18 @@ export function parseLabelOverridesTsv(text: string, from: Declared): LabelOverr
   return out;
 }
 
-/** A spine row's inherited labels as the merge's record, keyed on the binding
- *  the caller derived for it. The binding is a parameter rather than the row's
- *  own `gaia_source_id` cell because the two part company on 800-odd rows: the
- *  manifest derives the binding from committed evidence alone
- *  (`../../membership/binding/README.md#the-four-sources-in-precedence-order`),
- * and labels keyed on that cell would name a source the record is no
- *  longer bound to. */
-export function spineLabelMergeRecord(
-  row: SpineRow, gaiaSourceId: string | null,
+/** A seed row's labels as the merge's record, keyed on the binding derived for it
+ *  (`../../membership/binding/README.md#the-four-sources-in-precedence-order`). */
+export function seedLabelMergeRecord(
+  row: SeedRow, gaiaSourceId: string | null,
 ): { record: LabelMergeRecord; label: string } {
+  const [hip, hd] = [intCell(row.hip), intCell(row.hd)];
   return {
     record: {
-      tyc: textCell(row.tyc),
-      gaiaSourceId,
-      hip: intCell(row.hip),
-      hd: intCell(row.hd),
-      hr: intCell(row.hr),
-      gl: textCell(row.gl),
-      flam: intCell(row.flam),
-      hdAlt: [],
-      hrAlt: [],
+      tyc: textCell(row.tyc), gaiaSourceId, hip, hd, hr: intCell(row.hr), gl: textCell(row.gl), flam: intCell(row.flam),
+      hdAlt: [], hrAlt: [],
     },
-    label: labelForReview({
-      proper: textCell(row.proper),
-      hip: intCell(row.hip),
-      hd: intCell(row.hd),
-      gaiaSourceId,
-    }),
+    label: labelForReview({ hip, hd, gaiaSourceId }),
   };
 }
 
@@ -294,90 +277,15 @@ export function spineLabelMergeRecord(
  *  identifiers so a row reads as the star the reviewer is being asked about
  *  rather than as whatever the merge made of it. */
 export function labelForReview(fields: {
-  proper: string | null;
   hip: number | null;
   hd: number | null;
   gaiaSourceId: string | null;
 }): string {
   const named = [
-    fields.proper,
     fields.hip === null ? null : `HIP ${fields.hip}`,
     fields.hd === null ? null : `HD ${fields.hd}`,
   ].filter((p): p is string => p !== null);
   return named.length > 0 ? named.join(' / ') : `Gaia ${fields.gaiaSourceId}`;
-}
-
-/** Which SID designation namespace an identifier keys, per `/docs/sid.md#3-designation-namespaces`.
- *  A Flamsteed number keys none: it is a display designation the search index
- *  carries, never an identity key. */
-function designationFor(field: LabelField, value: string): string | null {
-  if (field === 'flam') return null;
-  const empty = {
-    isSol: false, hip: null, hd: null, hr: null, gl: null,
-    hdAlt: [], hrAlt: [], gaiaSourceId: null, syntheticId: null,
-  };
-  const fields = field === 'gl'
-    ? { ...empty, gl: value }
-    : { ...empty, [field]: Number(value) };
-  return starDesignations(fields)[0] ?? null;
-}
-
-/** What the disposition does to the record's designation set: whether it puts
- *  the queue's value on the record, and whether the spine's value leaves. The
- *  two part company on `extra-alias`, which adds a second designation without
- *  displacing the first. Total over the union, so a new disposition has to be
- *  classified here before anything reading the queue compiles. */
-const DISPOSITION_EFFECT: Record<
-  LabelDisposition,
-  { adds: boolean; removesSpine: boolean }
-> = {
-  added: { adds: true, removesSpine: true },
-  'overlay-wins': { adds: true, removesSpine: true },
-  'override-value': { adds: true, removesSpine: true },
-  'close-pair': { adds: true, removesSpine: true },
-  'override-spine': { adds: false, removesSpine: false },
-  'suppressed-collision': { adds: false, removesSpine: false },
-  'extra-alias': { adds: true, removesSpine: false },
-  'extra-sibling-rendered': { adds: false, removesSpine: false },
-  'extra-dropped': { adds: false, removesSpine: false },
-};
-
-/** The rows that change a label: the rule can settle a cell on the value the spine already prints. */
-const labelChanges = (flips: readonly LabelFlip[]): LabelFlip[] => flips.filter((f) => f.applied !== f.spine);
-
-/** Net designation change the queue describes, as a multiset delta. Applying
- *  it to the spine's designation tally must reproduce the built catalogue's —
- *  the equality that keeps "every SID is preserved by construction" checkable
- *  once the labels stop being the spine's verbatim. */
-export function labelFlipDesignationDelta(
-  flips: readonly LabelFlip[],
-): Map<string, number> {
-  const delta = new Map<string, number>();
-  const move = (designation: string | null, by: number): void => {
-    if (designation === null) return;
-    delta.set(designation, (delta.get(designation) ?? 0) + by);
-  };
-  for (const designation of spineDesignationsRemovedBy(flips)) move(designation, -1);
-  for (const flip of labelChanges(flips)) {
-    if (!DISPOSITION_EFFECT[flip.disposition].adds) continue;
-    move(designationFor(flip.field, flip.applied), +1);
-  }
-  return delta;
-}
-
-/** UNNETTED, where the delta above cancels a removal against an addition that
- *  lands the same designation on another record — exactly what a same-as class
- *  cares about and exactly what a ledger canonical key does not, its row
- *  resolving through the record it was keyed on
- *  (`../../spine/README.md#the-swap-parity-ledger`). */
-export function spineDesignationsRemovedBy(flips: readonly LabelFlip[]): string[] {
-  const removed: string[] = [];
-  for (const flip of labelChanges(flips)) {
-    if (!DISPOSITION_EFFECT[flip.disposition].removesSpine || flip.spine === '') continue;
-    const designation = designationFor(flip.field, flip.spine);
-    if (designation !== null) removed.push(designation);
-  }
-  return removed;
 }
 
 /** What the close-pair rule reads: README.md#the-close-pair-rule. */

@@ -35,8 +35,6 @@ scripts/catalog/simbad/
   close-pair-hd-pure.ts (+ test)  closePairHdVerdict, the four-witness rule
                                   below as one function: the label merge
                                   (../classic-ids/label-merge/README.md#the-close-pair-rule),
-                                  build:membership's divergence ledger
-                                  (../membership/merge-derivation/README.md#settling-a-differs-cell)
                                   and the adjudication test call it;
                                   iv25HdSets, IV/25's HD set per Tycho entry,
                                   which the spine's link tables read too.
@@ -96,7 +94,7 @@ row shows in CI's regenerate-and-diff; its codec is
 ## What the TYC → HD pull adjudicates
 
 Held against the manifest's shipped `hd` and IV/25's HD for the row's own TYC,
-over the 331,774 manifest rows carrying both a TYC and an HD that this file
+over the 331,777 manifest rows carrying both a TYC and an HD that this file
 answers for, both IV/25 and this pull read through their curated corrections
 ([Crossed HD numbers](../classic-ids/crossed-hd/README.md#crossed-hd-numbers)) — the two classes, and only the first is reachable without them:
 
@@ -132,11 +130,9 @@ answers for, both IV/25 and this pull read through their curated corrections
   partitions them and carries what is left of the move set.
 
   **Two things keep the class this small.** A record the label merge moves
-  ships the HD both TYC witnesses name. And a record the pair rule moves onto
-  its own Tycho-2 entry — ε Boo, 32 Eri, β Mon, k¹ Pup, ζ Boo, ε¹ Lyr,
-  CD-29 12513 and four plain-HD stars — carries a TYC whose HD both witnesses
-  agree it ships ([Applying the pair rule](../membership/merge-derivation/pair-rule/README.md#applying-the-pair-rule)).
-  Why neither can be re-flagged here: [Which witness decides a close pair's HD](#which-witness-decides-a-close-pairs-hd).
+  ships the HD both TYC witnesses name. And a HIP sits on its own Tycho-2 entry
+  and is seeded with that entry's HD
+  ([The HD of a seed](../membership/seeding/README.md#the-hd-of-a-seed)).
 
 Three more pairs SIMBAD vindicated — HD 48766 / 48767, π Aql
 and HD 224635 / 224636 — left the class once IV/25's swapped numbers were
@@ -155,14 +151,10 @@ A consumer therefore has three verdicts to handle, not two — agrees, dissents,
 and silent, the last being the rows the pull answers for at all ([Which
 witness decides a close pair's HD](#which-witness-decides-a-close-pairs-hd), Silence is silence).
 
-**`build:membership` reads it three times.** Its pair rule queues a move
-onto the other entry of a Tycho-2 pair wherever SIMBAD names that entry by
-HDs the moved record does not ship
-([Applying the pair rule](../membership/merge-derivation/pair-rule/README.md#applying-the-pair-rule)),
-and its divergence ledger joins the next section's rule to settle or queue an
-HD cell a primary contradicts
-([Settling a differs cell](../membership/merge-derivation/README.md#settling-a-differs-cell)).
-The label merge applies that rule's moves
+**`build:membership` reads it twice.** A seed's HD is the one IV/25 or this pull
+names for its entry, and an HD both give another entry is no HD of this one
+([The HD of a seed](../membership/seeding/README.md#the-hd-of-a-seed)); and the
+label merge applies the next section's rule
 ([The close-pair rule](../classic-ids/label-merge/README.md#the-close-pair-rule)).
 
 ## Which witness decides a close pair's HD
@@ -229,7 +221,7 @@ whichever component the blended entry printed; it backs the shipped cell on 18
 of the 23 and agrees with the TYC on 5, and neither reading is component
 evidence.
 
-**Silence is silence.** 21,601 manifest rows carrying both a TYC and an HD get
+**Silence is silence.** 21,598 manifest rows carrying both a TYC and an HD get
 no answer from the pull at all, f Pup among them, and a rule must leave a row
 whose source has no object alone rather than treat absence as agreement. The
 two of these 23 that were silent (TYC 8568-3121-1 / HD 72737, 2604-1777-1 /

@@ -104,11 +104,10 @@ HD 62154 (CD-73 375, `9191-1378-2` / `9191-1378-1`): without it the HIP 36914
 record on `9191-1378-2` ships HD 62154, and both stars compose the Gould
 designation 15 G. Vol. γ Ari (HD 11502 / 11503), HD 48766 / 48767, π Aql
 (HD 187259 / 187260) and HD 224635 / 224636: Gaia and HIP2 put each HIP on
-the entry that, once corrected, carries the record's own HD. Corrected, the
-pair rule's ordinary move carries the record onto that star and the label
-merge gives it the entry's own HD and HR; the vacated entry is admitted as a
+the entry that, once corrected, carries the record's own HD. Corrected, each HIP
+ships its entry's own HD and HR, and the pair's other entry is admitted as a
 record of its own
-([Applying the pair rule](../../membership/merge-derivation/pair-rule/README.md#applying-the-pair-rule)).
+([Placing a HIP](../../membership/seeding/README.md#placing-a-hip)).
 On γ Ari it is SIMBAD that is corrected, and the record keeps HD 11502 /
 HR 546 on Mesarthim's star; HD 48766 / 48767 (HIP 32609) is among the
 six undecided; π Aql and HD 224635 / 224636 are among the nine a measurement does.
@@ -128,8 +127,8 @@ that one number, on that one entry, for the pair. SIMBAD's pull is read as it
 stands: it names each of these numbers on `tyc`, and on some pairs its lettered
 form on the companion too.
 
-Fifteen numbers today, one per pair, each checked against the HD catalogue's
-printed value by the authority:
+Sixteen numbers today, one per pair, each checked against the value its
+authority names:
 
 - `hd_magnitude` (10): `tyc` is the brighter entry, by at least the pair test's
   margin, and the nearer to the printed V.
@@ -140,6 +139,8 @@ printed value by the authority:
   ([a blend keeps its number](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it))
   and stays on the entry SIMBAD letters WDS A.
 - `hd_extension` (1): HD 318327's charts put it on HIP 86961's entry.
+- `v70a_position` (1): V/70A prints HD 66020 for Gl 296, whose own position and
+  motion fall on `7663-2861-1`; IV/25 prints it on a star of VT 12.75, 126″ north.
 
 **The HD is on the brighter star.** Over the 569 Tycho-2 pairs 8–50″ apart, both
 entries brighter than VT 10.5 and at least 0.15 mag apart, that carry one HD on

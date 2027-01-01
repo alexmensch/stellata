@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 
 import { beforeAll, describe, expect, it } from 'vitest';
 
+import { angularSeparationArcsec } from '../../../../src/astro-core/equatorial-basis';
 import { ascending } from '../../../../src/astro-core/order-pure';
 import { lfsContentReadable, REPO_ROOT } from '../../../util/paths';
 import { isReadable, readArtifact } from '../../../util/sources/source';
@@ -10,13 +11,20 @@ import { printedMisfit } from '../../classic-ids/crossed-hd/printed-fit-pure';
 import { glieseProperMotion } from '../../gliese-astrometry-pure';
 import { lookupGliese } from '../../gliese-parse-pure';
 import { GLIESE } from '../../gliese-source';
+import { CNS5 } from '../../classic-ids/cns5-source';
+import { cns5Position, HIP2_REF_EPOCH } from '../../measured-position/source-positions-pure';
+import { carriedTo, type MovingPosition } from '../../measured-position/measured-position-pure';
+import { hipparcosAstrometry } from '../positional-witness/positional-witness-pure';
 import { SIMBAD_TYC_HD } from '../../simbad/simbad-tyc-hd-source';
 import { HIP2 } from '../../sources/hip2-source';
 import { TYCHO2 } from '../../tycho2-source';
 import { SIMBAD_WDS_XIDS, wdsPrimaryHips } from '../binding/simbad-wds-xids-source';
 import { MEMBERSHIP_MANIFEST } from '../membership-manifest-tsv';
-import { CellDispositions, parseCellDispositionsTsv } from './cell-dispositions-pure';
+import { parseCellDispositionsTsv } from './cell-dispositions-pure';
 import { CELL_DISPOSITIONS } from './cell-dispositions-source';
+
+/** CNS5's GJ 4224 A and B straddle the one place HIP2 measured, 1.6" from each. */
+const CNS5_POSITION_ARCSEC = 2;
 
 const FROM = { file: 'cell-dispositions.tsv', hint: 'h' };
 const HEADER = 'tyc\tdivergence\tcell\tfrom\tships\tderived\tbasis\tleaves\tonto\tauthority\tprinted\tevidence\n';
@@ -55,42 +63,22 @@ describe('parseCellDispositionsTsv', () => {
   });
 
   it('reads an unlinked GJ\'s and HIP\'s dispositions, a record with no TYC included', () => {
-    expect(parse(UNLINKED, '\tunlinked\thip\t\t77\t\tblend\t\t\t\t\tcombined V')).toEqual([
+    expect(parse(UNLINKED, '3-3-3\tunlinked\thip\t\t77\t\tblend\t\t\t\t\tcombined V', '\tunlinked\tgl\t78\tGJ 6\t\tblend\t\t\t\t\tone star')).toEqual([
       { ...LEAVING, basis: 'other_star', onto: '2-2-2', evidence: 'motion' },
-      { divergence: 'unlinked', tyc: null, cell: 'hip', ships: '77', basis: 'blend', evidence: 'combined V' },
+      { divergence: 'unlinked', tyc: '3-3-3', cell: 'hip', ships: '77', basis: 'blend', evidence: 'combined V' },
+      { divergence: 'unlinked', tyc: null, hip: 78, cell: 'gl', ships: 'GJ 6', basis: 'blend', evidence: 'one star' },
     ]);
     expect(parse(UNLINKED.replace('2-2-2', ''))).toMatchObject([{ basis: 'other_star', onto: null }]);
   });
 
   it('refuses an unlinked row a basis its cell cannot rest on, and a landing entry on a value that stands', () => {
-    expect(() => parse(UNLINKED.replace('other_star', 'blend'))).toThrow(/basis/);
+    expect(() => parse('1-1-1\tunlinked\thip\t\t77\t\tother_star\t\t\t\t\te')).toThrow(/basis/);
     expect(() => parse(UNLINKED.replace('other_star', 'undecided'))).toThrow(/basis/);
     expect(() => parse(UNLINKED.replace('other_star', 'issuer_record'))).toThrow(/states no onto/);
     expect(() => parse(UNLINKED.replace('\tgl\t', '\thd\t'))).toThrow(/cell/);
+    expect(() => parse('\tunlinked\thip\t\t77\t\tblend\t\t\t\t\te')).toThrow(/tyc/);
     expect(() => parse(UNLINKED, UNLINKED)).toThrow(/duplicate 1-1-1 gl GJ 5 unlinked/);
     expect(() => parse('1-1-1\tderived_only\thd\t\t\t11\tundecided\t\t2-2-2\t\t\te')).toThrow(/states no onto/);
-  });
-});
-
-describe('CellDispositions', () => {
-  it('settles two links that contradict one cell with different values', () => {
-    const dispositions = new CellDispositions(parse(ROW, '1-1-1\tdiffers\thd\thip\t10\t13\tissuer_record\t\t\t\t\tposition'));
-    expect(dispositions.basisOfLink(LINK, '10', ['11', '12'])).toBe('undecided');
-    expect(dispositions.basisOfLink({ ...LINK, from: 'hip' }, '10', ['13'])).toBe('issuer_record');
-  });
-
-  it('settles a derived-only value of one record, and no other value', () => {
-    const dispositions = new CellDispositions(parse(DERIVED));
-    expect(dispositions.ofValue(VALUE)?.basis).toBe('issuer_record');
-    expect(dispositions.ofValue({ ...VALUE, value: '12' })).toBeNull();
-  });
-
-  it('fails on a disposition that settled no queued cell', () => {
-    const dispositions = new CellDispositions(parse(ROW, DERIVED));
-    expect(() => dispositions.requireAllUsed([LINK, VALUE])).not.toThrow();
-    expect(() => new CellDispositions(parse(UNLINKED)).requireAllUsed([])).toThrow(/settle no queued cell: 1-1-1 gl GJ 5 unlinked$/);
-    expect(() => dispositions.requireAllUsed([VALUE])).toThrow(/settle no queued cell: 1-1-1 hd from tyc$/);
-    expect(() => dispositions.requireAllUsed([LINK])).toThrow(/settle no queued cell: 1-1-1 hd 11 derived only$/);
   });
 });
 
@@ -108,7 +96,7 @@ describe.skipIf(![TYCHO2.file, SIMBAD_TYC_HD.file, SIMBAD_WDS_XIDS.file].every((
       return misfit === null ? [] : [`${to}: ${misfit}`];
     });
     expect(misfits).toEqual([]);
-    expect(moves).toHaveLength(6);
+    expect(moves).toHaveLength(7);
   });
 });
 
@@ -137,7 +125,7 @@ function gjEvidence() {
     return miss === null ? [] : [miss];
   }).sort(ascending);
   const missExceededByOnePercent = confirmed[Math.floor(0.99 * confirmed.length)];
-  return { gliese, tycho2, decisions, missOn, missExceededByOnePercent };
+  return { gliese, hip2, hipOn, tycho2, decisions, missOn, missExceededByOnePercent };
 }
 
 describe.skipIf(![GLIESE, HIP2, TYCHO2, MEMBERSHIP_MANIFEST].every(isReadable))('the committed GJ decisions', () => {
@@ -149,14 +137,26 @@ describe.skipIf(![GLIESE, HIP2, TYCHO2, MEMBERSHIP_MANIFEST].every(isReadable))(
     const { decisions, missOn, missExceededByOnePercent } = evidence;
     const stands = decisions.filter((d) => d.basis === 'issuer_record');
     expect(stands.filter((d) => !(missOn(d.ships, d.tyc) < missExceededByOnePercent)).map((d) => d.ships)).toEqual([]);
-    expect(stands).toHaveLength(4);
+    expect(stands.map((d) => d.ships)).toEqual(['Gl 421.1B', 'Gl 533.1', 'GJ 1100']);
+  });
+
+  it('puts a number on the star CNS5\'s own positions for it, carried back, lie on', () => {
+    const { decisions, hip2, hipOn } = evidence;
+    const cns5 = CNS5.read();
+    const rows = decisions.filter((d) => d.basis === 'cns5_position');
+    expect(rows.map((d) => d.ships)).toEqual(['GJ 4224A']);
+    for (const d of rows) {
+      const at = hipparcosAstrometry(hip2.get(hipOn.get(d.tyc!)!)!)!;
+      const row = cns5.find((r) => `GJ ${r.gj}${r.gjComp ?? ''}` === d.ships)!.astrometry!;
+      expect(angularSeparationArcsec(carriedTo(cns5Position(row) as MovingPosition, HIP2_REF_EPOCH), carriedTo(at, HIP2_REF_EPOCH)), d.ships).toBeLessThan(CNS5_POSITION_ARCSEC);
+    }
   });
 
   it('takes a number off a star, with none to put it on, only where under one confirmed star in a hundred misses by as much', () => {
     const { decisions, missOn, missExceededByOnePercent } = evidence;
     const nowhere = decisions.filter((d) => d.basis === 'other_star' && d.onto === null);
     expect(nowhere.filter((d) => !(missOn(d.ships, d.tyc) > missExceededByOnePercent)).map((d) => d.ships)).toEqual([]);
-    expect(nowhere.map((d) => d.ships)).toEqual(['GJ 4103', 'GJ 42991']);
+    expect(nowhere.map((d) => d.ships)).toEqual([]);
   });
 
   const SWAPPED = ['GJ 1141B', 'GJ 1141A'];
@@ -165,7 +165,7 @@ describe.skipIf(![GLIESE, HIP2, TYCHO2, MEMBERSHIP_MANIFEST].every(isReadable))(
     const { decisions, missOn } = evidence;
     const moves = decisions.flatMap((d) => (d.basis === 'other_star' && d.onto !== null && !SWAPPED.includes(d.ships) ? [{ ...d, onto: d.onto }] : []));
     expect(moves.filter((d) => !(missOn(d.ships, d.onto) < missOn(d.ships, d.tyc))).map((d) => d.ships)).toEqual([]);
-    expect(moves.map((d) => d.ships)).toEqual(['GJ 9793', 'GJ 9342', 'GJ 9433', 'GJ 1017']);
+    expect(moves.map((d) => d.ships)).toEqual(['GJ 1017']);
   });
 
   it('swaps GJ 1141 A and B, which V/70A gives one motion, into the order of their brightness', () => {

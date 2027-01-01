@@ -151,7 +151,7 @@ The Tycho-2 arm is what reaches
 the HD-only rows: a best-neighbour walk landing on a faint neighbour of a
 Tycho star has no HIP to be caught by, and 32 fills sat more than a magnitude
 below their own star's Tycho-2 V — 14 of them by two to nine magnitudes. The
-gates refuse <!-- count:membership-manifest/membership.binding.gate-mag -->205<!-- /count --> candidates on G − V and <!-- count:membership-manifest/membership.binding.gate-sibling -->26<!-- /count --> on sibling-letter attribution
+gates refuse <!-- count:membership-manifest/membership.binding.gate-mag -->206<!-- /count --> candidates on G − V and <!-- count:membership-manifest/membership.binding.gate-sibling -->20<!-- /count --> on sibling-letter attribution
 (`binding.gate-mag`, `binding.gate-sibling`; an addition's refusals are
 `addition-binding.*`); falling off the end is a derived refusal.
 `binding.ungateable` (<!-- count:membership-manifest/membership.binding.ungateable -->7<!-- /count -->) is the rows that reached a candidate with no printed V
@@ -263,7 +263,7 @@ light, so SIMBAD's objects carry no Gaia id, Gaia's HIP cross-match has no row
 for it, and the derivation reached nothing. Its Gaia source, G 4.41 against
 V 4.53, came back through the magnitude term as a second, unnamed record of
 the same star. 211 HIPs sat within 1″ of a floor source while binding none;
-<!-- count:membership-manifest/membership.binding.position-nearest -->27<!-- /count --> spine rows and <!-- count:membership-manifest/membership.addition-binding.position-nearest -->2<!-- /count --> additions now bind by position, <!-- count:membership-manifest/membership.binding.position-disputed -->1<!-- /count --> more
+<!-- count:membership-manifest/membership.binding.position-nearest -->26<!-- /count --> spine rows and <!-- count:membership-manifest/membership.addition-binding.position-nearest -->2<!-- /count --> additions now bind by position, <!-- count:membership-manifest/membership.binding.position-disputed -->1<!-- /count --> more
 queued as disputed, and the rest bind the one their position names
 ([above](#the-star-a-hips-position-names)). Where every candidate has
 refused, or there was none, and neither witness above binds — nor has the
@@ -320,10 +320,8 @@ queues for review rather than withholding — 227 such rows shipped under the
 frozen column because the cell corroborated the winner, and withholding them
 once the cell went would have dropped 227 bindings to express less confidence
 than the derivation has. A disposition may still name a different value —
-Gl 563.2 A is the shape: the CNS5 route reads the spine's own `gl` cell, so
-AT-HYG's swapped letter sends it to CNS5's A row, which is the OTHER
-component's source, while SIMBAD binds the star the HIP names. CNS5 itself
-letters the two the way SIMBAD and the HIP do.
+psi Vel (Gl 351 A) is the shape: the walks bind Gaia's A, while the HIP names the
+pair Hipparcos measured as one light, so its disposition ships no source.
 
 A **collision** is one source two spine rows derive: a Gaia source on two
 records keys neither ([§ 4.1](/docs/sid.md#41-same-as-equivalence-graph)), so **both** are withheld and
@@ -365,8 +363,10 @@ Gaia resolves), `shared_source` (one source two records
 reach, held by the one whose light it is). The pair-review dispositions keep
 a set of their own
 ([Disposing a queued pair](../merge-derivation/pair-rule/README.md#disposing-a-queued-pair)). Each disposition's code says what it kept and whether the derivation
-had queued the row: `disposition.<derived|other|none>.<queued|settled>`. Today
-9 keep the derived id, 40 another and 4 none. The nine
+had queued the row: `disposition.<derived|other|none>.<queued|settled>`. Rows that
+keep the derived id: <!-- count:membership-manifest/membership.disposition.derived.queued -->1<!-- /count --> queued, <!-- count:membership-manifest/membership.disposition.derived.settled -->8<!-- /count --> settled. That name
+another: <!-- count:membership-manifest/membership.disposition.other.queued -->1<!-- /count --> and <!-- count:membership-manifest/membership.disposition.other.settled -->37<!-- /count -->. That ship none: <!-- count:membership-manifest/membership.disposition.none.settled -->4<!-- /count -->, all settled.
+The nine that keep it
 are the four DR2 ids SIMBAD carries a DR3 successor for, HD 2094 (the HIP
 record follows its canonical key onto the primary), Gl 225.2 A, HD 199461
 (SIMBAD names the brighter of a blended pair whose fainter member the TYC

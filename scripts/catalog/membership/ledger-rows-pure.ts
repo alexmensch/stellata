@@ -55,33 +55,40 @@ export type BindingReviewRow = Record<Exclude<(typeof BINDING_REVIEW_COLUMNS)[nu
 };
 
 export const LABEL_DROP_COLUMNS = [...RECORD_KEY_COLUMNS, 'cell', 'value', 'reason'] as const;
-export const LABEL_DROP_CELLS = ['hd', 'flam'] as const;
+export const LABEL_DROP_CELLS = ['flam'] as const;
 export type LabelDropCell = (typeof LABEL_DROP_CELLS)[number];
-/** `value` is the dropped HD or Flamsteed number. */
+/** `value` is the dropped Flamsteed number. */
 export interface LabelDropRow extends RecordIdentifiers {
   cell: LabelDropCell;
   value: number;
   reason: LabelDropReason;
 }
-/** The label-parity reasons (/docs/catalog-driver.md#62-label-parity) a spine label leaves the manifest: no primary publishes
- *  that Flamsteed number, or that HD number, for the star; or the HD is another HIP's (label-attestation/README.md#the-unattested-labels-leave-the-row). */
-export const LABEL_DROP_REASONS = ['flamsteed_unattested', 'hd_unattested', 'hd_other_hip'] as const;
+/** The label-parity reasons (/docs/catalog-driver.md#62-label-parity) a spine label leaves the manifest: no primary publishes that Flamsteed number for the star. */
+export const LABEL_DROP_REASONS = ['flamsteed_unattested'] as const;
 export type LabelDropReason = (typeof LABEL_DROP_REASONS)[number];
 
-export const MERGE_DIVERGENCE_COLUMNS = [...RECORD_KEY_COLUMNS, 'divergence', 'cells', 'derived', 'evidence'] as const;
-export const MERGE_DIVERGENCE_KINDS = ['unlinked', 'pair_moves', 'hip_leaves', 'derived_only', 'renumbered', 'differs'] as const;
-export type MergeDivergenceKind = (typeof MERGE_DIVERGENCE_KINDS)[number];
-/** see merge-derivation/README.md#the-divergence-ledger */
-export interface MergeDivergenceRow extends RecordIdentifiers {
-  divergence: MergeDivergenceKind;
-  cells: string;
-  derived: string;
-  evidence: string;
+/** The label cells the shipped records are compared with the spine's on, and how each can differ. see spine-comparison/README.md */
+export const SPINE_DIFF_CELLS = ['hip', 'hd', 'hr', 'gl', 'flam'] as const;
+export type SpineDiffCell = (typeof SPINE_DIFF_CELLS)[number];
+export const SPINE_DIFF_CHANGES = ['added', 'removed', 'replaced'] as const;
+export type SpineDiffChange = (typeof SPINE_DIFF_CHANGES)[number];
+export interface SpineDiff {
+  readonly cell: SpineDiffCell | 'tyc';
+  readonly change: SpineDiffChange;
+  /** Empty where the side has no value. */
+  readonly spine: string;
+  readonly ships: string;
 }
 
-/** Why the pair rule names no owner for a HIP two Tycho-2 entries carry. */
+export const MERGE_DIVERGENCE_COLUMNS = [...RECORD_KEY_COLUMNS, 'cell', 'change', 'spine', 'ships'] as const;
+/** see spine-comparison/README.md */
+export interface MergeDivergenceRow extends RecordIdentifiers, Omit<SpineDiff, 'cell'> {
+  cell: SpineDiffCell;
+}
+
+/** Why a HIP two Tycho-2 entries carry sits on neither. */
 export const PAIR_REVIEW_REASONS = [
-  'unwitnessed', 'no_entry_matches', 'several_match', 'gate_refused', 'simbad_refused',
+  'unwitnessed', 'no_entry_matches', 'several_match', 'gate_refused',
 ] as const;
 export type PairReviewReason = (typeof PAIR_REVIEW_REASONS)[number];
 

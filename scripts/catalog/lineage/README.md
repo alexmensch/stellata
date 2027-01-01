@@ -348,7 +348,7 @@ lives beside its module, in [Classic-ID lineage](../classic-ids/README.md#classi
 beside its module, in [Membership lineage](../membership/README.md#membership-lineage).
 
 Curated human input stays hand-written and is read by the build or its
-tests: `binding-review-dispositions.tsv`, `spine-corrections.tsv`,
+tests: `binding-review-dispositions.tsv`, `cell-dispositions.tsv`,
 `hd_hip_route_disagreements_review.tsv`, `classic_id_overrides.tsv`,
 `sameas-overrides.tsv`. `data/sid/ledger.tsv` keeps its own contract.
 `data/sid/events.tsv` holds every row of the two retirement files it

@@ -177,9 +177,9 @@ cloud silhouettes, the planet textures) keeps a committed record of what it
 asked for and what it produced. Every build checks those records. When a
 pull is stale — the list of stars it should ask about has changed, or its
 query has — the build still rebuilds everything that does not depend on it,
-then stops and names the refresh command to run. While SIMBAD is down, two of
-its pulls may instead be marked as [owed](../scripts/pipeline/README.md#an-owed-re-pull)
-when their star list changes, and the build goes on from their last answers,
+then stops and names the refresh command to run. While SIMBAD or VizieR is down,
+three pulls (two of SIMBAD's, and Tycho-2) may instead be marked as [owed](../scripts/pipeline/README.md#an-owed-re-pull)
+when their star list changes, and the build goes on from the last answers,
 saying so. A refresh is deliberate
 and reviewed, never a side effect of building.
 
@@ -333,8 +333,8 @@ across the model.
 **Brightness and colour index.** A star's visual (Johnson V) magnitude is
 transformed from Gaia's own broadband measurements through a published
 relation ([Riello 2021](/data/papers/index.md#riello2021)), which covers
-<!-- count:build-catalog/brightness-colour.v.gaia-riello -->963,809<!-- /count --> stars. Gaia's detectors saturate on the brightest stars, so
-those fall back to Hipparcos's printed V (<!-- count:build-catalog/brightness-colour.v.printed-hip -->967<!-- /count -->), then Tycho-2
+<!-- count:build-catalog/brightness-colour.v.gaia-riello -->963,810<!-- /count --> stars. Gaia's detectors saturate on the brightest stars, so
+those fall back to Hipparcos's printed V (<!-- count:build-catalog/brightness-colour.v.printed-hip -->966<!-- /count -->), then Tycho-2
 (<!-- count:build-catalog/brightness-colour.v.tycho2.inside-bt-vt-range -->186<!-- /count --> inside its colour range, <!-- count:build-catalog/brightness-colour.v.tycho2.outside-bt-vt-range -->6<!-- /count --> outside)
 and the Gliese catalogue (<!-- count:build-catalog/brightness-colour.v.gliese -->20<!-- /count -->). The B−V colour index follows a similar
 ladder: a published Gaia colour relation, then Hipparcos's printed B−V,
