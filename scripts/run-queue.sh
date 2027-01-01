@@ -25,9 +25,9 @@ queue_live() {
 }
 
 stop_group() {
-  kill -TERM -- "-$1" 2>/dev/null || true
+  # Resent each pass: a bash forked an instant ago can drop a TERM while it resets the traps it inherited.
   for _ in $(seq 1 30); do
-    kill -0 -- "-$1" 2>/dev/null || return 0
+    kill -TERM -- "-$1" 2>/dev/null || return 0
     sleep 1
   done
   kill -KILL -- "-$1" 2>/dev/null || true
