@@ -189,8 +189,18 @@ function seatLetter(token: string, blend: BlendGroups): string | null {
   return new Set([...tokenLetters(token)].map((l) => blend.get(l) ?? l)).size === 1 ? primaryLetter(token) : null;
 }
 
+/** What seats a close pair its last measure does not: README.md#where-gaia-splits-a-pair */
+export interface OrbitSeating {
+  /** The pair's confirmed orbit offset at Gaia's epoch. */
+  readonly offsetOf: (row: WdsPair) => MeasuredOffset | null;
+  /** The stars Gaia measured within a radius of a position, at its epoch. */
+  readonly starsNear: (pos: SkyPosition, radiusArcsec: number) => readonly MeasuredStar[];
+  /** Whether a HIP or SIMBAD already says which star of the system a source is. */
+  readonly identified: (source: string) => boolean;
+}
+
 /** README.md#where-gaia-splits-a-pair */
-export function seatMeasuredPairs(geo: SystemGeometry, stars: readonly MeasuredStar[]): Seats {
+export function seatMeasuredPairs(geo: SystemGeometry, stars: readonly MeasuredStar[], orbits: OrbitSeating): Seats {
   const seats = new Map<string, SeatedStar>();
   const nearLetter = (star: MeasuredStar, letter: string): boolean => {
     const p = geo.positions.get(letter);
@@ -207,10 +217,18 @@ export function seatMeasuredPairs(geo: SystemGeometry, stars: readonly MeasuredS
     if (wide && on(primary).length > 0 && on(secondary).length > 0) continue;
     const held = wide ? [...on(primary), ...on(secondary)] : stars.filter((s) => nearLetter(s, primary) || nearLetter(s, secondary));
     const seatable = (letter: string, s: MeasuredStar) => (seats.get(letter)?.source ?? s.source) === s.source;
-    const matches = held.flatMap((from) => held
-      .filter((to) => to !== from && seatable(primary, from) && seatable(secondary, to)
-        && offsetSense(offsetBetween(from.measuredAt, to.measuredAt), offset) === 'straight')
+    const along = (pool: readonly MeasuredStar[], expected: MeasuredOffset) => pool.flatMap((from) => pool
+      .filter((to) => to.source !== from.source && seatable(primary, from) && seatable(secondary, to)
+        && offsetSense(offsetBetween(from.measuredAt, to.measuredAt), expected) === 'straight')
       .map((to) => [from, to] as const));
+    let matches = along(held, offset);
+    const orbit = matches.length === 0 && !wide ? orbits.offsetOf(row) : null;
+    if (orbit !== null) {
+      const partners = held.flatMap((s) => [orbit, reversed(orbit)].flatMap((o) => orbits.starsNear(
+        predictSecondaryPosition(s.measuredAt, o), Math.max(PAIR_OFFSET_RHO_ARCSEC, PAIR_OFFSET_RHO_FRACTION * o.rhoArcsec))));
+      matches = along([...new Map([...held, ...partners].map((s) => [s.source, s])).values()], orbit);
+      if (matches.some((pair) => pair.some(({ source }) => orbits.identified(source)))) continue;
+    }
     if (matches.length !== 1) continue;
     const [[from, to]] = matches;
     if ([...seats].some(([l, { source }]) => (source === from.source && l !== primary) || (source === to.source && l !== secondary))) continue;

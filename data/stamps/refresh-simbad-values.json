@@ -9,6 +9,10 @@
   "answeredBy": [
     "SIMBAD-Harvard"
   ],
+  "owed": {
+    "request": "ec22b4f082454ad329950ef9c32f765534937efa",
+    "bead": "stellata-hhaw.70.2"
+  },
   "request": "1cb1ac04a214fc84f607be967c2e3900881da176",
   "requestFrom": [
     "data/membership/membership-manifest.tsv",

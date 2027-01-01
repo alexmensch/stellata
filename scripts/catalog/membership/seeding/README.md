@@ -1,4 +1,4 @@
-# Seeding — the roster's records from the primaries' own links
+# Seeding — records from the primaries' own links
 
 Which Tycho-2 entry, HIP, HD, HR and GJ name one star, derived from the
 primaries alone. `build:membership`'s spine side starts from these records, so
@@ -15,21 +15,25 @@ scripts/catalog/membership/seeding/
                            on. Pure.
   seed-records-pure.ts     seedPlaces (every entry and HIP a star is seeded
     (+ test)               from), rosterSeeds (which seed each roster line
-                           takes), a seed's cells (seedHds, seedGls), and
+                           takes), a seed's cells (seedHds, seedGls),
+                           v70aRowsByNumber, V/70A's rows of stars, and
                            seedRulings, what the reviewed cell dispositions
                            say of them. Pure.
   ruling-checks-pure.ts    requireRulingsHold: each cell disposition still
     (+ test)               rests on what the primaries print, and still
                            changes a record. Pure.
   seed-rows-pure.ts        seedRows: one row per roster line in line order,
-                           the folds, the Sun's row, and seedOutcomes, their
-                           lineage. Tested through
+                           then the V/70A cohort's, then the Sun's; and
+                           seedOutcomes, their lineage. Tested through
                            ../membership-manifest-pure.test.ts. Pure.
+  v70a-cohort-pure.ts      v70aCohort: which V/70A rows seed a star of their
+    (+ test)               own, and why each other one does not
+                           (#the-v70a-cohort). Pure.
+  v70a-listing-pure.ts     listedRows and coveredRows: the lineage and identity
+                           rows of each V/70A row no record answers to, and of
+                           each CNS5 row the cohort answers for. Pure.
   seed-origin-pure.ts      seedOrigins: the primary's row each seed is
     (+ test)               founded on, its lineage origin key. Pure.
-  fold-check-pure.ts       foldOutcomes: a folded line's lineage and identity
-                           rows, and the check that its survivor answers to
-                           every designation it did. Pure.
   spine-roster-pure.ts     spineRoster, the one door to the spine. Pure.
   label-links-pure.ts      The HD, HR, GJ and HIP links the seeds read,
                            indexed. Pure.
@@ -38,23 +42,13 @@ scripts/catalog/membership/seeding/
 
 ## What is still read from the spine
 
-`SpineRoster` hands out three things, and no field of it says which identifiers
-shared a row:
+`SpineRoster` hands out one thing: which line carried a TYC, and which a HIP,
+one lookup each, never which two shared a line. The roster decides which
+records take the label merge and which are additions (`stellata-hooj.17.20`). A
+line carrying either that reaches no primary fails the build.
 
-- **Which line carried an identifier**, one lookup each for TYC, HIP and GJ. The
-  roster decides which records take the label merge and which are additions
-  (`stellata-hooj.17.20`).
-- **The GJs of the 975 stars on no Tycho-2 entry and no HIP**, which no primary
-  cohort here seeds; 261 of them only V/70A names (`stellata-hooj.17.19`).
-- **The Sun's line**, the one with no identifier. CNS5's row for the Sun states
-  neither number nor position, so `seedRows` writes its row.
-
-A line whose one GJ another line's record already carries is that record's
-duplicate and **folds** onto it: VV Lyn, which AT-HYG carried as HIP 36626 and
-again as `Gl 277A` alone. A fold is a merge, not a drop: the build fails where
-the survivor lacks a designation the folded line carried, and the folded row's
-SID retires with the survivor's as successor
-([§ 4.3](/docs/sid.md#43-ledger--datasidledgertsv)). A line that reaches no primary fails the build.
+CNS5's row for the Sun states neither number nor position, so `seedRows` writes
+its row.
 
 ## Placing a HIP
 
@@ -78,6 +72,54 @@ a line takes that line, on its own entry's line where it has one. Where a
 pair-review disposition gives the HIP to an entry IV/25 numbers apart from the
 other, the line stays with the other entry's seed (36 Oph, μ Dra, 53 Aqr).
 
+## The V/70A cohort
+
+A star V/70A prints that is no **place** — no Tycho-2 entry or HIP that seeds a
+record, on the roster or not — seeds one of its own, and takes the label merge
+and the binding dispositions like any roster record. `v70aCohort` judges each of
+V/70A's rows, by number and then component, in this order:
+
+1. A place carries the number: the row is that place's **component**, unless it
+   is an earlier component than the place's own (Gl 333.2 A, whose B is a place).
+2. The HD it prints, SIMBAD's object for it, CNS5's `hip` or a place binding its
+   Gaia source makes it a place. A
+   source the binding gates refuse still says whose number it is: GJ 3450 B is
+   HIP 36642, whose own record the same gate leaves unbound.
+3. A Gaia source an earlier row took, or none beside an earlier row's: that
+   star's component.
+4. Something held names its star — a Gaia source the
+   [binding](../binding/README.md) weighs, passed or refused, a SIMBAD object
+   without one, CNS5's own row for it, or a binding disposition — so it
+   **seeds**.
+5. V/70A prints one entry for a system no source is held for, and CNS5 numbers
+   its stars with theirs: the [census](../additions/README.md) admits those.
+6. Nothing held says which star it is.
+
+### The CNS5 rows it answers for
+
+Under a number the cohort seeds, a CNS5 component whose
+[binding](../binding/README.md) reaches a Gaia source no seeded star took is a
+census record, so the second star of a pair neither of whose stars is a place
+ships: Gl 65 B, UV Ceti. The cohort answers for the others (`covered`). One that
+is not the seeded star's own row writes a `membership.cns5-covered` lineage row
+with the source CNS5 prints for it: where the gates refuse that source the star
+is real and undrawn here, GJ 1080 B (`stellata-hooj.50.2`).
+
+### The rows it lists
+
+`data/membership/v70a-listed.tsv` names every V/70A row no record answers to,
+by its number or as the row that founds it, in V/70A's own `name` and `comp`, so a row is on a record or on this list
+(`../membership-manifest-gate.test.ts`). It is a view of the
+`membership.v70a-listed.*` lineage rows.
+
+| `reason` | Rows | `evidence` |
+|---|---|---|
+| `component` | <!-- count:membership-manifest/membership.v70a-listed.component -->359<!-- /count --> | the GJ of the record that holds the number, or of the one on the same source |
+| `hd_on_record` | <!-- count:membership-manifest/membership.v70a-listed.hd-on-record -->47<!-- /count --> | the HD, a place's |
+| `star_on_record` | <!-- count:membership-manifest/membership.v70a-listed.star-on-record -->6<!-- /count --> | the place's HIP or TYC |
+| `cns5_components` | <!-- count:membership-manifest/membership.v70a-listed.cns5-components -->12<!-- /count --> | CNS5's numbers for the system's stars |
+| `unidentified` | <!-- count:membership-manifest/membership.v70a-listed.unidentified -->140<!-- /count --> | empty: SIMBAD is asked about the manifest's own numbers, so its silence on one of these says nothing. Identifying them is `stellata-hooj.50.1` |
+
 ## The origin of a seed
 
 The row that founds the record, and the key all its
@@ -87,8 +129,8 @@ its GJ (`cns5:`), else V/70A's (`v70a:`). CNS5's row counts only where it number
 that star, component letter included: where it lists the system's components
 alone, or files the star under another number (Gl 157.1, its GJ 9140), V/70A's
 row is the record's. The key is the founding row's, so it stays where the label
-merge re-spells the GJ. The Sun's is CNS5's row 0. A folded line's is
-its own GJ's row, and a GJ in neither catalogue fails the build. A record whose
+merge re-spells the GJ. The Sun's is CNS5's row 0. A GJ in neither catalogue
+fails the build, as does one row founding two records. A record whose
 founding row moves is a re-key, counted by catalogue
 ([The summary](../release-baseline/README.md#the-summary)).
 

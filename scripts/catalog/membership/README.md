@@ -2,8 +2,8 @@
 
 `data/membership/membership-manifest.tsv` is one row per record the frozen
 primaries admit: one per row of the inherited spine's roster
-(<!-- count:inherited-spine/rows -->313,257<!-- /count -->, less the one that folds), seeded from the primaries' own links
-([Seeding](seeding/README.md)), plus the records the primaries name
+that carries a TYC or a HIP, seeded from the primaries' own links, and one per
+star V/70A prints that is neither ([Seeding](seeding/README.md)), plus the records the primaries name
 that AT-HYG's subset never carried, and the V <= 11 magnitude term on top
 (`magnitude-term/README.md`); the
 count snapshot holds each part as its admission codes
@@ -37,6 +37,7 @@ scripts/catalog/membership/
   binding-review-tsv.ts           header check, decode and sort order. The
                                   Flamsteed refusals' is ../flamsteed/'s.
   pair-review-tsv.ts
+  v70a-listed-tsv.ts
   ledger-rows-pure.ts             Their columns, row types and closed sets,
                                   apart from the codecs so the row-assembly
                                   rules reach no ledger file. The review
@@ -68,11 +69,11 @@ scripts/catalog/membership/
   membership-manifest-pure.ts     decideMembership: wiring only. Checks the pair
     (+ test)                      dispositions' witnesses, then runs each phase
                                   in order — seeding, binding/spine-settle,
-                                  the spine side, the folds,
+                                  the spine side,
                                   additions/admission, the magnitude rows —
                                   and joins their
                                   rows and outcomes.
-                                  It keys each spine line, refusing two on
+                                  It keys each seeded row, refusing two on
                                   one primary row.
                                   membershipRecords writes those up as the
                                   sorted rows, lineage, identity and
@@ -152,8 +153,8 @@ scripts/catalog/membership/
   release-baseline/               The manifest against the last release's: the
                                   baseline copy, the change and re-key lists,
                                   and what the parity gate checks. Own README.
-  seeding/                        The roster's records from the primaries' own
-                                  links, which the spine side starts from.
+  seeding/                        The roster's and the V/70A cohort's records
+                                  from the primaries' own links, which the spine side starts from.
                                   Own README.
 ```
 
@@ -206,7 +207,8 @@ and never by walk order. Sol is first, keyed `sol:sun` alone.
 
 ## The spine side
 
-Each roster line becomes one manifest row, from cells seeded off the primaries
+Each roster line, and each star of the
+[V/70A cohort](seeding/README.md#the-v70a-cohort), becomes one manifest row, from cells seeded off the primaries
 ([Seeding](seeding/README.md)); [what the spine still supplies](seeding/README.md#what-is-still-read-from-the-spine)
 is which records are on the roster. The seeded cells pass
 through `mergeClassicIdLabels`, **keyed on the binding derived below**, and this
@@ -214,7 +216,7 @@ build writes the resulting `data/classic-ids/label_flips.tsv`. **The merge happe
 once, here.**
 The record build reads the manifest's cells as final and runs no merge of its own.
 
-<!-- count:membership-manifest/membership.binding.ships-none -->140<!-- /count --> roster rows reach no Gaia source, so no overlay entry reaches their
+<!-- count:membership-manifest/membership.binding.ships-none -->137<!-- /count --> roster rows reach no Gaia source, so no overlay entry reaches their
 labels. One [close-pair verdict](../classic-ids/label-merge/README.md#the-close-pair-rule)
 settles a label: Propus, where Gaia fits one source across a resolved Tycho-2
 pair and its cross-match keys that source to the sibling, so the overlay would
@@ -231,13 +233,13 @@ a code with a winner names the highest-precedence source proposing it
 
 | Code | Rows | What it is |
 |---|---|---|
-| `bound.<lead>` | tyc <!-- count:membership-manifest/membership.binding.bound.tyc -->298,476<!-- /count --> · hip <!-- count:membership-manifest/membership.binding.bound.hip -->751<!-- /count --> · cns5 <!-- count:membership-manifest/membership.binding.bound.cns5 -->874<!-- /count --> · simbad <!-- count:membership-manifest/membership.binding.bound.simbad -->12,633<!-- /count --> | one source survives both gates, with no passing rival |
+| `bound.<lead>` | tyc <!-- count:membership-manifest/membership.binding.bound.tyc -->298,476<!-- /count --> · hip <!-- count:membership-manifest/membership.binding.bound.hip -->751<!-- /count --> · cns5 <!-- count:membership-manifest/membership.binding.bound.cns5 -->988<!-- /count --> · simbad <!-- count:membership-manifest/membership.binding.bound.simbad -->12,652<!-- /count --> | one source survives both gates, with no passing rival |
 | `rescued.<lead>` | tyc <!-- count:membership-manifest/membership.binding.rescued.tyc -->0<!-- /count --> · hip <!-- count:membership-manifest/membership.binding.rescued.hip -->0<!-- /count --> · cns5 <!-- count:membership-manifest/membership.binding.rescued.cns5 -->0<!-- /count --> · simbad <!-- count:membership-manifest/membership.binding.rescued.simbad -->0<!-- /count --> | every candidate failed a gate, and the component witness binds ([Both gates weigh every candidate](binding/README.md#both-gates-weigh-every-candidate)) |
 | `identified.<lead>` | tyc <!-- count:membership-manifest/membership.binding.identified.tyc -->22<!-- /count --> · hip <!-- count:membership-manifest/membership.binding.identified.hip -->2<!-- /count --> · cns5 <!-- count:membership-manifest/membership.binding.identified.cns5 -->0<!-- /count --> · simbad <!-- count:membership-manifest/membership.binding.identified.simbad -->4<!-- /count --> | every candidate failed a gate, and SIMBAD's one object for the HIP and the HIP's own position both name one the magnitude gate refused ([Identity outranks a blended magnitude](binding/README.md#identity-outranks-a-blended-magnitude)) |
 | `position-placed` | <!-- count:membership-manifest/membership.binding.position-placed -->264<!-- /count --> | the HIP's own position names one source, and it binds over whatever the links chose ([The star a HIP's position names](binding/README.md#the-star-a-hips-position-names)); <!-- count:membership-manifest/membership.binding.position-placement-refused -->3<!-- /count --> more are refused by the magnitude gate |
 | `position-nearest` | <!-- count:membership-manifest/membership.binding.position-nearest -->26<!-- /count --> · disputed <!-- count:membership-manifest/membership.binding.position-disputed -->1<!-- /count --> | nothing binds, and HIP2's position lands within 1″ of a floor source, the two met where their combined carried error is smallest, which binds ([The position witness](binding/README.md#the-position-witness)); disputed where Gaia's HIP cross-match names another source, and queued |
-| `refused` | <!-- count:membership-manifest/membership.binding.refused -->175<!-- /count --> | no source binds — a derived refusal, not an absence. `unconfirmed` (<!-- count:membership-manifest/membership.binding.unconfirmed -->2<!-- /count -->) marks the refusals whose identity witness the HIP's position did not confirm and whose source the magnitude term admits; they are queued |
-| `contested.<lead>` | tyc <!-- count:membership-manifest/membership.binding.contested.tyc -->25<!-- /count --> · hip <!-- count:membership-manifest/membership.binding.contested.hip -->0<!-- /count --> · cns5 <!-- count:membership-manifest/membership.binding.contested.cns5 -->2<!-- /count --> | the winner has a passing runner-up, so precedence chose and not the evidence; a winner SIMBAD alone proposes ranks below every other passing candidate, so none is contested. Ships the winner and queues the row |
+| `refused` | <!-- count:membership-manifest/membership.binding.refused -->172<!-- /count --> | no source binds — a derived refusal, not an absence. `unconfirmed` (<!-- count:membership-manifest/membership.binding.unconfirmed -->2<!-- /count -->) marks the refusals whose identity witness the HIP's position did not confirm and whose source the magnitude term admits; they are queued |
+| `contested.<lead>` | tyc <!-- count:membership-manifest/membership.binding.contested.tyc -->25<!-- /count --> · hip <!-- count:membership-manifest/membership.binding.contested.hip -->0<!-- /count --> · cns5 <!-- count:membership-manifest/membership.binding.contested.cns5 -->23<!-- /count --> | the winner has a passing runner-up, so precedence chose and not the evidence; a winner SIMBAD alone proposes ranks below every other passing candidate, so none is contested. Ships the winner and queues the row |
 | `collision` | <!-- count:membership-manifest/membership.binding.collision -->0<!-- /count --> | a second row derives the same source; both withheld and queued |
 | `sol` | <!-- count:membership-manifest/membership.binding.sol -->1<!-- /count --> | |
 
@@ -254,7 +256,7 @@ dispositions that settle them and outrank it wherever one keys a row — is
 
 ## The additions
 
-The primaries' rows no roster record is — IV/25 Tycho-2 stars, I/239 HIPs, CNS5
+The primaries' rows no seeded record is — IV/25 Tycho-2 stars, I/239 HIPs, CNS5
 census rows — are grouped into stars, bound through the spine's own
 derivation and admitted under the collision guard's rule, or ledgered onto
 the record they resolve to. The cohorts, the grouping, admission and its
@@ -271,7 +273,7 @@ outcomes, and why admission is not a promise of a record:
   relabelled off the lists fails it.
 - **(ii)** each `admitted:*` row of `additions-ledger.tsv` is one primaries row
   of the manifest, per-reason counts pinned, and the primaries rows off the
-  ledger number exactly the roster's; every
+  ledger number exactly the seeded rows; every
   `component:` row names a manifest designation and is itself no manifest row.
 - **No addition shares a designation with another record**, which is what says
   each mints on a classical key rather than falling through to its Gaia id.
@@ -304,7 +306,7 @@ outcomes, and why admission is not a promise of a record:
 
 `build:membership` is the lineage stage after `classic-ids`
 (`membership-lineage-pure.ts`). `decideMembership` returns a
-keyed outcome per decision — admission, fold, component, the spine
+keyed outcome per decision — admission, component, a V/70A row that founds no record, the spine
 derivation's verdict with every candidate it refused, a disposition, an
 addition's binding, each label flip and Flamsteed number — and
 `membershipLineageRow` is the one serialiser, its `switch` exhaustive so a
@@ -327,7 +329,7 @@ and `magnitude-term` the pull's partition, or `"absent"` while the floor is
 null. A per-row fact orthogonal to a row's outcome is a row of its own
 (`binding.consensus`, `unattested.<cell>`, `overlay.bright.*`, …), so no count
 is kept by hand. Each admission code names the binding class the row ships
-(`admit.spine.<class>`, `admit.<reason>.<class>`; a magnitude row is always
+(`admit.spine.<class>`, `admit.v70a-cohort.<class>`, `admit.<reason>.<class>`; a magnitude row is always
 `gaia_native`). Totals the logs and the gate read — manifest rows, rows per
 binding class, the review queue by verdict — are sums of codes
 (`membershipTotals`), never snapshot keys.

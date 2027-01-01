@@ -52,6 +52,7 @@ import { RELEASE_REKEYS } from './release-baseline/release-rekeys-tsv';
 import { RELEASE_MANIFEST } from './release-baseline/release-manifest-source';
 import { SAMEAS_OVERRIDES } from '../../sid/sameas-source';
 import { PAIR_REVIEW } from './pair-review-tsv';
+import { V70A_LISTED } from './v70a-listed-tsv';
 import { MEMBERSHIP_MANIFEST } from './membership-manifest-tsv';
 import { BINDING_REVIEW_DISPOSITIONS } from './binding/binding-review-dispositions-source';
 import { SIMBAD_TYC_HD } from '../simbad/simbad-tyc-hd-source';
@@ -149,6 +150,7 @@ export async function main(): Promise<void> {
       releaseChanges: RELEASE_CHANGE_LIST.serialize(sinceRelease.changes),
       releaseRekeys: RELEASE_REKEYS.serialize(sinceRelease.rekeys),
       pairReview: PAIR_REVIEW.serialize(result.pairReview),
+      v70aListed: V70A_LISTED.serialize(result.v70aListed),
       ...lineage.files,
     },
     members: lineage.members,
