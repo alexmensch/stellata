@@ -331,6 +331,8 @@ same thing — single-use helpers stay with their consumer.
   ids](../refresh/pull/README.md#asking-only-for-new-ids)).
 - `heap-budget/` — the CI heap budget a heavy build step runs capped at,
   and the Node major it must run under. Own README.
+- `stuck-run/` — the watchdog that fails a vitest run in which nothing starts
+  or finishes for [its quiet period](stuck-run/README.md#why-15-minutes). Own README.
 - `step-command-pure.ts` — `rerunCommand(step)`, `pnpm run <step>`: the one
   spelling of a step's command, for the runner's refusals, the snapshot
   refresh hint and every artifact or registry hint naming its writer.

@@ -102,5 +102,5 @@ export async function main(): Promise<void> {
     expect(fixture.freshness()).toEqual({ kind: 'stale', changed: [{ kind: 'request' }] });
     expect((await fixture.record()).kind).toBe('recorded');
     expect(fixture.freshness()).toEqual({ kind: 'fresh' });
-  }, 30_000);
+  });
 });

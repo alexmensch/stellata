@@ -8,6 +8,8 @@ import {
   type AsuQuery, type HttpReply, type TapArchive, type Transport,
 } from './tap-pure';
 
+const [ESA, ARI] = GAIA.mirrors;
+
 const ARI_CAPABILITIES = `<capabilities><capability><outputLimit>
   <default unit="row">100000</default>
   <hard unit="row">10000000</hard>
@@ -123,7 +125,7 @@ describe('tapClient', () => {
       return csv(rowsCsv(2));
     });
     await client(GAIA).query({ adql: 'Q' }, 60_000);
-    expect(syncCalls().map((c) => c.url)).toEqual(['https://gaia.ari.uni-heidelberg.de/tap/sync']);
+    expect(syncCalls().map((c) => c.url)).toEqual([`${ARI.url}/sync`]);
     expect(reported).toEqual(['ARI-sync']);
   });
 
@@ -133,7 +135,7 @@ describe('tapClient', () => {
       return url.endsWith('/capabilities') ? capabilities(null) : csv(rowsCsv(1));
     });
     await client(GAIA).query({ adql: 'Q' }, 10);
-    expect(syncCalls().map((c) => c.url)).toEqual(['https://gaia.ari.uni-heidelberg.de/tap/sync']);
+    expect(syncCalls().map((c) => c.url)).toEqual([`${ARI.url}/sync`]);
     expect(reported).toEqual(['ARI-sync']);
   });
 
@@ -162,7 +164,7 @@ describe('tapClient', () => {
     const { client } = fake(({ url }) => (
       url.endsWith('/capabilities') ? capabilities(null) : textReply(503, 'text/html', page)
     ));
-    await expect(client({ ...GAIA, mirrors: [GAIA.mirrors[0]] }).query({ adql: 'Q' }, 10)).rejects.toThrow('ESA-sync: HTTP 503, Message: Server overloaded');
+    await expect(client({ ...GAIA, mirrors: [ESA] }).query({ adql: 'Q' }, 10)).rejects.toThrow('ESA-sync: HTTP 503, Message: Server overloaded');
   });
 
   it('ESA\'s per-user job limit (429) is transient: retried, then the next mirror', async () => {
@@ -233,8 +235,8 @@ describe('tapClient', () => {
 
     it('leaves a mirror with delays of its own on them', async () => {
       const { client, sleeps } = fake(({ url }) => (url.endsWith('/capabilities') ? capabilities(null) : QUEUE_FULL));
-      await expect(client({ ...GAIA, mirrors: [GAIA.mirrors[1]] }).query({ adql: 'Q' }, 10)).rejects.toThrow(TapQueueFull);
-      expect(sleeps).toEqual(GAIA.mirrors[1].retryDelaysMs);
+      await expect(client({ ...GAIA, mirrors: [ARI] }).query({ adql: 'Q' }, 10)).rejects.toThrow(TapQueueFull);
+      expect(sleeps).toEqual(ARI.retryDelaysMs);
     });
 
     it('leaves any other failure the archive\'s own delays, on its own count', async () => {
@@ -637,7 +639,6 @@ describe('tapClient', () => {
 });
 
 describe('a mirror that names a table differently', () => {
-  const [ESA, ARI] = GAIA.mirrors;
   const JOINED = 'SELECT t.source_id FROM external.gaiaedr3_distance AS t JOIN gaiadr3.gaia_source AS g ON g.source_id = t.source_id';
   const AT_ARI = JOINED.replace('external.gaiaedr3_distance', 'gaiaedr3_complements.distances');
 
