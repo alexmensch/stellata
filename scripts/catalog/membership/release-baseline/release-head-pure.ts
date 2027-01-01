@@ -14,19 +14,20 @@ export interface BaselineFacts {
   readonly tagged: string | null;
   /** The committed copy. */
   readonly copy: string;
-  /** This checkout's own manifest. */
+  /** This checkout's own manifest, and the one it has at its merge-base with main: the same one on main. */
   readonly manifest: string;
-  /** The newest release this branch is built on; null on main, where a landing is tagged only after its checks run. */
-  readonly newest: ReleaseHead | null;
+  readonly manifestAtBase: string;
+  /** The newest release the merge-base is built on. */
+  readonly newest: ReleaseHead;
 }
 
-export function baselineProblems({ head, tagged, copy, manifest, newest }: BaselineFacts): string[] {
+export function baselineProblems({ head, tagged, copy, manifest, manifestAtBase, newest }: BaselineFacts): string[] {
   const problems: string[] = [];
   if (tagged === null) problems.push(`no release ${head.release} holds a manifest`);
   else if (tagged !== head.sha256) problems.push(`release ${head.release}'s manifest is ${tagged}, not the head's ${head.sha256}`);
   if (copy !== head.sha256) problems.push(`the baseline copy is ${copy}, not the head's ${head.sha256}`);
-  if (newest !== null && manifest !== newest.sha256 && head.sha256 !== newest.sha256) {
-    problems.push(`the manifest changes and the baseline is release ${head.release}'s, not ${newest.release}'s: run \`pnpm run advance:release-baseline\`, then \`pnpm run build:membership\``);
+  if (manifest !== manifestAtBase && head.sha256 !== newest.sha256) {
+    problems.push(`this branch changes the manifest and the baseline is release ${head.release}'s, not ${newest.release}'s: run \`pnpm run advance:release-baseline\`, then \`pnpm run build:membership\``);
   }
   return problems;
 }

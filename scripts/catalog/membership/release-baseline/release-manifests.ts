@@ -10,13 +10,15 @@ export interface ReleasedManifest extends ReleaseHead {
   readonly pointer: Buffer;
 }
 
-/** Throws where the tag is gone or holds no manifest on git LFS. */
-export function manifestOfRelease(release: string): ReleasedManifest {
-  const file = blobsAt(tagOf(release), [DATA_FILES.membershipManifest]).get(DATA_FILES.membershipManifest)!;
+/** Throws where `commit` is gone or holds no manifest on git LFS. */
+export function manifestAt(commit: string): { readonly sha256: string; readonly pointer: Buffer } {
+  const file = blobsAt(commit, [DATA_FILES.membershipManifest]).get(DATA_FILES.membershipManifest)!;
   const sha256 = file.kind === 'present' ? lfsPointerOid(file.bytes) : undefined;
-  if (file.kind === 'absent' || sha256 === undefined) throw new Error(`release ${release} holds no manifest on git LFS`);
-  return { release, sha256, pointer: file.bytes };
+  if (file.kind === 'absent' || sha256 === undefined) throw new Error(`${commit} holds no manifest on git LFS`);
+  return { sha256, pointer: file.bytes };
 }
+
+export const manifestOfRelease = (release: string): ReleasedManifest => ({ release, ...manifestAt(tagOf(release)) });
 
 /** Of the releases the merge-base with main is built on. */
 export function newestReleaseManifest(): ReleasedManifest {

@@ -9,7 +9,7 @@ import { retiredSids } from '../../../sid/events-pure';
 import { EVENTS } from '../../../sid/events-tsv';
 import { LEDGERS } from '../../../sid/ledger-tsv';
 import { SAMEAS_OVERRIDES } from '../../../sid/sameas-source';
-import { headCommit, mergeBaseWithMain } from '../../../util/git-provenance';
+import { mergeBaseWithMain } from '../../../util/git-provenance';
 import { lfsOidOf } from '../../../util/input-hashes-at';
 import { REPO_ROOT } from '../../../util/paths';
 import { artifactRows, isReadable, readArtifact } from '../../../util/sources/source';
@@ -18,7 +18,7 @@ import { designationsOf } from './release-changes-pure';
 import { baselineProblems, type ReleaseHead } from './release-head-pure';
 import { RELEASE_MANIFEST } from './release-manifest-source';
 import { RELEASE_REKEYS } from './release-rekeys-tsv';
-import { manifestOfRelease, newestReleaseManifest } from './release-manifests';
+import { manifestAt, manifestOfRelease, newestReleaseManifest } from './release-manifests';
 
 const oidOnDisk = (file: string): string => lfsOidOf(readFileSync(resolve(REPO_ROOT, file)));
 
@@ -43,7 +43,8 @@ describe('the release baseline', () => {
       tagged: oidAtRelease(head.release),
       copy: oidOnDisk(RELEASE_MANIFEST.file),
       manifest: oidOnDisk(MEMBERSHIP_MANIFEST.file),
-      newest: base === headCommit() ? null : newestReleaseManifest(),
+      manifestAtBase: manifestAt(base).sha256,
+      newest: newestReleaseManifest(),
     })).toEqual([]);
   });
 });

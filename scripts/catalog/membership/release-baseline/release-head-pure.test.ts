@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { baselineProblems, type BaselineFacts } from './release-head-pure';
 
 const facts = (over: Partial<BaselineFacts>): BaselineFacts => ({
-  head: { release: '1.0.0', sha256: 'a' }, tagged: 'a', copy: 'a', manifest: 'a', newest: { release: '1.0.0', sha256: 'a' }, ...over,
+  head: { release: '1.0.0', sha256: 'a' }, tagged: 'a', copy: 'a', manifest: 'a', manifestAtBase: 'a', newest: { release: '1.0.0', sha256: 'a' }, ...over,
 });
 
 describe('baselineProblems', () => {
@@ -21,8 +21,11 @@ describe('baselineProblems', () => {
   it('refuses an older baseline only on a branch that changes the manifest', () => {
     const newest = { release: '1.1.0', sha256: 'b' };
     expect(baselineProblems(facts({ newest, manifest: 'c' }))).toEqual([expect.stringMatching(/release 1\.0\.0's, not 1\.1\.0's/)]);
-    expect(baselineProblems(facts({ newest, manifest: 'b' }))).toEqual([]);
-    expect(baselineProblems(facts({ newest: null, manifest: 'c' }))).toEqual([]);
+    expect(baselineProblems(facts({ newest, manifest: 'b', manifestAtBase: 'b' }))).toEqual([]);
+  });
+
+  it('owes nothing where main\'s own manifest is ahead of the newest release and this branch leaves it alone', () => {
+    expect(baselineProblems(facts({ newest: { release: '1.1.0', sha256: 'b' }, manifest: 'c', manifestAtBase: 'c' }))).toEqual([]);
   });
 
   it('takes an older release whose manifest the newest left alone', () => {

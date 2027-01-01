@@ -38,9 +38,9 @@ job, since it reads pointers as well as content:
 - **Not self-generated.** The head's sha256 is the one the release tag's pointer
   holds, and the copy's own. No build writes the baseline.
 - **Not stale.** A branch that changes the manifest must stand on the newest
-  release its merge-base with main is built on. A branch that leaves that
-  release's manifest alone owes nothing, nor does main, where a landing is
-  tagged only after its checks have run.
+  release its merge-base with main is built on. Changing it means differing from
+  the merge-base's own, so a branch that leaves it alone owes nothing however
+  far main is ahead of that release, nor does main itself.
 
 `pnpm run advance:release-baseline` moves it to the newest release, fetching the
 object through git LFS. Then `pnpm run build:membership --update-snapshots`
