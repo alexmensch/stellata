@@ -63,13 +63,9 @@ const PULSATOR_PREFIXES: readonly (readonly [string, number])[] = [
   ['M', VAR_TYPE_MIRA], ['L', VAR_TYPE_SEMIREGULAR],
 ];
 
-/** A GCVS type component's pulsator family, or null. A letter after the prefix is a subtype ("DCEPS"), a colon marks the type uncertain ("SR:"). */
+/** A GCVS type component's pulsator family, or null. */
 function pulsatorFamily(component: string): number | null {
-  for (const [prefix, family] of PULSATOR_PREFIXES) {
-    const tail = component.slice(prefix.length);
-    if (component.startsWith(prefix) && (tail === '' || /^[A-Z0-9()/.:]/.test(tail))) return family;
-  }
-  return null;
+  return PULSATOR_PREFIXES.find(([prefix]) => component.startsWith(prefix))?.[1] ?? null;
 }
 
 // EP (eclipsed by a planet) must not match: a transiting planet's host is
