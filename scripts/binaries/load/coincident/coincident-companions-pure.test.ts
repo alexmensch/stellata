@@ -71,6 +71,12 @@ describe('atOnePlace', () => {
     expect(atOnePlace(ab, entry('AC', { thetaLast: 206 }))).toBe(false);
   });
 
+  it('is a distance on the sky, so a close pair may differ by several degrees (03459+2552 B and C)', () => {
+    const close = (components: string, thetaLast: number) => entry(components, { rhoLast: 1.6, thetaLast });
+    expect(atOnePlace(close('AB', 274), close('AC', 277))).toBe(true);
+    expect(atOnePlace(close('AB', 274), close('AC', 278))).toBe(false);
+  });
+
   it('holds across north', () => {
     expect(atOnePlace(entry('AB', { thetaLast: 0 }), entry('AC', { thetaLast: 359 }))).toBe(true);
   });

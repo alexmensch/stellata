@@ -32,15 +32,17 @@ apart, and each candidate discriminator fails on a real system:
   by 0.02 for 14089-4328 D and E, two.
 
 What does settle it is a measurement of one companion from the other. WDS has
-such a row, or the MSC such a pair, for most; the table carries the rest, each
+such a row, or the MSC such a pair, for some; the table carries the rest, each
 with its evidence.
 
 ## At one place
 
-`atOnePlace` compares the two entries' last measures as offsets from the
-primary, and holds where they are no farther apart than the step WDS prints:
-0.1″ in separation and 1° in angle, added in quadrature. That is the catalogue's
-own resolution, so a printed difference that small is no difference. An entry
+`atOnePlace` turns the two entries' last measures into places on the sky
+relative to the primary, and holds where those are no farther apart than one
+printed step: 0.1″ in separation and the arc 1° spans at that separation, added
+in quadrature. The limit is a distance, not an angle, so close to the primary a
+much larger angle passes: about 3.7° at 1.6″ and 30° at 0.2″, where 0.1″ is that
+much of the circle. An entry
 with no measured separation or angle is at no place.
 
 ## The merge
