@@ -62,7 +62,7 @@ describe.skipIf(!available)('IAU-positional assignment vs the AT-HYG con column'
         positionalCon: positional,
       });
     }
-  }, 300_000);
+  });
 
   it('walks every row that carries a constellation', () => {
     expect(rowsWithCon).toBe(ROWS_WITH_CON);
