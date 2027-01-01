@@ -3,11 +3,17 @@
 import { compareUtf8, decodeLineageLine, encodeLineageLine, evidenceTexts, sortLineageLines, type LineageLine } from '../lineage-row-pure';
 import { IDENTITY_COLUMNS, type IdentityRow } from './identity-pure';
 
-const SPINE_KEY = 'spine:';
+export const SPINE_KEY = 'spine:';
 const SPINE_KEYS = /\bspine:\d+/g;
 
 /** Each old key's new one. */
 export type Refounding = ReadonlyMap<string, string>;
+
+/** Which keys a baseline's records are under. `lost`: spine keys, and the identity file that says whose is gone. */
+export type BaselineKeys =
+  | { readonly kind: 'current' }
+  | { readonly kind: 'refounded'; readonly keys: Refounding }
+  | { readonly kind: 'lost' };
 
 const contentOf = (row: IdentityRow): string => IDENTITY_COLUMNS.filter((c) => c !== 'key').map((c) => String(row[c])).join('\t');
 

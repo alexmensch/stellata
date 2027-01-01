@@ -19,8 +19,9 @@ scripts/catalog/lineage/identity/
                                  baseline keyed on spine lines, and
                                  refoundedLines, its lines under the new keys
                                  (#re-founding).
-  refounding.ts                  baselineRefounding: that map, off a baseline
-                                 folder's identity file.
+  refounding.ts (+ test)         baselineKeys: whether a baseline needs that map,
+                                 and the map, off the identity file its header
+                                 names.
 ```
 
 ## The origin key
@@ -46,9 +47,11 @@ exists, so its rows are keyed on the catalogue row stating each designation
 
 A baseline built while a roster record's key was its spine line
 (`spine:<line>`) holds the same records under other keys. The diff reads such a
-baseline through the old → new map (`StageLineageRun.refounding`), in `key`,
+baseline through the old → new map (`baselineKeys`), in `key`,
 `params` and `evidence` alike, so a record shows only what else changed and
-never as one deleted and another added. The map is derived, not committed: an
+never as one deleted and another added. The map is derived, not committed, from
+the identity file the baseline was built beside, found by the sha1 its header
+records; where that file is gone the diff is refused. An
 old key is the current record whose identity row states the same five cells and
 designations. A record whose identity also changed, or that shares it with
 another, keeps its old key, and

@@ -7,7 +7,6 @@ import { stepInputHashes } from '../../util/step-input-hashes';
 import { artifactRows, readArtifact } from '../../util/sources/source';
 import { MEMBERSHIP_OUTPUTS } from './membership-manifest-outputs';
 import { identityText } from '../lineage/identity/identity-pure';
-import { baselineRefounding } from '../lineage/identity/refounding';
 import { KEY_CHANGE_KINDS } from '../lineage/lineage-diff-pure';
 import { readIdentity, streamLineageRows } from '../lineage/lineage-io';
 import type { LineageRow } from '../lineage/lineage-row-pure';
@@ -122,7 +121,7 @@ export async function main(): Promise<void> {
       identityLookup(result.identity, () => readIdentity(stageFile(baselineDir, MEMBERSHIP_LINEAGE.identity!))),
       componentsOfBindingLineage(baselineBindingRows(baselineDir)),
     )],
-    refounding: (baselineDir) => baselineRefounding(baselineDir, () => result.identity),
+    membershipIdentity: () => result.identity,
     budget: MEMBERSHIP_LINEAGE_BUDGET,
     invariants: MEMBERSHIP_INVARIANTS,
     argv: process.argv.slice(2),
