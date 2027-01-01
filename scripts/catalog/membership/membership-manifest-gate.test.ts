@@ -19,6 +19,7 @@ import {
 import { WGSN_DESIGNATIONS } from '../naming/wgsn-designations-tsv';
 import { WGSN_NAMES } from '../naming/wgsn-names-tsv';
 import { buildWgsnIndex } from '../naming/wgsn-index-pure';
+import { SAMEAS_OVERRIDES } from '../../sid/sameas-source';
 import { catalogRecordDesignations } from '../../sid/catalog-designations';
 import {
   SYNTH_RUNTIME_PREFIX,
@@ -336,7 +337,7 @@ describe.skipIf(!inputsReadable)('membership manifest', () => {
   it.skipIf(!isReadable(RELEASE_MANIFEST) || !isReadable(RELEASE_REKEYS))('(i) lists every difference from the last release, and no other', () => {
     const problems = unaccounted(RELEASE_MANIFEST.read(), manifest, {
       changes: readArtifact(RELEASE_CHANGE_LIST), rekeys: readArtifact(RELEASE_REKEYS),
-    });
+    }, SAMEAS_OVERRIDES.read());
     expect(problems.slice(0, 20)).toEqual([]);
     expect(problems).toHaveLength(0);
   });

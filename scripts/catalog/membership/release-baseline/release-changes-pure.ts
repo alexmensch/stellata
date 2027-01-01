@@ -43,7 +43,7 @@ const KEY = 'origin_key' satisfies ManifestColumn;
 const HOLDER_SEPARATOR = '|';
 const cellsOf: (record: ManifestRecord) => ManifestCells = MEMBERSHIP_MANIFEST.encode;
 
-export function designationsOf(cells: ManifestCells): string[] {
+function designationsOf(cells: ManifestCells): string[] {
   const fail = (message: string): never => { throw new Error(`${cells[KEY]}: ${message}`); };
   return manifestDesignations(manifestIdentity((c) => cells[c] ?? fail(`no ${c} column`), fail));
 }
@@ -69,6 +69,17 @@ function reachable(of: Iterable<string>, edges: readonly SameasEdge[]): Set<stri
 interface Holder {
   readonly key: string;
   readonly designations: readonly string[];
+}
+
+/** Those of `records` that hold any of `designations`. */
+function holdersOf(designations: ReadonlySet<string>, records: Iterable<ManifestRecord>): Holder[] {
+  const out: Holder[] = [];
+  if (designations.size === 0) return out;
+  for (const record of records) {
+    const held = manifestDesignations(record);
+    if (held.some((d) => designations.has(d))) out.push({ key: record.originKey, designations: held });
+  }
+  return out;
 }
 
 /** Every designation `before` holds that `after` holds nowhere, or on other records: each record under its key now. */
@@ -103,11 +114,7 @@ export function releaseDiff(before: ManifestTable, after: readonly ManifestRecor
   const restSets = changed.map(manifestDesignations);
   const near = reachable([...beforeSets, ...restSets].flat(), storedEdges);
   // An unchanged record sharing a designation with a changed one makes it key neither, as in SID allocation.
-  const context = near.size === 0 ? [] : after.flatMap((record, i) => {
-    if (!unchanged.has(i)) return [];
-    const designations = manifestDesignations(record);
-    return designations.some((d) => near.has(d)) ? [{ key: record.originKey, designations }] : [];
-  });
+  const context = holdersOf(near, after.filter((_, i) => unchanged.has(i)));
   const { pairs, dropped, added } = pairRecords(beforeSets, [...restSets, ...context.map((c) => c.designations)], storedEdges);
   const changes: ReleaseChange[] = [
     ...without(before.columns, MANIFEST_COLUMNS).map((c) => changeOf('column-dropped', {}, c)),
@@ -165,8 +172,12 @@ export function releaseDiffCounts({ changes, rekeys }: ReleaseDiff): ReleaseDiff
   return counts as ReleaseDiffCounts;
 }
 
-/** Every way `diff` fails to turn `before` into `after`, cell for cell; empty when it accounts for all of it. */
-export function unaccounted(before: ManifestTable, after: readonly ManifestRecord[], diff: ReleaseDiff): string[] {
+const rowText = (c: ReleaseChange): string => `${c.change} ${c.cell} "${c.was}" -> "${c.now}"`;
+
+/** Every way `diff` fails to turn `before` into `after`, cell for cell, or pairs two stars; empty when it accounts for all of it. */
+export function unaccounted(
+  before: ManifestTable, after: readonly ManifestRecord[], diff: ReleaseDiff, storedEdges: readonly SameasEdge[],
+): string[] {
   const problems: string[] = [];
   const of = (kind: ReleaseChangeKind) => diff.changes.filter((c) => c.change === kind);
   const keys = (kind: ReleaseChangeKind) => new Set(of(kind).map((c) => c.origin_key));
@@ -180,18 +191,35 @@ export function unaccounted(before: ManifestTable, after: readonly ManifestRecor
   const wasKey = new Map(diff.rekeys.map((r) => [r.now, r.was]));
   const edits = new Map<string, ReleaseChange>(of('cell').map((c) => [`${c.origin_key}\t${c.cell}`, c]));
   const shared = sharedColumns(before).filter((c) => c !== KEY);
+  const same: ManifestRecord[] = [];
+  const wasHolders: Holder[] = [];
+  const nowHolders: Holder[] = [];
   for (const record of after) {
     const now = cellsOf(record);
     const key = record.originKey;
-    if (added.delete(key)) continue;
+    const holds = (): Holder => ({ key, designations: manifestDesignations(record) });
+    if (added.delete(key)) {
+      nowHolders.push(holds());
+      continue;
+    }
     const from = wasKey.get(key) ?? key;
     wasKey.delete(key);
     const was = baseline.get(from);
     if (was === undefined) {
       problems.push(`${key}: no release record, and not listed as added`);
+      nowHolders.push(holds());
       continue;
     }
     baseline.delete(from);
+    if (from === key && shared.every((c) => was[c] === now[c])) same.push(record);
+    else {
+      const held = designationsOf(was);
+      const { designations } = holds();
+      const isIn = (names: ReadonlySet<string>) => designations.some((d) => names.has(d));
+      if (!isIn(new Set(held)) && !isIn(reachable(held, storedEdges))) problems.push(`${key}: paired with the release's ${from}, which names another star`);
+      wasHolders.push({ key, designations: held });
+      nowHolders.push({ key, designations });
+    }
     for (const c of shared) {
       const edit = edits.get(`${key}\t${c}`);
       edits.delete(`${key}\t${c}`);
@@ -200,11 +228,16 @@ export function unaccounted(before: ManifestTable, after: readonly ManifestRecor
       }
     }
   }
+  for (const [key, was] of baseline) wasHolders.push({ key, designations: designationsOf(was) });
   for (const key of keys('dropped')) if (!baseline.delete(key)) problems.push(`${key}: listed as dropped, and the manifest holds it or the release never did`);
+  const sharing = holdersOf(new Set([...wasHolders, ...nowHolders].flatMap((h) => h.designations)), same);
+  const moves = new Set(designationMoves([...wasHolders, ...sharing], [...nowHolders, ...sharing]).map(rowText));
+  for (const row of [...of('designation-gone'), ...of('designation-moved')].map(rowText)) if (!moves.delete(row)) problems.push(`${row}: listed, and not so`);
   return [
     ...problems,
     ...[...baseline.keys()].map((key) => `${key}: a release record the manifest lacks, not listed as dropped`),
     ...[...added].map((key) => `${key}: listed as added, and no manifest record`),
+    ...[...moves].map((row) => `${row}: not listed`),
     ...[...wasKey.keys()].map((key) => `${key}: listed as re-keyed, and no manifest record`),
     ...[...edits.keys()].map((key) => `${key.replaceAll('\t', ' ')}: listed as changed, and no manifest record`),
   ];

@@ -25,7 +25,7 @@ const table = (rows: readonly ManifestRecord[], columns: readonly string[] = MAN
 
 function diffOf(before: ManifestTable, after: readonly ManifestRecord[], edges: readonly SameasEdge[] = []) {
   const diff = releaseDiff(before, after, edges);
-  expect(unaccounted(before, after, diff)).toEqual([]);
+  expect(unaccounted(before, after, diff, edges)).toEqual([]);
   return {
     changes: diff.changes.map((c) => [c.change, c.origin_key, c.cell, c.was, c.now].join(' ').trim()).sort(),
     rekeys: diff.rekeys,
@@ -115,26 +115,47 @@ describe('unaccounted', () => {
   const diff = releaseDiff(before, after, []);
 
   it('names each kind of difference the lists leave out', () => {
-    const lacking = (change: string) => unaccounted(before, after, { ...diff, changes: diff.changes.filter((c) => c.change !== change) });
+    const lacking = (change: string) => unaccounted(before, after, { ...diff, changes: diff.changes.filter((c) => c.change !== change) }, []);
     expect(lacking('cell')).toEqual(['iv25:1-1-1: hd "100" -> "101", listed as unchanged']);
     expect(lacking('added')).toEqual(['i259:2-2-1: no release record, and not listed as added']);
     expect(lacking('dropped')).toEqual(['gaia-dr3:7: a release record the manifest lacks, not listed as dropped']);
-    expect(unaccounted(before, after, { ...diff, rekeys: [] })).toEqual([
+    expect(lacking('designation-gone')).toEqual([
+      'designation-gone hd:100 "iv25:1-1-1" -> "": not listed', 'designation-gone gaia_dr3:7 "gaia-dr3:7" -> "": not listed',
+    ]);
+    expect(unaccounted(before, after, { ...diff, rekeys: [] }, [])).toEqual(expect.arrayContaining([
       'iv25:1-1-1: no release record, and not listed as added',
       'i259:1-1-1: a release record the manifest lacks, not listed as dropped',
       'iv25:1-1-1 hd: listed as changed, and no manifest record',
-    ]);
+    ]));
   });
 
   it('names a listed difference that is not one', () => {
-    expect(unaccounted(table([sirius, vega]), [sirius, vega], diff).length).toBeGreaterThan(0);
+    expect(unaccounted(table([sirius, vega]), [sirius, vega], diff, []).length).toBeGreaterThan(0);
     const wrong = diff.changes.map((c) => (c.change === 'cell' ? { ...c, now: '102' } : c));
-    expect(unaccounted(before, after, { ...diff, changes: wrong })).toEqual(['iv25:1-1-1: hd "100" -> "101", listed as "100" -> "102"']);
+    expect(unaccounted(before, after, { ...diff, changes: wrong }, [])).toEqual(['iv25:1-1-1: hd "100" -> "101", listed as "100" -> "102"']);
+  });
+
+  it('refuses lists that read two untouched stars as having traded places', () => {
+    const both = [sirius, vega];
+    const swap = releaseDiff(table(both), [
+      record('i259:2-2-1', { tyc: '1-1-1', hip: '10', hd: '100' }), record('i259:1-1-1', { tyc: '2-2-1', hip: '20', hd: '200' }),
+    ], []);
+    const cell = (r: ManifestRecord, c: ManifestColumn, was: string, now: string) => ({
+      change: 'cell' as const, origin_key: r.originKey, tyc: '', hip: '', hd: '', gl: '', gaia_source_id: '', cell: c, was, now,
+    });
+    const changes = [
+      cell(sirius, 'tyc', '2-2-1', '1-1-1'), cell(sirius, 'hip', '20', '10'), cell(sirius, 'hd', '200', '100'),
+      cell(vega, 'tyc', '1-1-1', '2-2-1'), cell(vega, 'hip', '10', '20'), cell(vega, 'hd', '100', '200'),
+    ];
+    expect(unaccounted(table(both), both, { changes, rekeys: swap.rekeys }, [])).toEqual(expect.arrayContaining([
+      'i259:1-1-1: paired with the release\'s i259:2-2-1, which names another star',
+      'i259:2-2-1: paired with the release\'s i259:1-1-1, which names another star',
+    ]));
   });
 
   it('names a column the lists leave out', () => {
     const lacking = table([sirius], MANIFEST_COLUMNS.filter((c) => c !== 'routes'));
-    expect(unaccounted(lacking, [sirius], { changes: [], rekeys: [] })).toEqual(['column-added rows do not name the columns the release lacks']);
+    expect(unaccounted(lacking, [sirius], { changes: [], rekeys: [] }, [])).toEqual(['column-added rows do not name the columns the release lacks']);
   });
 });
 

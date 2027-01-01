@@ -91,7 +91,9 @@ small diff.
 ## The gate
 
 - `membership-manifest-gate.test.ts` (i) turns the baseline into the manifest by
-  the two lists alone, cell for cell (`unaccounted`). It pairs nothing itself, so
+  the two lists alone, cell for cell (`unaccounted`), and works the designation
+  rows out again from the pairs the lists state. A pair whose two records share
+  no designation, directly or through a stored same-as edge, names two stars. So
   a wrong pairing or a list edited by hand fails it.
 - `release-baseline.test.ts` holds what left to the SID registry. A designation
   gone from a class a SID in service is keyed on must leave that class another
