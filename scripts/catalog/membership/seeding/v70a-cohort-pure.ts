@@ -83,8 +83,9 @@ function judge(row: GlieseRow, gl: string, { holder, census, first, seededOn }: 
   const key = normaliseGjKey(gl)!;
   const { derived } = ctx.derive({ tyc: '', hip: '', gl });
   const own = ctx.idx.cns5ByOwnKey.get(key);
+  const refused = new Set(derived.rejected.map(({ sourceId }) => sourceId));
   const objects = [
-    ...derived.ranked.flatMap(({ sourceId }) => tables.simbadBySourceId.get(sourceId) ?? []), ...ctx.objectsOf.get(key) ?? [],
+    ...derived.ranked.flatMap(({ sourceId }) => refused.has(sourceId) ? [] : tables.simbadBySourceId.get(sourceId) ?? []), ...ctx.objectsOf.get(key) ?? [],
   ];
   const hip = [...objects.map((o) => o.hip), own?.hip ?? null].find((h) => h !== null && places.hips.has(h)) ?? null;
   if (hip !== null) return listedAs('star_on_record', `HIP ${hip}`);

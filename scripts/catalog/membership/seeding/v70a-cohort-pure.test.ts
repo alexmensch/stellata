@@ -31,7 +31,9 @@ function cohort(rows: readonly string[], sky: Sky = {}) {
   const derive = (({ gl }: { gl: string }) => {
     const sourceId = sky.derives?.[gl] ?? null;
     const reached = sourceId ?? sky.refused?.[gl];
-    return { derived: { sourceId, ranked: reached === undefined ? [] : [{ sourceId: reached }] } };
+    return { derived: {
+      sourceId, ranked: reached === undefined ? [] : [{ sourceId: reached }], rejected: sourceId === null && reached !== undefined ? [{ sourceId: reached }] : [],
+    } };
   }) as unknown as RowDeriver;
   const cns5 = sky.cns5 ?? [];
   const { gls, listed, coveredCns5 } = v70aCohort({
@@ -72,6 +74,10 @@ describe('v70aCohort', () => {
       listed: [['Gl 1', 'hd_on_record', 'HD 100'], ['Gl 3', 'star_on_record', 'TYC 1-1-1'], ['Gl 4', 'star_on_record', 'HIP 10'], ['Gl 5', 'star_on_record', 'HIP 10']],
       covered: [],
     });
+  });
+
+  it('takes no place from the object of a source the gates refused', () => {
+    expect(cohort([star('NN 3001')], { refused: { 'GJ 3001': 's' }, objects: { s: object({ hip: 10 }) } }).gls).toEqual(['GJ 3001']);
   });
 
   it('leaves the later components of a number a place carries to that place, and judges an earlier one', () => {
