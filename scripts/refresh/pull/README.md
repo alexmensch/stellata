@@ -261,7 +261,9 @@ or in neither (the TSV prints it shorter, so its text cannot be compared),
 else the pair is refused as not of the same rows; differing row counts are
 transient, and so is a TSV with no blank line after its rows, which every whole
 reply ends in: a cut inside the last row would otherwise read as that row's
-blanks. The FITS is asked for only once the TSV has read whole, so a mirror
+blanks. A TSV that describes no column is cut short too, not an answer of no
+rows: IDIA under load sends `200` with an empty body, and China-VO one that
+stops in its preamble (2027-01-01). The FITS is asked for only once the TSV has read whole, so a mirror
 whose database is down costs one request a try. Each reply's leading columns must
 be the asked ones in order, else it is refused: ASU silently drops a column
 it does not know. Its FITS spells a name's parentheses as underscores

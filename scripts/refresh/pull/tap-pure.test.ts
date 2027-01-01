@@ -562,6 +562,12 @@ describe('tapClient', () => {
       expect(replies).toBe(2);
     });
 
+    it('reads a TSV that ends before its column lines as cut short, not as no rows', () => {
+      for (const cut of ['', '#\n#   VizieR Astronomical Server\n\n#RESOURCE=\n#Name:\n#Title:']) {
+        expect(() => readAsuTsv(cut, 5, 'IDIA')).toThrow(TapTransient);
+      }
+    });
+
     it('asks for no FITS when the TSV says the database is unreachable', async () => {
       const down = textReply(200, 'text/tab-separated-values', '#INFO\tError=The database is not currently reachable.\n');
       const { client, calls } = fake(asu(ROWS, { tsv: () => down }));

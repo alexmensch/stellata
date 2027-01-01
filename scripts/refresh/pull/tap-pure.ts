@@ -185,7 +185,10 @@ export function readAsuTsv(text: string, limit: number, label: string): TapResul
     throw ASU_UNAVAILABLE.test(error) ? new TapTransient(report) : new TapRefused(report);
   }
   const lines = text.split('\n').filter((line) => line !== '' && !line.startsWith('#'));
-  if (lines.length === 0) return { columns: [], rows: [] };
+  if (lines.length === 0) {
+    if (!/^#Column\t/m.test(text)) throw new TapTransient(`${label}: TSV reply cut short (${text.length} characters, no column described)`);
+    return { columns: [], rows: [] };
+  }
   if (!text.endsWith('\n\n')) throw new TapTransient(`${label}: TSV reply cut short (no blank line after its rows)`);
   const [header, , dashes, ...data] = lines;
   if (dashes === undefined || !/^[-\t]+$/.test(dashes)) throw new TapRefused(`${label}: an asu-tsv reply without its dashes line`);
