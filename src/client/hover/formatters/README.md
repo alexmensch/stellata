@@ -12,7 +12,8 @@ star-hover-format.ts             Star — name + constellation · distance
                                  FROM THE CAMERA (fmtDistAuto, so close
                                  approach reads in AU), cleaned spectral
                                  (formatSpectral: primary component +
-                                 plain-language descriptor), variability,
+                                 plain-language descriptor), variability
+                                 (label and value from ../../format/),
                                  and binary companion lines. Tier-ordered
                                  name fallback (proper → Bayer → Flamsteed →
                                  HIP/HD/HR/Gl → "Gaia DR3 <id>" →

@@ -27,5 +27,5 @@ describe('heapCappedEnv under tsx', () => {
     expect(holdLive(CAP_MIB / 4, heapCappedEnv(process.env, CAP_MIB))).toBe(0);
     expect(holdLive(CAP_MIB * 2, heapCappedEnv(process.env, CAP_MIB))).not.toBe(0);
     expect(holdLive(CAP_MIB * 2, process.env)).toBe(0);
-  }, 60_000);
+  });
 });

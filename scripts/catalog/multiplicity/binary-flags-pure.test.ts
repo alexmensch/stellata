@@ -1,12 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import {
-  VAR_TYPE_UNKNOWN,
-  VAR_TYPE_ECLIPSING,
   FLAG_NO_LIGHT,
 } from '../../../src/catalog-format/record/catalog-pure';
 import {
   binaryPrimaries,
-  eclipsingClaims,
+  pairVariableClaims,
   groupPrimaryClaims,
   inferBinaries,
   mutualPairs,
@@ -312,7 +310,7 @@ describe('binary-flags-pure / isOpticalDoubleMember', () => {
   function make(overrides: Partial<OpticalDoubleStar>[] = []): OpticalDoubleStar[] {
     const base: OpticalDoubleStar = {
       absmag: 0, flags: 0, x: 0, y: 0, z: 0, hip: null, gaiaSourceId: null,
-      distVia: 'bailer_jones', varType: VAR_TYPE_UNKNOWN,
+      distVia: 'bailer_jones', pairComponent: false,
     };
     const stars: OpticalDoubleStar[] = [
       { ...base, hip: 100 },
@@ -340,8 +338,8 @@ describe('binary-flags-pure / isOpticalDoubleMember', () => {
     const stars = make([{ gaiaSourceId: 'g1' }]);
     expect(isOpticalDoubleMember(0, [0, 1], stars, ctx({ physicalGaia: new Set(['g1']) }))).toBe(false);
   });
-  it('keeps eclipsing primaries (extrinsic wings earned)', () => {
-    const stars = make([{ varType: VAR_TYPE_ECLIPSING }]);
+  it('keeps close-pair variables (extrinsic wings earned)', () => {
+    const stars = make([{ pairComponent: true }]);
     expect(isOpticalDoubleMember(0, [0, 1], stars, ctx())).toBe(false);
   });
   it('keeps when the primary lacks a Gaia-quality distance', () => {
@@ -354,26 +352,27 @@ describe('binary-flags-pure / isOpticalDoubleMember', () => {
   });
   it('measures the NEAREST sibling — a near Gaia-quality partner keeps the wings even beside a far one', () => {
     const stars: OpticalDoubleStar[] = [
-      { absmag: 0, flags: 0, x: 0, y: 0, z: 0, hip: 100, gaiaSourceId: null, distVia: 'bailer_jones', varType: 0 },
-      { absmag: 1, flags: 0, x: 0.3, y: 0, z: 0, hip: 200, gaiaSourceId: null, distVia: 'bailer_jones', varType: 0 }, // bound
-      { absmag: 2, flags: 0, x: 900, y: 0, z: 0, hip: 300, gaiaSourceId: null, distVia: 'bailer_jones', varType: 0 }, // background
+      { absmag: 0, flags: 0, x: 0, y: 0, z: 0, hip: 100, gaiaSourceId: null, distVia: 'bailer_jones', pairComponent: false },
+      { absmag: 1, flags: 0, x: 0.3, y: 0, z: 0, hip: 200, gaiaSourceId: null, distVia: 'bailer_jones', pairComponent: false }, // bound
+      { absmag: 2, flags: 0, x: 900, y: 0, z: 0, hip: 300, gaiaSourceId: null, distVia: 'bailer_jones', pairComponent: false }, // background
     ];
     expect(isOpticalDoubleMember(0, [0, 1, 2], stars, ctx())).toBe(false);
   });
 });
 
-describe('binary-flags-pure / eclipsingClaims', () => {
-  it('claims each eclipsing record no earlier claimant took, and counts only those', () => {
+describe('binary-flags-pure / pairVariableClaims', () => {
+  it('claims each close-pair record no earlier claimant took, and counts only those', () => {
     const stars = enterPhase('sorted', [
-      { varType: VAR_TYPE_ECLIPSING, flags: 0 },
-      { varType: VAR_TYPE_ECLIPSING, flags: 0 },
-      { varType: 0, flags: 0 },
+      { pairComponent: true, flags: 0 },
+      { pairComponent: true, flags: 0 },
+      { pairComponent: false, flags: 0 },
+      { pairComponent: true, flags: 0 },
     ]);
-    expect(eclipsingClaims(stars, new Set([1]))).toEqual({ claims: [0], counts: { eclipsingWinged: 1 } });
+    expect(pairVariableClaims(stars, new Set([1]))).toEqual({ claims: [0, 3], counts: { pairVariableWinged: 2 } });
   });
   it('never claims a no-light record, which is not drawn', () => {
-    const stars = enterPhase('sorted', [{ varType: VAR_TYPE_ECLIPSING, flags: FLAG_NO_LIGHT }]);
-    expect(eclipsingClaims(stars, new Set())).toEqual({ claims: [], counts: { eclipsingWinged: 0 } });
+    const stars = enterPhase('sorted', [{ pairComponent: true, flags: FLAG_NO_LIGHT }]);
+    expect(pairVariableClaims(stars, new Set())).toEqual({ claims: [], counts: { pairVariableWinged: 0 } });
   });
 });
 

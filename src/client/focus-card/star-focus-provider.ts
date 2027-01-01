@@ -94,10 +94,11 @@ export function createStarFocusProvider(
         value: () => appMagCameraDisplay(absmag, config.cameraDistancePc(idx)),
       });
       const variability = formatVariability(
+        catalog.varType[idx],
         catalog.periodDays[idx],
         catalog.amplitudeMag[idx],
       );
-      if (variability) rows.push({ label: 'Variable', value: variability });
+      if (variability) rows.push(variability);
       const vel = spaceVelocity(
         catalog.velocities[idx * 3],
         catalog.velocities[idx * 3 + 1],

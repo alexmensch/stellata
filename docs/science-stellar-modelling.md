@@ -338,9 +338,10 @@ code (byte 37); `buildPulsationParams`
 | generic / other (1, 3)   | 1.1  | 0.1  | RV, OTHER-with-period |
 
 Values are physically motivated to the archetype and tuned at smoke;
-they are not per-star fits. Eclipsing binaries (code 2) suppress
-pulsation entirely (`iSuppressPulsation`) — their photometric signal is
-the geometric-occlusion field, not intrinsic pulsation.
+they are not per-star fits. Eclipsing (code 2, GCVS EA/EB/EW/E) and
+ellipsoidal (code 9, ELL) pairs never pulsate (`isPairVariable`,
+`iSuppressPulsation`): their light changes because the pair turns. An
+eclipsing pair with an orbit dims through the geometric-occlusion field.
 
 GCVS rows without a parseable period, or with zero amplitude, are
 skipped at build time — that excludes constant stars, supernovae, and

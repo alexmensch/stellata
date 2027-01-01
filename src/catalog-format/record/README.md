@@ -139,18 +139,19 @@ for its coverage and the runtime colour-LUT re-key it enables.
                           [binary-primary claims](../../../scripts/catalog/multiplicity/README.md#binary-primary-claims).
   - 36    `uint8`        **variability amplitude** in 0.05 mag units (0 = not variable)
   - 37    `uint8`        **variability type** (`VAR_TYPE_*`: 0=unknown,
-                          1=pulsating, 2=eclipsing, 3=other; 4+ refine
+                          1=pulsating, 2=eclipsing, 3=other,
+                          9=ellipsoidal; 4–8 refine
                           pulsating into families — 4=Mira, 5=semiregular,
                           6=Cepheid, 7=RR Lyr, 8=DSCT-class — keying the
                           runtime per-type radius/colour-swing table,
-                          `pulsation-params-pure.ts`). Every
-                          `VAR_TYPE_ECLIPSING` record also gets
-                          `FLAG_BINARY_PRIMARY` (chart-mode wings) and is
-                          suppressed from cosmetic runtime pulsation —
-                          eclipsers are extrinsically variable, so they
-                          surface as multi-star systems, never intrinsic
-                          variables (both gates read this byte alone, not
-                          `binaries.bin`).
+                          `pulsation-params-pure.ts`). The byte
+                          alone decides pulsation and the chart-mode
+                          ring: a record `isPairVariable` holds for
+                          (eclipsing or ellipsoidal) has neither, since it
+                          varies because a close pair turns. The wings bit
+                          never follows from it: a pulsator in a close pair
+                          has one too
+                          ([GCVS](../../../scripts/catalog/parse/gcvs/README.md)).
   - 38–39 `uint16`       **variability period** in 0.1 days (0 = not variable, max 6553.5 d)
   - 40–43 `uint32`       **HIP** (Hipparcos number; 0 = no HIP). Only ~37%
                           of the catalogue carries HIP — the rest are filled
@@ -303,7 +304,7 @@ limit). Two things follow from the ramp, and both are the point:
   which is a near-constant perceptual step (a magnitude is ~2.5× the count,
   so a doubling is ~0.75 mag). Past the 16 MiB ceiling each chunk is a flat
   ~168k records instead, ~0.3 mag apiece at this density. Measured,
-  cumulative, today's <!-- count:build-catalog/recordCount -->980,866<!-- /count -->-record build; the build prints this table's
+  cumulative, today's <!-- count:build-catalog/recordCount -->980,859<!-- /count -->-record build; the build prints this table's
   `records` and `faintest V` columns on every run:
 
   | chunk | raw | gz | cumulative gz | records | faintest V |
@@ -316,7 +317,7 @@ limit). Two things follow from the ramp, and both are the point:
   | 5 | 16 MiB | 11.20 MB | 33.42 MB | 492,757 | 10.33 |
   | 6 | 16 MiB | 11.16 MB | 44.59 MB | 660,529 | 10.64 |
   | 7 | 16 MiB | 11.16 MB | 55.75 MB | 828,301 | 10.88 |
-  | 8 | 14.43 MiB | 9.82 MB | 65.57 MB | <!-- count:build-catalog/recordCount -->980,866<!-- /count --> | 32.21 |
+  | 8 | 14.43 MiB | 9.82 MB | 65.57 MB | <!-- count:build-catalog/recordCount -->980,859<!-- /count --> | 32.21 |
 
   The last row's faintest V is an LMC-distance record at the 50 kpc cutoff,
   not a bad sort — the column is each chunk's faintest, so it tracks the

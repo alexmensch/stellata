@@ -25,13 +25,13 @@ describe('namingLineageRows', () => {
       set: { iauName: 'Alrakis', bayer: 'μ', bayerSup: 1, flamsteed: { num: 21, dc: 'Dra' }, hip: 83608, dc: 'Dra' },
       dc: { from: 'designation', con: { via: 'wgsn-bayer', index: DRA, displaced: HER } },
     }];
-    expect(brief(records, [rec('spine:1')])).toEqual([
-      { key: 'spine:1', role: 'outcome', code: 'naming.name.own.iau', params: { label: 'Alrakis' } },
-      { key: 'spine:1', role: 'refused', code: 'naming.name.lower-tier', params: { tier: 'bayer', label: 'μ¹ Dra' } },
-      { key: 'spine:1', role: 'refused', code: 'naming.name.lower-tier', params: { tier: 'flamsteed', label: '21 Dra' } },
-      { key: 'spine:1', role: 'refused', code: 'naming.name.lower-tier', params: { tier: 'catalogue', label: 'HIP 83608' } },
-      { key: 'spine:1', role: 'outcome', code: 'naming.dc.wgsn-bayer', params: { con: 'Dra' } },
-      { key: 'spine:1', role: 'refused', code: 'naming.dc.displaced', params: { con: 'Her' } },
+    expect(brief(records, [rec('i259:1')])).toEqual([
+      { key: 'i259:1', role: 'outcome', code: 'naming.name.own.iau', params: { label: 'Alrakis' } },
+      { key: 'i259:1', role: 'refused', code: 'naming.name.lower-tier', params: { tier: 'bayer', label: 'μ¹ Dra' } },
+      { key: 'i259:1', role: 'refused', code: 'naming.name.lower-tier', params: { tier: 'flamsteed', label: '21 Dra' } },
+      { key: 'i259:1', role: 'refused', code: 'naming.name.lower-tier', params: { tier: 'catalogue', label: 'HIP 83608' } },
+      { key: 'i259:1', role: 'outcome', code: 'naming.dc.wgsn-bayer', params: { con: 'Dra' } },
+      { key: 'i259:1', role: 'refused', code: 'naming.dc.displaced', params: { con: 'Her' } },
     ]);
   });
 
@@ -44,10 +44,10 @@ describe('namingLineageRows', () => {
         dc: { from: 'positional', index: DRA },
       },
     ];
-    expect(brief(records, [rec('spine:1'), rec('multiples:17053+5408/C')]).slice(1)).toEqual([
+    expect(brief(records, [rec('i259:1'), rec('multiples:17053+5408/C')]).slice(1)).toEqual([
       {
         key: 'multiples:17053+5408/C', role: 'outcome', code: 'naming.name.borrowed.outranked-identifier.iau',
-        params: { label: 'Alrakis C', anchor: 'spine:1', comp: 'C' },
+        params: { label: 'Alrakis C', anchor: 'i259:1', comp: 'C' },
       },
       { key: 'multiples:17053+5408/C', role: 'refused', code: 'naming.name.borrowed-over', params: { tier: 'catalogue', label: 'HIP 83609' } },
       { key: 'multiples:17053+5408/C', role: 'outcome', code: 'naming.letter.borrowed', params: { comp: 'C' } },
@@ -60,7 +60,7 @@ describe('namingLineageRows', () => {
       set: { bayer: 'μ', bayerSup: 1, dc: 'Dra' },
       dc: { from: 'positional', index: DRA },
     }];
-    expect(brief(records, [rec('spine:2')]).map((r) => [r.code, r.params])).toEqual([
+    expect(brief(records, [rec('i259:2')]).map((r) => [r.code, r.params])).toEqual([
       ['naming.name.own.bayer', { label: 'μ¹ Dra B' }],
       ['naming.letter.stated', { comp: 'B' }],
       ['naming.dc.positional', { con: 'Dra' }],
@@ -92,7 +92,7 @@ describe('the name row codes', () => {
       name: { kind: 'own', label: 'p Eri', tier: 'bayer_latin', letter: null },
       set: { bayer: 'p', dc: 'Dra' }, dc: { from: 'designation', con: { via: 'iv27a', index: DRA } },
     }];
-    expect(brief(records, [rec('spine:1')])[0].code).toBe('naming.name.own.bayer-latin');
+    expect(brief(records, [rec('i259:1')])[0].code).toBe('naming.name.own.bayer-latin');
   });
 });
 
@@ -112,7 +112,7 @@ describe('the naming count block', () => {
     },
     { name: { kind: 'unlabelled' }, set: {}, dc: { from: 'none' } },
   ];
-  const lines = namingLineageLines(records, enterPhase('sorted', [rec('spine:1'), rec('spine:2'), rec('spine:3'), rec('gaia_dr3:4')]), CONS);
+  const lines = namingLineageLines(records, enterPhase('sorted', [rec('i259:1'), rec('i259:2'), rec('i259:3'), rec('gaia_dr3:4')]), CONS);
 
   it('keys every live code, zeros included, and no retired one', () => {
     const counts = foldStageLines(NAMING_CODES, lines);
@@ -162,13 +162,13 @@ describe('namingLineageRows: every letter and constellation source', () => {
         set: { flamsteed: { num: 22, dc: 'Her' }, dc: 'Her' }, dc: { from: 'designation', con: { via: 'anchor', index: HER } },
       },
     ];
-    expect(brief(records, [rec('spine:1'), rec('spine:2'), rec('spine:3')])
+    expect(brief(records, [rec('i259:1'), rec('i259:2'), rec('i259:3')])
       .filter((r) => !r.code.startsWith('naming.name.'))
       .map((r) => [r.key, r.code, r.params])).toEqual([
-      ['spine:1', 'naming.letter.sibling-owns', { comp: 'C' }],
-      ['spine:1', 'naming.dc.iv27a', { con: 'Dra' }],
-      ['spine:2', 'naming.dc.gcvs', { con: 'Dra' }],
-      ['spine:3', 'naming.dc.anchor', { con: 'Her' }],
+      ['i259:1', 'naming.letter.sibling-owns', { comp: 'C' }],
+      ['i259:1', 'naming.dc.iv27a', { con: 'Dra' }],
+      ['i259:2', 'naming.dc.gcvs', { con: 'Dra' }],
+      ['i259:3', 'naming.dc.anchor', { con: 'Her' }],
     ]);
   });
 });
@@ -186,21 +186,21 @@ describe('namingLabels', () => {
       },
       { name: { kind: 'unlabelled' }, set: {}, dc: { from: 'none' } },
     ];
-    const rows = namingLineageRows(records, enterPhase('sorted', [rec('spine:1'), rec('spine:2'), rec('gaia_dr3:3')]), CONS);
-    expect([...namingLabels(rows)]).toEqual([['spine:1', 'Alrakis'], ['spine:2', 'Alrakis C'], ['gaia_dr3:3', null]]);
+    const rows = namingLineageRows(records, enterPhase('sorted', [rec('i259:1'), rec('i259:2'), rec('gaia_dr3:3')]), CONS);
+    expect([...namingLabels(rows)]).toEqual([['i259:1', 'Alrakis'], ['i259:2', 'Alrakis C'], ['gaia_dr3:3', null]]);
   });
 
   const nameRow = (key: string, code: string, params: string): LineageRow =>
     ({ stage: 'naming', key, role: 'outcome', code, params, evidence: [] });
 
   it('refuses a labelled name row that carries no label', () => {
-    expect(() => namingLabels([nameRow('spine:1', 'naming.name.own.iau', '{}')])).toThrow(/carries no label/);
+    expect(() => namingLabels([nameRow('i259:1', 'naming.name.own.iau', '{}')])).toThrow(/carries no label/);
   });
 
   it('refuses two name rows for one record', () => {
     expect(() => namingLabels([
-      nameRow('spine:1', 'naming.name.unlabelled', ''),
-      nameRow('spine:1', 'naming.name.own.iau', '{"label":"Alrakis"}'),
+      nameRow('i259:1', 'naming.name.unlabelled', ''),
+      nameRow('i259:1', 'naming.name.own.iau', '{"label":"Alrakis"}'),
     ])).toThrow(/two name rows/);
   });
 });
@@ -211,7 +211,7 @@ describe('NAMING_INVARIANTS', () => {
       { name: { kind: 'own', label: 'HIP 1', tier: 'catalogue', letter: null }, set: { bayer: 'μ', hip: 1 }, dc: { from: 'none' } },
       { name: { kind: 'own', label: 'HIP 2', tier: 'catalogue', letter: null }, set: { hip: 2 }, dc: { from: 'none' } },
     ];
-    const [none] = invariantViolations(NAMING_INVARIANTS, namingLineageLines(records, enterPhase('sorted', [rec('spine:1'), rec('spine:2')]), CONS));
-    expect(none.rows.map((r) => r.key)).toEqual(['spine:1']);
+    const [none] = invariantViolations(NAMING_INVARIANTS, namingLineageLines(records, enterPhase('sorted', [rec('i259:1'), rec('i259:2')]), CONS));
+    expect(none.rows.map((r) => r.key)).toEqual(['i259:1']);
   });
 });

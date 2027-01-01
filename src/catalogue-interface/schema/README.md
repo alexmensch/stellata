@@ -90,7 +90,7 @@ the catalogue's command-line tool reads; the published store says only that
 it left and why. So a detail column that every shipped object has is
 `NOT NULL` with nothing to except.
 
-Today: <!-- count:build-catalog/recordCount -->980,866<!-- /count --> shipped
+Today: <!-- count:build-catalog/recordCount -->980,859<!-- /count --> shipped
 star records; the build parks <!-- count:build-catalog/allocation.parked -->2,038<!-- /count --> SIDs; on 2026-12-11 the `event`
 column of `data/sid/events.tsv` counts 4,236 merges, 656 retirements and 73
 reinstatements.
@@ -405,7 +405,9 @@ change to how `table-model/` stores an unchanged declaration does not move
 that hash, so it appends a version by hand. `/tests/catalogue-interface-version.test.ts`
 fails when the declared hash is not the newest entry's, and when an entry
 main already holds was edited rather than a new one appended, so no change to
-a declaration lands under a version already given out.
+a declaration lands under a version already given out. No pull's import
+closure reaches the file (`scripts/pipeline/step-table/steps.test.ts`), so a
+new version asks no archive again.
 
 | Change | Level |
 | --- | --- |

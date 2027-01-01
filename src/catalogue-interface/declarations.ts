@@ -6,5 +6,4 @@ export {
 } from './schema/published-tables';
 export type { Namespace } from './schema/object-tables';
 export { classBasis, type ClassBasis } from './schema/class-basis-pure';
-export { INTERFACE_VERSION } from './schema/version-pure';
 export type { NewRow, Row, UnknownTag } from './table-model/row-types';

@@ -134,9 +134,8 @@ function budgetFor(rate: number, threshold: number): number {
 
 /** Sim-time budget for GCVS pulsation: the JND over the catalog's fastest
  *  brightness slope. The slope of 0.5·A·cos(2πt/P) peaks at A·π/P, so the
- *  fastest variable bounds every other. Suppressed records (eclipsers —
- *  extrinsically variable, they never pulsate) are excluded when the mask
- *  is given. Infinity for a catalog with no pulsating variable.
+ *  fastest variable bounds every other. Suppressed records (isPairVariable)
+ *  are excluded when the mask is given. Infinity for a catalog with no pulsating variable.
  *
  *  A load-time constant rather than a per-frame reduction over drawn
  *  variables, and allowed to be one only because it does not bind: on the

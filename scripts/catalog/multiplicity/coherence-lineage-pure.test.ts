@@ -7,7 +7,7 @@ import { enterPhase } from '../record/record-phase';
 import { COHERENCE_CODES, coherenceLineageLines, coherenceLineageRows } from './coherence-lineage-pure';
 import type { CoherenceVerdict } from './system-coherence';
 
-const stars = enterPhase('promoted', ['spine:1', 'spine:2', 'spine:3', 'spine:4'].map((originKey) => makeStar({ originKey, ciObserved: true })));
+const stars = enterPhase('promoted', ['i259:1', 'i259:2', 'i259:3', 'i259:4'].map((originKey) => makeStar({ originKey, ciObserved: true })));
 const verdicts: CoherenceVerdict[] = [
   {
     kind: 'moved', idx: 1, row: 'multiples:00001+0001-AB/B', outranked: [{ row: 'multiples:00002+0002-AC/C', pc: 61.5 }],
@@ -22,14 +22,14 @@ const rows = [...coherenceLineageRows(verdicts, stars)];
 describe('coherenceLineageRows', () => {
   it('writes each verdict\'s rows, citing the pair row read, and no-pair for every other record', () => {
     expect(rows.map((r) => [r.key, r.role, r.code, paramsOf(r), r.evidence])).toEqual([
-      ['spine:1', 'outcome', 'coherence.no-pair', {}, []],
-      ['spine:2', 'outcome', 'coherence.moved', { from_pc: '52.000000', to_pc: '50.000000' }, ['multiples:00001+0001-AB/B']],
-      ['spine:2', 'outcome', 'coherence.moved.brightness', { absmag: '3.9000', av_from: '0.1000', av_to: '0.0500' }, []],
-      ['spine:2', 'outcome', 'coherence.moved.colour', { ci: '0.6161' }, []],
-      ['spine:2', 'outcome', 'coherence.moved.size', { factor: '1.041235' }, []],
-      ['spine:2', 'refused', 'coherence.closer-pair', { pc: '61.500000' }, ['multiples:00002+0002-AC/C']],
-      ['spine:3', 'outcome', 'coherence.unmoved.at-system-distance', {}, ['multiples:00001+0001-AB/A']],
-      ['spine:4', 'outcome', 'coherence.unmoved.unplaced', {}, ['multiples:00003+0003-AB/A']],
+      ['i259:1', 'outcome', 'coherence.no-pair', {}, []],
+      ['i259:2', 'outcome', 'coherence.moved', { from_pc: '52.000000', to_pc: '50.000000' }, ['multiples:00001+0001-AB/B']],
+      ['i259:2', 'outcome', 'coherence.moved.brightness', { absmag: '3.9000', av_from: '0.1000', av_to: '0.0500' }, []],
+      ['i259:2', 'outcome', 'coherence.moved.colour', { ci: '0.6161' }, []],
+      ['i259:2', 'outcome', 'coherence.moved.size', { factor: '1.041235' }, []],
+      ['i259:2', 'refused', 'coherence.closer-pair', { pc: '61.500000' }, ['multiples:00002+0002-AC/C']],
+      ['i259:3', 'outcome', 'coherence.unmoved.at-system-distance', {}, ['multiples:00001+0001-AB/A']],
+      ['i259:4', 'outcome', 'coherence.unmoved.unplaced', {}, ['multiples:00003+0003-AB/A']],
     ]);
   });
 });
@@ -38,7 +38,7 @@ it('writes no colour row where the colour is not measured, or the dust is the sa
   const colourRows = (ciObserved: boolean, av: number) => {
     const [moved] = verdicts;
     if (moved.kind !== 'moved') throw new Error('the first verdict moves');
-    const held = enterPhase('promoted', [makeStar({ originKey: 'spine:9', ciObserved })]);
+    const held = enterPhase('promoted', [makeStar({ originKey: 'i259:9', ciObserved })]);
     return [...coherenceLineageRows([{ ...moved, idx: 0, to: { ...moved.to, av } }], held)].filter((r) => r.code === 'coherence.moved.colour').length;
   };
   expect([colourRows(true, 0.05), colourRows(false, 0.05), colourRows(true, 0.1)]).toEqual([1, 0, 0]);

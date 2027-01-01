@@ -86,7 +86,7 @@ function spineRow(cells: Partial<SpineRow>): SpineRow {
 }
 
 function manifestRow(cells: Partial<Record<ManifestColumn, string>>): ManifestRecord {
-  const defaults: Partial<Record<ManifestColumn, string>> = { binding: 'none', term: 'primaries', origin_key: 'spine:1' };
+  const defaults: Partial<Record<ManifestColumn, string>> = { binding: 'none', term: 'primaries', origin_key: 'i259:1-1-1' };
   return manifestRecord((c) => cells[c] ?? defaults[c] ?? '', (m) => { throw new Error(m); });
 }
 
@@ -434,7 +434,7 @@ describe('buildMembership — the spine side', () => {
       .toMatchObject({ gaiaSourceId: '6062', binding: 'crosswalk_gated' });
     expect([codes(gated)['binding.gate-mag'], codes(gated)['binding.gate-sibling']]).toEqual([1, 0]);
     expect(leads(gated).hip).toBe(2);
-    expect(gated.lineage.filter((r) => r.code === 'membership.binding.unweighed-no-pulled-row' && r.key.startsWith('spine:'))).toEqual([]);
+    expect(gated.lineage.filter((r) => r.code === 'membership.binding.unweighed-no-pulled-row' && !/^(iv25|cns5):/.test(r.key))).toEqual([]);
   });
 
   // The merge keys on the binding the derivation settled, so a fill takes the
@@ -572,6 +572,16 @@ describe('a spine row whose one GJ another record carries', () => {
     expect(codes(folded).fold).toBe(1);
     expect(folded.rows.filter((r) => r.gl === 'Gl 165A').map((r) => r.hip)).toEqual([20]);
     expect(totals(folded).manifestRows).toBe(totals(result).manifestRows);
+  });
+
+  it('files the folded line under its own GJ\'s row, apart from the survivor\'s key', () => {
+    const fold = twin({ gl: 'Gl 165A' }).lineage.find((r) => r.code === MEMBERSHIP_CODES.code('fold'))!;
+    expect([fold.key, fold.evidence]).toEqual(['cns5:1', ['i239:20']]);
+  });
+
+  it('refuses two lines one primary row founds', () => {
+    expect(() => buildMembership({ ...input, spine: [...spine, spineRow({ gl: 'Gl 165A' }), spineRow({ gl: 'Gl 165B' })] }))
+      .toThrow(/cns5:1 founds two spine lines/);
   });
 
   it('is refused where the survivor does not answer to all the row did', () => {
@@ -739,10 +749,10 @@ describe('buildMembership — the additions', () => {
 
   it('fails the own-candidate invariant on a withheld source, naming the row', () => {
     const seeded = stageLineageLine(MEMBERSHIP_CODES, membershipLineageRow({
-      key: 'gaia-dr3:42', outcome: { kind: 'admit-magnitude', ownCandidate: { reason: 'withheld', of: 'spine:7' } },
+      key: 'gaia-dr3:42', outcome: { kind: 'admit-magnitude', ownCandidate: { reason: 'withheld', of: 'i259:7-7-1' } },
     }));
     const [own] = invariantViolations(MEMBERSHIP_INVARIANTS, [seeded]);
-    expect(own.rows.map((r) => [r.key, r.evidence])).toEqual([['gaia-dr3:42', ['spine:7']]]);
+    expect(own.rows.map((r) => [r.key, r.evidence])).toEqual([['gaia-dr3:42', ['i259:7-7-1']]]);
   });
 
   it('groups a HIP item with the TYC item whose derived source it shares', () => {
@@ -797,12 +807,11 @@ describe('buildMembership — the additions', () => {
   });
 
   it('writes the spine derivation\'s unpulled candidate, and the invariant names its record', () => {
-    const spineRows = result.lineage.filter((r) => r.code === 'membership.binding.unweighed-no-pulled-row'
-      && r.key.startsWith('spine:'));
-    expect(spineRows.map((r) => [r.key, paramsOf(r).source_id])).toEqual([['spine:6', '333']]);
+    const unpulled = result.lineage.filter((r) => r.code === 'membership.binding.unweighed-no-pulled-row' && paramsOf(r).source_id === '333');
+    expect(unpulled.map((r) => r.key)).toEqual(['i239:20']);
     const lines = result.lineage.map((r) => stageLineageLine(MEMBERSHIP_CODES, r));
     const named = invariantViolations(MEMBERSHIP_INVARIANTS, lines).flatMap((v) => v.rows);
-    expect(named.map((r) => r.key)).toContain('spine:6');
+    expect(named.map((r) => r.key)).toContain('i239:20');
   });
 
   it('counts an admitted addition whose winner has a passing runner-up as contested', () => {
@@ -991,7 +1000,7 @@ describe('membership lineage — per-row facts', () => {
   const rowsOf = (r: MembershipResult, branch: Branch) => r.lineage.filter((row) => row.code === MEMBERSHIP_CODES.code(branch));
 
   it('writes ships-none for exactly the spine rows that ship no source, and the V <= 3 split for Sol', () => {
-    const unbound = result.rows.filter((r) => r.originKey.startsWith('spine:') && r.gaiaSourceId === null).map((r) => r.originKey);
+    const unbound = ['cns5:0', 'i239:70', 'i259:9-8-1'];
     expect(rowsOf(result, 'binding.ships-none').map((r) => r.key).sort()).toEqual(unbound.sort());
     const sol = result.rows.find(isSolRecord)!;
     expect(rowsOf(result, 'overlay.bright.no-entry').map((r) => r.key)).toEqual([sol.originKey]);
@@ -1108,7 +1117,7 @@ describe('membership lineage', () => {
     simbad.set('222', { oid: 0, hip: null, tyc: '9-9-8', gj: null });
     const after = buildMembership(withXids({ ...tables, simbadBySourceId: simbad }));
     const changes = diffLineage(sorted(before.lineage), sorted(after.lineage));
-    const rebound = changes.find((c) => c.key === 'spine:4')!;
+    const rebound = changes.find((c) => c.key === 'i259:1-2-1')!;
     expect(rebound.kind).toBe('changed');
     const binding = (lines: readonly LineageLine[]) =>
       lines.map(decodeLineageLine).find((r) => r.code.startsWith('membership.binding.bound.'))!;
@@ -1117,7 +1126,7 @@ describe('membership lineage', () => {
     expect(paramsOf(binding(rebound.added)))
       .toMatchObject({ derived_source_id: '2223', source_letters: 'W1:B' });
     expect(Buffer.from(stageDiffText(changes)).toString('utf8'))
-      .toMatch(/changed\t\+\tmembership\tspine:4\toutcome\tmembership\.binding\.bound\.[a-z0-9]+\t.*"source_letters":"W1:B"/);
+      .toMatch(/changed\t\+\tmembership\ti259:1-2-1\toutcome\tmembership\.binding\.bound\.[a-z0-9]+\t.*"source_letters":"W1:B"/);
   });
 
   it('writes an empty diff when nothing changed', () => {
