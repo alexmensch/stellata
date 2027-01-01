@@ -14,7 +14,7 @@ import {
   resolvedMemberIndices,
 } from '../companions/record-index/record-index';
 import {
-  binaryPrimaries, buildHipToIndex, eclipsingClaims, groupPrimaryClaims, inferBinaries,
+  binaryPrimaries, buildHipToIndex, pairVariableClaims, groupPrimaryClaims, inferBinaries,
 } from '../multiplicity/binary-flags-pure';
 import { HIP_CCDM } from '../multiplicity/hip-ccdm-source';
 import {
@@ -78,7 +78,7 @@ export function sortedPasses(sorted: Sorted, inputs: SortedPassInputs) {
   const { primaries: binaryPrimaryIndices, counts: [, ccdm, eclipsing, renderableWings] } = binaryPrimaries(
     (claimed) => groupPrimaryClaims(records, binaries.mutual, claimed),
     (claimed) => ccdmClaims(records, doubles, claimed),
-    (claimed) => eclipsingClaims(records, claimed),
+    (claimed) => pairVariableClaims(records, claimed),
     (claimed) => renderableCompanionClaims(resolvedPairs, records, claimed),
   );
 

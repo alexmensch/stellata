@@ -235,7 +235,7 @@
       "ccdmResolved": 12394,
       "ccdmFlagged": 8561,
       "ccdmSuppressedOptical": 471,
-      "eclipsingWinged": 1334,
+      "pairVariableWinged": 1334,
       "renderableCompanionWinged": 2846,
       "componentDesignations": 29781,
       "multiplicityResolved": 29618,

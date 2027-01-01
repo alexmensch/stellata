@@ -24,11 +24,11 @@ export type MultiplicityPassCounts = {
   ccdmFlagged: number;
   /** CCDM primaries the optical-double gate vetoed: nearest same-group
    *  sibling >1 pc away in 3D at Gaia-quality distances, with no physical
-   *  pair / eclipsing / geometric evidence. See isOpticalDoubleMember. */
+   *  pair / pair-variable / geometric evidence. See isOpticalDoubleMember. */
   ccdmSuppressedOptical: number;
-  /** FLAG_BINARY_PRIMARY claims the eclipsing claimant made:
-   *  varType == ECLIPSING records the geometric and CCDM claims left. */
-  eclipsingWinged: number;
+  /** FLAG_BINARY_PRIMARY claims the pair-variable claimant made:
+   *  isPairVariable records the geometric and CCDM claims left. */
+  pairVariableWinged: number;
   /** FLAG_BINARY_PRIMARY claims the renderable-companion claimant made
    *  (../companions/record-index/README.md#renderable-companion-wings). Canopus, 16 Cyg A. */
   renderableCompanionWinged: number;
@@ -69,7 +69,7 @@ export function multiplicityStatuses(
 export function multiplicitySummary(c: MultiplicityPassCounts): string {
   return `multiplicity: ${c.binaryPairs} companion assignments, ${c.binaryMutualPairs} mutual pairs; `
     + `CCDM ${c.ccdmGroups} systems → ${c.ccdmResolved} resolved in catalog, ${c.ccdmFlagged} new primaries flagged, `
-    + `${c.ccdmSuppressedOptical} suppressed as optical doubles; wings on ${c.eclipsingWinged} eclipsing binaries `
+    + `${c.ccdmSuppressedOptical} suppressed as optical doubles; wings on ${c.pairVariableWinged} pair variables `
     + `and ${c.renderableCompanionWinged} renderable-companion primaries; ${c.componentDesignations} component designations; `
     + `${c.multiplicityResolved} resolved, ${c.multiplicityUnresolved} unresolved (SIMBAD '**', nothing resolved)`;
 }

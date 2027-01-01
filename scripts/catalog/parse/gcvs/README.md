@@ -71,10 +71,10 @@ own output, and it is not a stellar multiple, so it earns neither an
 intrinsic-variable ring/pulse nor multi-star wings and renders as an
 ordinary star. `EP+DSCT` and the like keep the pulsator's ring.
 Both pair classes vary because the pair turns (`isPairVariable`), so the third claimant of
-`FLAG_BINARY_PRIMARY` (the chart-mode wings bit), `eclipsingClaims`
+`FLAG_BINARY_PRIMARY` (the chart-mode wings bit), `pairVariableClaims`
 (`../../multiplicity/binary-flags-pure.ts`), claims every
 record of either class the geometric and CCDM claims left
-(`eclipsingWinged` in build-counts); the runtime also suppresses their
+(`pairVariableWinged` in build-counts); the runtime also suppresses their
 cosmetic pulsation by the same test. They surface as multi-star
 systems, never intrinsic-variable rings. The fourth claimant covers
 physical pairs none of these three reach — [Binary-primary claims](../../multiplicity/README.md#binary-primary-claims).

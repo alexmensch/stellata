@@ -284,13 +284,13 @@ export function mutualPairs(nearest: ArrayLike<number>): (readonly [number, numb
 }
 
 /** See ./README.md#binary-primary-claims. */
-export function eclipsingClaims(
+export function pairVariableClaims(
   stars: Sorted<{ readonly varType: number; readonly flags: number }>,
   claimed: ReadonlySet<number>,
-): PrimaryClaims<Pick<MultiplicityCounts, 'eclipsingWinged'>> {
+): PrimaryClaims<Pick<MultiplicityCounts, 'pairVariableWinged'>> {
   const claims: number[] = [];
   stars.forEach((s, i) => {
     if (isPairVariable(s.varType) && recordHasLight(s.flags) && !claimed.has(i)) claims.push(i);
   });
-  return { claims, counts: { eclipsingWinged: claims.length } };
+  return { claims, counts: { pairVariableWinged: claims.length } };
 }

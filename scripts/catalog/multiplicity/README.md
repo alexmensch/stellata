@@ -27,7 +27,7 @@ scripts/catalog/multiplicity/
                                   run), the optical-double gate CCDM's
                                   consults
                                   (isOpticalDoubleMember, per member),
-                                  eclipsing (eclipsingClaims) — and
+                                  pair variables (pairVariableClaims) — and
                                   binaryPrimaries, the one combine
                                   (#binary-primary-claims). Pure.
   multiplicity-stage-pure.ts      MultiplicityCounts, the snapshot's
@@ -274,7 +274,7 @@ and the precedence is that call's argument order:
 1. **Geometric** — `groupPrimaryClaims` over the mutual pairs, the brighter of each
    ([Geometric binary inference](#geometric-binary-inference)).
 2. **CCDM** — `ccdmClaims` ([CCDM double-star cross-match](#ccdm-double-star-cross-match)).
-3. **Eclipsing** — `eclipsingClaims`, every lit record
+3. **Pair variables** — `pairVariableClaims`, every lit record
    `isPairVariable` holds for (eclipsing or ellipsoidal) not yet claimed (`../parse/gcvs/README.md`).
 4. **Renderable companions** — `renderableCompanionClaims`
    ([Renderable-companion wings](../companions/record-index/README.md#renderable-companion-wings)).

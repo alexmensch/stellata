@@ -7,7 +7,7 @@ import {
 } from '../../../src/catalog-format/record/catalog-pure';
 import {
   binaryPrimaries,
-  eclipsingClaims,
+  pairVariableClaims,
   groupPrimaryClaims,
   inferBinaries,
   mutualPairs,
@@ -363,7 +363,7 @@ describe('binary-flags-pure / isOpticalDoubleMember', () => {
   });
 });
 
-describe('binary-flags-pure / eclipsingClaims', () => {
+describe('binary-flags-pure / pairVariableClaims', () => {
   it('claims each eclipsing or ellipsoidal record no earlier claimant took, and counts only those', () => {
     const stars = enterPhase('sorted', [
       { varType: VAR_TYPE_ECLIPSING, flags: 0 },
@@ -371,11 +371,11 @@ describe('binary-flags-pure / eclipsingClaims', () => {
       { varType: 0, flags: 0 },
       { varType: VAR_TYPE_ELLIPSOIDAL, flags: 0 },
     ]);
-    expect(eclipsingClaims(stars, new Set([1]))).toEqual({ claims: [0, 3], counts: { eclipsingWinged: 2 } });
+    expect(pairVariableClaims(stars, new Set([1]))).toEqual({ claims: [0, 3], counts: { pairVariableWinged: 2 } });
   });
   it('never claims a no-light record, which is not drawn', () => {
     const stars = enterPhase('sorted', [{ varType: VAR_TYPE_ECLIPSING, flags: FLAG_NO_LIGHT }]);
-    expect(eclipsingClaims(stars, new Set())).toEqual({ claims: [], counts: { eclipsingWinged: 0 } });
+    expect(pairVariableClaims(stars, new Set())).toEqual({ claims: [], counts: { pairVariableWinged: 0 } });
   });
 });
 
