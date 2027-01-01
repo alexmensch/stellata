@@ -9,7 +9,7 @@ import { parse } from 'csv-parse/sync';
 import { describe, it, beforeAll, expect } from 'vitest';
 import {
   CATALOG_MANIFEST_FILENAME,
-  VAR_TYPE_NAMES, type VarTypeName,
+  VAR_TYPES,
   MULTIPLICITY_RESOLVED, MULTIPLICITY_SINGLE,
   MULTIPLICITY_UNRESOLVED,
   VAR_TYPE_UNKNOWN,
@@ -111,10 +111,8 @@ const CORPUS_TIERS = [
 ] as const;
 type CorpusTier = (typeof CORPUS_TIERS)[number];
 
-const VAR_TYPE_TOKENS = {
-  none: VAR_TYPE_UNKNOWN,
-  ...Object.fromEntries(VAR_TYPE_NAMES.slice(1).map((name, i) => [name, i + 1])),
-} as Record<'none' | Exclude<VarTypeName, 'unknown'>, number>;
+const { unknown: none, ...NAMED_VAR_TYPES } = VAR_TYPES;
+const VAR_TYPE_TOKENS = { none, ...NAMED_VAR_TYPES };
 
 interface TopologyRow {
   wdsId: string;

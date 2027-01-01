@@ -1,6 +1,6 @@
 // The records stage's count block over the sorted records, and the variability fields each record writes. See README.md.
 
-import { encodeAmpUnits, VAR_TYPE_NAMES, type VarTypeName } from '../../../src/catalog-format/record/catalog-pure';
+import { encodeAmpUnits, VAR_TYPE_NAMES, VAR_TYPES, type VarTypeName } from '../../../src/catalog-format/record/catalog-pure';
 import { emptyTallyPartition, percentOf } from '../../util/counts/tally-pure';
 import type { Sorted } from './record-phase';
 
@@ -72,12 +72,12 @@ export function recordsCounts(
     apsisMatched: 0,
     apsisTeffEither: 0,
   };
-  const periods = VAR_TYPE_NAMES.map(() => new Set<number>());
+  const periods = new Map<number, Set<number>>(VAR_TYPE_NAMES.map((name) => [VAR_TYPES[name], new Set()]));
   for (const r of records) {
     const { periodDays } = wireVariability(r);
     if (periodDays > 0) {
       counts.variableCount++;
-      periods[r.varType].add(periodDays);
+      periods.get(r.varType)!.add(periodDays);
     }
     if (r.gaiaSourceId === null) continue;
     counts.gaiaSourceIdResolved++;
@@ -89,7 +89,7 @@ export function recordsCounts(
     }
     if (!gspc.has(r.gaiaSourceId)) counts.gspcSourcesUnpulled++;
   }
-  VAR_TYPE_NAMES.forEach((name, code) => { counts.distinctPeriods[name] = periods[code].size; });
+  for (const name of VAR_TYPE_NAMES) counts.distinctPeriods[name] = periods.get(VAR_TYPES[name])!.size;
   return counts;
 }
 

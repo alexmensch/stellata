@@ -4,7 +4,7 @@ import { apsisCoverageSummary, recordsCounts, wireVariability } from './records-
 import { enterPhase } from './record-phase';
 import { VAR_TYPE_DSCT, VAR_TYPE_UNKNOWN } from '../../../src/catalog-format/record/catalog-pure';
 
-const record = (gaiaSourceId: string | null, periodDays = 0, amplitudeMag = 0, varType = VAR_TYPE_UNKNOWN) => (
+const record = (gaiaSourceId: string | null, periodDays = 0, amplitudeMag = 0, varType: number = VAR_TYPE_UNKNOWN) => (
   { gaiaSourceId, periodDays, amplitudeMag, varType });
 
 describe('wireVariability', () => {

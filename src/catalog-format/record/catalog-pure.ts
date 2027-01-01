@@ -50,21 +50,29 @@ export const SOLAR_BV_FALLBACK = 0.65;
 // family with no dedicated bucket (RV Tauri). buildPulsationParams
 // (src/client/star-pipeline/pulsation/pulsation-params-pure.ts) maps every code to
 // its {ρ, ΔB−V}; a non-pulsator or unbucketed code takes the default row.
-export const VAR_TYPE_UNKNOWN = 0;
-export const VAR_TYPE_PULSATING = 1;
-export const VAR_TYPE_ECLIPSING = 2;
-export const VAR_TYPE_OTHER = 3;
-export const VAR_TYPE_MIRA = 4;
-export const VAR_TYPE_SEMIREGULAR = 5;
-export const VAR_TYPE_CEPHEID = 6;
-export const VAR_TYPE_RR_LYRAE = 7;
-export const VAR_TYPE_DSCT = 8;
+export const VAR_TYPES = {
+  unknown: 0,
+  pulsating: 1,
+  eclipsing: 2,
+  other: 3,
+  mira: 4,
+  semiregular: 5,
+  cepheid: 6,
+  rrlyrae: 7,
+  dsct: 8,
+} as const;
+export type VarTypeName = keyof typeof VAR_TYPES;
+export const VAR_TYPE_NAMES = Object.keys(VAR_TYPES) as VarTypeName[];
 
-/** Each VAR_TYPE_* code's name, indexed by the code. */
-export const VAR_TYPE_NAMES = [
-  'unknown', 'pulsating', 'eclipsing', 'other', 'mira', 'semiregular', 'cepheid', 'rrlyrae', 'dsct',
-] as const;
-export type VarTypeName = (typeof VAR_TYPE_NAMES)[number];
+export const VAR_TYPE_UNKNOWN = VAR_TYPES.unknown;
+export const VAR_TYPE_PULSATING = VAR_TYPES.pulsating;
+export const VAR_TYPE_ECLIPSING = VAR_TYPES.eclipsing;
+export const VAR_TYPE_OTHER = VAR_TYPES.other;
+export const VAR_TYPE_MIRA = VAR_TYPES.mira;
+export const VAR_TYPE_SEMIREGULAR = VAR_TYPES.semiregular;
+export const VAR_TYPE_CEPHEID = VAR_TYPES.cepheid;
+export const VAR_TYPE_RR_LYRAE = VAR_TYPES.rrlyrae;
+export const VAR_TYPE_DSCT = VAR_TYPES.dsct;
 
 // Multiplicity status stored at RECORD_LAYOUT.multiplicityStatus.
 // `resolved` = the record participates in a multiples.tsv system (a
