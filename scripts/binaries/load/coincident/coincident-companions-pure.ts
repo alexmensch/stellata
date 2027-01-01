@@ -7,7 +7,9 @@ import { groupBy } from '../../../util/map-buckets-pure';
 import type { Declared } from '../../../util/sources/source';
 import { readTable } from '../../../util/tsv/table-pure';
 import { measuredOffset, splitComponents, WDS_SUMM_RHO_STEP_ARCSEC, WDS_SUMM_THETA_STEP_DEG, type WdsPair } from '../../../wds/wds-pure';
-import { compareAnchorRank, componentKey, pairComponentTokens, tokenLetters, type ComponentKey } from '../../component-tokens-pure';
+import {
+  compareAnchorRank, componentKey, compoundContains, pairComponentTokens, relatedHier, tokenLetters, type ComponentKey,
+} from '../../component-tokens-pure';
 import { mscPairKey, type MscLookup } from '../msc-pure';
 import type { SimbadWdsXid } from '../simbad-pure';
 
@@ -97,23 +99,36 @@ export function atOnePlace(a: WdsPair, b: WdsPair): boolean {
     <= Math.hypot(WDS_SUMM_RHO_STEP_ARCSEC, thetaStepArcsec);
 }
 
-/** What measures one companion from the other, so that they are two stars; null where nothing does. */
-function measuredApart(wdsId: string, a: string, b: string, system: readonly WdsPair[], msc: MscPairs): string | null {
-  for (const p of system) {
+/** Whether WDS or the MSC measures one companion from the other, so that they are two stars. */
+function measuredApart(wdsId: string, a: string, b: string, system: readonly WdsPair[], msc: MscPairs): boolean {
+  const inWds = system.some((p) => {
     const tokens = pairComponentTokens(p.components);
-    if (tokens !== null && tokens.includes(a) && tokens.includes(b)) return `WDS row ${p.components}`;
-  }
+    return tokens !== null && tokens.includes(a) && tokens.includes(b);
+  });
   const keys = [mscPairKey(wdsId, a, b), mscPairKey(wdsId, b, a)];
-  return keys.some((k) => msc.pairMags.has(k) || msc.orbitsByPair.has(k)) ? 'MSC pair' : null;
+  return inWds || keys.some((k) => msc.pairMags.has(k) || msc.orbitsByPair.has(k));
 }
 
-/** README.md#the-merge. Throws on a one-star row the catalogues no longer bear out. */
+/** A components field or one component's letter, as a source other than the WDS summary files it. */
+export interface FiledName {
+  readonly source: string;
+  readonly wdsId: string;
+  readonly components: string;
+}
+
+/** Whether a components field names `letter`, a component of it, or a blend holding it. */
+function names(components: string, letter: string): boolean {
+  return (pairComponentTokens(components) ?? [components]).some((t) => relatedHier(t, letter) || compoundContains(t, letter));
+}
+
+/** README.md#the-merge. Throws on a one-star row the catalogues no longer bear out, or whose dropped letter anything else names. */
 export function mergeOneStarEntries(
-  pairs: readonly WdsPair[], curated: readonly CuratedCoincidence[], msc: MscPairs,
+  pairs: readonly WdsPair[], curated: readonly CuratedCoincidence[], filed: Iterable<FiledName>,
 ): { readonly pairs: readonly WdsPair[]; readonly merged: readonly MergedEntry[] } {
   const oneStar = curated.filter((c) => c.verdict === 'one-star');
   const listed = new Set(oneStar.map((c) => c.wdsId));
   const bySystem = groupBy(pairs.filter((p) => listed.has(p.wdsId)), (p) => p.wdsId);
+  const filedBySystem = groupBy([...filed].filter((f) => listed.has(f.wdsId)), (f) => f.wdsId);
   const replaced = new Map<WdsPair, WdsPair | null>();
   const merged = oneStar.map((c): MergedEntry => {
     const label = verdictLabel(c);
@@ -125,8 +140,13 @@ export function mergeOneStarEntries(
     };
     const [first, second] = [only(c.first), only(c.second)];
     if (!atOnePlace(first, second)) throw new Error(`${label}: listed as one star, but WDS no longer puts both entries at one place`);
-    const apart = measuredApart(c.wdsId, c.first.letter, c.second.letter, system, msc);
-    if (apart !== null) throw new Error(`${label}: listed as one star, but ${apart} measures one from the other`);
+    const { letter } = c.second;
+    const others = [
+      ...system.filter((p) => p !== second).map(({ components }) => ({ source: 'WDS', components })), ...filedBySystem.get(c.wdsId) ?? [],
+    ].filter(({ components }) => names(components, letter));
+    if (others.length > 0) {
+      throw new Error(`${label}: listed as one star, but ${letter} is also named by ${others.map((o) => `${o.source} ${o.components}`).join(', ')}`);
+    }
     const { magPri, magSec } = c.magnitudesFrom === 'first' ? first : second;
     const kept = { ...first, magPri, magSec };
     replaced.set(first, kept).set(second, null);
@@ -179,7 +199,7 @@ export function coincidences(
         if (a.primary !== b.primary || a.letter === b.letter) continue;
         if ([...tokenLetters(a.letter)].some((l) => tokenLetters(b.letter).has(l))) continue;
         if (!atOnePlace(a.row, b.row)) continue;
-        if (measuredApart(wdsId, a.letter, b.letter, allBySystem.get(wdsId) ?? [], msc) !== null) continue;
+        if (measuredApart(wdsId, a.letter, b.letter, allBySystem.get(wdsId) ?? [], msc)) continue;
         open.add(coincidenceLabel(wdsId, a.row.components, b.row.components));
       }
     });

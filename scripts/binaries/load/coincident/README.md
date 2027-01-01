@@ -45,20 +45,22 @@ with no measured separation or angle is at no place.
 
 ## The merge
 
-`mergeOneStarEntries` runs after the ORB6 orphans are synthesized (an orbit
-filed under the dropped letter then founds no pair of its own) and before
-anything reads the pair list. The star ships under the earlier letter, its
-separation and angle from that letter's entry and both magnitudes from the
-entry `magnitudes_from` names: the one whose companion is closer to Gaia's G.
-A SIMBAD object held under the dropped letter moves to the kept one.
+`mergeOneStarEntries` runs before anything reads the pair list. The star ships
+under the earlier letter, its separation and angle from that letter's entry and
+both magnitudes from the entry `magnitudes_from` names: the one whose companion
+is closer to Gaia's G. A SIMBAD object held under the dropped letter moves to
+the kept one.
 
 The dropped entry is a `pairs.one-star` lineage row whose effect is `merge`, so
 a SID keyed on the dropped letter merges into the star's
 ([Pairs lineage](../../README.md#pairs-lineage)).
 
-The table refuses a second one-star row on either entry. A one-star row throws when WDS no longer carries both entries, no longer puts
-them at one place, or measures one from the other, and when SIMBAD holds an
-object under each letter.
+The dropped letter must name nothing else. Another WDS row, an ORB6 or MSC
+orbit, an MSC component or a curated row filed under it would lose its star, so
+the merge throws naming it, and whoever adds the row decides what becomes of
+it. It throws too when WDS no longer carries both entries or no longer puts them
+at one place, and when SIMBAD holds an object under each letter. The table
+refuses a second one-star row on either entry.
 
 ## The check
 

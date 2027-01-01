@@ -83,26 +83,34 @@ describe('atOnePlace', () => {
 
 describe('mergeOneStarEntries', () => {
   it('drops the later letter and ships the earlier on the magnitudes the verdict names', () => {
-    const { pairs, merged } = mergeOneStarEntries([ab, elsewhere, ac], [oneStar], NO_MSC);
+    const { pairs, merged } = mergeOneStarEntries([ab, elsewhere, ac], [oneStar], []);
     expect(pairs).toEqual([{ ...ab, magSec: 12.3 }, elsewhere]);
     expect(merged).toEqual([{ verdict: oneStar, dropped: ac, kept: { ...ab, magSec: 12.3 } }]);
-    expect(mergeOneStarEntries([ab, ac], [{ ...oneStar, magnitudesFrom: 'first' }], NO_MSC).pairs).toEqual([ab]);
+    expect(mergeOneStarEntries([ab, ac], [{ ...oneStar, magnitudesFrom: 'first' }], []).pairs).toEqual([ab]);
   });
 
   it('leaves two stars and an undecided pair as they are', () => {
-    expect(mergeOneStarEntries([ab, ac], [twoStars, { ...twoStars, verdict: 'undecided' }], NO_MSC)).toEqual({ pairs: [ab, ac], merged: [] });
+    expect(mergeOneStarEntries([ab, ac], [twoStars, { ...twoStars, verdict: 'undecided' }], [])).toEqual({ pairs: [ab, ac], merged: [] });
   });
 
   it('throws on a verdict the catalogues no longer bear out', () => {
-    expect(() => mergeOneStarEntries([ab], [oneStar], NO_MSC)).toThrow('0 AC entries');
-    expect(() => mergeOneStarEntries([ab, entry('AC', { rhoLast: 9 })], [oneStar], NO_MSC)).toThrow('no longer puts both entries at one place');
-    expect(() => mergeOneStarEntries([ab, ac, entry('BC')], [oneStar], NO_MSC)).toThrow('WDS row BC measures one from the other');
-    expect(() => mergeOneStarEntries([ab, ac], [oneStar], MSC_BC)).toThrow('MSC pair measures one from the other');
+    expect(() => mergeOneStarEntries([ab], [oneStar], [])).toThrow('0 AC entries');
+    expect(() => mergeOneStarEntries([ab, entry('AC', { rhoLast: 9 })], [oneStar], [])).toThrow('no longer puts both entries at one place');
+    expect(() => mergeOneStarEntries([ab, ac, entry('BC')], [oneStar], [])).toThrow('C is also named by WDS BC');
+  });
+
+  it.each(['AC', 'CD', 'C', 'Ca,Cb', 'BC,D', 'ABC'])('throws where another source files something under the dropped letter: %s', (components) => {
+    expect(() => mergeOneStarEntries([ab, ac], [oneStar], [{ source: 'ORB6', wdsId: WDS, components }])).toThrow(`C is also named by ORB6 ${components}`);
+  });
+
+  it('passes over other letters and other systems', () => {
+    const filed = [{ source: 'ORB6', wdsId: WDS, components: 'AB' }, { source: 'ORB6', wdsId: '00000+0000', components: 'AC' }];
+    expect(mergeOneStarEntries([ab, ac], [oneStar], filed).merged).toHaveLength(1);
   });
 });
 
 describe('xidsOnKeptLetters', () => {
-  const { merged } = mergeOneStarEntries([ab, ac], [oneStar], NO_MSC);
+  const { merged } = mergeOneStarEntries([ab, ac], [oneStar], []);
   const xid = (component: string): SimbadWdsXid => ({ wdsId: WDS, component, simbadOid: 1, simbadMainId: 'X', gaiaSourceId: '5', hip: null });
   const keyed = (...xids: readonly SimbadWdsXid[]) => new Map(xids.map((x) => [componentKey(x.wdsId, x.component), x]));
 
