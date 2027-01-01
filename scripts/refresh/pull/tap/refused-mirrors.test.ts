@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { QUIET_DEPS } from './recorded-reply';
+import { QUIET_DEPS } from '../recorded-reply';
 import { reportRefusedMirrors } from './refused-mirrors';
 import { PROBE_TIMEOUT_MS, SIMBAD, VIZIER, isRefused, pullArchive, textReply, type HttpReply, type TapArchive } from './tap-pure';
 

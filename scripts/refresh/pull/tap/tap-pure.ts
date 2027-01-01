@@ -2,11 +2,11 @@
 
 import { parse } from 'csv-parse/sync';
 
-import { readFitsTable } from './fits/fits-pure';
+import { readFitsTable } from '../fits/fits-pure';
 import {
   QUEUE_FULL_DELAYS_MS, TOO_MANY_REQUESTS, TapOverflow, TapQueueFull, TapRefused, TapTransient, errorText, fatal, withRetry,
   type AskedWait, type RetryDeps,
-} from './retry/retry-pure';
+} from '../retry/retry-pure';
 
 /** A working mirror whose copy is older than the committed data: no pull asks it, an ad-hoc probe does. */
 export interface Refused {
@@ -97,7 +97,7 @@ export function mirrorForms(archive: TapArchive, adql: string): Record<string, s
   return Object.fromEntries(archive.mirrors.map((m) => [m.name, mirrorAdql(m, adql)]).filter(([, text]) => text !== adql));
 }
 
-/** FITS, so a double reaches the TSV as stored: CDS's CSV and ASU's text each round it their own way (fits/README.md#fits-replies). */
+/** FITS, so a double reaches the TSV as stored: CDS's CSV and ASU's text each round it their own way (../fits/README.md#fits-replies). */
 export const VIZIER: TapArchive = {
   mirrors: [
     { name: 'CDS', protocol: 'tap', standing: 'unmeasured', url: 'https://tapvizier.u-strasbg.fr/TAPVizieR/tap' },

@@ -3,8 +3,8 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { MANUAL_STAMP_FOLDER } from '../../../src/catalog-format/pipeline-outputs/data-files';
-import { REPO_ROOT } from '../../util/paths';
+import { MANUAL_STAMP_FOLDER } from '../../../../src/catalog-format/pipeline-outputs/data-files';
+import { REPO_ROOT } from '../../../util/paths';
 import { unverifiedAnswers } from './tap-pure';
 
 const VERIFY = 'an unverified mirror answered: README.md#the-tap-backend says what its standing in tap-pure.ts waits on';

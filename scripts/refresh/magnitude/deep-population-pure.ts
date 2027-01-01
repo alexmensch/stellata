@@ -5,7 +5,7 @@ import { GAIA_REQUEST_BATCH, GAIA_SOURCE } from '../gaia-request/gaia-request-pu
 import { cellReader, type Cell, type Column } from '../pull/columns-pure';
 import { bandCheck, coverageCheck, type RowBand, type SpotRow } from '../pull/gates-pure';
 import type { Phase, PhasedPull, RequestPhase } from '../pull/pull';
-import type { FixedArchive } from '../pull/tap-pure';
+import type { FixedArchive } from '../pull/tap/tap-pure';
 import { magnitudeBound } from './magnitude-pure';
 
 /** The least share of the request either leg answers: the magnitude leg's band says nothing about the request leg. */

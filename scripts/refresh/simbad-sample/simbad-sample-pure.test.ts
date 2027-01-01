@@ -4,7 +4,7 @@ import { declareOutputs } from '../../util/emit-artifacts';
 import { mulberry32 } from '../../util/seeded-random-pure';
 import type { Row } from '../pull/columns-pure';
 import { phaseTemplate, type Phase } from '../pull/pull';
-import { SIMBAD } from '../pull/tap-pure';
+import { SIMBAD } from '../pull/tap/tap-pure';
 import { fakeAsk } from '../simbad/simbad-fake-pure';
 import {
   ANCHORS, BINS, BIN_PHASES, SAMPLE_SIZE, SEED, binPhase, derived, drawBin, samplePull,

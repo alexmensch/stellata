@@ -1,6 +1,6 @@
 // Whether a refused mirror's copy has caught up with the committed data, asked when a pull has no other mirror left. See README.md#the-tap-backend.
 
-import { errorText } from './retry/retry-pure';
+import { errorText } from '../retry/retry-pure';
 import { PROBE_TIMEOUT_MS, isRefused, tapClient, type Refused, type TapArchive, type TapClientDeps, type TapMirror } from './tap-pure';
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;

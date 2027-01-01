@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { fitsBytes } from './fits/fits-fixture';
-import { QUIET_DEPS } from './recorded-reply';
-import { askedWait, LONGEST_ASKED_WAIT_MS, TapOverflow, TapQueueFull, TapRefused, TapTransient } from './retry/retry-pure';
+import { fitsBytes } from '../fits/fits-fixture';
+import { QUIET_DEPS } from '../recorded-reply';
+import { askedWait, LONGEST_ASKED_WAIT_MS, TapOverflow, TapQueueFull, TapRefused, TapTransient } from '../retry/retry-pure';
 import {
   PROBE_TIMEOUT_MS, GAIA, QUERY_TIMEOUT_MS, SIMBAD, VIZIER, csvText, readAsuTsv, hardRowLimit, mirrorAdql, mirrorForms, queryStatus, readCsv, tapClient, textReply,
   type AsuQuery, type HttpReply, type TapArchive, type Transport,
