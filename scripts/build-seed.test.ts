@@ -1,15 +1,19 @@
-// build-seed.sh against a stub checkout whose build:data is a sleep that flags any overlap, through heavy.sh on a private queue.
+// build-seed.sh against a stub checkout whose build:data flags any overlap and waits while a hold file exists, through heavy.sh on a private queue.
 import { spawn, spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-const STUB = `mkdir live 2>/dev/null || echo overlap >> log
+import { logLines, OUTLASTS_ANY_STOP_S, queueEntries, signalSelf, until } from './run-queue-fixture';
+
+const STUB = `echo $$ >> pids
+for pid in $(cat pids); do
+  [ "$pid" != $$ ] && kill -0 "$pid" 2>/dev/null && echo overlap >> log
+done
 echo start >> log
-trap 'rmdir live; exit 143' TERM
-sleep "$STUB_SECONDS" & wait $!
-rmdir live
+while [ -e hold ]; do sleep 0.05; done
+sleep "$STUB_SECONDS"
 echo done >> log
 exit "\${STUB_EXIT:-0}"
 `;
@@ -35,26 +39,20 @@ beforeEach(() => {
 
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
-function seed(seconds: number, exit = 0, includeExit = 0): Promise<Run> {
+function startSeed(seconds: number, exit = 0, includeExit = 0, env: NodeJS.ProcessEnv = {}) {
   const child = spawn('bash', [join(dir, 'scripts', 'build-seed.sh')], {
-    env: { ...process.env, STUB_SECONDS: String(seconds), STUB_EXIT: String(exit), INCLUDE_EXIT: String(includeExit), HEAVY_DIR: join(dir, 'heavy'), HEAVY_POLL_S: '0.1', HEAVY_LOAD_CMD: 'echo 0' },
+    env: { ...process.env, STUB_SECONDS: String(seconds), STUB_EXIT: String(exit), INCLUDE_EXIT: String(includeExit), HEAVY_DIR: join(dir, 'heavy'), HEAVY_POLL_S: '0.1', HEAVY_LOAD_CMD: 'echo 0', ...env },
   });
   let stdout = '';
   child.stdout.on('data', (chunk: Buffer) => (stdout += chunk.toString()));
-  return new Promise((resolve) => child.on('close', (code) => resolve({ code, stdout })));
+  const done = new Promise<Run>((resolve) => child.on('close', (code) => resolve({ code, stdout })));
+  return { child, done };
 }
 
-const log = (): string[] => readFileSync(join(dir, 'log'), 'utf8').trim().split('\n');
-const entries = (): string[] => readdirSync(join(dir, 'build', 'build-seed')).filter((name) => name !== '.lock');
+const seed = (...args: Parameters<typeof startSeed>): Promise<Run> => startSeed(...args).done;
 
-async function untilStarted(): Promise<void> {
-  for (;;) {
-    try {
-      if (log().includes('start')) return;
-    } catch {}
-    await new Promise((r) => setTimeout(r, 50));
-  }
-}
+const log = (): string[] => logLines(dir);
+const entries = (): string[] => queueEntries(join(dir, 'build', 'build-seed'));
 
 describe('build-seed.sh', () => {
   it("returns the build's exit status and leaves no entry", async () => {
@@ -75,7 +73,7 @@ describe('build-seed.sh', () => {
 
   it("stops an older run's build before starting its own", async () => {
     const older = seed(10);
-    await untilStarted();
+    await until(() => log().includes('start'));
     const [a, b] = await Promise.all([older, seed(0)]);
     expect(a.code).toBe(0);
     expect(a.stdout).toContain('superseded by a newer build:seed');
@@ -85,11 +83,48 @@ describe('build-seed.sh', () => {
   });
 
   it('never runs two builds at once when several start together', async () => {
-    const runs = await Promise.all([seed(1), seed(1), seed(1)]);
-    expect(runs.map((r) => r.code)).toEqual([0, 0, 0]);
+    const hold = join(dir, 'hold');
+    writeFileSync(hold, '');
+    const runs = [startSeed(1), startSeed(1), startSeed(1)];
+    const joined = new Set<number>();
+    await until(() => {
+      const registered = entries();
+      runs.forEach(({ child }, i) => {
+        if (child.exitCode !== null || registered.some((name) => name.endsWith(`.${child.pid}`))) joined.add(i);
+      });
+      return joined.size === runs.length;
+    });
+    rmSync(hold);
+    const ended = await Promise.all(runs.map((run) => run.done));
+    expect(ended.map((run) => run.code)).toEqual([0, 0, 0]);
     expect(log()).not.toContain('overlap');
-    expect(log().filter((line) => line === 'done')).toHaveLength(1);
+    expect(log().at(-1)).toBe('done');
     expect(entries()).toEqual([]);
+  });
+
+  it('a run stopped the moment it launches its build leaves no build running', async () => {
+    signalSelf(join(dir, 'scripts', 'build-seed.sh'), 'after', /^\{ .*\} &$/m);
+    const run = await seed(OUTLASTS_ANY_STOP_S);
+    expect(run.stdout).toContain('superseded by a newer build:seed');
+    expect(log()).not.toContain('done');
+    expect(entries()).toEqual([]);
+  });
+
+  it('a run stopped before it registers says so and builds nothing', async () => {
+    signalSelf(join(dir, 'scripts', 'build-seed.sh'), 'before', /^me=\$\(queue_locked .*$/m);
+    const run = await seed(0);
+    expect(run).toEqual({ code: 0, stdout: 'build:seed: superseded by a newer build:seed\n' });
+    expect(log()).toEqual([]);
+    expect(entries()).toEqual([]);
+  });
+
+  it('kills a build that ignores TERM, though pnpm runs it in a process group of its own', async () => {
+    writeFileSync(join(dir, 'stub.sh'), `trap '' TERM\necho start >> log\nsleep ${OUTLASTS_ANY_STOP_S}\necho done >> log\n`);
+    const { child, done } = startSeed(0, 0, 0, { STOP_WAIT_S: '2' });
+    await until(() => log().includes('start'));
+    child.kill('SIGTERM');
+    expect((await done).stdout).toContain('superseded by a newer build:seed');
+    expect(log()).toEqual(['start']);
   });
 
   it('removes and ignores an entry whose run is dead', async () => {
