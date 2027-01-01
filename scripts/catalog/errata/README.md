@@ -41,9 +41,9 @@ scripts/catalog/errata/
 | `flamsteedErrata` | the refused Flamsteed numbers | an `another_star` row |
 | `faultErrata` | every override, disposition and mixed corrections file | each cell its `fault` names |
 
-Two kinds of Tycho-2 HD row name no error: `hd_combined_light`, where the number
-is the pair's and which entry carries it is our convention, and a row that adds
-a number IV/25 leaves out.
+Some Tycho-2 HD rows name no error: `hd_combined_light` and `hd_extension`, where
+the number is the pair's and which entry carries it is our convention, and a row
+that adds a number IV/25 leaves out.
 
 A new file is one line in `FEEDS`, or an entry with its reason in the coverage
 test's `EXEMPT`. The test takes every table no pipeline step writes, whatever it

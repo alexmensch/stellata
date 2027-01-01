@@ -48,8 +48,8 @@ describe('tyc2HdErrata', () => {
   });
 
   it('puts a number on the wrong entry against that entry, and leaves out a blend and a filled gap', () => {
-    expect(errata('1-1-1\t10\t1-1-2\thd_magnitude\t8.1\n2-1-1\t20\t2-1-2\thd_combined_light\t7.7\n3-1-1\t30\t\thd_extension\t1 2 3\n', {
-      iv25: [iv25('1-1-2', 10), iv25('2-1-2', 20)], simbad: new Map(),
+    expect(errata('1-1-1\t10\t1-1-2\thd_magnitude\t8.1\n2-1-1\t20\t2-1-2\thd_combined_light\t7.7\n4-1-1\t40\t4-1-2\thd_extension\t1 2 3\n3-1-1\t30\t\thd_extension\t1 2 3\n', {
+      iv25: [iv25('1-1-2', 10), iv25('2-1-2', 20), iv25('4-1-2', 40)], simbad: new Map(),
     })).toEqual([['iv25/TYC 1-1-2/HD', ['10'], []]]);
   });
 });
