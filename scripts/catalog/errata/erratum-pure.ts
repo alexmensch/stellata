@@ -16,21 +16,26 @@ interface Catalogue {
   readonly recipient: Recipient;
   /** Its entry in /data/papers/index.md, null where it has none. */
   readonly paper: string | null;
+  /** The columns an erratum may name: a held one is checked by this spelling. */
+  readonly columns: readonly string[];
 }
 
 export const CATALOGUES = {
-  simbad: { name: 'SIMBAD', recipient: 'cds-simbad', paper: 'wenger2000' },
-  iv25: { name: 'IV/25 (Tycho-2 to HD)', recipient: 'cds-vizier', paper: 'fabricius2002a' },
-  iv27a: { name: 'IV/27A (HD-DM-GC-HR-HIP-Bayer-Flamsteed)', recipient: 'cds-vizier', paper: 'kostjuk2002' },
-  i239: { name: 'I/239 (Hipparcos main catalogue)', recipient: 'cds-vizier', paper: 'esa1997' },
-  v70a: { name: 'V/70A (Gliese-Jahreiss)', recipient: 'cds-vizier', paper: 'gliese1991' },
-  wgsn: { name: 'IAU WGSN star-name lists', recipient: 'iau-wgsn', paper: null },
-  msc: { name: 'Multiple Star Catalog', recipient: 'msc', paper: 'tokovinin2018' },
-  wds: { name: 'Washington Double Star Catalog', recipient: 'usno-wds', paper: 'mason2001' },
-  athyg: { name: 'AT-HYG', recipient: 'athyg', paper: null },
-  wagman1987: { name: "Wagman 1987, Flamsteed's Missing Stars", recipient: 'jha', paper: 'wagman1987' },
+  simbad: { name: 'SIMBAD', recipient: 'cds-simbad', paper: 'wenger2000', columns: ['HD', 'Designation', 'WDS ident', 'object'] },
+  iv25: { name: 'IV/25 (Tycho-2 to HD)', recipient: 'cds-vizier', paper: 'fabricius2002a', columns: ['HD'] },
+  iv27a: { name: 'IV/27A (HD-DM-GC-HR-HIP-Bayer-Flamsteed)', recipient: 'cds-vizier', paper: 'kostjuk2002', columns: ['Designation'] },
+  i239: { name: 'I/239 (Hipparcos main catalogue)', recipient: 'cds-vizier', paper: 'esa1997', columns: ['HD', 'Vmag'] },
+  v70a: { name: 'V/70A (Gliese-Jahreiss)', recipient: 'cds-vizier', paper: 'gliese1991', columns: ['position', 'parallax'] },
+  wgsn: { name: 'IAU WGSN star-name lists', recipient: 'iau-wgsn', paper: null, columns: ['HIP', 'Vmag', 'Designation'] },
+  msc: { name: 'Multiple Star Catalog', recipient: 'msc', paper: 'tokovinin2018', columns: ['K1,K2'] },
+  wds: { name: 'Washington Double Star Catalog', recipient: 'usno-wds', paper: 'mason2001', columns: ['pair'] },
+  athyg: { name: 'AT-HYG', recipient: 'athyg', paper: null, columns: ['TYC'] },
+  wagman1987: { name: "Wagman 1987, Flamsteed's Missing Stars", recipient: 'jha', paper: 'wagman1987', columns: ['HD'] },
 } as const satisfies Record<string, Catalogue>;
 export type CatalogueKey = keyof typeof CATALOGUES;
+export type ColumnOf<K extends CatalogueKey> = (typeof CATALOGUES)[K]['columns'][number];
+/** `<catalogue>/<column>`, of the columns `CATALOGUES` lists. */
+export type CatalogueColumn = { [K in CatalogueKey]: `${K}/${ColumnOf<K>}` }[CatalogueKey];
 
 /** What a cell reads: every value it holds, none where it prints nothing. */
 export type Reading = readonly string[];
@@ -45,13 +50,14 @@ export const readingText = (reading: Reading): string => (reading.length === 0 ?
 export const parseReading = (text: string): Reading => (text === '' || text === ABSENT ? [] : text.split(VALUE_SEPARATOR));
 
 /** The cell at fault: an erratum's identity. */
-export interface CellAtFault {
-  readonly catalogue: CatalogueKey;
+interface CellOf<K extends CatalogueKey> {
+  readonly catalogue: K;
   readonly object: string;
-  readonly column: string;
+  readonly column: ColumnOf<K>;
 }
+export type CellAtFault = { [K in CatalogueKey]: CellOf<K> }[CatalogueKey];
 
-export interface Erratum extends CellAtFault {
+export type Erratum = CellAtFault & {
   /** Shared by every catalogue that prints the same error. */
   readonly error: string;
   /** Null where the correcting row does not restate it. */
@@ -60,7 +66,7 @@ export interface Erratum extends CellAtFault {
   readonly evidence: string;
   /** The file that holds the correction, repo-relative. */
   readonly statedIn: string;
-}
+};
 
 export const erratumId = ({ catalogue, object, column }: CellAtFault): string => `${catalogue}/${object}/${column}`;
 
@@ -73,7 +79,9 @@ export function parseErratumId(text: string): CellAtFault {
   if (!Object.hasOwn(CATALOGUES, catalogue)) {
     throw new Error(`"${text}" is no <catalogue>/<object>/<column> with a catalogue of ${Object.keys(CATALOGUES).join(', ')}`);
   }
-  return { catalogue: catalogue as CatalogueKey, object, column };
+  const { columns }: Catalogue = CATALOGUES[catalogue as CatalogueKey];
+  if (!columns.includes(column)) throw new Error(`"${text}" names no column of ${catalogue}: ${columns.join('; ')}`);
+  return { catalogue, object, column } as CellAtFault;
 }
 
 const OURS = 'ours';

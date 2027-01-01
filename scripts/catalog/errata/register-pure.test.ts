@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import type { CatalogueKey, Erratum } from './erratum-pure';
+import type { Erratum } from './erratum-pure';
 import { buildRegister, type HeldCells } from './register-pure';
 import { draftReport } from './report-pure';
 import type { Verdict } from './verdicts-pure';
 
 const PAPERS = new Map([['esa1997', 'ESA 1997'], ['fabricius2002a', 'Fabricius 2002a'], ['wenger2000', 'Wenger 2000']]);
-const erratum = (catalogue: CatalogueKey, e: Partial<Erratum> = {}): Erratum => ({
+const erratum = (catalogue: 'iv25' | 'simbad', e: Partial<Pick<Erratum, 'printed' | 'statedIn'>> = {}): Erratum => ({
   catalogue, object: 'TYC 1-1-1', column: 'HD', error: 'TYC 1-1-1 HD', printed: ['11'], corrected: ['10'], evidence: 'why', statedIn: 'fixture/c.tsv', ...e,
 });
 const verdict = (v: Partial<Verdict>): Verdict => ({

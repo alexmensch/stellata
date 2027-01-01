@@ -49,7 +49,7 @@ export function cellErrata(
 ): Erratum[] {
   const columns = [key.column, 'column', 'printed', 'value', 'evidence'];
   return [...readTable({ file: from.file, hint: from.hint, columns, comments: true }, text)].map((row) => erratum(
-    { catalogue, object: `${key.prefix} ${row.requiredText(key.column)}`, column: row.requiredText('column') },
+    parseErratumId(`${catalogue}/${key.prefix} ${row.requiredText(key.column)}/${row.requiredText('column')}`),
     { printed: parseReading(row.raw('printed')), corrected: parseReading(row.raw('value')), evidence: row.requiredText('evidence'), statedIn: from.file },
   ));
 }
@@ -72,7 +72,7 @@ export function crossIndexErrata(
   printed: readonly CrossIndexRow[], corrections: readonly CrossIndexCorrection[], statedIn: string,
 ): Erratum[] {
   return corrections.map(({ hd, belongsTo, evidence }) => erratum(
-    { catalogue: 'iv27a', object: `HD ${hd}`, column: 'Bayer-Flamsteed' },
+    { catalogue: 'iv27a', object: `HD ${hd}`, column: 'Designation' },
     {
       printed: printed.filter((r) => r.hd === hd).map(designationOf),
       corrected: [],
@@ -103,7 +103,7 @@ export function tyc2HdErrata(
   statedIn: string,
 ): Erratum[] {
   const iv25Hds = iv25HdSets(iv25);
-  const printedIn = (tyc: string): (readonly [CatalogueKey, readonly number[]])[] => {
+  const printedIn = (tyc: string): (readonly ['iv25' | 'simbad', readonly number[]])[] => {
     const row = simbad.get(tyc);
     return [['iv25', [...(iv25Hds.get(tyc) ?? [])]], ['simbad', row === undefined ? [] : hdNumbers(row)]];
   };
@@ -126,22 +126,22 @@ export function tyc2HdErrata(
   });
 }
 
-const FLAMSTEED_CATALOGUE: Record<FlamsteedSource, CatalogueKey> = {
-  wagman: 'wagman1987', wgsn: 'wgsn', iv27a: 'iv27a', simbad: 'simbad',
+/** Wagman's account is the first source, so no better one puts its number elsewhere. */
+const FLAMSTEED_CATALOGUE: Record<Exclude<FlamsteedSource, 'wagman'>, 'wgsn' | 'iv27a' | 'simbad'> = {
+  wgsn: 'wgsn', iv27a: 'iv27a', simbad: 'simbad',
 };
 
 /** A refused number that a better source puts on another star; the other refusals name no wrong source. */
 export function flamsteedErrata(refusals: readonly FlamsteedRefusalRow[], statedIn: string): Erratum[] {
-  return refusals.filter((r) => r.reason === 'another_star').map((r) => ({
-    catalogue: FLAMSTEED_CATALOGUE[r.source],
-    object: r.hd === '' ? `HIP ${r.hip}` : `HD ${r.hd}`,
-    column: 'Flamsteed',
-    error: r.designation,
-    printed: [r.designation],
-    corrected: null,
-    evidence: r.evidence,
-    statedIn,
-  }));
+  return refusals.flatMap(({ source, reason, hd, hip, designation, evidence }) => {
+    if (reason !== 'another_star') return [];
+    if (source === 'wagman') throw new Error(`${statedIn} refuses ${designation} of Wagman 1987, which no source outranks`);
+    const object = hd === '' ? `HIP ${hip}` : `HD ${hd}`;
+    return [{
+      catalogue: FLAMSTEED_CATALOGUE[source], object, column: 'Designation',
+      error: designation, printed: [designation], corrected: null, evidence, statedIn,
+    }];
+  });
 }
 
 const OBSERVED_COLUMNS = ['id', 'error', 'printed', 'corrected', 'evidence'] as const;

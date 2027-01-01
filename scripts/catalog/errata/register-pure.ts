@@ -1,22 +1,22 @@
 // The register: every erratum with its verdict, and the rules that hold the two together. See /data/errata/README.md#what-fails-the-build.
 
-import { CATALOGUES, erratumId, parseErratumId, readingText, type Erratum, type Reading } from './erratum-pure';
+import { CATALOGUES, erratumId, parseErratumId, readingText, type CatalogueColumn, type Erratum, type Reading } from './erratum-pure';
 import { statusOf, type Status, type Verdict } from './verdicts-pure';
 
-export interface RegisterRow extends Erratum {
+export type RegisterRow = Erratum & {
   readonly id: string;
   readonly status: Status;
   readonly verifiedAgainst: string | null;
-}
+};
 
 /** What a held table prints for an object, by `<catalogue>/<column>`. */
-export type HeldCells = ReadonlyMap<string, (object: string) => Reading>;
+export type HeldCells = ReadonlyMap<CatalogueColumn, (object: string) => Reading>;
 
 const sameReading = (a: Reading, b: Reading): boolean => new Set([...a, ...b]).size === new Set(a).size && new Set(a).size === new Set(b).size;
 
 function unprinted(errata: readonly Erratum[], held: HeldCells): string[] {
   return errata.flatMap((e) => {
-    const cells = held.get(`${e.catalogue}/${e.column}`)?.(e.object);
+    const cells = held.get(`${e.catalogue}/${e.column}` as CatalogueColumn)?.(e.object);
     if (cells === undefined || e.printed === null || sameReading(cells, e.printed)) return [];
     return [`${erratumId(e)}: the catalogue no longer prints ${readingText(e.printed)} (it prints ${readingText(cells)}): close the entry in ${e.statedIn}`];
   });

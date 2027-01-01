@@ -22,6 +22,7 @@ describe('faultErrata', () => {
   it('fails a blank fault, an unknown catalogue and a faulted row without evidence', () => {
     expect(() => faulted('a\t5\t\twhy\n')).toThrow(/rows\.tsv:2: fault is blank/);
     expect(() => faulted('a\t5\tnope/x/HD\twhy\n')).toThrow(/rows\.tsv:2: "nope\/x\/HD" is no <catalogue>/);
+    expect(() => faulted('a\t5\tiv25/x/Hd\twhy\n')).toThrow(/names no column of iv25: HD/);
     expect(() => faulted('a\t5\tiv25/x/HD\t\n')).toThrow(/evidence: is empty/);
   });
 });
@@ -60,7 +61,7 @@ describe('flamsteedErrata', () => {
 
   it('ties the catalogues printing one number together, and takes no other refusal', () => {
     const rows = flamsteedErrata([refusal({}), refusal({ source: 'simbad' }), refusal({ reason: 'past_count' })], FROM.file);
-    expect(rows.map((e) => [erratumId(e), e.error])).toEqual([['iv27a/HD 157950/Flamsteed', '47 Oph'], ['simbad/HD 157950/Flamsteed', '47 Oph']]);
+    expect(rows.map((e) => [erratumId(e), e.error])).toEqual([['iv27a/HD 157950/Designation', '47 Oph'], ['simbad/HD 157950/Designation', '47 Oph']]);
   });
 });
 
