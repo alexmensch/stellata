@@ -61,9 +61,15 @@ describe('rendering', () => {
 });
 
 describe('ownDesignation', () => {
+  it('renders a Flamsteed number in its own constellation, not the Bayer letter\'s', () => {
+    const set: DesignationSet = { bayer: 'ψ', bayerSup: 10, flamsteed: { num: 16, dc: 'Lyn' }, dc: 'Aur' };
+    expect(designationAtTier(set, 'bayer')).toBe('ψ¹⁰ Aur');
+    expect(designationAtTier(set, 'flamsteed')).toBe('16 Lyn');
+  });
+
   it('walks the ladder in order, first hit winning', () => {
     const full: DesignationSet = {
-      iauName: 'Sirius', bayer: 'α', flamsteed: 9, gould: 5, gcvs: 'R CrB',
+      iauName: 'Sirius', bayer: 'α', flamsteed: { num: 9, dc: 'CMa' }, gould: 5, gcvs: 'R CrB',
       hip: 32349, hd: 48915, hr: 2491, gl: 'GJ 244', dc: 'CMa',
     };
     expect(ownDesignation(full)).toEqual({ base: 'Sirius', tier: 'iau' });
@@ -83,7 +89,7 @@ describe('ownDesignation', () => {
     // A designation the wire carries no constellation for cannot be
     // rendered, so the ladder keeps walking rather than emitting a
     // half-designation.
-    expect(ownDesignation({ bayer: 'α', flamsteed: 9, hip: 1 }))
+    expect(ownDesignation({ bayer: 'α', gould: 9, hip: 1 }))
       .toEqual({ base: 'HIP 1', tier: 'catalogue' });
   });
 
@@ -100,7 +106,7 @@ describe('ownDesignation', () => {
 
 describe('designationAtTier', () => {
   it('answers for one tier alone, ignoring what outranks it', () => {
-    const set: DesignationSet = { iauName: 'Alula Australis', flamsteed: 53, dc: 'UMa' };
+    const set: DesignationSet = { iauName: 'Alula Australis', flamsteed: { num: 53, dc: 'UMa' }, dc: 'UMa' };
     expect(designationAtTier(set, 'iau')).toBe('Alula Australis');
     expect(designationAtTier(set, 'flamsteed')).toBe('53 UMa');
     expect(designationAtTier(set, 'bayer')).toBeNull();
@@ -129,13 +135,13 @@ describe('designationAtTier', () => {
 
 describe('the Bayer tier split', () => {
   it('outranks Flamsteed with a Greek letter', () => {
-    expect(ownDesignation({ bayer: 'α', flamsteed: 50, dc: 'UMa' }))
+    expect(ownDesignation({ bayer: 'α', flamsteed: { num: 50, dc: 'UMa' }, dc: 'UMa' }))
       .toEqual({ base: 'α UMa', tier: 'bayer' });
   });
 
   it('loses to Flamsteed with a Latin overflow letter', () => {
     // Atlases and observing lists print `15 UMa`, never `f UMa`.
-    expect(ownDesignation({ bayer: 'f', flamsteed: 15, dc: 'UMa' }))
+    expect(ownDesignation({ bayer: 'f', flamsteed: { num: 15, dc: 'UMa' }, dc: 'UMa' }))
       .toEqual({ base: '15 UMa', tier: 'flamsteed' });
   });
 
@@ -248,8 +254,8 @@ describe('how a label was reached', () => {
 
   it('names the reason a component borrowed', () => {
     const inputs: DisplayNameInput<string>[] = [
-      { key: 'a', set: { iauName: 'Alula Australis', bayer: 'ξ', flamsteed: 53, dc: 'UMa' }, component: 'A', anchorKey: 'a' },
-      { key: 'b', set: { flamsteed: 53, dc: 'UMa' }, component: 'B', anchorKey: 'a' },
+      { key: 'a', set: { iauName: 'Alula Australis', bayer: 'ξ', flamsteed: { num: 53, dc: 'UMa' }, dc: 'UMa' }, component: 'A', anchorKey: 'a' },
+      { key: 'b', set: { flamsteed: { num: 53, dc: 'UMa' }, dc: 'UMa' }, component: 'B', anchorKey: 'a' },
       { key: 'c', set: { hip: 45064 }, component: 'C', anchorKey: 'a' },
       { key: 'd', set: {}, component: 'D', anchorKey: 'a' },
     ];
@@ -313,10 +319,10 @@ describe('borrowing the system base', () => {
     // system's name plus its letter rather than claiming "53 UMa".
     const inputs: DisplayNameInput<string>[] = [
       {
-        key: 'a', set: { iauName: 'Alula Australis', bayer: 'ξ', flamsteed: 53, dc: 'UMa' },
+        key: 'a', set: { iauName: 'Alula Australis', bayer: 'ξ', flamsteed: { num: 53, dc: 'UMa' }, dc: 'UMa' },
         component: 'A', anchorKey: 'a',
       },
-      { key: 'b', set: { flamsteed: 53, dc: 'UMa', hd: 98230 }, component: 'B', anchorKey: 'a' },
+      { key: 'b', set: { flamsteed: { num: 53, dc: 'UMa' }, dc: 'UMa', hd: 98230 }, component: 'B', anchorKey: 'a' },
     ];
     expect(label(inputs, 'b')).toBe('Alula Australis B');
   });

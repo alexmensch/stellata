@@ -33,10 +33,9 @@ scripts/catalog/membership/
                                   which meets cells only through encode.
                                   Leaf: readers import it, not the generator
                                   module.
-  additions-ledger-tsv.ts         The six ledgers' codecs, one leaf each:
+  additions-ledger-tsv.ts         The ledgers' codecs, one leaf each:
   binding-review-tsv.ts           header check, decode and sort order. The
-  flamsteed-refusals-tsv.ts       refusal ledger's rows are ../simbad/'s
-  label-drops-tsv.ts              (../simbad/README.md#the-refused-numbers).
+                                  Flamsteed refusals' is ../flamsteed/'s.
   merge-divergence-tsv.ts
   pair-review-tsv.ts
   ledger-rows-pure.ts             Their columns, row types and closed sets,
@@ -56,7 +55,7 @@ scripts/catalog/membership/
                                   module's, so no phase reaches a declaration.
   membership-lineage-pure.ts      This stage's lineage: reason codes, the
     (+ test)                      outcome union and its serialiser, the
-                                  six ledgers as views of it
+                                  ledgers as views of it
                                   (#membership-lineage), its count blocks'
                                   types, membershipTotals and the build
                                   log's summary, and the change
@@ -79,9 +78,8 @@ scripts/catalog/membership/
                                   ledgers (#heap). The test covers every
                                   phase through both. Pure.
   spine-side-pure.ts              The spine side: the label merge on the
-                                  settled bindings, the unattested Flamsteed
-                                  numbers dropped, one manifest row per seeded
-                                  row, the label flips' outcomes. Pure.
+                                  settled bindings, each row's Flamsteed
+                                  number, one manifest row per seeded row, the label flips' outcomes. Pure.
   spine-match-pure.ts             matchSpineToManifest, the parity gate's
                                   spine ↔ manifest matcher, and withSpineDiffs,
                                   the spine rows with what their records ship.
@@ -138,9 +136,8 @@ scripts/catalog/membership/
   additions/                      The primaries' rows the spine lacks: their
                                   items, grouping, admission and outcomes.
                                   Own README.
-  label-attestation/              Which classical labels a row keeps and the
-                                  primary attesting each; the unattested
-                                  ones leave the row. Own README.
+  label-attestation/              A row's Flamsteed number and the primary
+                                  attesting each classical label. Own README.
   binding/                        A row's gaia_source_id from committed
                                   evidence alone: the four sources, both
                                   gates, the outcomes the derivation
@@ -195,9 +192,10 @@ gaia_source_id  binding  routes  term  origin_key
 - `routes` names the primary attesting each classical cell
   (`hd:iv25|hip:i239|gl:cns5|tyc:tycho2`), computed by the audit's
   `attestIdentifiers` over the merged cells. A cell absent from the list is one
-  no primary publishes; an unattested
-  Flamsteed or HD cell leaves the row for `label-drops.tsv` instead
-  ([The unattested labels leave the row](#the-unattested-labels-leave-the-row)).
+  no primary publishes; an unattested HD cell fails the build.
+- `flam` is the whole designation, number and constellation (`37 Psc`): the
+  number's constellation is not always the one the star's Bayer letter is named
+  for ([The rule](../flamsteed/README.md#the-rule)).
 - `origin_key` is the record's lineage origin key, the same one its lineage
   rows and identity row are keyed on
   ([Identity](../lineage/identity/README.md)). `readStars`
@@ -212,7 +210,7 @@ and never by walk order. Sol is first, keyed `sol:sun` alone.
 
 Each roster line becomes one manifest row, from cells seeded off the primaries
 ([Seeding](seeding/README.md)); [what the spine still supplies](seeding/README.md#what-is-still-read-from-the-spine)
-is which records are on the roster and the Flamsteed backstop. The seeded cells pass
+is which records are on the roster. The seeded cells pass
 through `mergeClassicIdLabels`, **keyed on the binding derived below**, and this
 build writes the resulting `data/classic-ids/label_flips.tsv`. **The merge happens
 once, here.** What the records ship otherwise than the spine printed is
@@ -258,11 +256,6 @@ precedence and consensus ranking, both gates, the `contested` /
 `collision` outcomes the derivation cannot settle alone, and the reviewed
 dispositions that settle them and outrank it wherever one keys a row — is
 [the binding derivation](binding/README.md), which owns it.
-
-## The unattested labels leave the row
-
-A Flamsteed number no primary attests leaves the row for
-`label-drops.tsv`: [Label attestation](label-attestation/README.md#the-unattested-labels-leave-the-row).
 
 ## The additions
 
@@ -321,8 +314,6 @@ arithmetic and label-flips replay:
   disposition settled on (both files regular git, so this runs in every job).
   The converse does not hold and must not be asserted: a queue row need not be
   disposed, since an undisposed `contested` ships its winner while it waits.
-  Every `label-drops.tsv` row keys a manifest row, and the per-reason counts
-  are pinned.
 
 ## Membership lineage
 
@@ -330,14 +321,13 @@ arithmetic and label-flips replay:
 (`membership-lineage-pure.ts`). `decideMembership` returns a
 keyed outcome per decision — admission, fold, component, the spine
 derivation's verdict with every candidate it refused, a disposition, an
-addition's binding, each label flip and label drop — and
+addition's binding, each label flip and Flamsteed number — and
 `membershipLineageRow` is the one serialiser, its `switch` exhaustive so a
 new variant without a row fails typecheck. `ParamsOf` declares each code's
 params beside the codes; the writer and the views both read through it, so
 a renamed key fails typecheck on both sides. Every record gets an admission
-row. `membershipLedgers` generates the six ledgers from those rows and the
-identity rows alone; the first four are byte-identical to the files they
-replaced as writers, and `merge-divergence.tsv` and `pair-review.tsv` were
+row. `membershipLedgers` generates the ledgers from those rows and the
+identity rows alone; `merge-divergence.tsv` and `pair-review.tsv` were
 born views ([The ledger](spine-comparison/README.md#the-ledger),
 [The pair-review queue](merge-derivation/pair-rule/README.md#the-pair-review-queue)).
 
@@ -384,8 +374,7 @@ the generator, so the record build applies no label pass to them
 
 ## What the spine is still for
 
-The spine stays committed as the baseline gate (i) reads, as the roster and the
-Flamsteed backstop
+The spine stays committed as the baseline gate (i) reads, as the roster
 ([What is still read from the spine](seeding/README.md#what-is-still-read-from-the-spine)),
 and as the side `merge-divergence.tsv` compares with. **Its
 `gaia_source_id` and `mag` columns are no longer read by anything**: the

@@ -24,9 +24,9 @@ display names ride the finalised catalogue, never a record.
 ```
 scripts/catalog/naming/
   wgsn-nec-source.ts            WGSN_NEC and WGSN_FAINTS, declared
-  wgsn-faints-source.ts         (../../util/sources/); the faints source
-                                applies its curated corrections file, a
-                                member of the declaration.
+  wgsn-faints-source.ts         (../../util/sources/); each applies its
+                                curated corrections file, a member of the
+                                declaration.
   wgsn-parse-pure.ts (+ test)   NEC.csv / wgsnFaints.csv parsers — comma
                                 CSV with quoted cells, split through
                                 ../../util/tsv/'s splitCsvLine against a
@@ -136,10 +136,9 @@ already reaches its star by HIP, HR or HD (IV/27A: <!-- count:wgsn/iv27aBayerCov
 added; V/50: <!-- count:wgsn/v50BayerCovered -->1,563<!-- /count --> covered, <!-- count:wgsn/v50BayerAdded -->1<!-- /count --> added, π¹ Cnc). V/50's `name` cell
 prints no HIP, so its row reaches through the HIP IV/27A links its HD to;
 that link is what keeps ξ UMa off the B component, whose HD 98230 V/50
-also labels ξ. IV/27A Flamsteed numbers are **not** unioned: the record build
-already carries `f` via the label merge and `dc` via the
-designation-constellation cascade, and the cross index adds no glyph
-content to them.
+also labels ξ. IV/27A Flamsteed numbers are **not** unioned: the manifest's
+`flam` already carries each record's, with its constellation
+([The rule](../flamsteed/README.md#the-rule)).
 
 Classes that emit no designation row, all pinned: `variable` routes to
 the GCVS tier (tier 6 sources it from GCVS itself — <!-- count:wgsn/cellVariable -->615<!-- /count --> WGSN cells + <!-- count:wgsn/iv27aVariableRejected -->134<!-- /count -->
@@ -262,12 +261,10 @@ The authority states which constellation its own designation is named for,
 so `applyStarNames` writes it as the top tier of the cascade the label
 merge started ([The designation constellation](../classic-ids/designation-constellation/README.md#the-designation-constellation)),
 so <!-- count:build-catalog/naming.dc.wgsn-bayer -->2,046<!-- /count --> records render against the constellation of the
-authority's Bayer designation and <!-- count:build-catalog/naming.dc.wgsn-gould -->936<!-- /count --> against its Gould one. One
-`uint8` serves one designation and the tier that COMPOSES the label owns
-it, so where the authority's Bayer names a different constellation from
-the record's Flamsteed number — 16 Lyn is also ψ¹⁰ Aur,
-`naming.dc.displaced` pins <!-- count:build-catalog/naming.dc.displaced -->2<!-- /count --> — the displaced Flamsteed form ships as an
-alias rather than going unsearchable.
+authority's Bayer designation and <!-- count:build-catalog/naming.dc.wgsn-gould -->936<!-- /count --> against its Gould one. It
+serves the Bayer and Gould designations; a Flamsteed number renders in its own
+constellation, which differs on <!-- count:build-catalog/naming.dc.flamsteed-own -->29<!-- /count --> records (`naming.dc.flamsteed-own`: 16 Lyn
+is also ψ¹⁰ Aur).
 
 ## The parity ledger
 
@@ -340,7 +337,8 @@ override keys on SIDs. `namingLineageRows` serialises each record's
   constellation it renders against: the cascade tier that wrote it
   (`desigCon`, [The designation constellation](../classic-ids/designation-constellation/README.md#the-designation-constellation)),
   `dc.positional` or `dc.none` (pinned at zero rows by `NAMING_INVARIANTS`,
-  [Invariants](../lineage/invariants/README.md)), and a `refused` `dc.displaced` row for the
+  [Invariants](../lineage/invariants/README.md)), a `dc.flamsteed-own` row where
+  its Flamsteed number is in another constellation, and a `refused` `dc.displaced` row for the
   IV/27A constellation an authority tier overwrote.
 
 The stage founds no record, so it writes no identity rows, and every code's

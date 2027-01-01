@@ -9,7 +9,7 @@ the spine is load-bearing rather than a rare fallback is
 **Five readers, and the record build is not one of them.** `readStars` walks
 the membership manifest (`../membership/README.md`), which this file is an
 input to and a baseline for. `build:membership` reads it for **which stars are on
-the roster** and for the Flamsteed cells its label merge falls back on
+the roster**
 ([What is still read from the spine](../membership/seeding/README.md#what-is-still-read-from-the-spine)):
 which designations name one star comes from the primaries' own links. It compares
 the finished records with these rows, and
@@ -239,9 +239,9 @@ questions, one pass over the rows:
 - **Attestation** — for each classical cell (`hd` `hr` `hip` `gl` `bayer`
   `flam` `proper`), which primary publishes it: HD by IV/25, then V/50, then
   I/239's own `HD` column. A row none of whose carried cells is attested
-  exists on AT-HYG's authority alone. **0 rows** do; 51 carry one
-  unattested *label* (1 HDE number and 4 Flamsteed cells, which
-  [leave the row](../membership/README.md#the-unattested-labels-leave-the-row), and
+  exists on AT-HYG's authority alone. **0 rows** do; 51 carried one
+  unattested *label* (1 HDE number and 4 Flamsteed cells, 2 since the
+  Flamsteed rule reads his own catalogue, measured 2027-01-01, and
   46 proper names, which [naming settles](../naming/README.md#string-designations);
   measured 2026-11-16, SIMBAD's accepted numbers attesting 116 Flamsteed cells).
 - **Identity** — the spine's `gaia_source_id` against what the raw TYC / HIP /
@@ -268,8 +268,7 @@ on AT-HYG's authority alone, on either question the pass asks — frozen here
 means examined and then held, not taken on trust.
 
 **`flam` is compared by value, `bayer` only by star.** A Flamsteed cell
-counts as sourced only where IV/27A, WGSN or a SIMBAD number the Flamsteed
-rule accepts ([Which SIMBAD numbers are Flamsteed numbers](../simbad/README.md#which-simbad-numbers-are-flamsteed-numbers))
+counts as sourced only where the Flamsteed rule ([The rule](../flamsteed/README.md#the-rule))
 gives *that number* to the record's HD/HIP; a Bayer cell counts where those tables publish *any* Bayer
 designation for the star, because HYG's `Alp-1` and IV/27A's `alf01` meet
 only through the naming ladder's normalisers, which are `../naming/`'s to

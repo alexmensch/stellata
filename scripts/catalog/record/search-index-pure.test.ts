@@ -21,7 +21,7 @@ describe('buildSearchIndex', () => {
     const { entries, counts } = buildSearchIndex(finalised([
       source({ hip: 1 }),
       source({}),
-      source({ flam: 67, desigCon: { index: 4 } }),
+      source({ flam: { number: 67, conIndex: 4 }, desigCon: { index: 4 } }),
       source({}),
       source({}),
     ], [null, null, null, null, 'Vega']), new Map([[3, { comp: 'B', primaryIdx: 0, inSystem: true }]]));
