@@ -1,4 +1,4 @@
-// decideMembership wires the membership phases in order — the seeds, their bindings, the spine side, folds, additions, the comparison with the spine, magnitude term — and membershipRecords writes up what they decided. Contract: /docs/catalog-driver.md#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries.
+// decideMembership wires the membership phases in order — the seeds, their bindings, the spine side, folds, additions, magnitude term — and membershipRecords writes up what they decided. Contract: /docs/catalog-driver.md#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries.
 
 import type { ClassicIdOverlay } from '../classic-ids/classic-id-overlay-pure';
 import type { LabelMergeCounts, LabelOverrides } from '../classic-ids/label-merge/label-merge-pure';
@@ -21,8 +21,7 @@ import { pairLinksFrom } from './merge-derivation/pair-rule/pair-rule-pure';
 import { seedOutcomes, seedRows } from './seeding/seed-rows-pure';
 import { seedOrigins } from './seeding/seed-origin-pure';
 import { spineRoster } from './seeding/spine-roster-pure';
-import { spineDiffs } from './spine-comparison/spine-comparison-pure';
-import { foldOutcomes } from './spine-comparison/fold-check-pure';
+import { foldOutcomes } from './seeding/fold-check-pure';
 import type { SimbadTycHdRow } from '../simbad/simbad-tyc-hd-parse';
 import { refusalRows, type CatalogueKeys, type FlamsteedRefusalRow } from '../flamsteed/flamsteed-refusals-pure';
 import type { CellDisposition } from './merge-derivation/cell-dispositions-pure';
@@ -148,8 +147,6 @@ export function decideMembership(input: MembershipInput): MembershipDecisions {
     tables, idx, spineKeys: heldKeys(kept, tables.gliese), spineRecords: spine.records, derive, keys,
     publishesGaiaParallax: input.publishesGaiaParallax,
   });
-  const compared = [...recordOfLine].flatMap(([line, record]) => spineDiffs(input.spine[line], record)
-    .map((diff): KeyedOutcome => ({ key: keyOfLine.get(line)!, outcome: { kind: 'spine-diff', diff } })));
   const primariesRows = [...spine.rows, ...additions.rows];
   const magnitude = magnitudeTermRows(
     input.magnitudeTerm, primariesRows,
@@ -164,7 +161,7 @@ export function decideMembership(input: MembershipInput): MembershipDecisions {
   return {
     rows,
     outcomes: [
-      ...settlement.outcomes, ...spine.outcomes, ...seeded.flatMap((r, i) => seedOutcomes(r, keyOf(i))), ...compared, ...folded.outcomes, ...additions.outcomes, ...magnitude.outcomes, ...identityQueue,
+      ...settlement.outcomes, ...spine.outcomes, ...seeded.flatMap((r, i) => seedOutcomes(r, keyOf(i))), ...folded.outcomes, ...additions.outcomes, ...magnitude.outcomes, ...identityQueue,
     ],
     unshippedIdentity: [...folded.identity, ...additions.identity],
     flamsteedRefusals: refusalRows(tables.flamsteed, catalogueKeys(rows)),
