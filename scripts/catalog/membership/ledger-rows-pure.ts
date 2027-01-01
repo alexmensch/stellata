@@ -54,19 +54,6 @@ export type BindingReviewRow = Record<Exclude<(typeof BINDING_REVIEW_COLUMNS)[nu
   verdict: BindingReviewVerdict;
 };
 
-export const LABEL_DROP_COLUMNS = [...RECORD_KEY_COLUMNS, 'cell', 'value', 'reason'] as const;
-export const LABEL_DROP_CELLS = ['flam'] as const;
-export type LabelDropCell = (typeof LABEL_DROP_CELLS)[number];
-/** `value` is the dropped Flamsteed number. */
-export interface LabelDropRow extends RecordIdentifiers {
-  cell: LabelDropCell;
-  value: number;
-  reason: LabelDropReason;
-}
-/** The label-parity reasons (/docs/catalog-driver.md#62-label-parity) a spine label leaves the manifest: no primary publishes that Flamsteed number for the star. */
-export const LABEL_DROP_REASONS = ['flamsteed_unattested'] as const;
-export type LabelDropReason = (typeof LABEL_DROP_REASONS)[number];
-
 /** The label cells the shipped records are compared with the spine's on, and how each can differ. see spine-comparison/README.md */
 export const SPINE_DIFF_CELLS = ['hip', 'hd', 'hr', 'gl', 'flam'] as const;
 export type SpineDiffCell = (typeof SPINE_DIFF_CELLS)[number];

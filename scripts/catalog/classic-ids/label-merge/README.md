@@ -1,7 +1,7 @@
-# The label merge — overlay ∪ spine, per identifier
+# The label merge — overlay ∪ seeded cells, per identifier
 
 The per-identifier rule that turns the source_id-keyed overlay (`../README.md`)
-and the inherited spine's cells into the manifest's final labels, with the
+and the cells a record is seeded with into the manifest's final labels, with the
 collision guard, the close-pair rule, the curated overrides and the review
 queue behind it. The
 contract is [§ 4](/docs/catalog-driver.md#4-how-hd-reaches-gaia).
@@ -34,23 +34,23 @@ measurement.
 `hd_alt` / `hr_alt` included, as FINAL. A second pass would re-apply an overlay
 already applied.
 
-Per identifier (`hip`, `hd`, `hr`, `gl`, `flam`), first hit wins:
+Per identifier (`hip`, `hd`, `hr`, `gl`), first hit wins:
 
 ```
-a curated row names the cell   -> its value, or the spine's where it is empty
+a curated row names the cell   -> its value, or the seeded one where it is empty
 the close-pair rule moves it   -> the HD the witnesses name, and its HR
-overlay asserts nothing        -> the spine's value stands (the backstop)
-overlay confirms the spine     -> the spine's own SPELLING is kept
-spine has no value             -> the overlay's is added
+overlay asserts nothing        -> the seeded value stands
+overlay confirms the seed      -> the seeded SPELLING is kept
+the cell is seeded empty       -> the overlay's is added
 the two disagree               -> the overlay wins (/docs/catalog-driver.md#4-how-hd-reaches-gaia precedence)
 ```
 
 **Bayer STRINGS are not merged.** IV/27A spells Bayer letters `alf` where the
 spine spells them `Alp`; choosing between the conventions is the naming
-ladder's gate ([§ 4](/docs/star-naming.md#4-canonical-designation-forms)). So the overlay's `flamsteed` cell is
-read for its NUMBER only, its `bayer` cell for nothing at all, and the
-constellation those cells carry reaches the build through the separate
-designation-keyed route ([The designation constellation](../designation-constellation/README.md#the-designation-constellation)).
+ladder's gate ([§ 4](/docs/star-naming.md#4-canonical-designation-forms)). A record's
+Flamsteed number is [one rule's](../../flamsteed/README.md#the-rule), keyed on
+its HD and HIP. The constellation of a Bayer letter reaches the build through the
+separate designation-keyed route ([The designation constellation](../designation-constellation/README.md#the-designation-constellation)).
 
 Record fields are single-valued while overlay cells are not, so where the
 overlay asserts several values the field takes ONE and the rest go
@@ -65,9 +65,8 @@ and which ones is the next section's rule.
 
 **HD and HR are the only fields with an alias list**, and that follows from the
 join rather than from today's data: HD numbered both components of many close
-pairs, and the `hr` route resolves through `hd`. `sourcesWithMultipleGj` and
-`sourcesWithMultipleFlamsteed` are 0 because a GJ carries its component letter
-and a Flamsteed number names one star. `hip`, `gl` and `flam` therefore have
+pairs, and the `hr` route resolves through `hd`. `sourcesWithMultipleGj` is 0
+because a GJ carries its component letter. `hip` and `gl` therefore have
 nowhere to put an extra and queue it as `extra-dropped` instead — a label the
 record will not answer to.
 
@@ -204,9 +203,9 @@ about the HD each record would ship, the overlay's proposal included, and on a
   (`requireUnheldMoves`). A mutual swap goes through, neither value gaining an
   owner (κ¹ / κ² CrA, κ² reached by the overlay alone).
 - **It judges what the overlay proposes, before the guard.** Where the guard
-  then withholds the overlay's HD, the rule is asked again about the spine's, and
+  then withholds the overlay's HD, the rule is asked again about the seeded one, and
   a `move` throws (`requireSettledHds`).
-- **It can settle on the spine's own value.** Propus is the case: its TYC
+- **It can settle on the seeded value.** Propus is the case: its TYC
   cross-match keys its source to the secondary, so the overlay proposes the
   sibling's HD 253820 and the rule keeps η Gem's 42995. The row records the
   decision and moves no designation.
@@ -223,14 +222,14 @@ V/50, and pins the move held.
 ## Curated overrides, and what does NOT belong in them
 
 `data/classic-ids/classic_id_overrides.tsv` pins one record's one identifier —
-an explicit value, or empty for "keep the spine's". It is for the case
+an explicit value, or empty for "keep the seeded value". It is for the case
 [§ 4](/docs/catalog-driver.md#4-how-hd-reaches-gaia) names: review finding the CDS join wrong. It holds
 **1 row**. The count is the `membership.label.override-spine.*` and
 `membership.label.override-value.*` codes summed in
 `../../membership/membership-manifest-expected.json`.
 
 **It is a hold on the close-pair rule** (HIP 41861): an empty `hd` keeps the
-spine's HD, and the HR with it. Its HR 3386 is the pair's in V/50
+seeded HD, and the HR with it. Its HR 3386 is the pair's in V/50
 ([Hoffleit 1991](/data/papers/index.md#hoffleit1991); the file states the
 evidence), and a blend's number stays on the brighter star
 ([§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it)),
@@ -300,11 +299,9 @@ keys on `extra-sibling-rendered`, which is why they are two suites and not one.
 
 `gl` compares on its bare GJ number (the `Gl`/`GJ` prefix is a display form and
 CNS5's trailing `.0` a formatting artifact — not collapsing it scored 14
-same-star pairs as disagreements), `flam` on the number alone (its row is
-already keyed on one source_id, so a same-number-different-constellation match
-is not reachable). Each routing writes a `membership.label.<disposition>.<field>`
+same-star pairs as disagreements). Each routing writes a `membership.label.<disposition>.<field>`
 lineage row, folded into `../../membership/membership-manifest-expected.json`, the
-build that runs it; the coverage partition (`labelAgree`, `labelSpineOnly`,
+build that runs it; the coverage partition (`labelAgree`, `labelOverlaySilent`,
 `labelNoOverlayEntry`) writes no row and sits in its `membership-derived` block.
 
 ### The gl comparison is specificity-aware

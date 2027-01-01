@@ -5,6 +5,7 @@ import {
   type SearchEntry,
   type SearchEntrySource,
   buildSearchEntry,
+  flamsteedConIndex,
   NO_CONSTELLATION_INDEX,
   designationConIndex,
   FLAG_HAS_NAME,
@@ -388,7 +389,7 @@ describe('catalog-pure / search-index wire contract', () => {
   // key strings so a rename trips here, mirroring the binary
   // record-layout pin above.
   const SEARCH_ENTRY_KEYS = [
-    'i', 'p', 'b', 'bx', 'bc', 'f', 'gd', 'gh', 'c', 'dc', 's', 'g', 'hip',
+    'i', 'p', 'b', 'bx', 'bc', 'f', 'gd', 'gh', 'c', 'dc', 'fc', 's', 'g', 'hip',
     'hd', 'hr', 'hda', 'hra', 'gl', 'cl', 'cp', 'cu', 'al',
   ];
 
@@ -397,7 +398,7 @@ describe('catalog-pure / search-index wire contract', () => {
     // compile error on this literal; the runtime assertion pins the names.
     const full: Required<SearchEntry> = {
       i: 0, p: 'Sirius', b: 'α', bx: 1, bc: 'A', f: 9, gd: 268, gh: 'Cau', c: 34,
-      dc: 3, s: 'A1V', g: 'R CrB', hip: 32349, hd: 48915, hr: 2491,
+      dc: 3, fc: 7, s: 'A1V', g: 'R CrB', hip: 32349, hd: 48915, hr: 2491,
       hda: [48916], hra: [2492], gl: 'GJ 244', cl: 'B', cp: 5, cu: 1,
       al: ['Alhabor'],
     };
@@ -416,7 +417,7 @@ describe('catalog-pure / search-index wire contract', () => {
     const entry = buildSearchEntry(
       source({
         bayer: 'α', bayerSup: 1, bayerComponent: 'A',
-        flam: 9, gould: 268,
+        flam: { number: 9, conIndex: 7 }, gould: 268,
         gouldHalf: 'Cau', aliases: ['Alhabor'], hip: 32349, hd: 48915,
         hr: 2491, hdAlt: [48916], hrAlt: [2492],
         gl: 'GJ 244', gcvsName: 'R CrB', conIndex: 34,
@@ -452,20 +453,31 @@ describe('catalog-pure / search-index wire contract', () => {
     // Agreeing (the overwhelming majority) and unknown-designation records
     // both ride the reader's `dc ?? c` fallback, so neither pays wire cost.
     const agreeing = buildSearchEntry(
-      source({ flam: 67, conIndex: 34, desigCon: { index: 34 } }), null, 0, undefined,
+      source({ flam: { number: 67, conIndex: 34 }, conIndex: 34, desigCon: { index: 34 } }), null, 0, undefined,
     );
     expect(agreeing).not.toHaveProperty('dc');
     const unknown = buildSearchEntry(
-      source({ flam: 67, conIndex: 34, desigCon: { via: 'none' } }), null, 0, undefined,
+      source({ flam: { number: 67, conIndex: 34 }, conIndex: 34, desigCon: { via: 'none' } }), null, 0, undefined,
     );
     expect(unknown).not.toHaveProperty('dc');
     // ρ Aql's shape: positional Delphinus, designation Aquila.
     const diverging = buildSearchEntry(
-      source({ bayer: 'Rho', flam: 67, hip: 99742, conIndex: 31, desigCon: { index: 3 } }),
+      source({ bayer: 'Rho', flam: { number: 67, conIndex: 3 }, hip: 99742, conIndex: 31, desigCon: { index: 3 } }),
       null, 0, undefined,
     );
     expect(diverging?.c).toBe(31);
     expect(diverging?.dc).toBe(3);
+    expect(diverging).not.toHaveProperty('fc');
+  });
+
+  it('buildSearchEntry emits fc only where the Flamsteed number is in another constellation than the other designations', () => {
+    // 54 And is φ Per.
+    const phiPer = buildSearchEntry(
+      source({ bayer: 'φ', flam: { number: 54, conIndex: 0 }, conIndex: 59, desigCon: { index: 59 } }), null, 0, undefined,
+    );
+    expect(phiPer).toMatchObject({ f: 54, c: 59, fc: 0 });
+    expect(phiPer).not.toHaveProperty('dc');
+    expect(flamsteedConIndex(phiPer!)).toBe(0);
   });
 
   it('buildSearchEntry withholds dc from an entry with no constellation-relative designation', () => {

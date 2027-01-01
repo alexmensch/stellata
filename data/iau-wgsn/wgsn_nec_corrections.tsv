@@ -1,0 +1,7 @@
+# Cells of the frozen NEC.csv another source and the file itself refute, set
+# right before the parse reads them. One row per cell: `nec` keys the row,
+# `column` names the CSV column, `printed` is what the file states, `value`
+# replaces it (empty = the file states no value), `evidence` says why. A row
+# keying no NEC row, or whose cell no longer reads `printed`, fails build:wgsn.
+nec	column	printed	value	evidence
+4468	HIP	HIP 100893A	HIP 56620A	the cell repeats the row's HD number: HIP 100893 is another star, and I/239 puts HD 100893, at the row's own position, on HIP 56620

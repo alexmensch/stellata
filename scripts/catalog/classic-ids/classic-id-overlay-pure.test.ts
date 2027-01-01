@@ -71,7 +71,6 @@ describe('buildClassicIdOverlay', () => {
       hip: [91262],
       gj: [],
       bayer: ['alf Lyr'],
-      flamsteed: ['3 Lyr'],
     });
   });
 
@@ -85,7 +84,6 @@ describe('buildClassicIdOverlay', () => {
     expect(reaches.filter((r) => 'reach' in r && r.reach.kind === 'unreached')).toEqual([
       { kind: 'hd', hd: 48915, entries: [{ tyc: '5949-2777-1', hd: 48915, nHd: 1, nTyc: 1, statedBy: 'iv25' }], reach: { kind: 'unreached' } },
       { kind: 'bayer', hd: 48915, hip: 32349, value: 'alf CMa', reach: { kind: 'unreached' } },
-      { kind: 'flamsteed', hd: 48915, hip: 32349, value: '9 CMa', reach: { kind: 'unreached' } },
       { kind: 'hr', hr: 2491, hd: 48915, reach: { kind: 'unreached' } },
     ]);
   });
@@ -117,7 +115,7 @@ describe('buildClassicIdOverlay', () => {
     // HIP the cross-walk gave it.
     expect(overlay.get(VEGA_SRC)!.bayer).toEqual(['alf Lyr']);
     expect(overlay.get(other)).toEqual({
-      hd: [], hr: [], hip: [91262], gj: [], bayer: [], flamsteed: [],
+      hd: [], hr: [], hip: [91262], gj: [], bayer: [],
     });
   });
 
@@ -262,7 +260,7 @@ describe('applyBindingGate', () => {
     const src = '663434291018997248';
     const hip = 41098;
     const overlay = new Map([[src, {
-      hd: [70492], hr: [], hip: [hip], gj: [], bayer: [], flamsteed: [],
+      hd: [70492], hr: [], hip: [hip], gj: [], bayer: [],
     }]]);
     const { refused } = applyBindingGate(overlay, bindingEvidence(
       new Map([[src, 5.9]]),
@@ -284,7 +282,7 @@ describe('applyBindingGate', () => {
     const hip = 19464;
     const at = { raDeg: 62.5, decDeg: 25.1 };
     const overlay = (): ClassicIdOverlay => new Map([[src, {
-      hd: [283432], hr: [], hip: [hip], gj: [], bayer: [], flamsteed: [],
+      hd: [283432], hr: [], hip: [hip], gj: [], bayer: [],
     }]]);
     const evidence = bindingEvidence(
       new Map([[src, 10.23]]),
@@ -312,7 +310,7 @@ describe('applyBindingGate', () => {
     const src = '663434291018997248';
     const hip = 41098;
     const overlay = new Map([[src, {
-      hd: [70492], hr: [], hip: [hip], gj: [], bayer: [], flamsteed: [],
+      hd: [70492], hr: [], hip: [hip], gj: [], bayer: [],
     }]]);
     const { refused, skippedNoPrintedV } = applyBindingGate(overlay, bindingEvidence(
       new Map([[src, 5.9]]),
@@ -336,7 +334,7 @@ describe('applyBindingGate', () => {
     const src = '663434291018997248';
     const hip = 41098;
     const overlay = new Map([[src, {
-      hd: [70492], hr: [], hip: [hip], gj: [], bayer: [], flamsteed: [],
+      hd: [70492], hr: [], hip: [hip], gj: [], bayer: [],
     }]]);
     const { refused, unpulled } = applyBindingGate(overlay, bindingEvidence(
       new Map(),
@@ -362,7 +360,7 @@ describe('applyBindingGate — the tiers below Hipparcos', () => {
 
   function hdOnlyOverlay(): ClassicIdOverlay {
     return new Map([[BAD_SRC, {
-      hd: [128621], hr: [], hip: [], gj: ['9848'], bayer: [], flamsteed: [],
+      hd: [128621], hr: [], hip: [], gj: ['9848'], bayer: [],
     }]]);
   }
 
@@ -472,7 +470,7 @@ describe('applyBindingGate — the tiers below Hipparcos', () => {
     const viaTycho2 = '222222222222222222';
     const viaGliese = '333333333333333333';
     const entry = (hip: number[], gj: string[]) => ({
-      hd: [1], hr: [], hip, gj, bayer: [], flamsteed: [],
+      hd: [1], hr: [], hip, gj, bayer: [],
     });
     const { gateableVia, skippedNoPrintedV } = applyBindingGate(
       new Map([
@@ -506,7 +504,7 @@ describe('overlayRows', () => {
       }),
     );
     const lines = CLASSIC_ID_OVERLAY.serialize(overlayRows(overlay)).trimEnd().split('\n');
-    expect(lines[0]).toBe('gaia_source_id\thd\thr\thip\tgj\tbayer\tflamsteed');
+    expect(lines[0]).toBe('gaia_source_id\thd\thr\thip\tgj\tbayer');
     // VEGA_SRC is 16 digits, SIRIUS_SRC 19 — a lexicographic sort would
     // misorder them.
     expect(lines[1].startsWith(`${VEGA_SRC}\t172167|172168\t`)).toBe(true);

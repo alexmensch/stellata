@@ -11,8 +11,8 @@ hold and how the build reads them: [data/iau-wgsn/README.md](/data/iau-wgsn/READ
   spot rows; the gates over a file's text; the pull's description; what a
   reply's status means (`fetchedText`: a 5xx or a 429 retries, any other non-200
   refuses).
-- `refresh-iau-wgsn.ts` — the entry: fetch each file through the TAP
-  backend's `withRetry` (a network failure retries too, a `Retry-After`
+- `refresh-iau-wgsn.ts` — the entry: fetch each file through
+  `../pull/retry/`'s `withRetry` (a network failure retries too, a `Retry-After`
   is honoured), report its host,
   and emit both files at once once every gate passes.
   `iau-wgsn-outputs.ts`, its `declareOutputs`.

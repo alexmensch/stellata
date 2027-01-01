@@ -13,8 +13,10 @@ import {
 import { bandCheck, coverageCheck, spotRowCheck, type Coverage, type RowBand, type SpotRow } from './gates-pure';
 import { incrementalAsk } from './incremental';
 import { sliceConditions, type SliceEdges } from './slices-pure';
+import { askedWait, spreadWait } from './retry/retry-pure';
 import {
-  askedWait, mirrorForms, readCsv, spreadWait, tapClient, type ArchiveQuery, type AsuQuery, type FixedArchive, type TapAnswer, type TapArchive, type TapResult, type TapClientDeps, type Transport,
+  mirrorForms, readCsv, tapClient,
+  type ArchiveQuery, type AsuQuery, type FixedArchive, type TapAnswer, type TapArchive, type TapResult, type TapClientDeps, type Transport,
 } from './tap-pure';
 
 /** A whole table in one query; `asu` is that query as an ASU mirror asks it, required where the archive has one. */

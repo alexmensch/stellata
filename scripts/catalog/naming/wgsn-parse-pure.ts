@@ -37,6 +37,7 @@ function strCell(cells: string[], i: number): string | null {
 export const NEC_HEADER = 'NEC,Name,HIP,RA2000,DE2000,Vmag,Gmag,type,HR,HD,Bayer/other,constellation,distance from Sun/ ly,B-V color,VmagMax,VmagMin';
 export const FAINTS_HEADER = 'WGSN-ID,Name,HIP,RA2000,DE2000,Vmag,type,HR,HD,Bayer/other,constellation,distance from Sun/ ly,B-V color,VmagMax,VmagMin,WDS';
 const FAINTS_COLUMNS = FAINTS_HEADER.split(',');
+const NEC_COLUMNS = NEC_HEADER.split(',');
 
 const FAINTS_CORRECTION_COLUMNS = ['wgsn_id', 'column', 'value', 'evidence'] as const;
 
@@ -45,6 +46,16 @@ export function parseFaintsCorrections(text: string, from: Declared): CellSet<st
     const key = row.requiredText('wgsn_id');
     evidenceOf(row, 'evidence', key);
     return { key, cell: row.oneOf('column', FAINTS_COLUMNS), value: row.raw('value') };
+  });
+}
+
+const NEC_CORRECTION_COLUMNS = ['nec', 'column', 'printed', 'value', 'evidence'] as const;
+
+export function parseNecCorrections(text: string, from: Declared): CellSet<string>[] {
+  return [...readTable({ ...from, columns: NEC_CORRECTION_COLUMNS, comments: true }, text)].map((row) => {
+    const key = row.requiredText('nec');
+    evidenceOf(row, 'evidence', key);
+    return { key, cell: row.oneOf('column', NEC_COLUMNS), was: row.raw('printed'), value: row.raw('value') };
   });
 }
 
@@ -79,8 +90,8 @@ function parseKeyCell(
 const HIP_SHAPE = /^HIP\s+(\d+)([A-Za-z])?$/;
 const HD_SHAPE = /^(\d+)([A-Za-z]{1,2})?$/;
 
-/** The faints file's curated cell sets, and the file they came from. */
-export interface FaintsCorrections {
+/** A file's curated cell sets, and the file they came from. */
+export interface WgsnCorrections {
   sets: readonly CellSet<string>[];
   file: string;
 }
@@ -91,7 +102,7 @@ function parseFile(
   expectedHeader: string,
   source: 'nec' | 'faints',
   col: Record<string, number>,
-  corrections: FaintsCorrections | null,
+  corrections: WgsnCorrections,
 ): WgsnRow[] {
   const lines = text.replace(/^﻿/, '').split(/\r?\n/).filter((l) => l.trim() !== '');
   if (lines[0] !== expectedHeader) {
@@ -103,7 +114,7 @@ function parseFile(
   }
   const header = expectedHeader.split(',');
   const raw = lines.slice(1).map(splitCsvLine);
-  const records = corrections === null ? raw : applyCellSets(raw, corrections.sets, {
+  const records = applyCellSets(raw, corrections.sets, {
     file: corrections.file,
     target: from.file,
     keyOf: (cells) => (cells[0] ?? '').trim(),
@@ -134,16 +145,16 @@ function parseFile(
   });
 }
 
-export function parseNecCsv(text: string, from: Declared): WgsnRow[] {
+export function parseNecCsv(text: string, from: Declared, corrections: WgsnCorrections): WgsnRow[] {
   return parseFile(text, from, NEC_HEADER, 'nec', {
     name: 1, hip: 2, vmag: 5, hr: 8, hd: 9, bayer: 10,
-  }, null);
+  }, corrections);
 }
 
 export function parseWgsnFaintsCsv(
   text: string,
   from: Declared,
-  corrections: FaintsCorrections,
+  corrections: WgsnCorrections,
 ): WgsnRow[] {
   return parseFile(text, from, FAINTS_HEADER, 'faints', {
     name: 1, hip: 2, vmag: 5, hr: 7, hd: 8, bayer: 9, wds: 15,

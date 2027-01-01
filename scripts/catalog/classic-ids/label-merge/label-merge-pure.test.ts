@@ -34,12 +34,12 @@ const SRC_A = '4911306239828325632';
 const SRC_B = '4911306239828325760';
 
 function entry(over: Partial<OverlayEntry> = {}): OverlayEntry {
-  return { hd: [], hr: [], hip: [], gj: [], bayer: [], flamsteed: [], ...over };
+  return { hd: [], hr: [], hip: [], gj: [], bayer: [], ...over };
 }
 
 function record(over: Partial<LabelMergeRecord> = {}): LabelMergeRecord {
   return {
-    tyc: null, gaiaSourceId: SRC_A, hip: null, hd: null, hr: null, gl: null, flam: null,
+    tyc: null, gaiaSourceId: SRC_A, hip: null, hd: null, hr: null, gl: null,
     hdAlt: [], hrAlt: [],
     ...over,
   };
@@ -191,19 +191,19 @@ describe('mergeClassicIdLabels', () => {
     }]);
   });
 
-  it('keeps the spine value where the overlay asserts none', () => {
+  it('keeps the seeded value where the overlay asserts none', () => {
     const records = [record({ hd: 10360 })];
     const { counts } = merge(records, new Map([[SRC_A, entry({ hip: [7751] })]]));
     expect(records[0].hd).toBe(10360);
-    expect(counts.labelSpineOnly.hd).toBe(1);
+    expect(counts.labelOverlaySilent.hd).toBe(1);
   });
 
-  it('counts a record with no overlay row as spine-only per identifier', () => {
+  it('counts a record with no overlay row as overlay-silent per identifier', () => {
     const records = [record({ gaiaSourceId: null, hd: 10360, hip: 7751 })];
     const { counts } = merge(records, new Map());
     expect(counts.labelNoOverlayEntry).toBe(1);
-    expect(counts.labelSpineOnly.hd).toBe(1);
-    expect(counts.labelSpineOnly.hip).toBe(1);
+    expect(counts.labelOverlaySilent.hd).toBe(1);
+    expect(counts.labelOverlaySilent.hip).toBe(1);
   });
 
   it('aliases the values a single-valued field cannot display', () => {
@@ -396,7 +396,7 @@ describe('mergeClassicIdLabels', () => {
   it('rejects an override naming an identifier the merge does not own', () => {
     expect(() => parseLabelOverridesTsv(
       `gaia_source_id\tfield\tvalue\n${SRC_A}\tbayer\talf\n`, OVERRIDES_FROM,
-    )).toThrow(/classic_id_overrides\.tsv:2: field: "bayer" is not one of hip \| hd \| hr \| gl \| flam/);
+    )).toThrow(/classic_id_overrides\.tsv:2: field: "bayer" is not one of hip \| hd \| hr \| gl/);
   });
 });
 

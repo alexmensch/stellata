@@ -3,7 +3,7 @@
 import { lineageInvariant, NO_EXCEPTIONS, type LineageInvariant } from '../lineage/invariants/lineage-invariant-pure';
 import { paramsOf, stageRow, type LineageParams, type LineageRow } from '../lineage/lineage-row-pure';
 import {
-  outcomeCode, refusalCode, stageCodes, type CodeDeclaration, type LIVE,
+  LIVE, outcomeCode, refusalCode, retired, stageCodes, type CodeDeclaration, type CodeStatus,
 } from '../lineage/reason-codes/reason-codes-pure';
 import type { IsoDate } from '../../util/iso-date-pure';
 import { hipDesignation } from '../../sid/sid-pure';
@@ -24,23 +24,24 @@ export const CLASSIC_ID_LINEAGE_BUDGET = { gzipBytes: 9_800_000, writeMs: 10_000
 const KEPT = 'and the binding gate keeps at least one.';
 const REFUSED = 'and the binding gate refuses every one.';
 
-/** An IV/27A designation kind: Bayer and Flamsteed route alike, through the row's HD, else its HIP. */
+/** An IV/27A designation routes through the row's HD, else its HIP. */
 type Iv27aKind = 'bayer' | 'flamsteed';
 type Iv27aRoute = `${'hd-route' | 'hip-route'}.${'bound' | 'gated'}` | 'no-source';
 type Iv27aBranch<K extends Iv27aKind> = `${K}.${Iv27aRoute}`;
 
-function iv27aCodes<K extends Iv27aKind>(
-  kind: K, label: string, added: Readonly<Record<Iv27aRoute, IsoDate>>,
-): Record<Iv27aBranch<K>, CodeDeclaration<typeof LIVE, true>> {
+function iv27aCodes<K extends Iv27aKind, St extends CodeStatus>(
+  kind: K, label: string, added: Readonly<Record<Iv27aRoute, IsoDate>>, status: St,
+): Record<Iv27aBranch<K>, CodeDeclaration<St, true>> {
+  const code = (on: Iv27aRoute, description: string) => outcomeCode(added[on], description, 'none', status);
   const viaHd = `The ${label} designation reaches Gaia sources through its IV/27A HD,`;
   const viaHip = `The ${label} designation's IV/27A HD reaches no Gaia source and its HIP reaches one,`;
   return {
-    [`${kind}.hd-route.bound`]: outcomeCode(added['hd-route.bound'], `${viaHd} ${KEPT}`),
-    [`${kind}.hd-route.gated`]: outcomeCode(added['hd-route.gated'], `${viaHd} ${REFUSED}`),
-    [`${kind}.hip-route.bound`]: outcomeCode(added['hip-route.bound'], `${viaHip} ${KEPT}`),
-    [`${kind}.hip-route.gated`]: outcomeCode(added['hip-route.gated'], `${viaHip} ${REFUSED}`),
-    [`${kind}.no-source`]: outcomeCode(added['no-source'], `Neither the ${label} designation's IV/27A HD nor its HIP reaches a Gaia source.`),
-  } as Record<Iv27aBranch<K>, CodeDeclaration<typeof LIVE, true>>;
+    [`${kind}.hd-route.bound`]: code('hd-route.bound', `${viaHd} ${KEPT}`),
+    [`${kind}.hd-route.gated`]: code('hd-route.gated', `${viaHd} ${REFUSED}`),
+    [`${kind}.hip-route.bound`]: code('hip-route.bound', `${viaHip} ${KEPT}`),
+    [`${kind}.hip-route.gated`]: code('hip-route.gated', `${viaHip} ${REFUSED}`),
+    [`${kind}.no-source`]: code('no-source', `Neither the ${label} designation's IV/27A HD nor its HIP reaches a Gaia source.`),
+  } as Record<Iv27aBranch<K>, CodeDeclaration<St, true>>;
 }
 
 export const CLASSIC_ID_CODES = stageCodes(CLASSIC_IDS_LINEAGE.stage, {
@@ -52,11 +53,11 @@ export const CLASSIC_ID_CODES = stageCodes(CLASSIC_IDS_LINEAGE.stage, {
   ...iv27aCodes('bayer', 'Bayer', {
     'hd-route.bound': '2026-11-14', 'hd-route.gated': '2026-11-14', 'hip-route.bound': '2026-11-14', 'hip-route.gated': '2026-11-14',
     'no-source': '2026-11-14',
-  }),
+  }, LIVE),
   ...iv27aCodes('flamsteed', 'Flamsteed', {
     'hd-route.bound': '2026-11-14', 'hd-route.gated': '2026-11-14', 'hip-route.bound': '2026-11-14', 'hip-route.gated': '2026-11-14',
     'no-source': '2026-11-14',
-  }),
+  }, retired('2027-01-01')),
   'hr.bound': outcomeCode('2026-11-14', `The HR reaches Gaia sources through its V/50 HD, ${KEPT}`),
   'hr.gated': outcomeCode('2026-11-14', `The HR reaches Gaia sources through its V/50 HD, ${REFUSED}`),
   'hr.no-source': outcomeCode('2026-11-14', 'The HR\'s V/50 HD reaches no Gaia source.'),
@@ -80,14 +81,11 @@ type RouteBranch = `route.${RouteCheck['outcome']}`;
 type DesignationKind = DesignationReach['kind'];
 type DesignationBranch = Exclude<Branch, GateBranch | RouteBranch | 'unweighed-no-pulled-row'>;
 
-type Iv27aParams<K extends Iv27aKind> = { [P in K]: string } & { hd: string; hip?: string };
-
 /** Each designation row's own params: the designation in the form trace matches, and the cells its route read. */
 interface DesignationParams {
   hd: { hd: string };
   hip: { hip: string };
-  bayer: Iv27aParams<'bayer'>;
-  flamsteed: Iv27aParams<'flamsteed'>;
+  bayer: { bayer: string; hd: string; hip?: string };
   hr: { hr: string; hd?: string };
   gj: { gj: string; hip?: string };
 }
@@ -193,12 +191,11 @@ function designationRow(r: DesignationReach, refused: ReadonlyMap<string, GateRe
         { key: keys.hipXmatch(r.hip), evidence: [], designation: hip, params: { hip } }, 'xmatch', [r.source], 'hip.bound', 'hip.gated',
       );
     }
-    case 'bayer':
-    case 'flamsteed': {
-      const params = { [r.kind]: r.value, hd: hdText(r.hd), ...optionalHip(r.hip) } as DesignationParams[typeof r.kind];
+    case 'bayer': {
+      const params = { bayer: r.value, hd: hdText(r.hd), ...optionalHip(r.hip) };
       const d = { key: keys.iv27a(r.hd), evidence: [], designation: r.value, params };
-      if (r.reach.kind === 'unreached') return none(d, `${r.kind}.no-source`);
-      const route = `${r.kind}.${r.reach.route}-route` as const;
+      if (r.reach.kind === 'unreached') return none(d, 'bayer.no-source');
+      const route = `bayer.${r.reach.route}-route` as const;
       return outcome(d, r.reach.route, r.reach.sources, `${route}.bound`, `${route}.gated`);
     }
     case 'hr': {
@@ -276,7 +273,7 @@ function designationSummary(of: ReadonlyMap<DesignationKind, ReadonlySet<string>
   if (hd.length) parts.push(`HD ${hd.join('/')}`);
   if (hr.length) parts.push(`HR ${hr.join('/')}`);
   if (gj.length) parts.push(`GJ ${gj.join('/')}`);
-  parts.push(...values('bayer').sort(), ...values('flamsteed').sort());
+  parts.push(...values('bayer').sort());
   return parts.join(' · ');
 }
 
