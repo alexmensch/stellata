@@ -220,7 +220,7 @@ that fired — so their sum, **426**, is the queue's size
 
 A firing gate drops the **whole row**, not just its `hip` cell: if the source
 is not the star then every designation keyed on it is misattributed, and the
-labels ride the inherited spine exactly as they do for a record the build
+labels keep their seeded values exactly as they do for a record the build
 scrubs. The dropped bindings are enumerated in `rejected_bindings.tsv`, one row
 per refused source, grouped from the lineage's refused rows
 ([Classic-ID lineage](/scripts/catalog/classic-ids/README.md#classic-id-lineage))

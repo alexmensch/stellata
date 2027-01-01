@@ -351,12 +351,12 @@ membership.label-drop.flamsteed-unattested	membership	none	outcome	retired	2026-
 membership.label-drop.hd-other-hip	membership	none	outcome	retired	2026-11-17	2026-12-31	I/239 prints no HD for the record's HIP, and I/239 and SIMBAD both give this HD to another HIP whose spine record ships it, so it leaves the record.
 membership.label-drop.hd-unattested	membership	none	outcome	retired	2026-10-29	2026-12-31	No HD primary publishes this HD number for the star, so it leaves the record.
 membership.label-drop.not-taken.hd-simbad-silent	membership	none	outcome	retired	2026-11-17	2026-12-31	I/239 prints no HD for the record's HIP and gives this HD to another HIP whose spine record ships it, but SIMBAD's identifier pull holds no object for that HIP, so the HD stays.
-membership.label.added	membership	none	outcome	retired	2026-10-29	2026-11-12	The classic-ID overlay adds a designation the spine row lacked.
-membership.label.added.flam	membership	none	outcome	retired	2026-11-12	2027-01-01	The classic-ID overlay adds a designation the spine row lacked. Identifier: flam.
-membership.label.added.gl	membership	none	outcome	live	2026-11-12		The classic-ID overlay adds a designation the spine row lacked. Identifier: gl.
-membership.label.added.hd	membership	none	outcome	live	2026-11-12		The classic-ID overlay adds a designation the spine row lacked. Identifier: hd.
-membership.label.added.hip	membership	none	outcome	live	2026-11-12		The classic-ID overlay adds a designation the spine row lacked. Identifier: hip.
-membership.label.added.hr	membership	none	outcome	live	2026-11-12		The classic-ID overlay adds a designation the spine row lacked. Identifier: hr.
+membership.label.added	membership	none	outcome	retired	2026-10-29	2026-11-12	The classic-ID overlay adds a designation the record was seeded without.
+membership.label.added.flam	membership	none	outcome	retired	2026-11-12	2027-01-01	The classic-ID overlay adds a designation the record was seeded without. Identifier: flam.
+membership.label.added.gl	membership	none	outcome	live	2026-11-12		The classic-ID overlay adds a designation the record was seeded without. Identifier: gl.
+membership.label.added.hd	membership	none	outcome	live	2026-11-12		The classic-ID overlay adds a designation the record was seeded without. Identifier: hd.
+membership.label.added.hip	membership	none	outcome	live	2026-11-12		The classic-ID overlay adds a designation the record was seeded without. Identifier: hip.
+membership.label.added.hr	membership	none	outcome	live	2026-11-12		The classic-ID overlay adds a designation the record was seeded without. Identifier: hr.
 membership.label.close-pair.hd	membership	none	outcome	live	2026-12-30		The close-pair rule sets the designation: four witnesses put it, or the HD it is paired with in V/50, on the record's own star. Identifier: hd.
 membership.label.close-pair.hr	membership	none	outcome	live	2026-12-30		The close-pair rule sets the designation: four witnesses put it, or the HD it is paired with in V/50, on the record's own star. Identifier: hr.
 membership.label.extra-alias	membership	none	outcome	retired	2026-10-29	2026-11-12	The overlay names a further value for a field, carried as an alias the record answers to.
@@ -371,18 +371,18 @@ membership.label.extra-dropped.hr	membership	none	outcome	live	2026-11-12		The o
 membership.label.extra-sibling-rendered	membership	none	outcome	retired	2026-10-29	2026-11-12	The overlay's further value belongs to a companion drawn as its own star, so it is left to that star.
 membership.label.extra-sibling-rendered.hd	membership	none	outcome	live	2026-11-12		The overlay's further value belongs to a companion drawn as its own star, so it is left to that star. Identifier: hd.
 membership.label.extra-sibling-rendered.hr	membership	none	outcome	live	2026-11-12		The overlay's further value belongs to a companion drawn as its own star, so it is left to that star. Identifier: hr.
-membership.label.overlay-wins	membership	none	outcome	retired	2026-10-29	2026-11-12	The overlay and the spine disagree on a designation, and the overlay's value is taken.
-membership.label.overlay-wins.flam	membership	none	outcome	retired	2026-11-12	2027-01-01	The overlay and the spine disagree on a designation, and the overlay's value is taken. Identifier: flam.
-membership.label.overlay-wins.gl	membership	none	outcome	live	2026-11-12		The overlay and the spine disagree on a designation, and the overlay's value is taken. Identifier: gl.
-membership.label.overlay-wins.hd	membership	none	outcome	live	2026-11-12		The overlay and the spine disagree on a designation, and the overlay's value is taken. Identifier: hd.
-membership.label.overlay-wins.hip	membership	none	outcome	live	2026-11-12		The overlay and the spine disagree on a designation, and the overlay's value is taken. Identifier: hip.
-membership.label.overlay-wins.hr	membership	none	outcome	live	2026-11-12		The overlay and the spine disagree on a designation, and the overlay's value is taken. Identifier: hr.
-membership.label.override-spine	membership	none	outcome	retired	2026-10-29	2026-11-12	A curated override keeps the spine's designation over the overlay's.
-membership.label.override-spine.flam	membership	none	outcome	retired	2026-11-12	2027-01-01	A curated override keeps the spine's designation over the overlay's. Identifier: flam.
-membership.label.override-spine.gl	membership	none	outcome	live	2026-11-12		A curated override keeps the spine's designation over the overlay's. Identifier: gl.
-membership.label.override-spine.hd	membership	none	outcome	live	2026-11-12		A curated override keeps the spine's designation over the overlay's. Identifier: hd.
-membership.label.override-spine.hip	membership	none	outcome	live	2026-11-12		A curated override keeps the spine's designation over the overlay's. Identifier: hip.
-membership.label.override-spine.hr	membership	none	outcome	live	2026-11-12		A curated override keeps the spine's designation over the overlay's. Identifier: hr.
+membership.label.overlay-wins	membership	none	outcome	retired	2026-10-29	2026-11-12	The overlay and the seeded cell disagree on a designation, and the overlay's value is taken.
+membership.label.overlay-wins.flam	membership	none	outcome	retired	2026-11-12	2027-01-01	The overlay and the seeded cell disagree on a designation, and the overlay's value is taken. Identifier: flam.
+membership.label.overlay-wins.gl	membership	none	outcome	live	2026-11-12		The overlay and the seeded cell disagree on a designation, and the overlay's value is taken. Identifier: gl.
+membership.label.overlay-wins.hd	membership	none	outcome	live	2026-11-12		The overlay and the seeded cell disagree on a designation, and the overlay's value is taken. Identifier: hd.
+membership.label.overlay-wins.hip	membership	none	outcome	live	2026-11-12		The overlay and the seeded cell disagree on a designation, and the overlay's value is taken. Identifier: hip.
+membership.label.overlay-wins.hr	membership	none	outcome	live	2026-11-12		The overlay and the seeded cell disagree on a designation, and the overlay's value is taken. Identifier: hr.
+membership.label.override-spine	membership	none	outcome	retired	2026-10-29	2026-11-12	A curated override keeps the seeded designation over the overlay's.
+membership.label.override-spine.flam	membership	none	outcome	retired	2026-11-12	2027-01-01	A curated override keeps the seeded designation over the overlay's. Identifier: flam.
+membership.label.override-spine.gl	membership	none	outcome	live	2026-11-12		A curated override keeps the seeded designation over the overlay's. Identifier: gl.
+membership.label.override-spine.hd	membership	none	outcome	live	2026-11-12		A curated override keeps the seeded designation over the overlay's. Identifier: hd.
+membership.label.override-spine.hip	membership	none	outcome	live	2026-11-12		A curated override keeps the seeded designation over the overlay's. Identifier: hip.
+membership.label.override-spine.hr	membership	none	outcome	live	2026-11-12		A curated override keeps the seeded designation over the overlay's. Identifier: hr.
 membership.label.override-value	membership	none	outcome	retired	2026-10-29	2026-11-12	A curated override sets the designation.
 membership.label.override-value.flam	membership	none	outcome	retired	2026-11-12	2027-01-01	A curated override sets the designation. Identifier: flam.
 membership.label.override-value.gl	membership	none	outcome	live	2026-11-12		A curated override sets the designation. Identifier: gl.

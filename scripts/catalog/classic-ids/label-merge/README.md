@@ -1,7 +1,7 @@
-# The label merge — overlay ∪ spine, per identifier
+# The label merge — overlay ∪ seeded cells, per identifier
 
 The per-identifier rule that turns the source_id-keyed overlay (`../README.md`)
-and the inherited spine's cells into the manifest's final labels, with the
+and the cells a record is seeded with into the manifest's final labels, with the
 collision guard, the close-pair rule, the curated overrides and the review
 queue behind it. The
 contract is [§ 4](/docs/catalog-driver.md#4-how-hd-reaches-gaia).
@@ -37,11 +37,11 @@ already applied.
 Per identifier (`hip`, `hd`, `hr`, `gl`), first hit wins:
 
 ```
-a curated row names the cell   -> its value, or the spine's where it is empty
+a curated row names the cell   -> its value, or the seeded one where it is empty
 the close-pair rule moves it   -> the HD the witnesses name, and its HR
-overlay asserts nothing        -> the spine's value stands
-overlay confirms the spine     -> the spine's own SPELLING is kept
-spine has no value             -> the overlay's is added
+overlay asserts nothing        -> the seeded value stands
+overlay confirms the seed      -> the seeded SPELLING is kept
+the cell is seeded empty       -> the overlay's is added
 the two disagree               -> the overlay wins (/docs/catalog-driver.md#4-how-hd-reaches-gaia precedence)
 ```
 
@@ -203,9 +203,9 @@ about the HD each record would ship, the overlay's proposal included, and on a
   (`requireUnheldMoves`). A mutual swap goes through, neither value gaining an
   owner (κ¹ / κ² CrA, κ² reached by the overlay alone).
 - **It judges what the overlay proposes, before the guard.** Where the guard
-  then withholds the overlay's HD, the rule is asked again about the spine's, and
+  then withholds the overlay's HD, the rule is asked again about the seeded one, and
   a `move` throws (`requireSettledHds`).
-- **It can settle on the spine's own value.** Propus is the case: its TYC
+- **It can settle on the seeded value.** Propus is the case: its TYC
   cross-match keys its source to the secondary, so the overlay proposes the
   sibling's HD 253820 and the rule keeps η Gem's 42995. The row records the
   decision and moves no designation.
@@ -222,14 +222,14 @@ V/50, and pins the move held.
 ## Curated overrides, and what does NOT belong in them
 
 `data/classic-ids/classic_id_overrides.tsv` pins one record's one identifier —
-an explicit value, or empty for "keep the spine's". It is for the case
+an explicit value, or empty for "keep the seeded value". It is for the case
 [§ 4](/docs/catalog-driver.md#4-how-hd-reaches-gaia) names: review finding the CDS join wrong. It holds
 **1 row**. The count is the `membership.label.override-spine.*` and
 `membership.label.override-value.*` codes summed in
 `../../membership/membership-manifest-expected.json`.
 
 **It is a hold on the close-pair rule** (HIP 41861): an empty `hd` keeps the
-spine's HD, and the HR with it. Its HR 3386 is the pair's in V/50
+seeded HD, and the HR with it. Its HR 3386 is the pair's in V/50
 ([Hoffleit 1991](/data/papers/index.md#hoffleit1991); the file states the
 evidence), and a blend's number stays on the brighter star
 ([§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it)),

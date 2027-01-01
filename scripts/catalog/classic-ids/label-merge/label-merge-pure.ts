@@ -1,5 +1,5 @@
 // The classic-ID overlay's label merge: overlay ∪ spine per identifier, with
-// the collision guard, the close-pair rule and the curated overrides. See README.md#the-label-merge--overlay--spine-per-identifier
+// the collision guard, the close-pair rule and the curated overrides. See README.md#the-label-merge--overlay--seeded-cells-per-identifier
 // and /docs/catalog-driver.md#4-how-hd-reaches-gaia.
 import type { Declared } from '../../../util/sources/source';
 import { intCell, readTable, textCell } from '../../../util/tsv/table-pure';
