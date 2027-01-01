@@ -76,6 +76,11 @@ export type EclipsingCounts = {
   eclipsingPeriodDisagrees: number;
 };
 
+/** README.md#the-double-check */
+export function periodDisagreements(verdicts: readonly EclipseVerdict[]): EclipseVerdict[] {
+  return verdicts.filter((v) => v.orbit !== v.byPeriod);
+}
+
 export function eclipsingCounts(verdicts: readonly EclipseVerdict[]): EclipsingCounts {
   const count = (test: (v: EclipseVerdict) => boolean): number => verdicts.filter(test).length;
   return {
@@ -84,7 +89,7 @@ export function eclipsingCounts(verdicts: readonly EclipseVerdict[]): EclipsingC
     eclipsingNamedByPeriod: count((v) => v.orbit !== null && v.settledBy === 'period'),
     eclipsingFlaggedElsewhere: count((v) => v.orbit === null && v.settledBy === 'msc'),
     eclipsingUnknown: count((v) => v.orbit === null && v.settledBy === 'period'),
-    eclipsingPeriodDisagrees: count((v) => v.orbit !== v.byPeriod),
+    eclipsingPeriodDisagrees: periodDisagreements(verdicts).length,
   };
 }
 

@@ -9,7 +9,7 @@ import { pairsFromRows } from '../../binaries/pairs-pure';
 import type { FileHashes } from '../../util/build-stamp';
 import type { MultiplesTsvRow } from '../companions/multiples-row';
 import { systemLookup, systemRows } from '../companions/identity/system-members-pure';
-import { decideEclipsingPairs, drawnOrbits, eclipsingStars, listedPairs } from '../companions/eclipsing-pair/eclipsing-pairs';
+import { decideEclipsingPairs, drawnOrbits, eclipsingStars, listedPairs, periodDisagreements } from '../companions/eclipsing-pair/eclipsing-pairs';
 import { resolvePairs } from '../companions/record-index/pair-resolution-pure';
 import {
   buildCatalogRowIndexMap, buildComponentDesignations, renderableCompanionClaims, renderableOrbitRelations,
@@ -91,7 +91,7 @@ export function sortedPasses(sorted: Sorted, inputs: SortedPassInputs) {
     listedPairs(MSC_SYSTEMS.read()),
   );
   console.log(`  eclipsing companions: ${eclipsing.systemIds.size} named for ${eclipsing.verdicts.length} eclipsing stars on a drawn orbit`);
-  for (const v of eclipsing.verdicts.filter((v) => v.orbit !== v.byPeriod)) {
+  for (const v of periodDisagreements(eclipsing.verdicts)) {
     console.log(`    ${overlapLabel(records[v.record], v.record)}: ${v.settledBy} names ${v.orbit?.systemId ?? 'none'}, the period ${v.byPeriod?.systemId ?? 'none'}`);
   }
 
