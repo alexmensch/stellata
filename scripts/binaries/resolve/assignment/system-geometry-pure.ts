@@ -39,8 +39,6 @@ export interface PlacedSystem extends SystemGeometry {
   /** Gaia blend groups two stars or more sit on, none of them told apart: README.md#where-gaia-splits-a-pair */
   readonly crowded: ReadonlySet<string>;
   readonly seats: Seats;
-  /** Those of `seats` the Gliese catalogue's letters decided. */
-  readonly lettered: Seats;
 }
 
 /** The primary of the group whose letters no entry of survey `id` splits. */
@@ -191,8 +189,18 @@ function seatLetter(token: string, blend: BlendGroups): string | null {
   return new Set([...tokenLetters(token)].map((l) => blend.get(l) ?? l)).size === 1 ? primaryLetter(token) : null;
 }
 
+/** What seats a close pair its last measure does not: README.md#where-gaia-splits-a-pair */
+export interface OrbitSeating {
+  /** The pair's confirmed orbit offset at Gaia's epoch. */
+  readonly offsetOf: (row: WdsPair) => MeasuredOffset | null;
+  /** The stars Gaia measured within a radius of a position, at its epoch. */
+  readonly starsNear: (pos: SkyPosition, radiusArcsec: number) => readonly MeasuredStar[];
+  /** Whether a HIP or SIMBAD already says which star of the system a source is. */
+  readonly identified: (source: string) => boolean;
+}
+
 /** README.md#where-gaia-splits-a-pair */
-export function seatMeasuredPairs(geo: SystemGeometry, stars: readonly MeasuredStar[]): Seats {
+export function seatMeasuredPairs(geo: SystemGeometry, stars: readonly MeasuredStar[], orbits: OrbitSeating): Seats {
   const seats = new Map<string, SeatedStar>();
   const nearLetter = (star: MeasuredStar, letter: string): boolean => {
     const p = geo.positions.get(letter);
@@ -209,41 +217,22 @@ export function seatMeasuredPairs(geo: SystemGeometry, stars: readonly MeasuredS
     if (wide && on(primary).length > 0 && on(secondary).length > 0) continue;
     const held = wide ? [...on(primary), ...on(secondary)] : stars.filter((s) => nearLetter(s, primary) || nearLetter(s, secondary));
     const seatable = (letter: string, s: MeasuredStar) => (seats.get(letter)?.source ?? s.source) === s.source;
-    const matches = held.flatMap((from) => held
-      .filter((to) => to !== from && seatable(primary, from) && seatable(secondary, to)
-        && offsetSense(offsetBetween(from.measuredAt, to.measuredAt), offset) === 'straight')
+    const along = (pool: readonly MeasuredStar[], expected: MeasuredOffset) => pool.flatMap((from) => pool
+      .filter((to) => to.source !== from.source && seatable(primary, from) && seatable(secondary, to)
+        && offsetSense(offsetBetween(from.measuredAt, to.measuredAt), expected) === 'straight')
       .map((to) => [from, to] as const));
+    let matches = along(held, offset);
+    const orbit = matches.length === 0 && !wide ? orbits.offsetOf(row) : null;
+    if (orbit !== null) {
+      const partners = held.flatMap((s) => [orbit, reversed(orbit)].flatMap((o) => orbits.starsNear(
+        predictSecondaryPosition(s.measuredAt, o), Math.max(PAIR_OFFSET_RHO_ARCSEC, PAIR_OFFSET_RHO_FRACTION * o.rhoArcsec))));
+      matches = along([...new Map([...held, ...partners].map((s) => [s.source, s])).values()], orbit);
+      if (matches.some((pair) => pair.some(({ source }) => orbits.identified(source)))) continue;
+    }
     if (matches.length !== 1) continue;
     const [[from, to]] = matches;
     if ([...seats].some(([l, { source }]) => (source === from.source && l !== primary) || (source === to.source && l !== secondary))) continue;
     seats.set(primary, from).set(secondary, to);
-  }
-  return seats;
-}
-
-/** The Gliese numbers' letters, both ways. */
-export interface GlieseLetters {
-  /** A source's number, without its letter. */
-  readonly numberOf: (source: string) => string | null;
-  readonly starOf: (number: string, letter: string) => SeatedStar | null;
-}
-
-/** README.md#where-the-gliese-catalogue-letters-a-pair */
-export function seatGliesePairs(geo: SystemGeometry, stars: readonly SeatedStar[], gliese: GlieseLetters, measured: Seats): Seats {
-  const seats = new Map<string, SeatedStar>();
-  const numbers = [...new Set(stars.flatMap(({ source }) => gliese.numberOf(source) ?? []))];
-  const taken = (letter: string) => [...measured.keys(), ...seats.keys()].some((l) => holdsAsOwn(l, letter) || holdsAsOwn(letter, l));
-  for (const row of geo.rows) {
-    const tokens = pairComponentTokens(row.components);
-    if (tokens === null || !isUnresolved(row) || !tokens.every(isSingleLetterToken) || tokens[0] === tokens[1] || tokens.some(taken)) continue;
-    const named = numbers.flatMap((n) => {
-      const [primary, secondary] = tokens.map((t) => gliese.starOf(n, t));
-      return primary === null || secondary === null ? [] : [[primary, secondary] as const];
-    });
-    if (named.length !== 1) continue;
-    const held = new Set([...measured.values()].map(({ source }) => source));
-    if (named[0].some(({ source }) => held.has(source))) continue;
-    seats.set(tokens[0], named[0][0]).set(tokens[1], named[0][1]);
   }
   return seats;
 }

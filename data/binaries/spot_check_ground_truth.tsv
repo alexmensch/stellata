@@ -93,7 +93,7 @@ obscure_resolved	HJ 3834 E	06047-4505	E	simbad_xid	5567900121118276736	stellata-
 obscure_resolved	DUN 116 B	11567-3216	B	simbad_xid	3466924200065405824	stellata-dch.60 set; SIMBAD HD 103743
 obscure_resolved	STF1931 B	15187+1026	B	simbad_xid	1168984617870183424	stellata-dch.60 set; SIMBAD HD 136160B
 obscure_resolved	STF1999 B	16044-1127	B	simbad_xid	4343064508746082304	stellata-dch.60 set; SIMBAD HD 144088
-high_pm	UV Cet A (BL Cet)	01388-1758	A	gliese_letter	5140693571158739840	Gl 65 A, G 10.51; SIMBAD G 272-61A
-high_pm	UV Cet	01388-1758	B	gliese_letter	5140693571158946048	Gl 65 B, G 10.82
-high_pm	Wolf 424 A	12335+0901	A	gliese_letter	3902874650602495232	Gl 473 A
-high_pm	Wolf 424 B	12335+0901	B	gliese_letter	3902874650601954816	Gl 473 B
+high_pm	UV Cet A (BL Cet)	01388-1758	A	position_reassigned	5140693571158739840	Gl 65 A; ORB6 2.28 arcsec at 10 deg in 2016, Gaia 2.26 at 10.5
+high_pm	UV Cet	01388-1758	B	position_reassigned	5140693571158946048	Gl 65 B
+high_pm	Wolf 424 A	12335+0901	A	position_pm	3902874650601954816	WDS's A by ORB6 (1.16 arcsec at 326 deg in 2016, Gaia 1.15 at 325); CNS5 numbers this star Gl 473 B
+high_pm	Wolf 424 B	12335+0901	B	position_reassigned	3902874650602495232	CNS5 numbers this star Gl 473 A

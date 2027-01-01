@@ -845,7 +845,6 @@ resolve.simbad.displaced	resolve	none	outcome	live	2026-12-25		A SIMBAD componen
 resolve.simbad.unheld	resolve	none	outcome	live	2026-12-25		A SIMBAD component object whose Gaia source no component of the system binds, though its letter is on a pair row or another SIMBAD object keeps it.
 resolve.tier.athyg-gaia-native	resolve	none	outcome	retired	2026-11-16	2026-12-01	The component's Gaia source is an AT-HYG row's own gaia cell, reached through a HIP or a position match.
 resolve.tier.ccdm-hip	resolve	none	outcome	live	2026-11-16		The component's Gaia source came through a CCDM sibling HIP near its WDS position.
-resolve.tier.gliese-letter	resolve	none	outcome	live	2027-01-01		The component's Gaia source is the membership manifest star whose Gliese number carries the component's letter, in a system where that number letters both stars of the pair.
 resolve.tier.manifest-hip	resolve	none	outcome	live	2026-12-01		The component's Gaia source is the membership manifest's derived source for its pair's ORB6 HIP, which Gaia's HIP cross-walk misses.
 resolve.tier.orb6-hip	resolve	none	outcome	live	2026-11-16		The component's Gaia source came through its pair's ORB6 HIP and Gaia's HIP cross-walk.
 resolve.tier.position-nopm	resolve	none	outcome	live	2026-12-01		The component's WDS position matched a membership manifest star placed by an owned source stating no proper motion.
