@@ -87,15 +87,26 @@ export interface SeedLinks extends PairLinks, LabelLinks {}
 /** see README.md#the-gj-of-a-seed */
 export function printedGl(g: Pick<GlieseRow, 'name' | 'comp'>): string {
   const [prefix, number] = g.name.trim().split(/\s+/);
+  if (number === undefined) throw new Error(`V/70A row "${g.name}" carries no number`);
   const cell = `${number}${g.comp.replace(/[^A-Za-z]/g, '').slice(0, 1).toUpperCase()}`;
   return prefix === 'Gl' ? `Gl ${cell}` : formatGlieseDisplay(cell);
+}
+
+const V70A_SUN = 'Sun';
+
+/** V/70A's rows of stars, the Sun's apart, by bare number, each number's in component order. */
+export function v70aRowsByNumber(gliese: GlieseIndex): Map<string, GlieseRow[]> {
+  const out = new Map<string, GlieseRow[]>();
+  const rows = [...new Set(gliese.byKey.values())].filter(({ name }) => name !== V70A_SUN);
+  for (const row of rows.sort((a, b) => compareCodeUnits(a.ref.row, b.ref.row))) pushTo(out, bareGjKey(normaliseGjKey(printedGl(row))!), row);
+  return out;
 }
 
 /** The bare numbers V/70A prints under `Gl`. */
 const glNumbers = (gliese: GlieseIndex): Set<string> => new Set([...gliese.byKey.values()].flatMap(
   (g) => (g.name.startsWith('Gl ') ? [bareGjKey(normaliseGjKey(printedGl(g))!)] : [])));
 
-export const GL_RUNGS = ['disposition', 'cns5-source', 'cns5-hip', 'v70a-hd', 'v70a-position', 'simbad', 'v70a-row'] as const;
+export const GL_RUNGS = ['disposition', 'cns5-source', 'cns5-hip', 'v70a-hd', 'v70a-position', 'simbad', 'v70a-cohort'] as const;
 export type GlRung = (typeof GL_RUNGS)[number];
 export interface SeededGl { readonly gl: string; readonly by: GlRung }
 /** The numbers each rung names for one seed, in the rungs' order. */
@@ -115,9 +126,7 @@ function glIndexes(tables: PrimaryTables, tycs: Iterable<string>): GlIndexes {
   for (const o of [...tables.simbadBySourceId.values(), ...tables.simbadSourceless]) if (o.hip !== null) pushTo(simbadOfHip, o.hip, o);
   const simbadSourcesOfHip = new Map<number, string[]>();
   for (const [source, { hip }] of tables.simbadBySourceId) if (hip !== null) pushTo(simbadSourcesOfHip, hip, source);
-  const componentRows = new Map<string, GlieseRow[]>();
-  for (const row of new Set(tables.gliese.byKey.values())) pushTo(componentRows, bareGjKey(normaliseGjKey(printedGl(row))!), row);
-  return { positional: positionalGls(tables, tycs), printedAsGl: glNumbers(tables.gliese), simbadOfHip, simbadSourcesOfHip, componentRows };
+  return { positional: positionalGls(tables, tycs), printedAsGl: glNumbers(tables.gliese), simbadOfHip, simbadSourcesOfHip, componentRows: v70aRowsByNumber(tables.gliese) };
 }
 
 function proposedGls(

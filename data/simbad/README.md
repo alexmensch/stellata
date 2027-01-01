@@ -283,7 +283,7 @@ which is exactly what `tests/artifact-freshness.test.ts` fails on.
   would return the motion DR3 declined to state. Same rule the rv tier
   applies to `rvz_bibcode`, same predicate.
 
-  Direction is the pull's **bottom tier, on <!-- count:build-catalog/placement.direction.simbad -->94<!-- /count --> rows**, and its coordinates
+  Direction is the pull's **bottom tier, on <!-- count:build-catalog/placement.direction.simbad -->91<!-- /count --> rows**, and its coordinates
   are J2000.0 — measured rather than assumed, since the pull carries no
   epoch column: over the 673 catalogue rows holding both a SIMBAD position
   and a Gaia PM above 500 mas/yr, SIMBAD's position matches the Gaia one
