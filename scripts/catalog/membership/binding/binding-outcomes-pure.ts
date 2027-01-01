@@ -30,7 +30,7 @@ export function rowDeriver(
 ): RowDeriver {
   const simbad = indexSimbadSources(tables.simbadBySourceId, tables.simbadSourceless);
   return (row, declined) => {
-    const gate = rowGateEvidence(row, evidence, simbad, positions);
+    const gate = rowGateEvidence(row, evidence, simbad, positions, declined);
     const candidates = bindingCandidates(row, tables, idx.cns5ByOwnKey, simbad);
     const open = Object.fromEntries(Object.entries(candidates).map(([by, id]) => [by, id !== null && declined?.has(id) ? null : id])) as typeof candidates;
     return { derived: deriveBinding(open, gate), gate };

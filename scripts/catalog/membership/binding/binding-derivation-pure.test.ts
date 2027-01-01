@@ -489,6 +489,15 @@ describe('the star the HIP\'s position names', () => {
   );
   const placementOf = (d: ReturnType<typeof derive>) => derivationOutcomes('k', d).filter((o) => o.outcome.kind === 'placement');
 
+  it('no witness names a source the record declined', () => {
+    const everyWitness = { ...at(NEAR), keptNearHip: new Map([[23695, [{ sourceId: NEAR, separationArcsec: 0.02, gMag: 7.008 }]]]) };
+    const gate = (declined?: ReadonlySet<string>) => rowGateEvidence({ tyc: '', hip: '23695', gl: '' }, evidenceAt(7.008), simbad, everyWitness, declined);
+    expect(deriveBinding(candidates({}), gate()).sourceId).toBe(NEAR);
+    expect(gate().position?.sourceId).toBe(NEAR);
+    expect(gate(new Set([NEAR]))).toMatchObject({ placed: null, position: null });
+    expect(deriveBinding(candidates({}), gate(new Set([NEAR]))).sourceId).toBeNull();
+  });
+
   it('binds over a source two catalogue links agree on, and nothing contests it', () => {
     const d = derive({ tyc: COMPANION, hip: COMPANION }, at(NEAR));
     expect(d).toMatchObject({ sourceId: NEAR, via: [], binding: 'position_witnessed', boundBy: 'placement' });
