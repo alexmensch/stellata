@@ -932,7 +932,7 @@ export type MembershipCounts = StageCounts<typeof MEMBERSHIP_CODES>;
 export type MembershipDerivedCounts = Readonly<Record<
   | 'labelNoOverlayEntry'
   | `labelAgree.${LabelField}`
-  | `labelSpineOnly.${LabelField}`
+  | `labelOverlaySilent.${LabelField}`
   | 'sharedDesignations'
   | 'rowsWithHdAlt'
   | 'rowsWithHrAlt'
@@ -1043,12 +1043,12 @@ export function membershipSummary(counts: MembershipCounts, derived: MembershipD
       + `labels dropped: ${list(LABEL_DROP_REASONS, (r) => t.labelDropsByReason[r])}`,
     `label merge: ${derived.labelNoOverlayEntry} spine rows have no overlay entry at all (${n('binding.ships-none')} ship no `
       + `source; the rest ship one absent from both cross-walks), including ${n('overlay.bright.no-entry')} of `
-      + `${n('overlay.bright.no-entry') + n('overlay.bright.entry')} rows at V <= ${BRIGHT_TIER_MAG_CEILING}. Those labels ride the inherited spine, not the overlay.`,
+      + `${n('overlay.bright.no-entry') + n('overlay.bright.entry')} rows at V <= ${BRIGHT_TIER_MAG_CEILING}. Those labels are the seeds', not the overlay's.`,
   ];
   for (const field of LABEL_FIELDS) {
     const of = (d: LabelDisposition): number => (dispositionFields(d).includes(field) ? n(labelBranch(d, field)) : 0);
     const covered = derived[`labelAgree.${field}`];
-    const keyed = covered + of('overlay-wins') + derived[`labelSpineOnly.${field}`];
+    const keyed = covered + of('overlay-wins') + derived[`labelOverlaySilent.${field}`];
     lines.push(
       `  ${field.padEnd(6)} ${String(covered).padStart(7)} / ${String(keyed).padStart(7)} (${percentOf(covered, keyed)}) — `
         + list(LABEL_DISPOSITIONS, of),

@@ -191,19 +191,19 @@ describe('mergeClassicIdLabels', () => {
     }]);
   });
 
-  it('keeps the spine value where the overlay asserts none', () => {
+  it('keeps the seeded value where the overlay asserts none', () => {
     const records = [record({ hd: 10360 })];
     const { counts } = merge(records, new Map([[SRC_A, entry({ hip: [7751] })]]));
     expect(records[0].hd).toBe(10360);
-    expect(counts.labelSpineOnly.hd).toBe(1);
+    expect(counts.labelOverlaySilent.hd).toBe(1);
   });
 
-  it('counts a record with no overlay row as spine-only per identifier', () => {
+  it('counts a record with no overlay row as overlay-silent per identifier', () => {
     const records = [record({ gaiaSourceId: null, hd: 10360, hip: 7751 })];
     const { counts } = merge(records, new Map());
     expect(counts.labelNoOverlayEntry).toBe(1);
-    expect(counts.labelSpineOnly.hd).toBe(1);
-    expect(counts.labelSpineOnly.hip).toBe(1);
+    expect(counts.labelOverlaySilent.hd).toBe(1);
+    expect(counts.labelOverlaySilent.hip).toBe(1);
   });
 
   it('aliases the values a single-valued field cannot display', () => {

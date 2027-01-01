@@ -105,21 +105,21 @@ export interface LabelFlip {
 
 /** The merge's coverage partition: see README.md#what-the-merge-compares-values-on. */
 export interface LabelMergeCounts {
-  /** Records the overlay has no row for at all — the spine backstop's reach
+  /** Records the overlay has no row for at all
    *  (`/data/classic-ids/README.md#coverage--the-overlay-is-a-union-term-not-the-label-authority`). */
   labelNoOverlayEntry: number;
-  /** Spine value confirmed by the overlay; the spine's own spelling is kept. */
+  /** Seeded value confirmed by the overlay; the seed's own spelling is kept. */
   labelAgree: LabelPartition;
-  /** Spine value kept because the overlay asserts none for this identifier —
+  /** Seeded value kept because the overlay asserts none for this identifier —
    *  including every record it has no row for. */
-  labelSpineOnly: LabelPartition;
+  labelOverlaySilent: LabelPartition;
 }
 
 export function emptyLabelMergeCounts(): LabelMergeCounts {
   return {
     labelNoOverlayEntry: 0,
     labelAgree: emptyLabelPartition(),
-    labelSpineOnly: emptyLabelPartition(),
+    labelOverlaySilent: emptyLabelPartition(),
   };
 }
 
@@ -376,9 +376,8 @@ function closePairMoves(
 }
 
 /** Rewrites each record's inherited labels IN PLACE. Union semantics: the
- *  overlay adds identifiers the spine lacks and wins where the two disagree,
- *  but never removes one it has no opinion on — the spine is the backstop for
- *  a double-digit fraction of every label, not a rare fallback.
+ *  overlay adds identifiers the seed lacks and wins where the two disagree,
+ *  but never removes one it has no opinion on.
  *
  *  Two passes: the collision guard can only be scored against the post-merge
  *  assignment. */
@@ -401,7 +400,7 @@ export function mergeClassicIdLabels<R extends LabelMergeRecord>(
       const override = curated(r, spec.field);
       const moved = override === undefined ? moves.get(spec.field) : undefined;
       if (override === undefined && moved === undefined && candidates.length === 0) {
-        if (spine !== null) counts.labelSpineOnly[spec.field]++;
+        if (spine !== null) counts.labelOverlaySilent[spec.field]++;
         continue;
       }
       proposals.push({

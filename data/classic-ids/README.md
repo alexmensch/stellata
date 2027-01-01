@@ -327,14 +327,14 @@ Three structural bounds behind the shortfalls:
    These four figures are derived, not pinned — recompute them from
    `classic_id_overlay.tsv` + the spine's `dist` column rather than trusting
    the prose, and correct it here if it has drifted. The pinned
-   `labelAgree.gl` / `labelSpineOnly.gl` pair is the only gated number.
+   `labelAgree.gl` / `labelOverlaySilent.gl` pair is the only gated number.
 
-None of this loses a record or a label: [§ 1](/docs/catalog-driver.md#1-the-driver-model)
-defines labels as *overlay + spine backstop*, and the inherited spine
-preserves every record's designation set. The measurement's real content
-is that the backstop is **load-bearing for every identifier**,
-not a rare fallback — which is why the merge is a union and never the overlay
-alone, and why the parity gate (`stellata-cns.7`) checks the union.
+None of this loses a record or a label: every record starts from cells seeded
+off the primaries' own designation links
+([Seeding](/scripts/catalog/membership/seeding/README.md)), and the overlay is
+merged onto them. The overlay says nothing for a large share of every
+identifier (`labelOverlaySilent`), so the labels are the union of the two and
+never the overlay alone.
 
 ## Consumed by
 

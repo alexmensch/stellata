@@ -39,7 +39,7 @@ Per identifier (`hip`, `hd`, `hr`, `gl`, `flam`), first hit wins:
 ```
 a curated row names the cell   -> its value, or the spine's where it is empty
 the close-pair rule moves it   -> the HD the witnesses name, and its HR
-overlay asserts nothing        -> the spine's value stands (the backstop)
+overlay asserts nothing        -> the spine's value stands
 overlay confirms the spine     -> the spine's own SPELLING is kept
 spine has no value             -> the overlay's is added
 the two disagree               -> the overlay wins (/docs/catalog-driver.md#4-how-hd-reaches-gaia precedence)
@@ -304,7 +304,7 @@ same-star pairs as disagreements), `flam` on the number alone (its row is
 already keyed on one source_id, so a same-number-different-constellation match
 is not reachable). Each routing writes a `membership.label.<disposition>.<field>`
 lineage row, folded into `../../membership/membership-manifest-expected.json`, the
-build that runs it; the coverage partition (`labelAgree`, `labelSpineOnly`,
+build that runs it; the coverage partition (`labelAgree`, `labelOverlaySilent`,
 `labelNoOverlayEntry`) writes no row and sits in its `membership-derived` block.
 
 ### The gl comparison is specificity-aware

@@ -18,7 +18,7 @@ Three concerns AT-HYG conflated are separated:
 
 ```
 membership(floor) = INHERITED SPINE ∪ MAGNITUDE PULL(floor)
-labels            = classic-ID overlay (frozen CDS joins) + spine backstop
+labels            = the primaries' designation links (seeds) + classic-ID overlay (frozen CDS joins)
 fields            = per-field source cascades keyed on gaia_source_id
 ```
 
@@ -27,7 +27,8 @@ fields            = per-field source cascades keyed on gaia_source_id
   swap the spine file is data; AT-HYG the catalogue is not consulted.
   Its retirement has since replaced this term with the primaries-derived
   membership of [§ 3.1](#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries): the record build walks the manifest, and the spine
-  is the parity baseline plus the generator's merge-decision input.
+  is the parity baseline plus the
+  [few things the generator still reads from it](/scripts/catalog/membership/seeding/README.md#what-is-still-read-from-the-spine).
 - **Magnitude pull**: the Gaia-native `V ≤ floor` union term, built by
   `scripts/catalog/membership/magnitude-term/`. It ships **on, at `V ≤ 11`**
   — one constant, `MAGNITUDE_FLOOR_V`; `null` would make membership exactly
@@ -92,8 +93,8 @@ Caveats verified at the gate:
   volume-limited to 25 pc**, which bounds it to ~62% of AT-HYG's `gl`
   labels (measured at ingest, 2026-07-28): 91% of the 1,126 misses lie
   beyond 25 pc (median 31 pc, p90 89 pc), in the Gliese-Jahreiß / NLTT
-  supplement numbering CNS5 does not enumerate. Those labels come from the
-  spine backstop, not a second Gliese source. Only the keyed/covered pair
+  supplement numbering CNS5 does not enumerate. Those labels come from
+  V/70A ([The GJ of a seed](/scripts/catalog/membership/seeding/README.md#the-gj-of-a-seed)). Only the keyed/covered pair
   behind that ~62% is pinned in build-counts — the distance figures are
   derived prose, so recompute before gating on them
   ([Coverage](/data/classic-ids/README.md#coverage--the-overlay-is-a-union-term-not-the-label-authority)).
@@ -106,10 +107,9 @@ in `data/hipparcos/`), joined into a source_id-keyed overlay by
 `pnpm run build:classic-ids`. **The overlay covers 62–96% of AT-HYG's
 labels per identifier and has no row at all for <!-- count:membership-manifest/membership.overlay.bright.no-entry -->114<!-- /count --> stars at
 V ≤ 3**, against <!-- count:membership-manifest/membership.overlay.bright.entry -->64<!-- /count --> it does carry — Gaia saturates near G ≈ 3, so a source_id-keyed table
-structurally cannot carry Vega, Sirius or Betelgeuse. The spine backstop
-in [§ 1](#1-the-driver-model) is therefore load-bearing for a double-digit fraction of every
-identifier, not a rare fallback: label parity ([§ 6.2](#62-label-parity)) is a property of
-overlay ∪ spine and can only be gated once the spine ships.
+structurally cannot carry Vega, Sirius or Betelgeuse. Those records
+take their labels from [the seeds](/scripts/catalog/membership/seeding/README.md), so label parity ([§ 6.2](#62-label-parity)) is a
+property of overlay ∪ seeds.
 Per-identifier figures and the three structural bounds behind them:
 [Coverage](/data/classic-ids/README.md#coverage--the-overlay-is-a-union-term-not-the-label-authority).
 
@@ -449,7 +449,7 @@ Every label that ends other than the spine printed it is a row of
 | Column | Readers today | Owned replacement | Child |
 |---|---|---|---|
 | `tyc` `hip` `hd` `hr` `gl` | `build:membership` — which stars are on the roster, one lookup per identifier; the 261 GJs only V/70A names; the comparison `merge-divergence.tsv` is; gate (i) through `spineDesignations`; `parity-ledger.test.ts` (the <!-- count:classic-id-overlay/classic-ids.route.disagree -->18<!-- /count --> HD/HIP route-disagreement pairs, the HD-less HRs) | the seeds above; one path for every record, and a V/70A cohort | `stellata-hooj.17.11` ✓ (the merge decisions), `stellata-hooj.17.19` (the V/70A stars), `stellata-hooj.17.20` (the roster), `stellata-hooj.17.5` (the comparison) |
-| `flam` | merge backstop (<!-- count:membership-manifest/labelSpineOnly.flam -->692<!-- /count --> rows); 2,604 attested by IV/27A + WGSN, 116 by SIMBAD's frozen identifier pull, <!-- count:membership-manifest/membership.label-drop.flamsteed-unattested -->3<!-- /count --> dropped to `label-drops.tsv` | IV/27A + WGSN by HD/HIP, then SIMBAD's accepted numbers ([Which SIMBAD numbers are Flamsteed numbers](/scripts/catalog/simbad/README.md#which-simbad-numbers-are-flamsteed-numbers)); the <!-- count:membership-manifest/membership.label-drop.flamsteed-unattested -->3<!-- /count --> refused are ledgered in `data/membership/flamsteed-refusals.tsv`, which `build:membership` derives from SIMBAD and IV/27A without the spine | `stellata-hooj.17.4` (done) |
+| `flam` | merge backstop (<!-- count:membership-manifest/labelOverlaySilent.flam -->692<!-- /count --> rows); 2,604 attested by IV/27A + WGSN, 116 by SIMBAD's frozen identifier pull, <!-- count:membership-manifest/membership.label-drop.flamsteed-unattested -->3<!-- /count --> dropped to `label-drops.tsv` | IV/27A + WGSN by HD/HIP, then SIMBAD's accepted numbers ([Which SIMBAD numbers are Flamsteed numbers](/scripts/catalog/simbad/README.md#which-simbad-numbers-are-flamsteed-numbers)); the <!-- count:membership-manifest/membership.label-drop.flamsteed-unattested -->3<!-- /count --> refused are ledgered in `data/membership/flamsteed-refusals.tsv`, which `build:membership` derives from SIMBAD and IV/27A without the spine | `stellata-hooj.17.4` (done) |
 | `bayer` | **none — `17.3.1` landed.** The manifest carries no Bayer column; naming takes every Bayer designation from WGSN, then IV/27A, then V/50, by HR/HD/HIP ([The union policy](/scripts/catalog/naming/README.md#the-union-policy)) | the AT-HYG Bayer cells the union reaches no record with are frozen in `data/naming/bayer_drops.tsv` — ξ UMa B alone, whose designation the authority keys on the A record | `stellata-hooj.17.3.1` ✓ |
 | `proper` | gate (i)'s `Sol` sentinel (`isSolRow`), through `spineDesignations`. **The manifest carries no `proper` column, and naming and companion promotion read none of it — `17.3.2` and `17.14` landed** | The generator writes the Sun's row itself. Naming: the 445 matched at retirement (2026-11-18) → WGSN by identifier; Albireo B, Kaewkosin and Maru → `data/naming/name_overrides.tsv`, SID-keyed; 24 string designations displayed from `data/naming/eponyms.tsv`, each citing a SIMBAD ident or the authority's Gould row; 19 names no source composes or attests on `data/naming/name_drops.tsv`, shipped as search-only aliases; 3 component-letter names compose by borrowing, the other 5 being among those 19 ([String designations](/scripts/catalog/naming/README.md#string-designations)) | `stellata-hooj.17.11` ✓ (the Sun's row), `stellata-hooj.17.14` ✓ |
 | `gaia_source_id` | **none — `17.6` landed.** `derivationOutcome` replaced `derivedVsFrozen`; `differs` / `unreached` collapsed into `bound` / `refused`; the disposition file dropped its `frozen_source_id` column and became a standing overlay keyed on the record, authoritative wherever it keys; the collision keeper rule withholds from both rows | the membership stage's `binding.*`, `admit.*.<class>` and `disposition.*` codes, plus `disposition.asserted` — the <!-- count:membership-manifest/membership.disposition.asserted -->30<!-- /count --> ids no committed source proposes, shipping on a cited basis | `stellata-hooj.17.6` ✓ |

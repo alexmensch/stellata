@@ -190,7 +190,7 @@ function derivedCounts(
   return {
     labelNoOverlayEntry: merge.labelNoOverlayEntry,
     ...prefixed('labelAgree.', merge.labelAgree),
-    ...prefixed('labelSpineOnly.', merge.labelSpineOnly),
+    ...prefixed('labelOverlaySilent.', merge.labelOverlaySilent),
     sharedDesignations: [...owners.values()].filter((n) => n > 1).length,
     rowsWithHdAlt: sorted.filter((r) => r.hdAlt.length > 0).length,
     rowsWithHrAlt: sorted.filter((r) => r.hrAlt.length > 0).length,
