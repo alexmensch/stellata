@@ -3,7 +3,7 @@
 
 import { readFileSync } from 'node:fs';
 
-import { blobsAt, gitIn } from '../../util/git-provenance';
+import { blobsAt, mergeBase } from '../../util/git-provenance';
 import { lfsHeld } from '../../util/input-hashes-at';
 import { REPO_ROOT } from '../../util/paths';
 import { MULTIPLES_TSV } from '../multiples-tsv';
@@ -28,7 +28,7 @@ export function main(): number {
     console.error('usage: audit:touched-systems <base> <head>');
     return 2;
   }
-  const fork = gitIn(REPO_ROOT, 'merge-base', base, head);
+  const fork = mergeBase(base, head);
   process.stdout.write(touchedSystems(tableAt(fork), tableAt(head)).map((id) => `${id}\n`).join(''));
   return 0;
 }
