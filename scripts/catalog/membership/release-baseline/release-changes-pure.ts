@@ -52,6 +52,8 @@ const changeOf = (change: ReleaseChangeKind, cells: ManifestCells, cell = '', wa
 
 const without = (columns: readonly string[], others: readonly string[]): string[] => columns.filter((c) => !others.includes(c));
 
+const sharedColumns = (before: ManifestTable): string[] => before.columns.filter((c) => (MANIFEST_COLUMNS as readonly string[]).includes(c));
+
 /** The designations in `of`, with every one a stored edge chain joins to them. */
 function reachable(of: Iterable<string>, edges: readonly SameasEdge[]): Set<string> {
   const out = new Set(of);
@@ -64,7 +66,7 @@ function reachable(of: Iterable<string>, edges: readonly SameasEdge[]): Set<stri
 
 /** Holds neither side's cells beyond the records that differ: build:membership runs this near its heap cap. */
 export function releaseDiff(before: ManifestTable, after: readonly ManifestRecord[], storedEdges: readonly SameasEdge[]): ReleaseDiff {
-  const shared = before.columns.filter((c) => (MANIFEST_COLUMNS as readonly string[]).includes(c));
+  const shared = sharedColumns(before);
   const byKey = new Map(after.map((record, i) => [record.originKey, i]));
   const unchanged = new Set<number>();
   const beforeRest: ManifestCells[] = [];
@@ -140,7 +142,7 @@ export function unaccounted(before: ManifestTable, after: readonly ManifestRecor
   const added = keys('added');
   const wasKey = new Map(diff.rekeys.map((r) => [r.now, r.was]));
   const edits = new Map<string, ReleaseChange>(of('cell').map((c) => [`${c.origin_key}\t${c.cell}`, c]));
-  const shared = before.columns.filter((c) => c !== KEY && (MANIFEST_COLUMNS as readonly string[]).includes(c));
+  const shared = sharedColumns(before).filter((c) => c !== KEY);
   for (const record of after) {
     const now = cellsOf(record);
     const key = record.originKey;
