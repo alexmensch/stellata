@@ -25,9 +25,6 @@ bd show <issue-id>
 # Update issue status
 bd update <issue-id> --claim
 bd update <issue-id> --status done
-
-# Sync with Dolt remote
-bd dolt push
 ```
 
 ### Working with Issues
