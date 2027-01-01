@@ -2,7 +2,6 @@
 // cell, and the intrinsic spectral-class tiers. See README.md#the-ci-cascade.
 
 import {
-  GIANT_ONLY_BP_RP,
   calibratedPhotometry,
   polynomial,
   type GaiaPhotometry,
@@ -35,11 +34,15 @@ export const GAIA_G_MINUS_B_SIGMA = 0.0633;
 export const GAIA_G_MINUS_B_BP_RP_MIN = -0.5;
 
 /** Red end of the `G − B` relation's stated range. Redder than
- *  {@link GIANT_ONLY_BP_RP} the table restricts it to M giants,
+ *  {@link GAIA_G_MINUS_B_GIANT_ONLY_BP_RP} the table restricts it to M giants,
  *  and the build cannot tell a giant from a dwarf on the no-Apsis population
  *  the tier serves, so that narrower bound is what the transform gates on and
  *  this constant exists only to state what was given up. */
 export const GAIA_G_MINUS_B_BP_RP_MAX = 4.0;
+
+/** Table 5.10 note (k): past this colour `G − B = f(BP − RP)` holds for M
+ *  giants only. */
+export const GAIA_G_MINUS_B_GIANT_ONLY_BP_RP = 1.75;
 
 /** `G − B` from the Table 5.9 quartic — the algebra alone, ungated. */
 export function gaiaGMinusB(bpMinusRp: number): number {
@@ -54,7 +57,7 @@ export function gaiaGMinusB(bpMinusRp: number): number {
  *  relations were fitted in, not because G enters the algebra. */
 export function gaiaBMinusV({ bpMinusRp }: Pick<StarColour, 'bpMinusRp'>): GatedValue {
   const blueBound = Math.max(RIELLO_BP_RP_MIN, GAIA_G_MINUS_B_BP_RP_MIN);
-  if (bpMinusRp < blueBound || bpMinusRp > GIANT_ONLY_BP_RP) {
+  if (bpMinusRp < blueBound || bpMinusRp > GAIA_G_MINUS_B_GIANT_ONLY_BP_RP) {
     return { kind: 'refused', reason: 'colour_out_of_range' };
   }
   return { kind: 'value', value: rielloGMinusV(bpMinusRp) - gaiaGMinusB(bpMinusRp) };

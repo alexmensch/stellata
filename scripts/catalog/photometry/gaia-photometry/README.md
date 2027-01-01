@@ -35,13 +35,11 @@ Tycho-2 `BT − VT` (Riello 2021, Table C.2) where all four hold:
   ([Riello 2021](/data/papers/index.md#riello2021) Sect. 6, Table 2), whose
   own scatter is 0.006 at G 6. It follows from the three magnitudes, so no
   pull carries the archive's `phot_bp_rp_excess_factor`.
-- **That colour is no redder than `GIANT_ONLY_BP_RP`** (1.75). A redder one
-  belongs to a red star whoever its neighbour is, and `BT − VT` stops tracking
-  `BP − RP` among M stars. Of the 12 stars past it that pass the other two
-  tests, Tycho-2's colour is the further from Hipparcos's `Hp` on all 3 with
-  one, and puts 4 brighter than the V Hipparcos prints for the whole pair
-  (HIP 30546: 7.11 against 8.80). Below it, it is the nearer in every colour bin
-  (2027-01-01).
+- **That colour is no redder than `MIXED_COLOUR_BP_RP_MAX`** (1.75). A redder
+  one belongs to a red star whoever its neighbour is, and `BT − VT` stops
+  tracking `BP − RP` among M stars. Of the 10 stars past it that pass the other
+  tests, Hipparcos measured 2 apart, and Tycho-2's colour misses its `Hp` by
+  0.20 and 0.23 where Gaia's misses by 0.01 and 0.05 (2027-01-01).
 - **Tycho-2 measured the star apart** (`separatedColour`): its entry has
   another within `MIXING_NEIGHBOUR_ARCSEC` (3.5″, the long side of the BP/RP
   window), a colour error under `TYCHO2_COLOUR_ERROR_MAX`, and `BT − VT` inside

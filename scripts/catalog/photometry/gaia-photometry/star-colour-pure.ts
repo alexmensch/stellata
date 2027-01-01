@@ -4,7 +4,7 @@ import type { ManifestRecord } from '../../membership/membership-manifest-tsv';
 import type { TycSources } from '../../parse/gaia-xmatch';
 import type { Tycho2Row } from '../../tycho2-parse';
 import { sourceRowRef, type AnySourceRowRef, type RowKeyed } from '../../../util/sources/row-ref-pure';
-import { GIANT_ONLY_BP_RP, calibratedPhotometry, polynomial, type CalibratedPhotometry, type GaiaPhotometry, type GatedValue } from './gaia-photometry-pure';
+import { calibratedPhotometry, polynomial, type CalibratedPhotometry, type GaiaPhotometry, type GatedValue } from './gaia-photometry-pure';
 
 /** Riello 2021 (/data/papers/index.md#riello2021): the VEGAMAG zero points the archive's magnitudes are on. */
 export const EDR3_ZERO_POINT = { g: 25.6874, bp: 25.3385, rp: 24.7479 } as const;
@@ -18,6 +18,9 @@ export const EXCESS_LOCUS = [
 
 /** Corrected excess above which Tycho-2's colour is the nearer one: README.md#where-the-excess-bound-comes-from. */
 export const MIXED_COLOUR_EXCESS = 0.1;
+
+/** Measured, not published: past it Tycho-2's colour is the further one (README.md#whose-colour-it-is). */
+export const MIXED_COLOUR_BP_RP_MAX = 1.75;
 
 /** Riello 2021 (/data/papers/index.md#riello2021) Table C.2: BP−RP as a cubic in `BT−VT`, ascending powers. */
 export const RIELLO_BP_RP_FROM_BT_VT_COEFFS = [0.02621, 1.458, -0.6176, 0.1817] as const;
@@ -120,7 +123,7 @@ export function starColour(
   const calibrated = calibratedPhotometry(photometry);
   if (calibrated === null) return null;
   const { gMag, bpMinusRp } = calibrated;
-  const mixed = bpMinusRp <= GIANT_ONLY_BP_RP && correctedFluxExcess(calibrated) > MIXED_COLOUR_EXCESS;
+  const mixed = bpMinusRp <= MIXED_COLOUR_BP_RP_MAX && correctedFluxExcess(calibrated) > MIXED_COLOUR_EXCESS;
   return mixed && tycho2Colour !== null && Math.abs(tycho2Colour.gMag - gMag) < ENTRY_G_TOLERANCE
     ? { gMag, bpMinusRp: tycho2Colour.bpMinusRp, colourFrom: 'tycho2', evidence: [photometry.ref, ...tycho2Colour.evidence] }
     : { gMag, bpMinusRp, colourFrom: 'gaia', evidence: [photometry.ref] };
