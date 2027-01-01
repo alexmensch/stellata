@@ -7,12 +7,13 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { logLines, OUTLASTS_ANY_STOP_S, queueEntries, signalSelf, until } from './run-queue-fixture';
 
-const STUB = `trap 'rmdir live; exit 143' TERM
-mkdir live 2>/dev/null || echo overlap >> log
+const STUB = `echo $$ >> pids
+for pid in $(cat pids); do
+  [ "$pid" != $$ ] && kill -0 "$pid" 2>/dev/null && echo overlap >> log
+done
 echo start >> log
 while [ -e hold ]; do sleep 0.05; done
-sleep "$STUB_SECONDS" & wait $!
-rmdir live
+sleep "$STUB_SECONDS"
 echo done >> log
 exit "\${STUB_EXIT:-0}"
 `;
