@@ -9,6 +9,28 @@ import {
   formatSolarRadii,
   formatVariability,
 } from './physical-format';
+import {
+  VAR_TYPE_CEPHEID,
+  VAR_TYPE_DSCT,
+  VAR_TYPE_ECLIPSING,
+  VAR_TYPE_MIRA,
+  VAR_TYPE_OTHER,
+  VAR_TYPE_PULSATING,
+  VAR_TYPE_RR_LYRAE,
+  VAR_TYPE_SEMIREGULAR,
+  VAR_TYPE_UNKNOWN,
+} from '../../catalog-format/record/catalog-pure';
+
+const NON_ECLIPSING_VAR_TYPES = [
+  VAR_TYPE_UNKNOWN,
+  VAR_TYPE_PULSATING,
+  VAR_TYPE_OTHER,
+  VAR_TYPE_MIRA,
+  VAR_TYPE_SEMIREGULAR,
+  VAR_TYPE_CEPHEID,
+  VAR_TYPE_RR_LYRAE,
+  VAR_TYPE_DSCT,
+];
 
 describe('formatSolarRadii', () => {
   it('widens precision as the value shrinks', () => {
@@ -54,13 +76,24 @@ describe('appMagCameraDisplay', () => {
 
 describe('formatVariability', () => {
   it('formats period + amplitude, day precision widening below 10d', () => {
-    expect(formatVariability(332, 7.6)).toBe('Period 332d · Δmag 7.6');
-    expect(formatVariability(0.567, 1.0)).toBe('Period 0.57d · Δmag 1.0');
+    expect(formatVariability(VAR_TYPE_MIRA, 332, 7.6)?.value).toBe('Period 332d · Δmag 7.6');
+    expect(formatVariability(VAR_TYPE_RR_LYRAE, 0.567, 1.0)?.value).toBe('Period 0.57d · Δmag 1.0');
+  });
+
+  it('labels an eclipser "Eclipsing binary" and every other type "Variable"', () => {
+    expect(formatVariability(VAR_TYPE_ECLIPSING, 2.867, 1.3)).toEqual({
+      label: 'Eclipsing binary',
+      value: 'Period 2.87d · Δmag 1.3',
+    });
+    for (const varType of NON_ECLIPSING_VAR_TYPES) {
+      expect(formatVariability(varType, 332, 7.6)?.label).toBe('Variable');
+    }
   });
 
   it('returns null for non-variables', () => {
-    expect(formatVariability(0, 0)).toBeNull();
-    expect(formatVariability(332, 0)).toBeNull();
+    expect(formatVariability(VAR_TYPE_UNKNOWN, 0, 0)).toBeNull();
+    expect(formatVariability(VAR_TYPE_MIRA, 332, 0)).toBeNull();
+    expect(formatVariability(VAR_TYPE_ECLIPSING, 0, 0)).toBeNull();
   });
 });
 

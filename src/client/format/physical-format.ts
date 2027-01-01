@@ -3,6 +3,7 @@
 
 import { RELIEF_BODIES } from '../../astro-core/baker-constants';
 import { apparentMagnitude } from '../../astro-core/perceptual-magnitude';
+import { VAR_TYPE_ECLIPSING } from '../../catalog-format/record/catalog-pure';
 import { fmtDist } from '../ui/distance-util';
 
 const EARTH_RADIUS_KM = RELIEF_BODIES.earth.radiusKm;
@@ -74,13 +75,20 @@ export function planetPeriodYears(semiMajorAxisAu: number): number {
   return Math.pow(semiMajorAxisAu, 1.5);
 }
 
-/** "Period 332d · Δmag 7.6" for a GCVS-matched variable; null when the
- *  record carries no period/amplitude (not variable). */
-export function formatVariability(periodDays: number, amplitudeMag: number): string | null {
+/** Value reads "Period 332d · Δmag 7.6"; null when the record carries no
+ *  period/amplitude (not variable). */
+export function formatVariability(
+  varType: number,
+  periodDays: number,
+  amplitudeMag: number,
+): { label: string; value: string } | null {
   if (!(periodDays > 0) || !(amplitudeMag > 0)) return null;
   const periodStr =
     periodDays >= 10 ? `${periodDays.toFixed(0)}d` : `${periodDays.toFixed(2)}d`;
-  return `Period ${periodStr} · Δmag ${amplitudeMag.toFixed(1)}`;
+  return {
+    label: varType === VAR_TYPE_ECLIPSING ? 'Eclipsing binary' : 'Variable',
+    value: `Period ${periodStr} · Δmag ${amplitudeMag.toFixed(1)}`,
+  };
 }
 
 /** Coarse source-catalog provenance inferred from which identity fields
