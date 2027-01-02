@@ -32,11 +32,9 @@ carries why. `setContributing(false)` clears
 `rimGroup.visible` as well as the parent group, because the pick gate
 reads that flag directly ([The permit that gates the rim gates the pick](#the-permit-that-gates-the-rim-gates-the-pick)).
 
-`isAbsorptionDrawn` reads the parent group and the absorption group together
-— the `cloudAbsorption` frame-cost lever's `present()`
-([The roster](../debug/frame-cost/passes/README.md#the-roster)). Once the layer skips,
-the raymarch is gone and `update` does not run, so the lever's kill switch
-reaches nothing and its A/B would price zero.
+`isAbsorptionDrawn` is the `cloudAbsorption` frame-cost lever's `present()`:
+what it reads, and why a lever asks whether a pass draws, is
+[The roster](../debug/frame-cost/passes/README.md#the-roster).
 
 The cloud kind module (`cloud-module.ts`) owns the runtime lifecycle:
 its `load` fetches `public/clouds.json` via `cloud-loader.ts`
