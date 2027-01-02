@@ -47,9 +47,10 @@ test on its own extent.
 count every frame, the mag prefilter's ~30-instruction exit still cost a
 measured ~9 ms pixel-independent floor in the main pass at the default
 view (the dpr 2 → 0.5 scaling run recorded in stellata-8cg.1's notes). Three.js
-frustum culling is off (`frustumCulled = false`) wherever per-instance
-attributes or a vertex stage place the geometry, since the bounding spheres
-three would test do not know where it lands — so such a population out of view still pays its full vertex floor
+frustum culling is off on nearly every layer (`frustumCulled = false`), and
+has to be wherever per-instance attributes or a vertex stage place the
+geometry: the bounding sphere three would test does not know where it
+lands — so such a population out of view still pays its full vertex floor
 unless it compacts.
 
 **How to apply.** Any population past roughly ten thousand instances

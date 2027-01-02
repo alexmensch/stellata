@@ -1,8 +1,8 @@
 // See README.md#when-a-clouds-dimming-is-skipped.
 
+import * as THREE from 'three';
 import { ARCSEC_TO_RAD } from '../../../astro-core/astronomy-constants';
 import { AV_PER_EZGR, AV_PER_NH_PC } from '../../../astro-core/baker-constants';
-import { angularRadiusPx } from '../../util/orbit-line';
 import { visibleStep } from '../../visible-step/visible-step-pure';
 import type { Cloud } from '../cloud-loader';
 import type { CloudBrick } from '../cloud-surfaces-loader';
@@ -16,6 +16,10 @@ export interface DimmingVolume {
   readonly radiusPc: number;
   /** A_V integrated over the volume, mag·pc². */
   readonly avAreaMagPc2: number;
+}
+
+export interface PlacedDimmingVolume extends DimmingVolume {
+  readonly centreAbs: Readonly<THREE.Vector3>;
 }
 
 export interface DimmingView {
@@ -58,13 +62,60 @@ export function maxDimming(
   return Math.min(ALPHA_CAP, (TAU_PER_AV * avAreaMagPc2) / patchAreaPc2);
 }
 
-export function canDimVisibly(
-  volume: DimmingVolume,
-  distancePc: number,
-  view: DimmingView,
-): boolean {
-  const { pxPerRadian, omegaSummationArcsec2 } = view;
-  const patchRadiusPx = Math.sqrt(omegaSummationArcsec2 / Math.PI) * ARCSEC_TO_RAD * pxPerRadian;
-  const widthPx = 2 * (angularRadiusPx(volume.radiusPc, distancePc, pxPerRadian) + patchRadiusPx);
-  return maxDimming(volume, distancePc, view) >= visibleStep(widthPx);
+/** Decides which volumes of one population can dim visibly, alone or
+ *  together. */
+export class DimmingVisibility {
+  private readonly directions: THREE.Vector3[];
+  private readonly angularRadii: Float64Array;
+  private readonly dimmings: Float64Array;
+  private readonly visible: boolean[];
+  private readonly candidates: number[] = [];
+
+  constructor(private readonly volumes: readonly PlacedDimmingVolume[]) {
+    this.directions = volumes.map(() => new THREE.Vector3());
+    this.angularRadii = new Float64Array(volumes.length);
+    this.dimmings = new Float64Array(volumes.length);
+    this.visible = volumes.map(() => true);
+  }
+
+  /** In the population's order; rewritten by the next call. */
+  evaluate(cameraAbs: Readonly<THREE.Vector3>, view: DimmingView): readonly boolean[] {
+    const patch = patchRadiusRad(view);
+    this.candidates.length = 0;
+    for (let i = 0; i < this.volumes.length; i++) {
+      const volume = this.volumes[i];
+      const direction = this.directions[i].subVectors(volume.centreAbs, cameraAbs);
+      const distancePc = direction.length();
+      this.dimmings[i] = maxDimming(volume, distancePc, view);
+      this.angularRadii[i] = distancePc > volume.radiusPc
+        ? Math.asin(volume.radiusPc / distancePc) : Math.PI;
+      this.visible[i] = isVisibleStep(this.dimmings[i], this.angularRadii[i] + patch, view);
+      if (this.visible[i]) continue;
+      direction.divideScalar(distancePc);
+      this.candidates.push(i);
+    }
+    for (const i of this.candidates) this.visible[i] = this.isVisibleTogether(i, patch, view);
+    return this.visible;
+  }
+
+  private isVisibleTogether(i: number, patch: number, view: DimmingView): boolean {
+    let dimming = 0;
+    let reach = 0;
+    for (const j of this.candidates) {
+      const touching = this.angularRadii[i] + this.angularRadii[j] + 2 * patch;
+      const chord = this.directions[i].distanceTo(this.directions[j]);
+      if (chord > touching) continue;
+      dimming += this.dimmings[j];
+      reach = Math.max(reach, 2 * Math.asin(Math.min(1, chord / 2)) + this.angularRadii[j]);
+    }
+    return isVisibleStep(dimming, reach + patch, view);
+  }
+}
+
+function patchRadiusRad({ omegaSummationArcsec2 }: DimmingView): number {
+  return Math.sqrt(omegaSummationArcsec2 / Math.PI) * ARCSEC_TO_RAD;
+}
+
+function isVisibleStep(dimming: number, radiusRad: number, { pxPerRadian }: DimmingView): boolean {
+  return dimming >= visibleStep(2 * radiusRad * pxPerRadian);
 }

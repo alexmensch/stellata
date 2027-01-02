@@ -14,12 +14,12 @@ import type { HoverHit } from '../hover/hover-types';
 import { applyRimParams, type RimParams } from '../fresnel-shell/fresnel-shell';
 import { setRawChromeColour } from '../hdr/chrome/chrome-colour';
 import type { EmitterMaterial } from '../scene/emitter-material';
-import type { FrameCtx } from '../scene/scene-layer';
+import { cameraAbsInto, type FrameCtx } from '../scene/scene-layer';
 import {
   brickAvAreaMagPc2,
-  canDimVisibly,
+  DimmingVisibility,
   modelAvAreaMagPc2,
-  type DimmingVolume,
+  type PlacedDimmingVolume,
 } from './absorption/cloud-dimming-pure';
 import {
   type CloudAbsorptionSpec,
@@ -75,10 +75,9 @@ interface CloudParts {
     readonly traced: boolean;
     readonly labelSamplesAbs: Float32Array;
   };
-  readonly absorption: DimmingVolume & {
+  readonly absorption: PlacedDimmingVolume & {
     readonly mesh: THREE.Mesh;
     readonly surface: EmitterMaterial;
-    readonly centreAbs: THREE.Vector3;
   };
 }
 
@@ -117,6 +116,7 @@ export class MolecularClouds {
   private absorptionEnabled = true;
   /** In catalog order. */
   private readonly parts: readonly CloudParts[];
+  private readonly dimming: DimmingVisibility;
 
   // Pick-path scratch — valid only inside one `pick()` call.
   private readonly pickRaycaster = new THREE.Raycaster();
@@ -125,8 +125,8 @@ export class MolecularClouds {
   private readonly pickViewDir = new THREE.Vector3();
   private readonly pickScreen: [number, number] = [0, 0];
 
-  // Draw-test scratch — valid only inside one per-cloud test.
-  private readonly tmpDrawTest = new THREE.Vector3();
+  // Draw-test scratch — valid only inside one `anyCloudDraws` / `update`.
+  private readonly tmpCameraAbs = new THREE.Vector3();
 
   // User-tunable from the dev console via `stellata.kinds.cloud.layer.set*()`.
   private rimGain = RIM_GAIN_DEFAULT;
@@ -193,6 +193,7 @@ export class MolecularClouds {
         },
       };
     });
+    this.dimming = new DimmingVisibility(this.parts.map((part) => part.absorption));
   }
 
   /** Effective focus centre (absolute ICRS pc) written into `out`;
@@ -253,29 +254,22 @@ export class MolecularClouds {
   /** The layer-level contribution test (`/docs/render-rules.md#2-contribution-gated-liveness`):
    *  false only when `update` would leave every cloud undrawn. */
   anyCloudDraws(frame: CloudFrame): boolean {
-    return this.parts.some((part) => this.isRimDrawn(part, frame)
-      || (!this.mono && this.canDimVisibly(part, frame)));
+    cameraAbsInto(frame, this.tmpCameraAbs);
+    return this.parts.some((part) => this.isRimDrawn(part, frame.pxPerRadian))
+      || this.dimsVisibly(frame.exposure, frame.pxPerRadian).some(Boolean);
   }
 
-  private isRimDrawn({ rim }: CloudParts, frame: CloudFrame): boolean {
+  private isRimDrawn({ rim }: CloudParts, pxPerRadian: number): boolean {
     return this.mono || isFeatureLegible(
-      rim.extentPc, this.cameraDistancePc(rim.centreAbs, frame), frame.pxPerRadian);
+      rim.extentPc, rim.centreAbs.distanceTo(this.tmpCameraAbs), pxPerRadian);
   }
 
-  private canDimVisibly({ absorption }: CloudParts, frame: CloudFrame): boolean {
-    if (!frame.exposure) return true;
-    return canDimVisibly(
-      absorption,
-      this.cameraDistancePc(absorption.centreAbs, frame),
-      {
-        pxPerRadian: frame.pxPerRadian,
-        omegaSummationArcsec2: frame.exposure.omegaSummationArcsec2,
-      },
-    );
-  }
-
-  private cameraDistancePc(abs: Readonly<THREE.Vector3>, frame: CloudFrame): number {
-    return this.tmpDrawTest.copy(abs).sub(frame.worldOffset).distanceTo(frame.camera.position);
+  /** Per cloud, in catalog order. */
+  private dimsVisibly(exposure: CloudFrame['exposure'], pxPerRadian: number): readonly boolean[] {
+    if (!exposure) return this.parts.map(() => true);
+    return this.dimming.evaluate(this.tmpCameraAbs, {
+      pxPerRadian, omegaSummationArcsec2: exposure.omegaSummationArcsec2,
+    });
   }
 
   /** Contribution gate. `rimGroup` is cleared as well as the parent
@@ -297,10 +291,12 @@ export class MolecularClouds {
     this.group.position.copy(frame.worldOffset).negate();
     this.absorptionGroup.visible = !this.mono && this.absorptionEnabled;
     this.rimGroup.visible = rimPermitted;
-    for (const part of this.parts) {
-      part.rim.mesh.visible = this.isRimDrawn(part, frame);
-      part.absorption.mesh.visible = this.canDimVisibly(part, frame);
-    }
+    cameraAbsInto(frame, this.tmpCameraAbs);
+    const dims = this.dimsVisibly(frame.exposure, frame.pxPerRadian);
+    this.parts.forEach((part, i) => {
+      part.rim.mesh.visible = this.isRimDrawn(part, frame.pxPerRadian);
+      part.absorption.mesh.visible = dims[i];
+    });
   }
 
   /** The cloud provider's localPositionInto leg: writes the cloud's

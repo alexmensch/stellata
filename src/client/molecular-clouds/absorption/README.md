@@ -75,7 +75,7 @@ lever), and the march breaks once the column saturates the alpha cap.
 ## When a cloud's dimming is skipped
 
 Only where no sightline through the cloud can show it, so the test
-(`canDimVisibly`) is a bound rather than an estimate:
+(`DimmingVisibility`) is a bound rather than an estimate:
 
 - **How much it can dim.** The resolve averages the diffuse light over the
   eye's summation patch ([Rod summation](../../hdr/summation/README.md)), so what shows
@@ -87,6 +87,10 @@ Only where no sightline through the cloud can show it, so the test
 - **Whether that can be seen.** It is compared with
   [the visible step](../../visible-step/README.md) at the envelope's width plus the
   patch's.
+- **Whether it can be seen with its neighbours.** Dimming multiplies along a
+  sightline, so clouds that each fall short can show together. One that
+  fails alone is tested again on the summed bounds of every failing cloud
+  close enough on the sky to share a patch with it, at their joint width.
 
 What lies behind the cloud does not enter: the bound assumes light is there.
 

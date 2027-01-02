@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
+import * as THREE from 'three';
 import { DEFAULT_SUMMATION_ARCSEC2 } from '../../../astro-core/instruments';
 import { ARCSEC_TO_RAD } from '../../../astro-core/astronomy-constants';
 import { AV_PER_EZGR, AV_PER_NH_PC } from '../../../astro-core/baker-constants';
 import { ACCEPTANCE_PX_PER_RADIAN } from '../../scene/frame-ctx-mock';
 import { MOCK_ENVELOPE_FADE_START } from '../cloud-mock';
-import { brickAvAreaMagPc2, canDimVisibly, maxDimming, modelAvAreaMagPc2 } from './cloud-dimming-pure';
+import {
+  brickAvAreaMagPc2, DimmingVisibility, maxDimming, modelAvAreaMagPc2,
+  type PlacedDimmingVolume,
+} from './cloud-dimming-pure';
 import { ALPHA_CAP, absorptionAlpha, cloudModelDensity } from './cloud-presence-pure';
 
 const AXES: [number, number, number] = [12, 8, 5];
@@ -70,24 +74,41 @@ describe('maxDimming', () => {
   });
 });
 
-describe('canDimVisibly', () => {
-  const at = (avAreaMagPc2: number, distancePc: number) =>
-    canDimVisibly({ avAreaMagPc2, radiusPc: 10 }, distancePc, VIEW);
+describe('DimmingVisibility', () => {
+  const ORIGIN = new THREE.Vector3();
+  const cloud = (avAreaMagPc2: number, x: number, y = 0) =>
+    ({ avAreaMagPc2, radiusPc: 10, centreAbs: new THREE.Vector3(x, y, 0) });
+  const visible = (...clouds: PlacedDimmingVolume[]) =>
+    [...new DimmingVisibility(clouds).evaluate(ORIGIN, VIEW)];
 
   it('keeps an opaque cloud well under the 6 px outline floor', () => {
     // 10 pc at 5 kpc is a 2 px radius.
-    expect(at(2000, 5000)).toBe(true);
+    expect(visible(cloud(2000, 5000))).toEqual([true]);
   });
 
   it('drops the same cloud once its bound falls under the visible step', () => {
-    expect(at(2000, 50_000)).toBe(false);
+    expect(visible(cloud(2000, 50_000))).toEqual([false]);
   });
 
-  it('drops a cloud too thin to see at a distance that keeps a thick one', () => {
-    expect(at(1, 5000)).toBe(false);
+  it('drops a cloud too thin to see beside a thick one that stays', () => {
+    expect(visible(cloud(1, 5000), cloud(2000, 5000))).toEqual([false, true]);
   });
 
   it('always draws with the camera inside', () => {
-    expect(at(1e-6, 5)).toBe(true);
+    expect(visible(cloud(1e-6, 5))).toEqual([true]);
+  });
+
+  describe('clouds that only show together', () => {
+    // Each bounds at 3.6 % against a 5 % step.
+    const faint = 11;
+
+    it('draws both where they share a sightline', () => {
+      expect(visible(cloud(faint, 5000))).toEqual([false]);
+      expect(visible(cloud(faint, 5000), cloud(faint, 5100))).toEqual([true, true]);
+    });
+
+    it('drops both where they stand apart on the sky', () => {
+      expect(visible(cloud(faint, 5000), cloud(faint, 5000, 500))).toEqual([false, false]);
+    });
   });
 });
