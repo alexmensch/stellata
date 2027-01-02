@@ -8,15 +8,15 @@ import type { Declared } from '../util/sources/source';
 import { sourceRowRef, type RowKeyed, type OneRowRef } from '../util/sources/row-ref-pure';
 import { readTable } from '../util/tsv/table-pure';
 
-/** `pflag='P'` on the main table: the mean solution is an unresolved double's
- *  photocentre rather than one star's place. */
+/** `pflag='P'` on the main table: the mean solution is a pair's photocentre
+ *  rather than one star's place. */
 const MAIN_PFLAG_PHOTOCENTRE = 'P';
 
 const MAIN_COLUMNS = [
     'tyc1', 'tyc2', 'tyc3', 'pflag',
     'ra_mdeg', 'de_mdeg', 'pm_ra', 'pm_de', 'e_pm_ra', 'e_pm_de',
     'ra_icrs', 'de_icrs', 'ep_ra_icrs_since_1990', 'ep_de_icrs_since_1990',
-    'bt_mag', 'vt_mag', 'hip',
+    'bt_mag', 'e_bt_mag', 'vt_mag', 'e_vt_mag', 'prox', 'hip',
   ] as const;
 
 /** The main table states each observed epoch as years after this. */
@@ -24,7 +24,7 @@ const OBSERVED_EPOCH_ORIGIN = 1990;
 
 const SUPPL1_COLUMNS = [
     'tyc1', 'tyc2', 'tyc3',
-    'ra_icrs', 'de_icrs', 'pm_ra', 'pm_de', 'e_pm_ra', 'e_pm_de', 'bt_mag', 'vt_mag', 'hip',
+    'ra_icrs', 'de_icrs', 'pm_ra', 'pm_de', 'e_pm_ra', 'e_pm_de', 'bt_mag', 'e_bt_mag', 'vt_mag', 'e_vt_mag', 'prox', 'hip',
   ] as const;
 
 /** The supplement's observed epoch; a main row carries its own
@@ -49,10 +49,12 @@ export interface Tycho2Row {
   pmDecErrorMasyr: number | null;
   btMag: number | null;
   vtMag: number | null;
-  /** True where this row's position and photometry describe the blended
-   *  photocentre of a double Tycho-2 did not resolve, not one star. Both
-   *  cascades reading the row need it: the direction tier counts it, and a V
-   *  from it is a system blend. */
+  btMagError: number | null;
+  vtMagError: number | null;
+  /** The nearest other Tycho-2 entry; null where none lies within 99.9 arcsec. */
+  nearestEntryArcsec: number | null;
+  /** True where the mean position and motion are the photocentre of this entry
+   *  and its pair's. BT and VT stay this entry's own. */
   isPhotocentre: boolean;
   observed: ObservedPosition;
   ref: OneRowRef<string>;
@@ -64,6 +66,10 @@ export interface Tycho2Row {
 export function tycho2Key(tyc1: string, tyc2: string, tyc3: string): string {
   return `${tyc1.trim()}-${tyc2.trim()}-${tyc3.trim()}`;
 }
+
+/** `prox` counts tenths of an arcsecond, 999 standing for nothing that near. */
+const NO_NEAR_ENTRY = 999;
+const nearestEntry = (prox: number | null): number | null => (prox === null || prox >= NO_NEAR_ENTRY ? null : prox / 10);
 
 function placeOf(raDeg: number | null, decDeg: number | null): SkyPosition | null {
   return raDeg === null || decDeg === null ? null : { raDeg, decDeg };
@@ -97,6 +103,9 @@ export function parseTycho2Tsvs(
       pmDecErrorMasyr: row.float('e_pm_de'),
       btMag: row.float('bt_mag'),
       vtMag: row.float('vt_mag'),
+      btMagError: row.float('e_bt_mag'),
+      vtMagError: row.float('e_vt_mag'),
+      nearestEntryArcsec: nearestEntry(row.int('prox')),
       isPhotocentre: row.text('pflag') === MAIN_PFLAG_PHOTOCENTRE,
       hip: row.int('hip'),
       ref: sourceRowRef(source, key),
@@ -122,6 +131,9 @@ export function parseTycho2Tsvs(
       pmDecErrorMasyr: row.float('e_pm_de'),
       btMag: row.float('bt_mag'),
       vtMag: row.float('vt_mag'),
+      btMagError: row.float('e_bt_mag'),
+      vtMagError: row.float('e_vt_mag'),
+      nearestEntryArcsec: nearestEntry(row.int('prox')),
       isPhotocentre: false,
       hip: row.int('hip'),
       ref: sourceRowRef(source, key),

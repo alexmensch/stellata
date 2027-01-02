@@ -72,9 +72,9 @@ local east tangent directly, never divided by cos δ again.
 `ra_icrs` earns its place on the **1,802 `pflag='X'` rows**, which have no mean
 solution at all: `ra_mdeg`, `ep_ra`, `pm_ra` and their Dec siblings are all empty
 there and the observed cell is the only position the row has. `pflag='P'` (5,555 rows) means the mean solution is
-the photocentre of an unresolved double, not one star's place — both entries of
+the photocentre of a pair, not one star's place — both entries of
 such a pair carry the same mean position, so only their observed cells tell them
-apart. Every row has one, and the parse keeps it beside the chosen position
+apart. `BT` and `VT` are each entry's own: no P pair prints the same two. Every row has an observed cell, and the parse keeps it beside the chosen position
 for the [positional witness](/scripts/catalog/membership/positional-witness/README.md#the-two-witnesses).
 
 ## The two tables overlap on 254 TYCs
@@ -207,6 +207,9 @@ republish; a re-pull is warranted only when the request set moves.
   <!-- count:build-catalog/placement.direction.cns5 -->3<!-- /count --> rows route CNS5 on a GJ
   number and <!-- count:build-catalog/placement.direction.simbad -->75<!-- /count --> route SIMBAD, none of them carrying a TYC
   ([§ 5](/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers)).
+- `BT − VT`, its errors and `prox` give the colour of a close pair's star where
+  Gaia's mixes in its neighbour
+  ([Whose colour it is](/scripts/catalog/photometry/gaia-photometry/README.md#whose-colour-it-is)).
 - The same parse feeds the **PM rescue cascade**
   (`scripts/catalog/distance/pm-rescue/README.md`) on a further **<!-- count:build-catalog/placement.pm-rescue.tycho2 -->101<!-- /count -->** rows.
   These carry a Gaia position but a 2p solution Gaia fitted no proper motion
