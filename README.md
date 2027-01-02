@@ -267,8 +267,8 @@ navigation (orbit, zoom, pan) works the same everywhere.
 
 - **Only ~2,800 variables pulse** — the pulsating types among the
   ~<!-- count:build-catalog/variableCount sig3 -->4,350<!-- /count --> cross-matched against GCVS (via Gaia, HIP or HD) with a
-  parseable period and amplitude. Eclipsing binaries carry a period
-  but do not pulse. Variables without a cross-reference, or whose GCVS
+  parseable period and amplitude. Eclipsing and ellipsoidal binaries
+  carry a period but do not pulse. Variables without a cross-reference, or whose GCVS
   entry lacks a parseable period, render as non-variable.
 - **Emission and reflection nebulae are not modelled yet.** The local
   molecular clouds ([Zucker 2020](/data/papers/index.md#zucker2020)/[Zucker 2021](/data/papers/index.md#zucker2021)) now render as

@@ -277,6 +277,7 @@ export function createStarKindModule(): StarKindModule {
           flags: catalog.flags,
           constellation: catalog.constellation,
           constellations: catalog.constellations,
+          varType: catalog.varType,
           periodDays: catalog.periodDays,
           amplitudeMag: catalog.amplitudeMag,
           binaries: binariesState(),

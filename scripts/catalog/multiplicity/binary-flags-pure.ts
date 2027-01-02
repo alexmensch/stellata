@@ -1,7 +1,6 @@
 // Binary inference and the wings-bit claimants. See README.md.
 
 import {
-  VAR_TYPE_ECLIPSING,
   recordHasLight,
   type DistVia,
 } from '../../../src/catalog-format/record/catalog-pure';
@@ -150,7 +149,7 @@ export interface OpticalDoubleStar {
   gaiaSourceId: string | null;
   /** The tier this record's own distance came from — see `hasGaiaQualityDistance`. */
   distVia: DistVia | null;
-  varType: number;
+  pairComponent: boolean;
 }
 
 export interface OpticalDoubleContext {
@@ -173,7 +172,7 @@ export interface OpticalDoubleContext {
 // same-group sibling with a Gaia-quality distance sits farther than
 // ctx.minSepPc in 3D. It never fires on mere absence of physical evidence, so
 // a noisy parallax can't strip a real pair. Returns false when any holds:
-//  - the member is a component of a kept physical pair, or eclipsing — the
+//  - the member is a component of a kept physical pair, or a pair variable — the
 //    geometric claim is honoured upstream, by groupPrimaryClaims skipping a
 //    group with a claimed member;
 //  - the member lacks a Gaia-quality distance (separation untrustworthy);
@@ -185,7 +184,7 @@ export function isOpticalDoubleMember(
   ctx: OpticalDoubleContext,
 ): boolean {
   const p = stars[memberIdx];
-  if (p.varType === VAR_TYPE_ECLIPSING) return false;
+  if (p.pairComponent) return false;
   if (p.hip !== null && ctx.physicalHips.has(p.hip)) return false;
   if (p.gaiaSourceId !== null && ctx.physicalGaia.has(p.gaiaSourceId)) return false;
   if (!hasGaiaQualityDistance(p.distVia)) return false;
@@ -283,15 +282,14 @@ export function mutualPairs(nearest: ArrayLike<number>): (readonly [number, numb
   return out;
 }
 
-/** Every eclipsing record no earlier claimant took (../parse/gcvs/README.md): eclipsers surface as multi-star
- *  systems, not intrinsic-variable rings. */
-export function eclipsingClaims(
-  stars: Sorted<{ readonly varType: number; readonly flags: number }>,
+/** See ./README.md#binary-primary-claims. */
+export function pairVariableClaims(
+  stars: Sorted<{ readonly pairComponent: boolean; readonly flags: number }>,
   claimed: ReadonlySet<number>,
-): PrimaryClaims<Pick<MultiplicityCounts, 'eclipsingWinged'>> {
+): PrimaryClaims<Pick<MultiplicityCounts, 'pairVariableWinged'>> {
   const claims: number[] = [];
   stars.forEach((s, i) => {
-    if (s.varType === VAR_TYPE_ECLIPSING && recordHasLight(s.flags) && !claimed.has(i)) claims.push(i);
+    if (s.pairComponent && recordHasLight(s.flags) && !claimed.has(i)) claims.push(i);
   });
-  return { claims, counts: { eclipsingWinged: claims.length } };
+  return { claims, counts: { pairVariableWinged: claims.length } };
 }

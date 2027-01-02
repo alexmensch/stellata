@@ -39,14 +39,24 @@ const edgeFiles = (from: string, to: string): string[] => loaded.graph.edges
 
 const isBuildStep = (name: string): boolean => isBuild(loaded.steps.get(name)!.step);
 
+async function tsStepsReaching(file: string, steps: readonly { readonly name: string; readonly language: string; readonly entry: string }[]): Promise<string[]> {
+  const reaching: string[] = [];
+  for (const step of steps) {
+    if (step.language === 'ts' && (await entryClosure([step.entry])).has(file)) reaching.push(step.name);
+  }
+  return reaching;
+}
+
 describe('the step table', () => {
   it('hands every TypeScript step its input hashes: no step\'s import closure reaches util/step-inputs.ts', async () => {
-    const reaching: string[] = [];
-    for (const { step } of loaded.steps.values()) {
-      if (step.language !== 'ts') continue;
-      if ((await entryClosure([step.entry])).has('scripts/util/step-inputs.ts')) reaching.push(step.name);
-    }
-    expect(reaching).toEqual([]);
+    const steps = [...loaded.steps.values()].map(({ step }) => step);
+    expect(await tsStepsReaching('scripts/util/step-inputs.ts', steps)).toEqual([]);
+  });
+
+  it('asks no pull again for a new store schema version: no pull\'s import closure reaches schema-versions.json', async () => {
+    const versions = 'src/catalogue-interface/schema/schema-versions.json';
+    expect(existsSync(join(REPO_ROOT, versions))).toBe(true);
+    expect(await tsStepsReaching(versions, MANUAL_STEPS.filter((s) => s.kind === 'pull'))).toEqual([]);
   });
 
   it('runs the build steps in their data-flow order', () => {

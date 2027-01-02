@@ -128,10 +128,10 @@ each other.
 
 The three claimants of `FLAG_BINARY_PRIMARY` ahead of this one
 ([Binary-primary claims](../../multiplicity/README.md#binary-primary-claims):
-geometric, CCDM, eclipsing) are all
+geometric, CCDM, pair variable) are all
 keyed on evidence unaligned with the *presence of a rendered companion*.
 A physical pair wider than the `0.005 pc` geometric cell, not CCDM
-`C/G/O`, and not eclipsing (16 Cyg A, whose promoted placement exceeds
+`C/G/O`, and not a pair variable (16 Cyg A, whose promoted placement exceeds
 the geometric cell) shows a companion or a live orbit with no wings on
 the anchor. `renderableCompanionClaims`, the last claimant, closes that gap:
 
