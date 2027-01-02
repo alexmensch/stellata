@@ -8,7 +8,9 @@ import { entryClosure } from './import-closure';
 import { REPO_ROOT } from './paths';
 import { declaredFiles, declaredInputs, isRead } from './sources/declared-inputs';
 import { SNAPSHOT_MODULE_SUFFIX, type Snapshot } from './sources/snapshot-pure';
-import { entryInputPaths } from './step-inputs';
+import { DUST_MIRROR } from '../dust/dust-mirror-source';
+import { listingFiles } from './sources/source';
+import { entryInputPaths, folderReads } from './step-inputs';
 
 const rel = (path: string): string => relative(REPO_ROOT, path);
 
@@ -52,5 +54,15 @@ describe('entryInputPaths over every TypeScript step', () => {
     const undeclared = gitFiles(REPO_ROOT, ['scripts/**/*-expected.json']).filter((f) => !declared.has(f));
     expect(undeclared.map((file) => ({ file, keyedBy: keyedBy(file) })))
       .toEqual(undeclared.map((file) => ({ file, keyedBy: [] })));
+  });
+});
+
+describe('folderReads', () => {
+  it('takes in a mirror step\'s data files, on disk or not, and no other file beside them', async () => {
+    const takesIn = await folderReads('scripts/dust/sync-dust.ts');
+    const { file: dir } = DUST_MIRROR;
+    const listed = listingFiles(DUST_MIRROR.files());
+    expect([...listed, `${dir}/chunk_9_9_9.bin`].filter((file) => !takesIn(file))).toEqual([]);
+    expect(takesIn(`${dir}/README.md`)).toBe(false);
   });
 });

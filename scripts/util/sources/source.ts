@@ -1,7 +1,7 @@
 // Declared data inputs and their reads. See README.md.
 
 import { createReadStream, existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { basename, dirname, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 
 import type { Artifact } from '../tsv/artifact-pure.ts';
@@ -45,6 +45,8 @@ export interface Source<T, A extends unknown[] = [], K = never, C extends Cardin
   readonly rowKey: RowKeyOf<K, C>;
   read(...args: A): T;
   files(): Listing;
+  /** Whether a folder source takes in this repo-relative path, on disk or not; false for a source that names its files. */
+  takesIn(file: string): boolean;
 }
 
 export function listingFiles(listing: Listing): readonly string[] {
@@ -111,6 +113,7 @@ export function defineSource<T, A extends unknown[] = [], K = never, C extends C
       if (typeof members === 'function' && !isReadable(spec)) return { kind: 'unlistable', file: spec.file };
       return { kind: 'listed', files: [spec.file, ...memberList(() => openDeclared(spec)).map((m) => m.file)] };
     },
+    takesIn: (_file: string): boolean => false,
   } as Source<T, A, K, C>;
 }
 
@@ -132,13 +135,16 @@ export interface FolderSpec<T, A extends unknown[]> {
 export function defineFolder<T, A extends unknown[] = []>(spec: FolderSpec<T, A>): Source<T, A> {
   const folder: Declared = { file: spec.dir, hint: spec.hint };
   const present = (): boolean => statSync(resolve(REPO_ROOT, spec.dir), { throwIfNoEntry: false })?.isDirectory() === true;
+  const dirs = [spec.dir, ...(spec.subDirs ?? []).map((d) => `${spec.dir}/${d}`)];
+  const takesIn = (file: string): boolean => dirs.includes(dirname(file)) && spec.include(basename(file));
   const listing = (): Declared[] => {
     if (!present()) throw new Error(`${spec.dir}/ is missing. ${spec.hint}`);
-    return [spec.dir, ...(spec.subDirs ?? []).map((d) => `${spec.dir}/${d}`)].flatMap((dir) =>
+    return dirs.flatMap((dir) =>
       readdirSync(resolve(REPO_ROOT, dir))
         .sort()
-        .filter((name) => spec.include(name) && statSync(resolve(REPO_ROOT, dir, name)).isFile())
-        .map((name) => ({ file: `${dir}/${name}`, hint: spec.hint })));
+        .map((name) => `${dir}/${name}`)
+        .filter((file) => takesIn(file) && statSync(resolve(REPO_ROOT, file)).isFile())
+        .map((file) => ({ file, hint: spec.hint })));
   };
   return {
     kind: 'source',
@@ -150,6 +156,7 @@ export function defineFolder<T, A extends unknown[] = []>(spec: FolderSpec<T, A>
     files: () => (present()
       ? { kind: 'listed', files: listing().map((m) => m.file) }
       : { kind: 'unlistable', file: spec.dir }),
+    takesIn,
   } as Source<T, A>;
 }
 

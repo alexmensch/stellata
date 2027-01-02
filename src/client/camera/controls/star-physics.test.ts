@@ -4,7 +4,6 @@ import type { Catalog } from '../../loaders/catalog-loader';
 import { makeEmptyCatalog } from '../../loaders/catalog-mock';
 import { limitMagOf, type FilterState } from '../../filters/filter-state';
 import {
-  activePulsationAmp,
   fovMinorRad,
   peakAmplitudeFactor,
   minOrbitDistForStar,
@@ -17,6 +16,7 @@ import {
   ZOOM_FLOOR_FRACTION,
   ORBIT_FLOOR_SURFACE_MARGIN,
 } from './star-physics';
+import { setPulsationClock } from '../../star-pipeline/pulsation/pulsation-phase-pure';
 import { R_SUN_PC, AU_PC, KM_PC } from '../../../astro-core/astronomy-constants';
 import { SOL_BODIES } from '../../solar-system/planet-system';
 import { FOV_MIN_DEG, FOV_MAX_DEG } from '../timing';
@@ -52,19 +52,18 @@ function makeUniforms(overrides: Partial<{
   uFovYRad: number;
   uViewportX: number;
   uViewportY: number;
-  uModelDays: number;
-  uModelDaysPerRealSec: number;
-  uMinPeriodSec: number;
+  modelDays: number;
+  daysPerRealSec: number;
   uSizeKnee: number;
 }> = {}) {
   return {
     uFovYRad: { value: overrides.uFovYRad ?? Math.PI / 3 },           // 60°
     uViewport: { value: new THREE.Vector2(overrides.uViewportX ?? 1920, overrides.uViewportY ?? 1080) },
-    uModelDays: { value: overrides.uModelDays ?? 0 },
     // 1× (live) rate by default: model advances 1 day per 86400 real s,
     // so the anti-strobe floor is negligible and every real period rules.
-    uModelDaysPerRealSec: { value: overrides.uModelDaysPerRealSec ?? 1 / 86400 },
-    uMinPeriodSec: { value: overrides.uMinPeriodSec ?? 4 },
+    uPulsationClock: {
+      value: setPulsationClock(new THREE.Vector4(), overrides.modelDays ?? 0, overrides.daysPerRealSec ?? 1 / 86400),
+    },
     uSizeKnee: { value: overrides.uSizeKnee ?? 16 },
   };
 }
@@ -95,44 +94,11 @@ describe('star-physics / fovMinorRad', () => {
   });
 });
 
-// The one CPU mirror of ../../webgpu/star/star-vertex-tsl.ts's pulsation gate. It exists
-// because there used to be two, and they disagreed: the disc-size mirror
-// honoured iSuppressPulsation, the pick path's bright-extreme reach
-// checked periodDays alone and handed every eclipsing row half an
-// amplitude of pick reach the shader never grants.
-describe('star-physics / activePulsationAmp', () => {
-  const variable = (c: Catalog) => { c.periodDays[0] = 100; c.amplitudeMag[0] = 1.5; };
-
-  it('is the catalogue amplitude for an unsuppressed variable', () => {
-    expect(activePulsationAmp(makeCatalog(1, variable), 0)).toBe(1.5);
-  });
-
-  it('is zero once the suppress mask flags the slot', () => {
-    const mask = new Float32Array([1]);
-    expect(activePulsationAmp(makeCatalog(1, variable), 0, mask)).toBe(0);
-  });
-
-  it('is zero without a period (irregular — no model to swing)', () => {
-    const cat = makeCatalog(1, c => { c.amplitudeMag[0] = 1.5; });
-    expect(activePulsationAmp(cat, 0)).toBe(0);
-  });
-
-  it('is zero without an amplitude', () => {
-    const cat = makeCatalog(1, c => { c.periodDays[0] = 100; });
-    expect(activePulsationAmp(cat, 0)).toBe(0);
-  });
-
-  it('treats a missing mask as unsuppressed', () => {
-    const cat = makeCatalog(1, variable);
-    expect(activePulsationAmp(cat, 0, null)).toBe(1.5);
-    expect(activePulsationAmp(cat, 0, undefined)).toBe(1.5);
-  });
-
-  // The disc-size mirror reads the same helper: a suppressed variable
-  // must render the static disc, phase or no phase.
-  it('agrees with renderedSizePx — a suppressed variable stops pulsing', () => {
+describe('star-physics / the suppress mask', () => {
+  it('a suppressed variable renders the static disc', () => {
     const cat = makeCatalog(1, c => {
-      variable(c);
+      c.periodDays[0] = 100;
+      c.amplitudeMag[0] = 1.5;
       c.absmag[0] = 5;
       c.physicalRadius[0] = 1;
       c.pulsRho[0] = 1.4;
@@ -143,7 +109,7 @@ describe('star-physics / activePulsationAmp', () => {
       localPositions: new Float32Array([0, 0, -10]),
       // Half phase: cos = −1, the swing's far extreme. Quarter phase is
       // the null point and would pass whether the gate fired or not.
-      uniforms: makeUniforms({ uModelDays: 50 }),
+      uniforms: makeUniforms({ modelDays: 50 }),
       filter: makeFilter(),
     };
     const pulsing = renderedSizePx(base, 0);
@@ -355,7 +321,7 @@ describe('star-physics / renderedSizePx', () => {
   it('modulates on the model clock: φ = 0 (max light) is largest, φ = ½ (min) smallest', () => {
     // Algol-ish: 2.87 d, 1.27 mag amp (period suppression aside — this row
     // isn't flagged eclipsing here, so it pulsates). Model phase = φ →
-    // uModelDays = φ · period (the 1× anti-strobe floor is negligible).
+    // modelDays = φ · period (the 1× anti-strobe floor is negligible).
     const cat = makeCatalog(1, c => {
       c.physicalRadius[0] = 2.9;
       c.absmag[0] = -0.15;
@@ -367,7 +333,7 @@ describe('star-physics / renderedSizePx', () => {
     const filter = makeFilter({ sizeMin: 1, sizeMax: 8 });
     const at = (phase: number) => renderedSizePx({
       catalog: cat, camPos, localPositions,
-      uniforms: makeUniforms({ uModelDays: phase * 2.87 }), filter,
+      uniforms: makeUniforms({ modelDays: phase * 2.87 }), filter,
     }, 0);
     // φ=0 = maximum light → brightest + largest; φ=½ = minimum → smallest;
     // φ=¼ = mean → in between. The cos convention (φ=0=max) is what the
@@ -389,20 +355,20 @@ describe('star-physics / renderedSizePx', () => {
     const camPos = new THREE.Vector3(28, 0, 0);
     const localPositions = cat.positions;
     const filter = makeFilter({ sizeMin: 1, sizeMax: 8 });
-    // Heavy warp: 1e6× → uModelDaysPerRealSec = 1e6/86400 ≈ 11.57; floor =
+    // Heavy warp: 1e6× → daysPerRealSec = 1e6/86400 ≈ 11.57; floor =
     // 11.57 × 4 s ≈ 46.3 model-days ≫ the 0.5 d period, so the effective
-    // period is the floor. At uModelDays = floor/2 the star is at φ=½ (min);
+    // period is the floor. At modelDays = floor/2 the star is at φ=½ (min);
     // without the floor it would be at φ = (floor/2)/0.5 = many cycles.
     const rate = 1e6 / 86400;
     const floorDays = rate * 4;
     const min = renderedSizePx({
       catalog: cat, camPos, localPositions,
-      uniforms: makeUniforms({ uModelDays: floorDays / 2, uModelDaysPerRealSec: rate }),
+      uniforms: makeUniforms({ modelDays: floorDays / 2, daysPerRealSec: rate }),
       filter,
     }, 0);
     const max = renderedSizePx({
       catalog: cat, camPos, localPositions,
-      uniforms: makeUniforms({ uModelDays: floorDays, uModelDaysPerRealSec: rate }),
+      uniforms: makeUniforms({ modelDays: floorDays, daysPerRealSec: rate }),
       filter,
     }, 0);
     // With the floor engaged, φ=1 (== φ=0, max) is larger than φ=½ (min).

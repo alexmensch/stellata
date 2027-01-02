@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
+import { FrameFrustum } from '../../scene/contribution/frame-frustum';
 import type { CadenceCtx } from '../../scene/scene-layer';
 import { ACCEPTANCE_PX_PER_RADIAN } from '../../scene/frame-ctx-mock';
 import { ClockCadence, type CadenceFrame } from './clock-cadence';
@@ -18,10 +19,12 @@ interface Seen {
   readonly simDtS: number;
   readonly vel: THREE.Vector3;
   readonly camera: THREE.PerspectiveCamera;
+  readonly frustum: FrameFrustum;
 }
 
 function harness(reportFor: () => CadenceReport = () => CADENCE_REPORT_STILL) {
   const camera = new THREE.PerspectiveCamera();
+  const frustum = new FrameFrustum();
   const seen: Seen[] = [];
   const cadence = new ClockCadence({
     camera,
@@ -31,18 +34,20 @@ function harness(reportFor: () => CadenceReport = () => CADENCE_REPORT_STILL) {
         simDtS: cc.simDtS,
         vel: cc.cameraVelPcPerSimS.clone(),
         camera: cc.camera,
+        frustum: cc.frustum,
       });
       return reportFor();
     },
   });
   const frame = (t: number, over: Partial<CadenceFrame> = {}): CadenceFrame => ({
     t,
+    frustum,
     pxPerRadian: ACCEPTANCE_PX_PER_RADIAN,
     pixelRatio: PIXEL_RATIO,
     cadenceScheduled: false,
     ...over,
   });
-  return { camera, cadence, seen, frame };
+  return { camera, frustum, cadence, seen, frame };
 }
 
 describe('ClockCadence', () => {
@@ -65,16 +70,16 @@ describe('ClockCadence', () => {
     const { cadence, frame } = harness(() => moving);
     cadence.refresh(frame(0));
     expect(cadence.debugState.budgetSimS)
-      .toBe(cadenceSimBudgetS(moving, Number.POSITIVE_INFINITY, PIXEL_RATIO, 1));
+      .toBe(cadenceSimBudgetS(moving, PIXEL_RATIO, 1));
     expect(cadence.debugState.report).toBe(moving);
   });
 
-  it('hands every report the camera and a fresh frame id', () => {
-    const { camera, cadence, seen, frame } = harness();
+  it('hands every report the camera, the frame frustum and a fresh frame id', () => {
+    const { camera, frustum, cadence, seen, frame } = harness();
     cadence.refresh(frame(0));
     cadence.refresh(frame(1));
     expect(seen.map((s) => s.frameId)).toEqual([1, 2]);
-    expect(seen.every((s) => s.camera === camera)).toBe(true);
+    expect(seen.every((s) => s.camera === camera && s.frustum === frustum)).toBe(true);
   });
 
   it('reads the first frame step as unmeasurable, with no camera velocity', () => {
@@ -105,15 +110,6 @@ describe('ClockCadence', () => {
     expect(seen[1].vel.toArray()).toEqual([0, 0, 0]);
   });
 
-  it('only tightens the pulsation bound, and the budget honours it', () => {
-    const { cadence, frame } = harness();
-    cadence.tightenPulsationBound(8);
-    cadence.tightenPulsationBound(12);
-    expect(cadence.debugState.pulsationBudgetS).toBe(8);
-    cadence.refresh(frame(0));
-    expect(cadence.debugState.budgetSimS).toBe(8);
-  });
-
   it('audits only the frames the cadence scheduled', () => {
     const violating = { ...CADENCE_REPORT_STILL, observedPx: 100 };
     const { cadence, frame } = harness(() => violating);
@@ -126,7 +122,6 @@ describe('ClockCadence', () => {
   it('dispose resets every sentinel', () => {
     const violating = { ...CADENCE_REPORT_STILL, observedPx: 100 };
     const { cadence, seen, frame } = harness(() => violating);
-    cadence.tightenPulsationBound(8);
     cadence.refresh(frame(0));
     cadence.noteRideStep(new THREE.Vector3(1, 0, 0));
     cadence.refresh(frame(1, { cadenceScheduled: true }));
@@ -137,7 +132,6 @@ describe('ClockCadence', () => {
       report: CADENCE_REPORT_STILL,
       observedSimDtS: Number.NaN,
       lastRenderedSimS: Number.NaN,
-      pulsationBudgetS: Number.POSITIVE_INFINITY,
       trust: CADENCE_TRUST_INITIAL,
     });
     expect(cadence.isDue(1, 0)).toBe(true);

@@ -71,6 +71,14 @@
       "bytes": 283855
     }
   ],
+  "barten1999": [
+    {
+      "file": "barten1999.page.txt",
+      "source_url": "https://colour.readthedocs.io/en/master/_modules/colour/contrast/barten1999.html",
+      "sha256": "0da07404b807e2996f794e0638c7de32d0f0a7a6e11102b77d8b19fb209d4c3e",
+      "bytes": 18826
+    }
+  ],
   "benedict1999": [
     {
       "file": "benedict1999.pdf",
@@ -995,6 +1003,14 @@
       "source_url": "https://arxiv.org/pdf/1010.4043",
       "sha256": "270fe68a3bc9a9290ce3a2adf0f1825bb318d2618ffc4b6caf508581e05498c2",
       "bytes": 250705
+    }
+  ],
+  "nema2024": [
+    {
+      "file": "nema2024.page.txt",
+      "source_url": "https://dicom.nema.org/medical/dicom/2024c/output/html/part14.html",
+      "sha256": "18794aea020154e577a11845f54fad8745bb16758b53b05c8f56d42b7e634b41",
+      "bytes": 112566
     }
   ],
   "newburn1973": [

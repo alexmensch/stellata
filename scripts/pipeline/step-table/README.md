@@ -73,6 +73,24 @@ file) and every path opened for writing. `record.ts` fails the run, and
 leaves the record as it was, when a recorded write is neither a declared
 output nor a file git ignores (scratch).
 
+## A pull's inputs are declared
+
+An input a pull does not need stales it on an edit that moves nothing it asks,
+and a re-pull waits on an archive that may be down. So each pull's entry states
+as `inputs` every data file its record may hold, and `steps.test.ts` holds
+each pull to it, with no network call. On a gained input, one of:
+
+- cut the import, or the source member, that brings the file in;
+- name it in `requestFrom`, if it only works out what to ask;
+- add it to the entry's `inputs`, if an edit to it should re-run the pull.
+
+A TypeScript pull's set is what `record.ts` would record now
+(`derivedInputs`, `../record-step.ts`). A Python pull's reads are known only
+from a run, so the check rehearses it: the pull's own code under the recorder,
+its download stubbed (`/scripts/dust/rehearse_pull.py`). Either way the change
+that adds the input fails, before any re-pull. The check needs each pull's
+`--describe`, so it is skipped while the manifest is an unsmudged LFS pointer.
+
 ## Load-time rules
 
 The runner rejects the table, before running anything, when:
@@ -150,6 +168,8 @@ the others once, and that rebuild appends nothing.
   for the suites that read the real table — `steps.test.ts`,
   `.worktreeinclude`'s generator (`../worktree-include.ts`),
   `/tests/artifact-freshness.test.ts`.
+- `pull-inputs.ts` (+ test) — `pullInputProblems`, the check of a
+  pull's declared `inputs` ([A pull's inputs are declared](#a-pulls-inputs-are-declared)).
 - `manual-step-outputs.ts` — `MANUAL_STEPS`, every pull and bake with the
   files it writes, as an outputs module. Which modules may spell a `data/`
   path is `/tests/source-declarations.test.ts`'s rule.
@@ -171,7 +191,8 @@ the others once, and that rebuild appends nothing.
   import closure clear of `util/step-inputs.ts` (a step takes its input
   hashes from the runner, `util/step-input-hashes.ts`), each mirror's family
   folders to that mirror alone (`strays()` deletes anything else there), every manual step's
-  `package.json` target to `record.ts <name>` through the launcher, and every
+  `package.json` target to `record.ts <name>` through the launcher, every
+  pull to its declared inputs ([above](#a-pulls-inputs-are-declared)), and every
   pull's and describing bake's `--describe` to running (Python under
   `python3 -I -S`, TypeScript through `tsx` and the launcher; skipped while the manifest is
   an unsmudged LFS pointer; a bake's case, while the file its record's

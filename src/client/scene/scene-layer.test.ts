@@ -283,13 +283,13 @@ describe('SceneLayerRegistry — the cadence reduction', () => {
 
   it('reduces channel-wise, so a slow mover cannot mask a fast one', () => {
     const reg = new SceneLayerRegistry();
-    reg.register(reporting({ screenPxPerSimS: 4, fluxFracPerSimS: 0.001 }));
-    reg.register(reporting({ screenPxPerSimS: 0.5, fluxFracPerSimS: 0.02 }));
+    reg.register(reporting({ screenPxPerSimS: 4, brightnessStepsPerSimS: 0.001 }));
+    reg.register(reporting({ screenPxPerSimS: 0.5, brightnessStepsPerSimS: 0.02 }));
     expect(reg.cadenceReport(cc)).toEqual({
       screenPxPerSimS: 4,
-      fluxFracPerSimS: 0.02,
+      brightnessStepsPerSimS: 0.02,
       observedPx: 0,
-      observedFluxFrac: 0,
+      observedBrightnessSteps: 0,
     });
   });
 
@@ -302,17 +302,17 @@ describe('SceneLayerRegistry — the cadence reduction', () => {
 
   it('NaN alone still reduces to zero rather than to NaN', () => {
     const reg = new SceneLayerRegistry();
-    reg.register(reporting({ screenPxPerSimS: Number.NaN, fluxFracPerSimS: Number.NaN }));
+    reg.register(reporting({ screenPxPerSimS: Number.NaN, brightnessStepsPerSimS: Number.NaN }));
     expect(reg.cadenceReport(cc)).toEqual(CADENCE_REPORT_STILL);
   });
 
   it('the observed channels reduce alongside the rates', () => {
     const reg = new SceneLayerRegistry();
-    reg.register(reporting({ observedPx: 0.1, observedFluxFrac: 0.4 }));
-    reg.register(reporting({ observedPx: 0.9, observedFluxFrac: 0.2 }));
+    reg.register(reporting({ observedPx: 0.1, observedBrightnessSteps: 0.4 }));
+    reg.register(reporting({ observedPx: 0.9, observedBrightnessSteps: 0.2 }));
     const out = reg.cadenceReport(cc);
     expect(out.observedPx).toBe(0.9);
-    expect(out.observedFluxFrac).toBe(0.4);
+    expect(out.observedBrightnessSteps).toBe(0.4);
   });
 
   it('every clock layer is asked, and asked with the shared ctx', () => {

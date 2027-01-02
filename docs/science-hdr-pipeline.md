@@ -1371,12 +1371,12 @@ there, redrawn, the cut deepens — an oscillator iff `S_peak` sits in
    obtain **without** it: the live `uExposure` eased by the `Δdm` a bound
    on its own share predicts. The verdict after the skip is then the one
    already taken.
-2. And only if that `Δdm ≤ CADENCE_JND_MAG` (0.01 mag, 1 % of flux) — the
+2. And only if that `Δdm ≤ VISIBLE_STEP_FLOOR_MAG` (0.011 mag, 1 % of flux) — the
    threshold the render gate wakes on and the cadence schedules against —
    so the skip is imperceptible on everything else in frame. Rule 1 alone
    would let a skip brighten every star by 0.1 mag in one frame. With N
-   gated emitters the worst coincident step is N·JND; N = 2 and 0.02 mag
-   sits under the classical 3 % JND, so the budget is not split.
+   gated emitters the worst coincident step is N visible steps; N = 2 is about 0.02 mag,
+   so the budget is not split.
 
 Whether the share is *in* the last measurement is the layer's own
 `contributing` flag: subtract the bound while drawn, never while skipped.
@@ -1384,7 +1384,7 @@ The measurement's lateness — two or three frames, or a park probe interval
 — errs conservative on both transitions: a just-readmitted emitter has its
 share subtracted from a landing that lacks it (stricter, stays drawn); a
 just-skipped emitter is tested at the un-eased cut it was already invisible
-at, and the eased landing that follows moves the cut by ≤ JND by rule 2.
+at, and the eased landing that follows moves the cut by at most one visible step by rule 2.
 Subtracting for a skipped emitter would be the bug: it double-eases the
 test and can readmit an emitter whose own return re-skips it.
 
@@ -1399,7 +1399,7 @@ Sol, `S_peak` = 20.69 gives `ΔL ≤ 0.0039·f_E` against `L̄` = 68.6 — 5.7e�
 of the mean, 6.1e−5 mag. In the eye regime the ratio is independent of
 `dm`: at the visibility edge it is `10^(−0.4·TOE_BLACK_MAG) ·
 (L_THRESH/L_ADAPT) · (Ω_px/Ω_sum) · f_E` = 0.48 %, an easing of 0.005 mag
-— already under the JND, so **rule 2 never refuses a skip at the default
+— already under one visible step, so **rule 2 never refuses a skip at the default
 FOV**. It bites only as `Ω_px` grows: at the 120° maximum the edge ratio
 is 2.75 % and rule 2 refuses within 1.2 mag of the edge. That refusal is
 correct — the emitter's light is a material part of the mean exactly
@@ -1407,9 +1407,9 @@ there — and a short viewport pushes it further, `Ω_px` overtaking `Ω_sum`
 outright at 120° under 625 px of height.
 
 **Measured.** The implementation pins the refusal band at **0.0003 mag at
-10°, 0.0074 at the acceptance 50° field and 1.5904 at 120°**
+10°, 0.0074 at the acceptance 50° field and 1.5015 at 120°**
 (`hdr/exposure/visibility/emitter-visibility-pure.test.ts`). The 50° width sits under
-`CADENCE_JND_MAG`, reaching the paragraph above's conclusion from the other
+`VISIBLE_STEP_FLOOR_MAG`, reaching the paragraph above's conclusion from the other
 direction; 120° is where the emitter's own light becomes a material part of
 the mean, and the band widens accordingly.
 
@@ -1474,18 +1474,18 @@ verdict is the conjunction of the wireframe's distance fade and this test.
 **The wake path is the render gate's, and needs nothing new.** Every input
 to the verdict changes only on a rendered frame: `uExposure` through the
 instrument or the trim (`onChange` → invalidate) or the applied cut
-(the frame loop invalidates when it moved past `CADENCE_JND_MAG`); `Ω_px`
+(the frame loop invalidates when it moved past `VISIBLE_STEP_FLOOR_MAG`); `Ω_px`
 through resize or FOV; the statistic lands only off a rendered frame's
-reduction; camera pose renders. A sub-JND drift of the applied cut renders
-nothing and can leave the verdict stale by under 0.01 mag of exposure —
+reduction; camera pose renders. A drift under one visible step of the applied cut renders
+nothing and can leave the verdict stale by that much exposure —
 invisible by the same definition. The obligation [A skipped layer reports nothing](/src/client/scene/contribution/README.md#a-skipped-layer-reports-nothing)
 states is discharged by construction, not by
 a scheduler.
 
 **What the park inherits.** Its "never reads a partial measurement" claim
-becomes "reads one whose omitted share moves the cut by under the JND". A
+becomes "reads one whose omitted share moves the cut by under one visible step". A
 partial `L̄ ≥ Lw` still proves the floor governs; a partial `L̄` a hair
-under `Lw` flips to the eye branch by ≤ JND and unparks — a repaint and a
+under `Lw` flips to the eye branch by at most one visible step and unparks — a repaint and a
 measurement, not a wrong picture. `park/README.md` changes with the
 implementation.
 

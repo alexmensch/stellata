@@ -24,10 +24,9 @@ catalog-loader.ts        public/catalog-manifest.json + its
                          `varType: Uint8Array` for the runtime
                          pulsation-suppress gate (see
                          `../binaries/eclipse/README.md`) plus
-                         the derived `pulsRho` / `pulsColorSwing`
-                         (buildPulsationParams from varType — the per-type
-                         radius/colour swing the star shader + disc mirror
-                         read). Exposes `velocities: Float32Array` (count×3,
+                         the derived `pulsRho` (the disc mirror's radius
+                         swing) and `phasePerBlock` (the shader's phase
+                         step), `../star-pipeline/pulsation/README.md`. Exposes `velocities: Float32Array` (count×3,
                          pc/yr) alongside `positions`; the epoch-advance
                          pass below consumes it. Exposes `sid: Uint32Array`
                          (frozen Stellata IDs, /docs/sid.md#7-storage--sid-in-every-artifact) — the star

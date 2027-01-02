@@ -1,7 +1,7 @@
 // Decision logic for the on-demand render gate: pose snapshot compare +
 // the render/skip decision. See README.md.
 
-import { CADENCE_JND_MAG } from './cadence/clock-cadence-pure';
+import { VISIBLE_STEP_FLOOR_MAG } from '../visible-step/visible-step-pure';
 import { ulpsBetween } from '../util/ulp';
 
 export const POSE_SLOTS = 14;
@@ -104,8 +104,8 @@ export function posesDiffer(a: ArrayLike<number>, b: ArrayLike<number>): boolean
  *  re-measures, and the measurement's own noise re-arms the tail before
  *  it can expire — the focal ride's shape by another route
  *  (README.md#the-focal-ride). `dm` is in magnitudes, so the threshold
- *  is `CADENCE_JND_MAG`: the same 1 % of flux every other brightness
- *  driver schedules against (`cadence/README.md#the-thresholds`).
+ *  is `VISIBLE_STEP_FLOOR_MAG`: the cut moves the whole screen, so it takes
+ *  the visible step of something wide (`../visible-step/README.md`).
  *
  *  Not exact inequality either, for the reason the band exists: the cut
  *  is read back off the GPU and feeds the exposure it was measured at,
@@ -116,7 +116,7 @@ export function posesDiffer(a: ArrayLike<number>, b: ArrayLike<number>): boolean
  *  visible drift the gate never wakes for. NaN-seeded: unseeded reads as
  *  moved. */
 export function exposureCutMoved(dm: number, lastInvalidatedDm: number): boolean {
-  return !(Math.abs(dm - lastInvalidatedDm) <= CADENCE_JND_MAG);
+  return !(Math.abs(dm - lastInvalidatedDm) <= VISIBLE_STEP_FLOOR_MAG);
 }
 
 export interface GateDecision {

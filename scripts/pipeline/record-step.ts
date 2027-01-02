@@ -14,9 +14,9 @@ import {
 } from './freshness';
 import type { Rerun } from './record-args-pure';
 import type { LoadedTable } from './step-table/load-table';
-import { holdStepLocks, LOCKS_LOST, type HeldLocks } from './locks';
+import { holdStepLocks, LOCKS_LOST, type HeldLocks } from './locks/locks';
 import { pipelineTree, type PipelineTree } from './pipeline-tree';
-import { runRecorded, runTs, type RunRecord } from './processes';
+import { runRecorded, runTs, type RecordedRun, type RunRecord } from './processes';
 import {
   claims, isBuild,
   type ManualStep, type ResolvedStep,
@@ -39,7 +39,7 @@ export type RecordOutcome =
   | { readonly kind: 'failed'; readonly reason: string };
 
 
-function inputFilter(resolved: ResolvedStep, described: Description | null, skip: ReadonlySet<string>, tree: PipelineTree) {
+function inputFilter(resolved: Pick<ResolvedStep, 'step' | 'outputs'>, described: Description | null, skip: ReadonlySet<string>, tree: PipelineTree) {
   const projected = new Set((described?.requestFrom ?? []).map(tree.abs));
   return (path: string): boolean => !claims(resolved.outputs, path) && !projected.has(path) && !skip.has(path)
     && !(resolved.step.kind === 'pull' && CODE_FILE.test(path));
@@ -78,15 +78,34 @@ function manualRecord(step: ManualStep, described: Description | null, reads: Re
   return { kind: 'pull', query: pullQueryHash(described), answeredBy: reads.services, release: described.release, ...projected };
 }
 
+/** The files a TypeScript step's record holds as its inputs, absolute: derived, so known without running it. */
+export async function derivedInputs(
+  resolved: Pick<ResolvedStep, 'step' | 'outputs'>, described: Description | null, deriveInputs: RecordOptions['deriveInputs'], tree: PipelineTree,
+): Promise<string[]> {
+  const derived = await deriveInputs(tree.abs(resolved.step.entry));
+  return derived.filter(inputFilter(resolved, described, ignoredPaths(derived, tree.root), tree));
+}
+
+/** What a Python step's record holds of a finished run, or why it may hold nothing. */
+export function pythonReads(
+  resolved: Pick<ResolvedStep, 'step' | 'outputs'>, described: Description | null, recorded: RecordedRun, tree: PipelineTree,
+): Reads | string {
+  if (recorded.kind === 'exited') return `exited ${recorded.code}`;
+  const { run } = recorded;
+  const touched = [...Object.keys(run.reads), ...Object.keys(run.probes), ...run.writes];
+  const scratch = ignoredPaths(touched, tree.root);
+  const undeclared = run.writes.filter((p) => !scratch.has(p) && !claims(resolved.outputs, p));
+  if (undeclared.length > 0) return undeclared.map((p) => `${resolved.step.name} wrote ${p}, which it does not declare`).join('; ');
+  return recordedReads(run, inputFilter(resolved, described, scratch, tree), tree);
+}
+
 async function runAndRead(
   resolved: ResolvedStep & { readonly step: ManualStep }, described: Description | null, reuse: Reuse | null, options: RecordOptions, tree: PipelineTree,
 ): Promise<Reads | string> {
   const { step } = resolved;
   const entry = tree.abs(step.entry);
   if (step.language === 'ts') {
-    const derived = await options.deriveInputs(entry);
-    const keep = inputFilter(resolved, described, ignoredPaths(derived, tree.root), tree);
-    const inputs = inputHashes(derived.filter(keep), tree.root);
+    const inputs = inputHashes(await derivedInputs(resolved, described, options.deriveInputs, tree), tree.root);
     const answeredBy = tree.answeredBy(step.name);
     mkdirSync(dirname(answeredBy), { recursive: true });
     rmSync(answeredBy, { force: true });
@@ -97,14 +116,7 @@ async function runAndRead(
       rmSync(answeredBy, { force: true });
     }
   }
-  const recorded = await runRecorded(tree, step.name, entry, options.args, process.env);
-  if (recorded.kind === 'exited') return `exited ${recorded.code}`;
-  const { run } = recorded;
-  const touched = [...Object.keys(run.reads), ...Object.keys(run.probes), ...run.writes];
-  const scratch = ignoredPaths(touched, tree.root);
-  const undeclared = run.writes.filter((p) => !scratch.has(p) && !claims(resolved.outputs, p));
-  if (undeclared.length > 0) return undeclared.map((p) => `${step.name} wrote ${p}, which it does not declare`).join('; ');
-  return recordedReads(run, inputFilter(resolved, described, scratch, tree), tree);
+  return pythonReads(resolved, described, await runRecorded(tree, step.name, entry, options.args, process.env), tree);
 }
 
 interface HeldStep {

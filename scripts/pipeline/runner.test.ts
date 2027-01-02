@@ -17,7 +17,7 @@ import {
   importTimeProblems, loadTable, TABLE_LOAD_BUILTINS, WALKABLE, walkOutputsModules, type Loaded,
 } from './step-table/load-table';
 import { buildFiles } from './build-files';
-import { LOCKS_LOST } from './locks';
+import { LOCKS_LOST } from './locks/locks';
 import { pipelineTree } from './pipeline-tree';
 import { runSteps, type RunOptions, type Verdict } from './runner';
 import type { StepEntry, StepTable } from './step-table/step-table-pure';
@@ -107,7 +107,7 @@ if sys.argv[1:] == ["--describe"]:
 `);
   write(out, 'pulled');
   writeManualStamp(name, out, [request, ...reads], queryText);
-  return { name, kind: 'pull', language: 'python', entry: at(`steps/${name}.py`), outputs: [at(out)] };
+  return { name, kind: 'pull', inputs: [], language: 'python', entry: at(`steps/${name}.py`), outputs: [at(out)] };
 }
 
 function writeManualStamp(name: string, out: string, reads: string[], queryText: string): void {
@@ -128,7 +128,7 @@ if sys.argv[1:] == ["--describe"]:
     print(json.dumps({"query": "SELECT *", "services": ["esa"], "request": lines}))
 `);
   write(out, 'pulled');
-  return { name, kind: 'pull', owable, language: 'python', entry: at(`steps/${name}.py`), outputs: [at(out)] };
+  return { name, kind: 'pull', inputs: [], owable, language: 'python', entry: at(`steps/${name}.py`), outputs: [at(out)] };
 }
 
 function writeDerivedStamp(name: string, out: string, manifest: string, request: string[], owed?: OwedPull): void {
