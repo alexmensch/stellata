@@ -178,12 +178,11 @@ ones, `av.element(self)` for extinction. The mirror reads the same tables
 at its `iSourceIdx`. Two kinds of table:
 
 - **The static record table** — the nine load-time scalars, the variability
-  code, the pulsation phase step and `iNoLight`, interleaved once at construction
-  into one float table of `STAR_STATIC_STRIDE` (12) floats per star,
-  roster order. The roster's twelve fields fill the stride exactly — whole
-  vec4s, not for alignment, since scalar reads out of a float table need
-  none — so a thirteenth static field takes the stride to 16, costing a
-  whole vec4 rather than a slot: 16 B per star, 5.9 MiB at today's count.
+  code, the pulsation phase step, the phase at J2000 and `iNoLight`, interleaved once at construction
+  into one float table of `STAR_STATIC_STRIDE` (16) floats per star,
+  roster order. The stride is whole vec4s, not for alignment, since scalar
+  reads out of a float table need none; the roster's thirteen fields leave
+  three pad slots, which the next three static fields take at no cost.
   Built from the catalogue and star-frame arrays; never written again.
   `iNoLight` is 1 on a [no-light record](/src/catalog-format/record/README.md#no-light-records), and
   `starVisibilityTsl`'s `alive()` refuses it, so the compaction kernel never lists it, no pass draws it, chart

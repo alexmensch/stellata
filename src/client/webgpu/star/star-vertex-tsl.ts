@@ -175,7 +175,7 @@ export function solveStarTsl(
     const phase = select(
       periodDays.lessThan(clock.z),
       flooredPhase(NODE_ARITHMETIC, clock.w, perBlock, float(FLOOR_OFFSET_BLOCKS)),
-      splitClockPhase(NODE_ARITHMETIC, clock.x, clock.y, perBlock, periodDays),
+      splitClockPhase(NODE_ARITHMETIC, clock.x, clock.y, perBlock, periodDays, stat('iPhaseAtJ2000')),
     );
     const c = cos(phase.mul(2 * Math.PI));
     const params = pulsationParamsTsl(stat('iVarType'));

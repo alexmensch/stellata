@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { Vector4 } from 'three';
 import { CLOCK_MAX_JYEAR, CLOCK_MIN_JYEAR } from '../../../astro-core/clock-window';
+import { NO_PHASE } from '../../../catalog-format/record/catalog-pure';
 import { DAYS_PER_JULIAN_YEAR } from '../../../astro-core/astronomy-constants';
 import {
-  activePulsationAmp, earlierClock, effectivePeriodDays, phasePerBlock, PHASE_BLOCK_DAYS, pulsationMag,
+  activePulsationAmp, drawnPhase, earlierClock, effectivePeriodDays, phasePerBlock, PHASE_BLOCK_DAYS, pulsationMag,
   pulsationPhase, setPulsationClock, splitClockPhase, type PhaseArithmetic,
 } from './pulsation-phase-pure';
 
@@ -41,19 +42,29 @@ describe('pulsationPhase', () => {
     setPulsationClock(new Vector4(), modelDays, daysPerRealSec);
 
   it('runs at the star\'s own period, forwards and backwards from J2000', () => {
-    expect(pulsationPhase(clock(25), 10)).toBeCloseTo(0.5, 12);
-    expect(pulsationPhase(clock(-2.5), 10)).toBeCloseTo(0.75, 12);
+    expect(pulsationPhase(clock(25), 10, 0)).toBeCloseTo(0.5, 12);
+    expect(pulsationPhase(clock(-2.5), 10, 0)).toBeCloseTo(0.75, 12);
+  });
+
+  it('starts from the phase the star has at J2000', () => {
+    expect(pulsationPhase(clock(0), 10, 0.3)).toBeCloseTo(0.3, 12);
+    expect(pulsationPhase(clock(25), 10, 0.75)).toBeCloseTo(0.25, 12);
+  });
+
+  it('draws a star nothing anchors at maximum light on J2000', () => {
+    expect(drawnPhase(NO_PHASE)).toBe(0);
+    expect(drawnPhase(0.3)).toBe(0.3);
   });
 
   it('floors a period that would strobe', () => {
     expect(effectivePeriodDays(clock(0), 0.5)).toBe(0.5);
     expect(effectivePeriodDays(clock(0, 10), 0.5)).toBe(40);
-    const advance = pulsationPhase(clock(20, 10), 0.3) - pulsationPhase(clock(0, 10), 0.3);
+    const advance = pulsationPhase(clock(20, 10), 0.3, 0) - pulsationPhase(clock(0, 10), 0.3, 0);
     expect(advance - Math.floor(advance)).toBeCloseTo(0.5, 9);
   });
 
   it('keeps floored stars of different periods out of step', () => {
-    const phases = [0.05496, 0.05951, 0.06104, 0.567].map((p) => pulsationPhase(clock(20, 10), p));
+    const phases = [0.05496, 0.05951, 0.06104, 0.567].map((p) => pulsationPhase(clock(20, 10), p, 0));
     expect(new Set(phases.map((p) => p.toFixed(2))).size).toBe(4);
   });
 
@@ -73,6 +84,8 @@ describe('splitClockPhase in the shader\'s float32', () => {
     fract: (a) => f(a - Math.floor(a)), add: (a, b) => f(a + b), mul: (a, b) => f(a * b), div: (a, b) => f(a / b),
   };
 
+  const AT_J2000 = 0.7345;
+
   /** Worst error over three cycles, in cycles, against exact rationals. */
   function worstError(periodDays: number, fromDays: number): number {
     const SCALE = 2 ** 40;
@@ -82,10 +95,10 @@ describe('splitClockPhase in the shader\'s float32', () => {
     let worst = 0;
     for (let i = 0; i < 600; i++) {
       const scaled = BigInt(Math.round((fromDays + (i * p) / 200) * SCALE));
-      const exact = Number(((scaled % pScaled) + pScaled) % pScaled) / Number(pScaled);
+      const exact = (Number(((scaled % pScaled) + pScaled) % pScaled) / Number(pScaled) + AT_J2000) % 1;
       const days = Number(scaled) / SCALE;
       const blocks = Math.floor(days / PHASE_BLOCK_DAYS);
-      const got = splitClockPhase(FLOAT32, f(blocks), f(days - blocks * PHASE_BLOCK_DAYS), perBlock, p);
+      const got = splitClockPhase(FLOAT32, f(blocks), f(days - blocks * PHASE_BLOCK_DAYS), perBlock, p, f(AT_J2000));
       const d = Math.abs(got - exact);
       worst = Math.max(worst, Math.min(d, 1 - d));
     }

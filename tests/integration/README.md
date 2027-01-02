@@ -14,7 +14,8 @@ that describe those pins point here by path.
 - **Pipeline output through the viewer**: `binaries-bin-golden` (the
   encoder against the loader), `cloud-surfaces`, `blackbody-lut` (the
   generated LUT against the chain), `multi-star-regression`,
-  `sky-position`, `phys-size-elision-catalog`,
+  `sky-position`, `phys-size-elision-catalog`, `pulsation-anchor` (the
+  shipped phase through the viewer's clock),
   `constellation-boundaries`, `constellation-regions`.
 - **Bakers against the viewer's mirrors**: `dem-relief`, `horizon-map`,
   `sky-view`, `ring-strips`, `texture-colours` (each reads its Python

@@ -118,6 +118,7 @@ export interface VarStarData {
   amplitudeMag: number;
   /** Encoded VAR_TYPE_* from `classifyGcvsVarType`. */
   varType: number;
+  epochJd: number | null;
 }
 
 export interface GcvsMain {
@@ -139,7 +140,10 @@ const GCVS_MAIN_COL_NAME = 1;
 const GCVS_MAIN_COL_TYPE = 3;
 const GCVS_MAIN_COL_MAX_MAG = 4;
 const GCVS_MAIN_COL_MIN_MAG = 5;
+const GCVS_MAIN_COL_EPOCH = 8;
 const GCVS_MAIN_COL_PERIOD = 10;
+
+const GCVS_EPOCH_ZERO_JD = 2_400_000;
 
 // crossid.txt column indices (pipe-delimited).
 const GCVS_CROSSID_COL_LEFT = 0;   // "<CATALOG> <NUM>"
@@ -172,7 +176,8 @@ export function parseGcvsMain(text: string): GcvsMain {
         ? minMag - maxMag // min is dimmer (higher number) than max
         : null;
     if (amp === null || amp <= 0) continue;
-    variables.set(name, { periodDays, amplitudeMag: amp, varType });
+    const epoch = parseGcvsNumber(fields[GCVS_MAIN_COL_EPOCH] ?? '');
+    variables.set(name, { periodDays, amplitudeMag: amp, varType, epochJd: epoch === null ? null : GCVS_EPOCH_ZERO_JD + epoch });
   }
   return { variables, closePairs };
 }
@@ -300,7 +305,7 @@ export function applyVariability<S extends VariabilitySource>(
   let matchedByHd = 0;
   let named = 0;
   const records = attach(stars, (s): VariableFields => {
-    const fields: VariableFields = { periodDays: 0, amplitudeMag: 0, varType: 0, pairComponent: false, gcvsName: null };
+    const fields: VariableFields = { periodDays: 0, amplitudeMag: 0, varType: 0, gcvsEpochJd: null, pairComponent: false, gcvsName: null };
     let gcvsName: string | undefined;
     let source: 'gaia' | 'hip' | 'hd' | null = null;
     if (s.gaiaSourceId !== null) {
@@ -337,6 +342,7 @@ export function applyVariability<S extends VariabilitySource>(
     fields.periodDays = data.periodDays;
     fields.amplitudeMag = data.amplitudeMag;
     fields.varType = data.varType;
+    fields.gcvsEpochJd = data.epochJd;
     if (source === 'gaia') matchedByGaia++;
     else if (source === 'hip') matchedByHip++;
     else matchedByHd++;

@@ -128,7 +128,8 @@ so they fill the viewport long before you'd expect.
 
 ### Watch variables pulse
 
-Variables pulse at their true GCVS period on the model clock. Open the
+Variables pulse at their true GCVS period on the model clock, and Cepheids and
+RR Lyrae stars peak when the real ones do, near the present day. Open the
 time scrubber (press `T`) to accelerate time, then focus on one and
 watch it swing in brightness, size, and colour:
 

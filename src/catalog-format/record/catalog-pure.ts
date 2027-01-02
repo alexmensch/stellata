@@ -1,4 +1,4 @@
-// The v11 catalog.bin record layout and both directions of its codec, the
+// The v12 catalog.bin record layout and both directions of its codec, the
 // transport chunk plan, and the search-index.json wire entry. See README.md.
 
 // Keep the .ts extensions. vite.config.ts imports this module, and Vite's
@@ -123,10 +123,10 @@ export function encodeAmpUnits(amplitudeMag: number): number {
 // offset and kind, and the writer + reader + tests pick the change up
 // automatically.
 
-export const MAGIC = 'HYGB';
-export const BINARY_VERSION = 11;
+export const MAGIC = 'HYGC';
+export const BINARY_VERSION = 12;
 export const HEADER_SIZE = 32;
-export const RECORD_SIZE = 100;
+export const RECORD_SIZE = 104;
 export const NO_COMPANION = 0xffffffff;
 // Reserved none/invalid SID sentinel (/docs/sid.md#2-identity-model--three-layers); allocation starts
 // at 1, so 0 in RECORD_LAYOUT.sid means the record resolved to no ledger
@@ -147,6 +147,8 @@ export const NO_GAIA_SOURCE_ID = 0n;
 // with a physical value — Teff > 0, logg > 0, A0 ≥ 0, [M/H] is finite.
 // Consumers test with `Number.isNaN(x)`.
 export const NO_APSIS = NaN;
+/** A star whose phase nothing anchors. Tested with `Number.isNaN`. */
+export const NO_PHASE = NaN;
 
 // On-disk transport chunking — the single reassembly contract shared by the
 // writer, client loader, and Node reader. See /src/catalog-format/record/README.md#on-disk-transport-chunking.
@@ -320,6 +322,7 @@ export const RECORD_LAYOUT = {
   vy: 88,
   vz: 92,
   periodDays: 96,   // 0 = not variable
+  phaseAtJ2000: 100, // cycle fraction, 0 = maximum light; NO_PHASE = not anchored
 } as const;
 
 /** Wire type per RECORD_LAYOUT field. As with HEADER_FIELD_KINDS the test
@@ -334,7 +337,7 @@ export const RECORD_FIELD_KINDS = {
   teffGspphot: 'f32', loggGspphot: 'f32', mhGspphot: 'f32', azeroGspphot: 'f32',
   teffGspspec: 'f32', loggGspspec: 'f32', mhGspspec: 'f32', sid: 'u32',
   vx: 'f32', vy: 'f32', vz: 'f32',
-  periodDays: 'f32',
+  periodDays: 'f32', phaseAtJ2000: 'f32',
 } as const satisfies Record<keyof typeof RECORD_LAYOUT, FieldKind>;
 
 export type RecordField = keyof typeof RECORD_LAYOUT;
@@ -379,6 +382,7 @@ export interface WireStarRecord {
   flags: number;
   ampUnits: number;       // ×AMP_MAG_PER_UNIT; 0 = not variable
   periodDays: number;     // 0 = not variable
+  phaseAtJ2000: number;   // NO_PHASE (NaN) = not anchored
   varType: number;
   hip: number;            // 0 = none
   gaiaSourceId: bigint;   // 0n = none
@@ -408,6 +412,7 @@ export function writeStarRecord(view: DataView, off: number, r: WireStarRecord):
   view.setUint8(off + RECORD_LAYOUT.flags, r.flags);
   view.setUint16(off + RECORD_LAYOUT.ampUnits, r.ampUnits, true);
   view.setFloat32(off + RECORD_LAYOUT.periodDays, r.periodDays, true);
+  view.setFloat32(off + RECORD_LAYOUT.phaseAtJ2000, r.phaseAtJ2000, true);
   view.setUint8(off + RECORD_LAYOUT.varType, r.varType & 0xff);
   view.setUint32(off + RECORD_LAYOUT.hip, r.hip, true);
   view.setBigUint64(off + RECORD_LAYOUT.gaiaSourceId, r.gaiaSourceId, true);

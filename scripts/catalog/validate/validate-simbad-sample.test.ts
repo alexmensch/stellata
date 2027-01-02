@@ -34,6 +34,7 @@ function makeRecord(over: Partial<CatalogRecord>): CatalogRecord {
     amplitudeMag: 0,
     periodDays: 0,
     varType: 0,
+    phaseAtJ2000: null,
     hip: null,
     gaiaSourceId: null,
     multiplicityStatus: 0,

@@ -25,7 +25,9 @@ scripts/catalog/parse/gcvs/
 files from `data/`:
 
 - `gcvs5.txt` — pipe-delimited fixed-width; we pull the GCVS designation,
-  period (days), and magnitude amplitude (from max-mag / min-mag-I).
+  period (days), magnitude amplitude (from max-mag / min-mag-I) and epoch
+  (`M0`, as the Julian Date `gcvsEpochJd`, null where the cell is blank;
+  [Pulsation anchors](../pulsation-anchor/README.md) reads it).
   Rows without a parseable period, or with zero amplitude, are skipped
   (constant stars, supernovae, irregular variables we can't render
   periodically).

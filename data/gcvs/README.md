@@ -25,8 +25,9 @@ crossid.txt    ~12 MB, LFS. Hip/HD/Tyc/etc. → GCVS name mappings.
 
 `scripts/catalog/parse/gcvs/gcvs-parse.ts`:
 
-- `parseGcvsMain` extracts GCVS designation, period (days), and
-  magnitude amplitude (max-mag → min-mag-I) per row.
+- `parseGcvsMain` extracts GCVS designation, period (days),
+  magnitude amplitude (max-mag → min-mag-I) and epoch (`M0`, JD less
+  2,400,000: a maximum on a pulsator, a minimum on an eclipser) per row.
 - `parseGcvsCrossref` reads `crossid.txt`; only `Hip` and `HD`
   prefixes are extracted since AT-HYG carries those.
 - `applyVariability` walks the post-sort catalog and looks up each
@@ -38,4 +39,6 @@ crossid.txt    ~12 MB, LFS. Hip/HD/Tyc/etc. → GCVS name mappings.
 ## Consumed by
 
 - `scripts/catalog/stages/sorted-stage.ts` (`applyVariability` attaches
-  period + amplitude to each record, which catalog.bin carries in bytes 36–39).
+  period + amplitude to each record).
+- `scripts/catalog/parse/pulsation-anchor/` — `M0` anchors the phase of a
+  Cepheid or RR Lyrae star Gaia gives no maximum for.

@@ -61,6 +61,9 @@ scripts/catalog/parse/
   gcvs/                           GCVS variable-star parsing and the
                                   variability cross-match, with its own
                                   README. Read by build-catalog only.
+  pulsation-anchor/               The observed maximum each Cepheid and RR
+                                  Lyrae is held to, and the phase it gives
+                                  at J2000, with its own README.
   constellations/                 The IAU-88 table, byte 34's positional
                                   membership and the Stellarium stick
                                   figures, with its own README.

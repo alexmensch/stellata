@@ -271,8 +271,10 @@ helpers), `src/client/star-pipeline/blackbody-lut.ts` (generated artifact),
 
 GCVS provides a period and a V-band magnitude amplitude per matched
 star. Pulsation runs on the model clock (`getT()`) at real GCVS periods,
-anchored to `φ = 0 = maximum light` (cos convention, composing with the
-M0 epoch anchoring). Three modulations share that phase:
+with `φ = 0 = maximum light` (cos convention). Cepheids and RR Lyrae are held to
+an observed maximum, Gaia DR3's or else GCVS's, so near today they are drawn
+where they are in their cycle; every other class is at maximum on J2000
+([Pulsation anchors](/scripts/catalog/parse/pulsation-anchor/README.md)). Three modulations share that phase:
 
 - **Brightness.** `magMod = −(A_V / 2)·cos 2πφ` adjusts `appMag` — the
   full GCVS V-band amplitude, driving point-glow size at distance (a

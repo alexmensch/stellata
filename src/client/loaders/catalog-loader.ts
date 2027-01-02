@@ -61,6 +61,7 @@ export interface Catalog {
   // Derived at load; see ../star-pipeline/pulsation/README.md.
   pulsRho: Float32Array;         // length = count
   phasePerBlock: Float32Array;   // length = count
+  drawnPhaseAtJ2000: Float32Array; // length = count
   hip: Uint32Array;              // length = count, 0 = no HIP
   // Frozen Stellata ID per record (/docs/sid.md#7-storage--sid-in-every-artifact). 0 = NO_SID, which
   // never ships (the build hard-fails on unallocated records) but is

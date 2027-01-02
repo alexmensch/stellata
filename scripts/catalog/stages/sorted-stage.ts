@@ -34,6 +34,8 @@ import { STELLARIUM } from '../parse/constellations/stellarium-source';
 import { GAIA_HIP_XMATCH } from '../parse/gaia-hip-xmatch-source';
 import { applyVariability, bridgeGcvsByGaia, gcvsSummary, type VariabilitySource } from '../parse/gcvs/gcvs-parse';
 import { GCVS, GCVS_CROSSID } from '../parse/gcvs/gcvs-source';
+import { GAIA_VARI_CEPHEID, GAIA_VARI_RRLYRAE } from '../parse/pulsation-anchor/gaia-pulsators-source';
+import { anchorPulsations } from '../parse/pulsation-anchor/pulsation-anchor-pure';
 import type { ReadStarsInputs } from '../parse/read-stars-inputs';
 import type { MultiplicityFields, NamedStar } from '../parse/stars-parse';
 import { attach, type Sorted } from '../record/record-phase';
@@ -64,7 +66,8 @@ export function sortedPasses(sorted: Sorted, inputs: SortedPassInputs) {
   const linked = attach(sorted, (_, i): MultiplicityFields => ({ companionIdx: binaries.nearest[i] }));
   console.log(`  in ${binariesTime()}`);
 
-  const { records, counts: gcvsCounts } = variability(linked);
+  const { records: variable, counts: gcvsCounts } = variability(linked);
+  const { records, counts: pulsationAnchorCounts } = anchorPulsations(variable, [GAIA_VARI_CEPHEID.read(), GAIA_VARI_RRLYRAE.read()]);
 
   console.log('Parsing Hipparcos CCDM double-star cross-reference...');
   const ccdmTime = stopwatch();
@@ -111,7 +114,7 @@ export function sortedPasses(sorted: Sorted, inputs: SortedPassInputs) {
   console.log(`  ${multiplicitySummary(multiplicity)}`);
 
   return {
-    records, figureLines, gcvsCounts, componentDesignations, rowIndexMap, resolvedPairs, overlapEmission, multiplicity,
+    records, figureLines, gcvsCounts, pulsationAnchorCounts, componentDesignations, rowIndexMap, resolvedPairs, overlapEmission, multiplicity,
     binaryPrimaries: binaryPrimaryIndices,
     multiplicityStatus: statuses.status,
     systemMembership: serializeSystemMembership(systems.membership),

@@ -49,6 +49,7 @@ export function staticFieldSources(s: StarLayerSources): StaticFieldSources {
     iVarType: s.catalog.varType,
     iPhasePerBlock: s.catalog.phasePerBlock,
     iNoLight: s.noLight,
+    iPhaseAtJ2000: s.catalog.drawnPhaseAtJ2000,
   };
 }
 

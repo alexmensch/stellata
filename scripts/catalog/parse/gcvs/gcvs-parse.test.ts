@@ -37,9 +37,9 @@ const conIndexOf = (code: string): number =>
   CONSTELLATIONS.findIndex((c) => c.code.toLowerCase() === code);
 
 const GCVS: GcvsMain = { closePairs: new Set(), variables: new Map([
-  ['R And', { periodDays: 409.2, amplitudeMag: 9.4, varType: 1 }],
-  ['S Aql', { periodDays: 146.5, amplitudeMag: 3.6, varType: 1 }],
-  ['T Vul', { periodDays: 4.4, amplitudeMag: 0.5, varType: 1 }],
+  ['R And', { periodDays: 409.2, amplitudeMag: 9.4, varType: 1, epochJd: null }],
+  ['S Aql', { periodDays: 146.5, amplitudeMag: 3.6, varType: 1, epochJd: null }],
+  ['T Vul', { periodDays: 4.4, amplitudeMag: 0.5, varType: 1, epochJd: null }],
 ]) };
 const NO_GCVS: GcvsMain = { closePairs: new Set(), variables: new Map() };
 
@@ -59,6 +59,7 @@ describe('gcvs-parse / parseGcvsMain amplitude notation', () => {
       periodDays: 0.3,
       amplitudeMag: 0.045,
       varType: VAR_TYPE_DSCT, // BCEP → low-amplitude p-mode bucket
+      epochJd: null,
     });
   });
 
@@ -71,6 +72,7 @@ describe('gcvs-parse / parseGcvsMain amplitude notation', () => {
       periodDays: 145.63,
       amplitudeMag: 6.0,
       varType: VAR_TYPE_MIRA, // M → Mira
+      epochJd: 2_445_872,
     });
   });
 

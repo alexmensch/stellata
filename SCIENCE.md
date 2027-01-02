@@ -219,7 +219,8 @@ enough to see it.
 - **GCVS 5.1** (variable-star catalogue + cross-identification):
   http://www.sai.msu.su/gcvs/gcvs/ — [Samus 2017](/data/papers/index.md#samus2017), Sternberg Astronomical
   Institute. `data/gcvs/gcvs5.txt` (main file) + `data/gcvs/crossid.txt`
-  (Hip/HD/Tyc/etc. → GCVS name mappings). Free for research/educational
+  (Hip/HD/Tyc/etc. → GCVS name mappings). Times of maximum for Cepheids and
+  RR Lyrae come first from Gaia DR3's `vari_cepheid` and `vari_rrlyrae`. Free for research/educational
   use with attribution.
 - **Hipparcos CCDM + MultFlag cross-reference**: VizieR
   `I/239/hip_main`, HIP main catalogue ([ESA 1997](/data/papers/index.md#esa1997)). We commit a three-column

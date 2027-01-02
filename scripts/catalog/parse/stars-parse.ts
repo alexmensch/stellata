@@ -14,6 +14,7 @@ import {
 } from '../../../src/catalog-format/record/catalog-pure';
 import { absoluteMagnitude } from '../../../src/astro-core/perceptual-magnitude';
 import type { CitedValue } from '../cascade-result';
+import type { ObservedMaximum } from './pulsation-anchor/pulsation-anchor-pure';
 import type { SimbadRecordKeys } from '../simbad/simbad-namespace-ladder-pure';
 import {
   SPECTRAL_UNKNOWN,
@@ -204,8 +205,14 @@ export interface VariableFields {
   periodDays: number;       // 0 = not a variable known to GCVS
   amplitudeMag: number;     // 0 if not variable
   varType: number;          // VAR_TYPE_* enum from classifyGcvsVarType
+  gcvsEpochJd: number | null; // GCVS's M0: a maximum on a pulsator, a minimum on an eclipser; null when not stated
   pairComponent: boolean;   // its GCVS type names a close pair, whichever component varType took
   gcvsName: string | null;  // GCVS designation (R CrB, VY CMa, V0645 Cen); null when not cross-matched
+}
+
+/** What the pulsation anchor attaches, after GCVS. */
+export interface PhaseFields {
+  maximum: ObservedMaximum | null; // null on any star whose phase is not anchored
 }
 
 /** What the sorted stage attaches from geometric binary inference. */
@@ -213,7 +220,7 @@ export interface MultiplicityFields {
   companionIdx: number;     // the directed nearest record within BINARY_MAX_SEP_PC; -1 = none
 }
 
-export type Star = NamedStar & VariableFields & MultiplicityFields;
+export type Star = NamedStar & VariableFields & PhaseFields & MultiplicityFields;
 
 /** What a shipped row's build-log samples quote that no lineage type records. */
 export interface ShippedFacts {

@@ -102,7 +102,7 @@ distance-refinement stack below, so a star that B-J or the LMC kinematic
 override rescued from a catastrophic 1/π estimate keeps its corrected distance
 whenever that distance falls inside scope.
 
-There is no source-aware filtering. The 100-byte v9 binary record
+There is no source-aware filtering. The binary record
 preserves none of the `*_src` columns either, so the renderer can't
 distinguish a Tycho-positioned, Gaia-distanced row from a "pure"
 Hipparcos one — every star is shaded by the same physical model
