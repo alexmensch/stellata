@@ -37,8 +37,8 @@ scripts/catalog/membership/magnitude-term/
   magnitude-term.ts             The record build's streaming reads: the 5p
                                 astrometry over the pull, and the term's own
                                 source_ids out of the manifest;
-                                addMagnitudeTermAstrometry, a keep-set's
-                                pull rows into a Gaia astrometry map. The
+                                readCalibratedAstrometry, the one Gaia map a
+                                build reads (#one-calibrated-gaia-map). The
                                 binaries build takes its keep-set off the
                                 manifest records it already holds.
   magnitude-term-gate.test.ts   The floor measured over the COMMITTED pull and
@@ -323,8 +323,8 @@ decoded record columns sit on top of all of it.
 
 The pull carries full 5p astrometry and `radial_velocity` for every row, on
 `ASTROMETRY_COLUMNS` (`/scripts/refresh/gaia-request/`) — the same schema
-`gaia_dr3_astrometry.tsv` uses. `readMagnitudeTermAstrometry` therefore
-feeds `gaiaAstrometryAccumulator` (`../../sources/gaia-astrometry-source.ts`), the
+`gaia_dr3_astrometry.tsv` uses. Its reads therefore go through
+`gaiaAstrometryLineReader` (`../../sources/gaia-astrometry-source.ts`), the
 fold behind the same parser, so the direction cascade stays single-sourced and
 the overlap between the two files cannot drift. The term needs no request of
 its own; a term row the request carries anyway — a candidate some other
@@ -340,6 +340,15 @@ build's largest artifact once the term is on. Both reads resolve their columns
 from the header by name; neither assumes a column's position.
 [Streaming a committed table](../../parse/README.md#streaming-a-committed-table) carries the pattern and
 why a collect-then-rejoin reader defeats it.
+
+<a id="one-calibrated-gaia-map"></a>**One calibrated Gaia map.**
+`readCalibratedAstrometry` reads the catalogue file, then the pull's rows for
+the keep-set, and calibrates each row as it arrives
+([Gaia DR3 parallax calibration](../../distance/gaia-calibration/README.md)).
+`build:binaries`, `build:astrometry-request` and `build:catalog` take their
+Gaia map from it, never the published rows: a map of those beside the
+calibrated one is some 550 MiB over the ~983,000 rows, at the point where each
+step's other tables are all held.
 
 [Bailer-Jones 2021](/data/papers/index.md#bailerjones2021) distances and
 Apsis parameters for the same population arrive through `deepPopulationPull` (`/scripts/refresh/magnitude/`), not

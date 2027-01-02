@@ -13,6 +13,11 @@ out on every machine.
   pinned one.
 - `heap-budget.test.ts` — `heapCappedEnv` under real `tsx` processes holding
   a known live heap: one above a small cap fails, one below passes.
+- `heap-script-fixture.ts` — test-only: `scriptStatus`, a generated script's exit
+  status under a given environment, for both tests that need V8's own limit.
+- `stage-chain.ts` (+ test) — `stageChain`, how a capped step's `main` runs
+  its stages (#a-step-is-a-chain-of-stages).
+- `capped-mains.test.ts` — every capped step's `main` runs through it.
 
 The runner (`../../pipeline/runner.ts`) applies it to every build step whose
 entry in `steps.ts` carries `heap: 'ci-budget'`
@@ -55,6 +60,27 @@ placement lineage keeps lines, not objects
 the runner's heap (`--max-old-space-size` in CI) is the owner's call, and
 moves `CI_HEAP_LIMIT_MIB` with it.
 
+## A step is a chain of stages
+
+A local stays reachable until its function returns, so a table a `main` holds
+counts against the heap through every later stage. A capped step's `main` is
+therefore `emitArtifacts(await stageChain(first, …, emission))`: each stage
+takes what the one before it returned and nothing else, and that hand-off is
+unreachable once the stage reading it returns. What a later stage needs goes
+into the hand-off's type, so what stays live is the list of its fields.
+
+- The types refuse a hand-off with a field the next stage does not declare,
+  and one missing a field it does. They see what a stage declares it returns,
+  one level deep: a closure over a table, or a table inside a field, is still
+  held.
+- **Build a hand-off as a literal**, its nested groups included, against a
+  named type. The compiler refuses an undeclared field in a literal, and lets
+  one through in a rest or spread object.
+- `capped-mains.test.ts` fails a capped step whose `main` does anything before
+  the chain.
+- Inside a stage the same rule is a matter of functions: a stage that reads a
+  table early and builds something large after is two stages.
+
 ## Measured need
 
 How close a step runs to the budget is read by bisecting the smallest
@@ -64,25 +90,37 @@ did.
 
 ### build:binaries
 
-`build:binaries` completes at `--max-old-space-size=3200` and runs out of heap
-at 2,900 (Node 26.15, 2026-12-23), 8% to 17% under the budget. Its brightness
+`build:binaries` completes at `--max-old-space-size=2900` and runs out of heap
+at 2,800 (Node 26.15, 2027-01-02, run with `--any-baseline`), 17% under the
+budget. It runs out while Stage 1 loads the reference tables. Its brightness
 and spectral tables are read after Stage 3 and cut to the bound components
-([The light tables](../../binaries/components/README.md#the-light-tables)): held
-whole from Stage 1 on, they took the step past the budget.
+([The light tables](../../binaries/components/README.md#the-light-tables)), and
+its Gaia rows are calibrated as they are read
+([One calibrated Gaia map](../../catalog/membership/magnitude-term/README.md#one-calibrated-gaia-map)):
+with the published rows held beside them it ran out at 3,200.
+
+### build:classic-ids
+
+`build:classic-ids` completes at `--max-old-space-size=1100` and runs out of
+heap at 1,000 (Node 26.15, 2027-01-02, run with `--any-baseline`), 68% under the
+budget.
+
+### build:astrometry-request
+
+`build:astrometry-request` completes at `--max-old-space-size=1900` and runs out
+of heap at 1,800 (Node 26.15, 2027-01-02), 45% under the budget.
 
 ### build:catalog
 
-`build:catalog` completes at `--max-old-space-size=3200` and runs out of
-heap at 3,100 (Node 26.15, 2026-12-26, the step run with `--any-baseline` so
-all three record-walk lineage diffs ran, each against a baseline from the same
-inputs). That is 8% under the 3,481 MiB budget (0.85 × 4,096). On
-2026-12-11 (Node 26.7) the same limits held, and one commit before the
-catalogue read calibrated Gaia rows it completed at 3,000 and ran out at 2,925: each row's `parallaxCalibration`
-([Gaia DR3 parallax calibration](../../catalog/distance/gaia-calibration/README.md))
-costs 100–275 MiB over the ~1 M-row Gaia map. Both runs run out while
-reading the membership manifest, the reference tables already held;
-`preAllocationStages` releases them before SID allocation, whose working set
-otherwise pushed the step past the budget. A diff against
+`build:catalog` completes at `--max-old-space-size=3100` and runs out of
+heap at 3,000 (Node 26.15, 2027-01-02, the step run with `--any-baseline` so
+every stage's lineage diff ran, each against a baseline from the same inputs):
+11% under the budget. It runs out at the end of the manifest walk, as the walk
+writes placement's lineage with the reference tables and every walked record
+held, so the walk is where a saving would count. SID allocation's working set
+comes after the reference tables are released
+([Heap](../../catalog/stages/README.md#heap)); beside them it pushed the step
+past the budget. A diff against
 a baseline that differs by many keys holds its changed lines briefly on top
 ([Run-to-run diff](../../catalog/lineage/README.md#run-to-run-diff)), which
 this figure does not include.
@@ -107,13 +145,13 @@ PIPELINE_STEP_INPUTS=build/catalog-inputs.json PIPELINE_STEP=build:catalog \
 
 ### build:membership
 
-`build:membership` completes at `--max-old-space-size=2800` and runs out of
-heap at 2,700 (Node 26.15, 2027-01-01, the step run with `--any-baseline` so its
-lineage diff ran against a baseline from the same inputs, and against a
-[release baseline](../../catalog/membership/release-baseline/README.md) whose
-every roster record was under another key): 20% under the
-budget. The peak is the end of the membership phases, before the release
-baseline is read, the input tables and the
+`build:membership` completes at `--max-old-space-size=2700` and runs out of
+heap at 2,600 (Node 26.15, 2027-01-02, the step run with `--any-baseline` so its
+lineage diff ran against a baseline from the same inputs; it also reached its
+last check at 2,700 against a release baseline whose every roster record was
+under another key): 22% under the budget. The peak is the end of the membership phases, before the
+[release baseline](../../catalog/membership/release-baseline/README.md) is
+read, the input tables and the
 phases' indexes still held; both are released before the identity rows, lineage
 and ledgers are built ([Heap](../../catalog/membership/README.md#heap)). Held
 through that step, the build ran out at 3,300, and intermittently at the 3,481

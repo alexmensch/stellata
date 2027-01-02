@@ -335,8 +335,12 @@ and a primaries record keyed on its Gaia id alone, each throw.
 
 ## Heap
 
-`loadAndDecide` in `build-membership-manifest.ts` loads the tables and runs
-`decideMembership`, returning only `MembershipDecisions` and the Tycho-2
+`main` is a chain of stages
+([A step is a chain of stages](../../util/heap-budget/README.md#a-step-is-a-chain-of-stages)):
+`loadAndDecide`, `recordMembership`, `membershipEmission`. `loadAndDecide`
+loads the tables and runs
+`decideMembership`, returning only `MembershipDecisions`, the magnitude term's
+count block and the Tycho-2
 cover's verdict (`tycho2Cover`: a shipped entry with no Tycho-2 row fails the
 build, since `refresh:tycho2` [may be owed](../../pipeline/README.md#an-owed-re-pull)), so the tables and
 the phases' indexes are unreachable before `membershipRecords` builds the

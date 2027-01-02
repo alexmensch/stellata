@@ -42,7 +42,9 @@ scripts/catalog/classic-ids/
                                   lineage and the two gate queues viewed from
                                   it through emitArtifacts, so a drifted count
                                   snapshot or an oversized lineage lands
-                                  none of them. Runs under the CI heap cap
+                                  none of them: a chain of overlayJoin,
+                                  overlayDecisions and overlayEmission under
+                                  the CI heap cap
                                   (../../util/heap-budget/).
   classic-id-overlay-outputs.ts   CLASSIC_ID_OUTPUTS — the overlay, its two
                                   gate queues and its lineage files

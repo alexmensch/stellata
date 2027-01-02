@@ -109,8 +109,9 @@ layout, its codec, the chunk plan and the search-index wire entry — is
 
 ```
 scripts/catalog/
-  build-catalog.ts (+ test)       The wiring: each stage in phase order
-                                  (stages/README.md), then one
+  build-catalog.ts (+ test)       The wiring: each stage in phase order,
+                                  handed only what the last left it
+                                  (stages/README.md#heap), then one
                                   emitArtifacts of everything they built —
                                   the chunked binary, manifests, both
                                   committed ledgers, the SID registry and

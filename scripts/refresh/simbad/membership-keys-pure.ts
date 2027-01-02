@@ -81,7 +81,7 @@ export const GAIA_NATIVE_BINDING = 'gaia_native';
 export const statesEveryCascadeValue = (row: GaiaAstrometryRow): boolean =>
   [row.parallaxMas, row.pmraMasyr, row.pmdecMasyr, row.radialVelocityKmS].every((v) => v !== null);
 
-export function gaiaCompleteSourceIds(catalog: ReadonlyMap<string, GaiaAstrometryRow>): Set<string> {
+export function gaiaCompleteSourceIds(catalog: Iterable<readonly [string, GaiaAstrometryRow]>): Set<string> {
   const complete = new Set<string>();
   for (const [sourceId, row] of catalog) if (statesEveryCascadeValue(row)) complete.add(sourceId);
   return complete;

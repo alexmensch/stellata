@@ -4,7 +4,6 @@ import { groupRowRef, type GroupRowRef, type RowKeyed } from '../../util/sources
 import type { ColumnTable } from '../../util/tsv/table-pure';
 import { velocityAmplitudes, type VelocityAmplitudes } from './velocity-amplitudes-pure';
 import type { GaiaSolution } from '../multiples-record-pure';
-import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
 
 /** The NSS two-body columns the orbit stages read. */
 export interface NssOrbitRow {
@@ -29,10 +28,10 @@ export const ASTROMETRY_EXCLUSION_OUTCOMES = ['kept', 'excluded'] as const;
 export type AstrometryExclusionOutcome = (typeof ASTROMETRY_EXCLUSION_OUTCOMES)[number];
 
 /** The pull less the curated exclusions; `outcomes` is one per pulled source. */
-export function applyAstrometryExclusions(
-  astrometry: ReadonlyMap<string, GaiaAstrometryRow>, exclusions: ReadonlyMap<string, string>,
-): { kept: Map<string, GaiaAstrometryRow>; outcomes: readonly AstrometryExclusionOutcome[] } {
-  const kept = new Map<string, GaiaAstrometryRow>();
+export function applyAstrometryExclusions<Row>(
+  astrometry: ReadonlyMap<string, Row>, exclusions: ReadonlyMap<string, string>,
+): { kept: Map<string, Row>; outcomes: readonly AstrometryExclusionOutcome[] } {
+  const kept = new Map<string, Row>();
   const outcomes: AstrometryExclusionOutcome[] = [];
   for (const [sourceId, row] of astrometry) {
     const excluded = exclusions.has(sourceId);

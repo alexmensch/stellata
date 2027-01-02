@@ -11,11 +11,8 @@ import {
   ALLOCATION_LINEAGE, BRIGHTNESS_COLOUR_LINEAGE, COHERENCE_LINEAGE, MULTIPLICITY_LINEAGE, NAMING_LINEAGE, OVERLAP_LINEAGE, PLACEMENT_LINEAGE,
   PROMOTION_LINEAGE, RUNTIME_PAIRS_LINEAGE, SIZE_LINEAGE, type StageLineageSpec,
 } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
-import { CATALOG_PARTITION } from '../../../src/catalog-format/pipeline-outputs/data-files';
 import type { IauConstellationLookup } from '../../../src/astro-core/iau-geometry/iau-boundaries-pure';
 import { MULTIPLES_TSV } from '../../binaries/multiples-tsv';
-import { sidSuccessorPairs, type EventRow } from '../../sid/events-pure';
-import { registryTexts } from '../../sid/registry-io';
 import type { FileHashes } from '../../util/build-stamp';
 import { derivedStage, nestByStage, type CountValue, type StageBlock } from '../../util/counts/count-stages-pure';
 import { sweepStaged, type ArtifactContents, type Check, type Emission } from '../../util/emit-artifacts';
@@ -27,21 +24,17 @@ import { CATALOG_COUNT_STAGES, type CatalogCountStage } from '../build-counts';
 import { CATALOG_CHUNK_DIR, CATALOG_OUTPUTS } from '../catalog-outputs';
 import { serializeCatalogPairEnds, type EclipsingPairs, type PairRelation } from '../companions/record-index/pair-ends-pure';
 import { OWN_DISTANCE_ERRORS, ownDistanceErrorRows } from '../distance/parallax/own-distance-errors-tsv';
-import type { MultiplesTsvRow } from '../companions/multiples-row';
 import type { ResolvedPair } from '../companions/record-index/pair-resolution-pure';
 import {
   serializeCatalogRowIndexSidecar, type CatalogRowIndexMap,
 } from '../companions/record-index/catalog-row-index-map-pure';
 import type { ComponentDesignation } from '../companions/record-index/record-index';
-import {
-  PROMOTION_CODES, PROMOTION_INVARIANTS, PROMOTION_LINEAGE_BUDGET, type PromotionCounts,
-} from '../companions/promotion-lineage/promotion-lineage-pure';
+import type { PromotionCounts } from '../companions/promotion-lineage/promotion-lineage-pure';
 import { DISTANCE_OUTLIERS } from '../distance/refinement/build-distance-outliers-expected-json';
 import {
   buildRegressionReport, compareRegressionReports, formatRegressionDiff, mergeReasonsFromSnapshot, REPORT_SECTIONS, simbadSampleDistances,
   type CoherenceMoves,
 } from '../distance/refinement/distance-regression-check';
-import { identityText } from '../lineage/identity/identity-pure';
 import { mergedEmissions, type StageLineageEmission } from '../lineage/stage-lineage';
 import type { NamingDerivedCounts } from '../naming/display-names';
 import { namingSummary, type NamingCounts } from '../naming/naming-lineage-pure';
@@ -51,17 +44,12 @@ import {
 import type { ReadStarsInputs } from '../parse/read-stars-inputs';
 import type { Star } from '../parse/stars-parse';
 import { encodeCatalog, type EncodedCatalog } from '../record/encode-catalog-pure';
-import type { Finalised, Sorted } from '../record/record-phase';
+import type { Finalised } from '../record/record-phase';
 import { apsisCoverageSummary, recordsCounts } from '../record/records-stage-pure';
 import { buildSearchIndex, searchIndexSummary } from '../record/search-index-pure';
 import { SIMBAD_SAMPLE } from '../validate/simbad-sample-source';
 import type { AllocatedCatalog } from './allocation-stage';
-import { catalogStageLineage } from './catalog-stage-lineage';
-import type { FinaliseStage } from './finalise-stage';
-import type { NamingStage } from './naming-stage';
-import type { PromotionStage } from './promotion-stage';
-import type { SortedPasses } from './sorted-stage';
-import type { WalkStage } from './walk-stage';
+import type { FinalisedBuild } from './hand-offs';
 
 type CatalogOutputKey = keyof (typeof CATALOG_OUTPUTS)['files'] & string;
 
@@ -71,38 +59,13 @@ export function startCatalogBuild(): FileHashes {
   return stepInputHashes();
 }
 
-/** What the pre-allocation stages hand on: the sorted records and no handle
- *  to an earlier phase, the reference tables left behind. */
-export interface PreAllocation {
-  readonly walk: Omit<WalkStage, 'walked'>;
-  readonly naming: Omit<NamingStage, 'named'>;
-  readonly promotion: Omit<PromotionStage, 'promoted'>;
-  readonly sorted: Sorted<Star>;
-  readonly multiplesRows: MultiplesTsvRow[];
-  /** Each sorted record's own parallax-derived distance error, in record order; null for none. */
-  readonly ownDistanceErrors: readonly (number | null)[];
-  /** Each lit record's apparent-V sort key, in record order — the
-   *  no-light tail takes none (/src/catalog-format/record/README.md#record-order). */
-  readonly sortedKey: readonly number[];
-  readonly passes: SortedPasses;
-  readonly apsisMap: ReadStarsInputs['apsisMap'];
-  readonly gspcMap: ReadStarsInputs['gspcMap'];
-  readonly conLookup: IauConstellationLookup;
-  readonly inputsCounts: ReadStarsInputs['counts'];
-}
-
 /** Every CATALOG_OUTPUTS file, family member and check, ready for emitArtifacts. */
 export function catalogEmission(
-  built: PreAllocation, allocated: AllocatedCatalog, final: FinaliseStage, inputHashes: FileHashes,
+  { results, allocated, final, promotionEmission }: FinalisedBuild,
 ): Emission<CatalogOutputKey> {
-  const { walk, naming, promotion, passes } = built;
-  const promotionEmission = catalogStageLineage({
-    spec: PROMOTION_LINEAGE, codes: PROMOTION_CODES, lines: () => promotion.lines,
-    siblings: () => ({ 'promotion.identity': identityText(promotion.identity) }),
-    budget: PROMOTION_LINEAGE_BUDGET, invariants: PROMOTION_INVARIANTS, inputs: inputHashes,
-  });
+  const { walk, naming, promotion, passes } = results;
   const encoded = encodeCatalog({
-    catalog: final.finalised, apsisMap: built.apsisMap, multiplicityStatus: passes.multiplicityStatus,
+    catalog: final.finalised, apsisMap: results.apsisMap, multiplicityStatus: passes.multiplicityStatus,
     binaryPrimaries: passes.binaryPrimaries,
   });
   const namingDerived: NamingDerivedCounts = { ...final.displayCounts, nameTableEntries: encoded.nameTableEntries };
@@ -110,12 +73,12 @@ export function catalogEmission(
 
   return assembleEmission({
     catalog: final.finalised,
-    sortedKey: built.sortedKey,
+    sortedKey: results.sortedKey,
     encoded,
-    apsisMap: built.apsisMap,
-    gspcMap: built.gspcMap,
-    conLookup: built.conLookup,
-    inputHashes,
+    apsisMap: results.apsisMap,
+    gspcMap: results.gspcMap,
+    conLookup: results.conLookup,
+    inputHashes: results.inputHashes,
     figureLines: passes.figureLines,
     componentDesignations: passes.componentDesignations,
     rowIndexMap: passes.rowIndexMap,
@@ -124,12 +87,12 @@ export function catalogEmission(
     eclipsingPairs: passes.eclipsingPairs,
     systemMembership: passes.systemMembership,
     coherenceMoves: naming.coherenceMoves,
-    ownDistanceErrors: OWN_DISTANCE_ERRORS.serialize(ownDistanceErrorRows(final.finalised.sids, built.ownDistanceErrors)),
-    sidEvents: [...allocated.registry.events, ...allocated.allocation.events],
+    ownDistanceErrors: OWN_DISTANCE_ERRORS.serialize(ownDistanceErrorRows(final.finalised.sids, results.ownDistanceErrors)),
+    sidSuccessors: allocated.sidSuccessors,
     ledgers: {
       parkedLedger: walk.parkedLedger,
       simbadSourcedDistances: walk.simbadSourcedDistances,
-      ...registryTexts(CATALOG_PARTITION, allocated.allocation.minted, allocated.allocation.events),
+      ...allocated.registryTexts,
     },
     lineage: {
       placement: walk.placementEmission,
@@ -144,9 +107,9 @@ export function catalogEmission(
       naming: final.namingEmission,
     },
     stageCounts: [
-      { stage: 'inputs', block: { kind: 'counted', counts: built.inputsCounts } },
+      { stage: 'inputs', block: { kind: 'counted', counts: results.inputsCounts } },
       { stage: 'placement', block: { kind: 'counted', counts: walk.placementEmission.counts } },
-      { stage: derivedStage('placement'), block: { kind: 'counted', counts: walk.stats.placementDerived } },
+      { stage: derivedStage('placement'), block: { kind: 'counted', counts: results.placementDerived } },
       { stage: 'multiplicity', block: { kind: 'counted', counts: passes.multiplicityEmission.counts } },
       { stage: derivedStage('multiplicity'), block: { kind: 'counted', counts: passes.multiplicityDerived } },
       { stage: 'gcvs', block: { kind: 'counted', counts: passes.gcvsCounts } },
@@ -166,7 +129,7 @@ export function catalogEmission(
 
 type EmissionOf<T> = T extends StageLineageSpec<infer F, infer S> ? StageLineageEmission<F, S> : never;
 
-interface CatalogEmissionInputs extends Pick<PreAllocation, 'sortedKey'> {
+interface CatalogEmissionInputs extends Pick<FinalisedBuild['results'], 'sortedKey'> {
   readonly catalog: Finalised;
   readonly encoded: EncodedCatalog;
   readonly apsisMap: ReadStarsInputs['apsisMap'];
@@ -182,12 +145,11 @@ interface CatalogEmissionInputs extends Pick<PreAllocation, 'sortedKey'> {
   readonly systemMembership: string;
   readonly coherenceMoves: CoherenceMoves;
   readonly ownDistanceErrors: string;
-  /** The registry's events and this run's. */
-  readonly sidEvents: readonly EventRow[];
+  readonly sidSuccessors: AllocatedCatalog['sidSuccessors'];
   readonly ledgers: {
     readonly parkedLedger: string;
     readonly simbadSourcedDistances: string;
-  } & ReturnType<typeof registryTexts<typeof CATALOG_PARTITION>>;
+  } & AllocatedCatalog['registryTexts'];
   readonly lineage: {
     readonly placement: EmissionOf<typeof PLACEMENT_LINEAGE>;
     readonly brightnessColour: EmissionOf<typeof BRIGHTNESS_COLOUR_LINEAGE>;
@@ -206,7 +168,7 @@ interface CatalogEmissionInputs extends Pick<PreAllocation, 'sortedKey'> {
 
 /** Every CATALOG_OUTPUTS file, family member and check, ready for emitArtifacts; logs what it built. */
 function assembleEmission({
-  catalog, sortedKey, encoded, apsisMap, gspcMap, conLookup, inputHashes, figureLines, componentDesignations, rowIndexMap, resolvedPairs, relations, eclipsingPairs, systemMembership, coherenceMoves, ownDistanceErrors, sidEvents, ledgers,
+  catalog, sortedKey, encoded, apsisMap, gspcMap, conLookup, inputHashes, figureLines, componentDesignations, rowIndexMap, resolvedPairs, relations, eclipsingPairs, systemMembership, coherenceMoves, ownDistanceErrors, sidSuccessors, ledgers,
   lineage, stageCounts,
 }: CatalogEmissionInputs): Emission<CatalogOutputKey> {
   const stars = catalog.records;
@@ -225,7 +187,6 @@ function assembleEmission({
     return `${i} ${n} records to V ${sortedKey[Math.min(n, sortedKey.length) - 1]?.toFixed(2) ?? '—'}`;
   });
   console.log(`  transport chunks — ${chunkRows.join(' · ')}`);
-  const sidSuccessors = sidSuccessorPairs(sidEvents);
   const manifest: CatalogManifest = {
     chunkBytes,
     totalBytes: totalLength,

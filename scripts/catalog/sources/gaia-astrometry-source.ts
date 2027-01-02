@@ -70,22 +70,19 @@ function parseSolution(row: AstrometryRow, sourceId: string): GaiaSolution {
 
 /** source_id stays a string — Gaia IDs exceed Number.MAX_SAFE_INTEGER, so a
  *  numeric parse would corrupt the key. */
-function foldAstrometryRow(
-  row: AstrometryRow,
-  onRow: (sourceId: string, row: GaiaAstrometryRow) => void,
-  from: RowKeyed<string>,
-  keep?: ReadonlySet<string>,
-): void {
+function keyedRow(
+  row: AstrometryRow, from: RowKeyed<string>, keep?: ReadonlySet<string>,
+): [sourceId: string, row: GaiaAstrometryRow] | null {
   const sourceId = row.sourceId('source_id');
-  if (sourceId === null) return;
-  if (keep && !keep.has(sourceId)) return;
+  if (sourceId === null) return null;
+  if (keep && !keep.has(sourceId)) return null;
   const raDeg = row.float('ra');
   const decDeg = row.float('dec');
   const refEpoch = row.float('ref_epoch');
-  if (raDeg === null || decDeg === null || refEpoch === null) return;
+  if (raDeg === null || decDeg === null || refEpoch === null) return null;
   const eclLatDeg = row.float('ecl_lat');
   if (eclLatDeg === null) throw new Error(`Gaia DR3 ${sourceId}: a position with no ecl_lat`);
-  onRow(sourceId, {
+  return [sourceId, {
     solution: parseSolution(row, sourceId),
     eclLatDeg,
     raDeg,
@@ -105,7 +102,7 @@ function foldAstrometryRow(
     radialVelocityKmS: row.float('radial_velocity'),
     radialVelocityErrorKmS: row.float('radial_velocity_error'),
     ref: sourceRowRef(from, sourceId),
-  });
+  }];
 }
 
 /** Line-fed, so a streaming read over the magnitude pull folds rows exactly
@@ -116,37 +113,25 @@ export function gaiaAstrometryLineReader(
   onRow: (sourceId: string, row: GaiaAstrometryRow) => void,
   keep?: ReadonlySet<string>,
 ): (raw: string) => void {
-  return tableLineReader({ ...from, columns: ASTROMETRY_COLUMNS }, (row) => foldAstrometryRow(row, onRow, from, keep));
+  return tableLineReader({ ...from, columns: ASTROMETRY_COLUMNS }, (row) => {
+    const keyed = keyedRow(row, from, keep);
+    if (keyed !== null) onRow(...keyed);
+  });
 }
 
-export function gaiaAstrometryAccumulator(
-  from: Declared & RowKeyed<string>,
-  keep?: ReadonlySet<string>,
-): {
-  line: (raw: string) => void;
-  result: () => Map<string, GaiaAstrometryRow>;
-} {
-  const out = new Map<string, GaiaAstrometryRow>();
-  return {
-    line: gaiaAstrometryLineReader(from, (sourceId, row) => out.set(sourceId, row), keep),
-    result: () => out,
-  };
-}
-
-export function parseGaiaAstrometryTsv(
-  text: string,
-  from: Declared & RowKeyed<string>,
-): Map<string, GaiaAstrometryRow> {
-  const out = new Map<string, GaiaAstrometryRow>();
-  const keepRow = (sourceId: string, row: GaiaAstrometryRow): void => { out.set(sourceId, row); };
-  for (const row of readTable({ ...from, columns: ASTROMETRY_COLUMNS }, text)) foldAstrometryRow(row, keepRow, from);
-  return out;
+/** One pass, a row at a time: a reader that needs the table held builds its own map. */
+export function* gaiaAstrometryRows(
+  text: string, from: Declared & RowKeyed<string>,
+): Generator<[sourceId: string, row: GaiaAstrometryRow]> {
+  for (const row of readTable({ ...from, columns: ASTROMETRY_COLUMNS }, text)) {
+    const keyed = keyedRow(row, from);
+    if (keyed !== null) yield keyed;
+  }
 }
 
 export const GAIA_ASTROMETRY = defineSource({
   file: DATA_FILES.gaiaAstrometry,
   hint: 'Re-run `pnpm run refresh:gaia-astrometry`.',
   rowKey: { id: 'gaia-dr3-astrometry', cardinality: 'one', text: (sourceId: string) => sourceId },
-  parse: (input): Map<string, GaiaAstrometryRow> =>
-    parseGaiaAstrometryTsv(input.text(), GAIA_ASTROMETRY),
+  parse: (input): Generator<[sourceId: string, row: GaiaAstrometryRow]> => gaiaAstrometryRows(input.text(), GAIA_ASTROMETRY),
 });

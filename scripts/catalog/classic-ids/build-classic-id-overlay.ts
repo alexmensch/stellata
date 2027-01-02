@@ -11,6 +11,7 @@ import { HIP2 } from '../sources/hip2-source';
 import {
   buildClassicIdOverlay,
   type ClassicIdOverlay,
+  type OverlayJoin,
   type OverlayJoinCounts,
 } from './classic-id-overlay-pure';
 import {
@@ -21,7 +22,8 @@ import { CLASSIC_ID_KEYS } from './classic-id-keys';
 import { REJECTED_BINDINGS } from './rejected-bindings-tsv';
 import { ROUTE_DISAGREEMENTS } from './route-disagreements-tsv';
 import { CLASSIC_ID_OVERLAY, overlayRows } from './classic-id-overlay-tsv';
-import { emitArtifacts } from '../../util/emit-artifacts';
+import { emitArtifacts, type Emission } from '../../util/emit-artifacts';
+import { stageChain } from '../../util/heap-budget/stage-chain';
 import { stepInputHashes } from '../../util/step-input-hashes';
 import { CLASSIC_ID_OUTPUTS } from './classic-id-overlay-outputs';
 import { countSnapshotCheck } from '../../util/snapshot-check';
@@ -29,13 +31,16 @@ import { derivedStage, nestByStage, type CountValue } from '../../util/counts/co
 import { CLASSIC_ID_OVERLAY_COUNTS } from './classic-id-overlay-expected-json';
 import { codeCount, type StageCounts } from '../lineage/reason-codes/reason-codes-pure';
 import { LINEAGE_LAYOUT } from '../lineage/storage/lineage-layout-pure';
-import { stageLines, stageLineageText } from '../lineage/lineage-row-pure';
+import { stageLines, stageLineageText, type LineageRow } from '../lineage/lineage-row-pure';
 import { countedStageLineage } from '../lineage/stage-lineage';
 import { CLASSIC_IDS_LINEAGE } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
 
-const {
-  overlay: OUT_OVERLAY, disagreements: OUT_DISAGREEMENTS, rejected: OUT_REJECTED,
-} = CLASSIC_ID_OUTPUTS.files;
+/** The gated overlay, and every decision behind it as the lineage rows the gate queues are views of. */
+interface OverlayDecisions {
+  readonly overlay: ClassicIdOverlay;
+  readonly counts: OverlayJoinCounts;
+  readonly rows: readonly LineageRow[];
+}
 
 function logOverlay(
   overlay: ClassicIdOverlay, counts: OverlayJoinCounts, codes: StageCounts<typeof CLASSIC_ID_CODES>,
@@ -62,7 +67,7 @@ function logOverlay(
   );
 }
 
-export async function main(): Promise<void> {
+async function overlayJoin(): Promise<OverlayJoin> {
   const tycho2 = TYCHO2.read();
   const { evidence, gaiaAstrometry } = loadBindingEvidence(
     printedVLookups(loadHipVMag(), tycho2, GLIESE.read()),
@@ -70,8 +75,14 @@ export async function main(): Promise<void> {
   const walks = await loadClassicIdCrossWalks();
   const hip2 = HIP2.read().astrometry;
   const positions = measuredPositions(gaiaAstrometry, hip2, hipReadings(hip2, tycho2), walks.hipToSource);
-  const join = buildClassicIdOverlay({ ...walks, evidence, positions });
-  const rows = classicIdLineage(join, CLASSIC_ID_KEYS);
+  return buildClassicIdOverlay({ ...walks, evidence, positions });
+}
+
+function overlayDecisions({ overlay, counts, ...join }: OverlayJoin): OverlayDecisions {
+  return { overlay, counts, rows: classicIdLineage(join, CLASSIC_ID_KEYS) };
+}
+
+function overlayEmission({ overlay, counts, rows }: OverlayDecisions): Emission<keyof typeof CLASSIC_ID_OUTPUTS.files> {
   const disagreements = routeDisagreementsView(rows);
   const rejected = rejectedBindingsView(rows);
 
@@ -87,11 +98,12 @@ export async function main(): Promise<void> {
     invariants: CLASSIC_ID_INVARIANTS,
     argv: process.argv.slice(2),
   }, CLASSIC_ID_CODES);
-  logOverlay(join.overlay, join.counts, lineage.counts);
-  emitArtifacts({
+  logOverlay(overlay, counts, lineage.counts);
+  console.log(`gate queues: ${disagreements.length} route disagreements, ${rejected.length} rejected bindings`);
+  return {
     outputs: CLASSIC_ID_OUTPUTS,
     files: {
-      overlay: CLASSIC_ID_OVERLAY.serialize(overlayRows(join.overlay)),
+      overlay: CLASSIC_ID_OVERLAY.serialize(overlayRows(overlay)),
       disagreements: ROUTE_DISAGREEMENTS.serialize(disagreements),
       rejected: REJECTED_BINDINGS.serialize(rejected),
       ...lineage.files,
@@ -100,12 +112,14 @@ export async function main(): Promise<void> {
     checks: [...lineage.checks, countSnapshotCheck(CLASSIC_ID_OVERLAY_COUNTS, {
       actual: nestByStage<(typeof CLASSIC_ID_COUNT_STAGES)[number], CountValue>(CLASSIC_ID_COUNT_STAGES, [
         { stage: CLASSIC_IDS_LINEAGE.stage, block: { kind: 'counted', counts: lineage.counts } },
-        { stage: derivedStage(CLASSIC_IDS_LINEAGE.stage), block: { kind: 'counted', counts: { ...join.counts } } },
+        { stage: derivedStage(CLASSIC_IDS_LINEAGE.stage), block: { kind: 'counted', counts: { ...counts } } },
       ]),
       failureLabel: 'classic-id-overlay count',
     })],
-  });
-  console.log(`wrote ${OUT_OVERLAY}`);
-  console.log(`wrote ${OUT_DISAGREEMENTS} (${disagreements.length} rows)`);
-  console.log(`wrote ${OUT_REJECTED} (${rejected.length} rows)`);
+  };
+}
+
+export async function main(): Promise<void> {
+  emitArtifacts(await stageChain(overlayJoin, overlayDecisions, overlayEmission));
+  for (const f of Object.values(CLASSIC_ID_OUTPUTS.files)) console.log(`wrote ${f}`);
 }
