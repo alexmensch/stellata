@@ -1,6 +1,6 @@
 ---
 name: stellata-pickup-epic
-description: Stellata's extension of the user-level `pickup-epic` skill, for the coordinator and for every `pickup-task` worker it launches — the GPU pause protocol (a worker, or any session that finds the coordinator's field, pauses the whole pipeline for a perf run so the machine is idle), the machine-wide gate every build and full test run goes through, derived versions, `build:seed` as the post-landing step, and what a stellata `SMOKE:` line names. `pickup-epic` and coordinated `pickup-task` load it in stellata; load it directly only if one of them is already in context without it.
+description: Stellata's extension of the user-level `pickup-epic` skill, for the coordinator and for every `pickup-task` worker it launches — the GPU pause protocol (a worker, or any session that finds the coordinator's field, pauses the whole pipeline for a perf run so the machine is idle), the machine-wide gate every build and full test run goes through, derived versions, the trial merge's check, `build:seed` as the post-landing step, and what a stellata `SMOKE:` line names. `pickup-epic` and coordinated `pickup-task` load it in stellata; load it directly only if one of them is already in context without it.
 ---
 
 # Coordinating a stellata epic
@@ -137,6 +137,20 @@ main (the ruleset requires it up to date,
 [Merge gating](/RELEASING.md#merge-gating)), then squash-merged. No worker
 edits a version and no landing resolves one; every PR carries one release
 level label ([Version policy](/RELEASING.md#version-policy)).
+
+## The trial merge's check
+
+`pickup-epic`'s trial merge, run before a PR's approval question, has one
+check here, the README line cap:
+
+```bash
+pnpm exec vitest run tests/readme-size.test.ts
+```
+
+A failure names each README over the cap and its line count, and the worker
+splits it
+([Split, don't shave](/AGENTS.md#split-dont-shave)). A check added here reads
+only committed files, needs no build and finishes in seconds.
 
 ## The post-landing step is `build:seed`
 
