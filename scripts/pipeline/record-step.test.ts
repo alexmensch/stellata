@@ -10,7 +10,7 @@ import { REPO_ROOT } from '../util/paths';
 import { manualDescription, manualFreshness, pullQueryHash, requestHash } from './freshness';
 import { loadTable } from './step-table/load-table';
 import { pipelineTree } from './pipeline-tree';
-import { holdLocks, LOCKS_LOST } from './locks';
+import { holdLocks, LOCKS_LOST } from './locks/locks';
 import { tsManualFixture } from './manual-step-fixture';
 import type { Rerun } from './record-args-pure';
 import { owePull, recordStep, type OweOutcome, type RecordOutcome } from './record-step';
