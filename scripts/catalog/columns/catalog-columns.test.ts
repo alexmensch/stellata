@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import {
-  APSIS_FIELDS, CATALOG_MANIFEST_FILENAME, HEADER_SIZE, NAME_TABLE_PADDING, NO_APSIS, NO_COMPANION, RECORD_SIZE,
+  APSIS_FIELDS, CATALOG_MANIFEST_FILENAME, HEADER_SIZE, NAME_TABLE_PADDING, NO_APSIS, NO_COMPANION, NO_PHASE, RECORD_SIZE,
   catalogChunkFilename, writeCatalogHeader, writeStarRecord, type CatalogManifest, type WireStarRecord,
 } from '../../../src/catalog-format/record/catalog-pure';
 import { requestHash } from '../../pipeline/freshness';
@@ -22,7 +22,7 @@ type Row = Pick<WireStarRecord, 'x' | 'y' | 'z' | 'absmag' | 'ci'>;
 
 const wire = (row: Row): WireStarRecord => ({
   ...row, vx: 0, vy: 0, vz: 0, physRadius: 1, companionIdx: NO_COMPANION, nameOffset: 0, spectClass: 4, lumClass: 2,
-  conIndex: 0, flags: 0, ampUnits: 0, periodDays: 0, varType: 0, hip: 0, gaiaSourceId: 0n,
+  conIndex: 0, flags: 0, ampUnits: 0, periodDays: 0, phaseAtJ2000: NO_PHASE, varType: 0, hip: 0, gaiaSourceId: 0n,
   apsis: Object.fromEntries(APSIS_FIELDS.map((f) => [f, NO_APSIS])) as WireStarRecord['apsis'], sid: 1, multiplicityStatus: 0,
 });
 

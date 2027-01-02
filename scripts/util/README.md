@@ -245,6 +245,7 @@ same thing — single-use helpers stay with their consumer.
   [Proving a restructuring byte-identical](#proving-a-restructuring-byte-identical).
 - `counts/` — the one tally (`fold`) and the staged count snapshot
   (`nestByStage` over count blocks, `flattenStages`). Own README.
+- `quantile-pure.ts` (+ test) — the interpolated quantile of an unsorted sample.
 - `stopwatch.ts` — a log line's elapsed time, off the monotonic clock, so a
   step reads no date to time itself.
 - `retry-after.ts` (+ test) — the wait a `Retry-After` header asks for, in

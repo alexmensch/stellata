@@ -150,10 +150,15 @@ time is unchanged — 13.06 ms against 12.68 at earth, the cheap frames split
 by their own sample's mode — so it is not the GPU downclocking, and it is
 uncorrelated with the readback class. The share of the dear mode runs **0 %
 to 58 % across runs of identical code on the M4**, where the median followed
-it and the p10 did not. On the M6 the share sits at 83–96 % at sol, earth
+it and the p10 did not. On the M6 the share sits at 79–99 % in most runs at sol, earth
 and lg, so there the median is deep in the dear mode and steady while the
 p10 straddles the boundary and flips run to run; at mw120 it is a large
-minority and the M4's order holds. So the statistic is chosen per vantage,
+minority and the M4's order holds. An M6 run can also catch the share at
+40–57 % at those three, and its median then reads the cheap mode or the
+boundary: one tree read earth at 0.433 ms and at 0.972
+(`.perf-runs/2027-01-01/uadc-29-tier2{,-rerun}.json.gz`), past a floor of
+0.05. So before believing a `✗` or a `✓` on one of those rows, compare the
+share of samples under 0.7 ms in both runs. So the statistic is chosen per vantage,
 by which spans less over the comparable population
 ([The compute floor](../floors/README.md#the-compute-floor) has the table),
 and the `metric` column names it: `compute-p10` or `compute-p50`.
@@ -177,8 +182,8 @@ the gate refuses to do is mark on it, because a coincidence of timing moves
 the same number.
 
 Two of the three guards stay inert at this magnitude: `PIN_CEILING_MS` is
-81× mw120's compute value on the M6 pin, and `STATE_GUARD_TREND_MS` (1 ms)
-is about the largest canon compute median (lg's, 1.001), so a
+83× mw120's compute value on the M6 pin, and `STATE_GUARD_TREND_MS` (1 ms)
+is about the largest canon compute median (lg's, 1.037), so a
 compute row's own `stateGuard` could read `trending` only on a quarter-to-
 quarter swing the size of the whole row, and nothing consults it — the frame row's verdict is what refuses
 the context.
