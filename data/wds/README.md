@@ -3,7 +3,7 @@
 The source-of-truth catalogue for visually-resolved double-star
 geometry (ρ, θ, component magnitudes, HIP/HD cross-IDs) and the
 companion ORB6 catalogue of computed orbital elements. Together they
-recover binary-pair structure that AT-HYG collapses to a single row.
+recover binary-pair structure that other catalogues collapse to a single row.
 
 ```
 wds_summ.txt       ~20 MB, LFS. Main summary, ~157k pair systems.

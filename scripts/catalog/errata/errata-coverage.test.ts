@@ -31,9 +31,6 @@ const EXEMPT: Readonly<Record<string, readonly string[]>> = {
     'wds/orb6_orbits.txt', 'wds/wds_notes.txt', 'wds/wds_refs.txt', 'wds/wds_summ.txt',
   ],
   'a paper transcribed as printed; its errors are in wagman1987_corrections.tsv': ['flamsteed/wagman1987_counts.tsv', 'flamsteed/wagman1987_stars.tsv'],
-  "AT-HYG's cells, frozen; no build takes a value from them": [
-    'athyg/athyg_33_classic_ids.csv', 'athyg/inherited-spine.tsv', 'athyg/stale_gaia_source_ids.tsv',
-  ],
   'values our tests check the model against': [
     'binaries/spot_check_ground_truth.tsv', 'horizons/earth-orientation-truth.tsv', 'horizons/moon-radec-truth.tsv', 'horizons/moon-vector-truth.tsv',
     'horizons/planet-radec-truth.tsv', 'horizons/planet-vector-truth.tsv', 'horizons/sub-observer-truth.tsv',

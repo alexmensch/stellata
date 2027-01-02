@@ -38,7 +38,7 @@ physical-format.ts        Radii (stars "X R☉" — catalog physicalRadius
                           Gliese" from populated id fields; a synthetic
                           promoted companion reads "WDS" — its record
                           was minted from a WDS measurement; a row with
-                          no ids at all reads "Tycho-2"), formatKm.
+                          no ids at all claims none), formatKm.
 velocity-format.ts        spaceVelocity(vx, vy, vz) → { kms, lDeg,
                           bDeg }: km/s magnitude of the catalog's
                           pc/yr heliocentric space motion + galactic

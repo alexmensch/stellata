@@ -5,8 +5,7 @@ folder: an external input through `readTable`, a file this repo writes itself
 through its `defineArtifact` codec. A refresh pull's output is an external
 table, written by `../../refresh/pull/`'s `formatTsv` through the codec's own
 layout (`tsvLine`, `tsvText`) and read like any input. A comma-separated table
-reads through the same reader with `delimiter: 'comma'` (the AT-HYG classic-ID CSV,
-the LVDB snapshot), a whitespace-aligned one with `delimiter: 'whitespace'`
+reads through the same reader with `delimiter: 'comma'` (the LVDB snapshot), a whitespace-aligned one with `delimiter: 'whitespace'`
 (the Zucker 2021 tables).
 Two places stand outside it, named so a
 third is a finding rather than precedent. The WGSN tables
@@ -104,7 +103,7 @@ the target that rebuilds or re-pulls the file.
 - **A declared table several readers share** returns a `ColumnTable` from its
   parse (`columnTable(format, text)`): the declaration owns the format
   (`csv`, `comments`), each reader names its own columns and keeps its own
-  parse over the rows. AT-HYG's CSV, HIP↔CCDM and the NSS two-body table read
+  parse over the rows. HIP↔CCDM and the NSS two-body table read
   this way, since their readers want different columns of one file.
 - `raw` is the cell exactly as written, for a reader whose meaning depends on
   untrimmed text; `cells()` is every spec column's `raw` cell as one record.
@@ -140,10 +139,7 @@ and its parse each have one owner.
 - `parse`, `rows` (a generator) and `lineReader` decode through the one
   `decode`. Codecs decode a typed record — numbers parsed, a closed
   column through `oneOf`, so an unknown value fails at the read rather than
-  downstream. The spine (`INHERITED_SPINE`, frozen and read verbatim) is the
-  one **cell record**, every column the string as written (`row.cells()`),
-  though its read refuses a malformed `hip` / `hd` / `hr` or `gaia_source_id`;
-  `BINDING_REVIEW` keeps the spine's key cells and `derived_source_id` as
+  downstream. `BINDING_REVIEW` keeps the record's key cells and `derived_source_id` as
   written beside its typed verdict, since the curated dispositions join on
   that text: the key through `bindingReviewKey`, the id by equality with
   their own `derived_source_id` cell. Its read still refuses a malformed id.

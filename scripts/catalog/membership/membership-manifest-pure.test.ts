@@ -7,7 +7,7 @@ import {
   type OverlayEntry,
 } from '../classic-ids/classic-id-overlay-pure';
 import { parseGlieseTsv } from '../gliese-parse-pure';
-import type { PrimaryTables } from '../spine/primaries-audit-pure';
+import type { PrimaryTables } from '../primaries/primaries-index-pure';
 import { printedVLookups } from '../photometry/v-magnitude-pure';
 import { bindingEvidence } from './binding/binding-gate-pure';
 import type { Tycho2Row } from '../tycho2-parse';
@@ -155,12 +155,7 @@ const tables: PrimaryTables = {
   hdI239: new Set<number>(),
   i239HipHd: new Map<number, number>(),
   glAliases: new Map<string, string[]>(),
-  hip2: { hips: new Set<number>(), astrometry: new Map() },
-  wgsn: {
-    names: new Set<string>(),
-    hd: new Set<number>(),
-    hip: new Set<number>(),
-  },
+  hip2: { astrometry: new Map() },
   tycho2: new Map([
     ['1-1-1', tycho2(8.5, 10)], ['1-2-1', tycho2(10.2)], ['2-1-1', tycho2(9.1, 30)],
     ['2-2-1', tycho2(9.9)], ['2-3-1', tycho2(11)], ['2-4-1', tycho2(11)], ['2-5-1', { ...tycho2(11), btMag: 11.2 }],

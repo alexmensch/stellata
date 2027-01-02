@@ -1,7 +1,7 @@
 // Each record's binding settled: the derivation, the rule for a source two records reach, the review queue and the dispositions that settle it. See README.md#what-the-derivation-cannot-settle-alone.
 
 import { pushTo } from '../../../util/map-buckets-pure';
-import type { PrimaryTables } from '../../spine/primaries-audit-pure';
+import type { PrimaryTables } from '../../primaries/primaries-index-pure';
 import type { SeedRow } from '../seeding/seed-rows-pure';
 import {
   BINDING_SOURCES,

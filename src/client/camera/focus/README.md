@@ -370,8 +370,8 @@ star's live local position *exactly* (within 1e-6 pc). Any code path
 that engages focus while leaving target at a residual off the star
 silently disengages the pin. Residual sources that have bitten this:
 
-1. **Sol's catalog offset.** Sol is at AT-HYG `(5e-6, 0, 0)` pc, not
-   `(0,0,0)`. `recenterTo(solPos)` shifts target by `5e-6` →
+1. **Sol's catalog offset.** A record for Sol even `5e-6` pc off
+   `(0,0,0)` makes `recenterTo(solPos)` shift target by that much →
    guard fails on first frame.
 2. **Float32 truncation on long warps.** `finishWarp`/`focusStar`
    read target from `_localPositions` (Float32Array), then

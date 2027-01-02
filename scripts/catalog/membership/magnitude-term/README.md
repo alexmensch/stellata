@@ -1,6 +1,6 @@
 # The magnitude term — `MAGNITUDE PULL(V ≤ floor)`
 
-The second term of `membership(floor) = SPINE ∪ MAGNITUDE PULL(V ≤ floor)`
+The second term of `membership(floor) = THE PRIMARIES' STARS ∪ MAGNITUDE PULL(V ≤ floor)`
 ([§ 1](/docs/catalog-driver.md#1-the-driver-model)): the Gaia sources a Johnson-V floor admits on
 their brightness alone, with no classical designation behind them. The first
 term is the primaries-derived manifest of `../README.md`; this folder owns the

@@ -10,7 +10,7 @@ entry the HIP's record sits on, and queues what no witness names. `placeHips`
 scripts/catalog/membership/merge-derivation/pair-rule/
   pair-rule-pure.ts (+ test)  pairLinksFrom (Tycho-2's HIP column inverted,
                               HIP2's position witness, and the link tables of
-                              ../../../spine/association-audit-pure.ts),
+                              ../../../primaries/link-tables-pure.ts),
                               pairOwner, the rule, and pairRuleTycs, every
                               entry a pair can put a HIP on. Pure.
 ```

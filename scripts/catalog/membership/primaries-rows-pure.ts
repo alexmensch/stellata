@@ -13,7 +13,7 @@ import {
   type LabelOverrides,
 } from '../classic-ids/label-merge/label-merge-pure';
 import type { SeedRow } from './seeding/seed-rows-pure';
-import type { PrimaryIndex, PrimaryTables } from '../spine/primaries-audit-pure';
+import type { PrimaryIndex, PrimaryTables } from '../primaries/primaries-index-pure';
 import type { Settlement } from './binding/settle-pure';
 import { labelledRow } from './label-attestation/label-attestation-pure';
 import type { KeyedOutcome } from './membership-lineage-pure';

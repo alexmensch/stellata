@@ -9,7 +9,6 @@ this file carries only the cross-folder policies.
 
 | Folder | Topic |
 |---|---|
-| [`athyg/`](athyg/README.md) | AT-HYG v3.3 base stellar catalogue (classic-IDs subset) + the frozen inherited spine derived from it. Neither is a `build:catalog` input. |
 | [`classic-ids/`](classic-ids/README.md) | Frozen CDS HD/HR/Bayer/Flamsteed/GJ cross indexes + the source_id-keyed overlay joined from them. |
 | [`flamsteed/`](flamsteed/README.md) | Flamsteed's 1725 catalogue as [Wagman 1987](/data/papers/index.md#wagman1987) accounts for it: his count per constellation and the stars behind his missing numbers. |
 | [`errata/`](errata/README.md) | The errata register: errors in published catalogues, generated from the correction files, with what was verified and reported (NOT external data). |
@@ -121,9 +120,11 @@ What each settles for the tables here, read 2026-12-28:
 | 2. Authors' releases: Zucker 2020 `J/A+A/633/A51`, Zucker 2021 (not on VizieR) | CC0 1.0 |
 | 3. *A&A*, article not open access: `I/311`, `IV/25` | [EDP Sciences](https://www.edpsciences.org/en/authors/copyright-and-licensing): copyright transferred to the publisher or the journal's owner; permission needed to share or adapt |
 | 3. AAS journals (*AJ*, *ApJ*, *ApJS*), before 2021-10-11 and not gold open access: MSC `J/ApJS/235/6` | [AAS copyright](https://journals.aas.org/article-charges-and-copyright): cite the publication; permission is through IOP Publishing. Later articles are CC BY |
+| 3. *Journal for the History of Astronomy*, no open licence: [Wagman 1987](/data/papers/index.md#wagman1987), transcribed by hand | the publisher's, SAGE: Crossref's record of the paper lists only a text-and-data-mining licence (read 2027-01-02); SAGE's own policy is unread |
 | None of the three: `IV/27A`, `V/50`, `V/70A`, and SB9 `B/sb9`, whose tables *A&A* describes but did not publish | none stated; CDS's scientific-use rule is all there is |
 
-Each folder's README names its table's origin and terms.
+Each folder's README names its table's origin and terms. What the files built
+from them are under: [The built catalogue files](/README.md#the-built-catalogue-files).
 
 ## Reference epoch and proper motion
 
@@ -140,9 +141,9 @@ measured moved to J2016.0.
 
 | Layer | Epoch | How |
 |---|---|---|
-| Stars (catalog.bin xyz) | J2016.0 by construction | Sky directions are resolved per row through the Gaia DR3 5p → HIP2 → Tycho-2 → CNS5 → SIMBAD → curated cascade and PM-propagated from each source's native epoch to the J2016.0 scene epoch at build time (`scripts/catalog/distance/direction-cascade.ts`; the epoch is `CATALOG_SCENE_EPOCH` in `src/catalog-format/record/catalog-pure.ts`). Gaia routes (~99%) are native J2016.0 — a zero-Δt no-op; HIP2 (J1991.25) advances 24.75 yr; Tycho-2 advances each coordinate over its own mean epoch, CNS5 over the row's own `pos_epoch`, SIMBAD over 16 yr from J2000. The printed-cell tier is retired — every tier is now a first-order catalogue we pulled ourselves ([§ 5](/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers)) — and the per-route pins run `placement.direction.gaia-5p` … `placement.direction.curated`, with `no_position` — a row no tier states — parked on the [§ 6.1](/docs/catalog-driver.md#61-record-parity) ledger rather than dropped. **No mixed-epoch position is left**: the 3 Tycho-2 rows with no mean solution state `ra_icrs` at J2000 and advance on the PM the rescue cascade reaches them with, like every other tier. AT-HYG's stored `x0/y0/z0` — a mixed-epoch merge artifact, tens of arcsec off on high-PM stars — is not consumed either. See [Driver astrometry](/docs/science-catalog-ingestion.md#driver-astrometry--at-hyg-precision-findings-and-the-direct-sourcing-decision). |
+| Stars (catalog.bin xyz) | J2016.0 by construction | Sky directions are resolved per row through the Gaia DR3 5p → HIP2 → Tycho-2 → CNS5 → SIMBAD → curated cascade and PM-propagated from each source's native epoch to the J2016.0 scene epoch at build time (`scripts/catalog/distance/direction-cascade.ts`; the epoch is `CATALOG_SCENE_EPOCH` in `src/catalog-format/record/catalog-pure.ts`). Gaia routes (~99%) are native J2016.0 — a zero-Δt no-op; HIP2 (J1991.25) advances 24.75 yr; Tycho-2 advances each coordinate over its own mean epoch, CNS5 over the row's own `pos_epoch`, SIMBAD over 16 yr from J2000. The printed-cell tier is retired — every tier is now a first-order catalogue we pulled ourselves ([§ 5](/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers)) — and the per-route pins run `placement.direction.gaia-5p` … `placement.direction.curated`, with `no_position` — a row no tier states — parked on the [§ 6.1](/docs/catalog-driver.md#61-record-parity) ledger rather than dropped. **No mixed-epoch position is left**: the 3 Tycho-2 rows with no mean solution state `ra_icrs` at J2000 and advance on the PM the rescue cascade reaches them with, like every other tier. See [Driver astrometry](/docs/science-catalog-ingestion.md#driver-astrometry--at-hyg-precision-findings-and-the-direct-sourcing-decision). |
 | Binary companions (multiples.tsv → catalog.bin) | J2016.0 by construction | `scripts/binaries/multiples/multiples-rows-pure.ts` `positionPc` PM-propagates every component's position from its native epoch to `CATALOG_SCENE_EPOCH`, mirroring the single-star cascade, so a promoted secondary's baked xyz shares its primary's epoch and the static relative sep/PA is the pair's true J2016.0 geometry. |
-| GCVS variables | n/a (period + amplitude only) | We never consume GCVS positions; the variable rides on its AT-HYG row via the HIP/HD cross-match, so position inherits J2016.0 transitively. |
+| GCVS variables | n/a (period + amplitude only) | We never consume GCVS positions; the variable rides on its record via the HIP/HD cross-match, so position inherits J2016.0 transitively. |
 | Hipparcos CCDM | n/a (flag-only) | We consume `MultFlag` only, never position. |
 | Constellation stick figures | n/a (HIP-indexed) | Stellarium's polylines reference HIP IDs; geometry deforms to wherever the catalogue places the figure stars, so the line endpoints inherit J2016.0 transitively. |
 | Local Group dwarfs | J2000.0 | [Pace 2025](/data/papers/index.md#pace2025) LVDB's `ra`/`dec` are J2000.0; the hand-curated overrides (LMC, SMC, M31, M33, Sgr dSph) likewise. Extragalactic distances are large enough that arcsecond-scale tangential drift over decades is invisible, so the 16 yr offset from the stellar scene epoch is immaterial. |
@@ -156,7 +157,7 @@ per-star space-motion velocity (`vx/vy/vz`, pc/yr) resolved through the same
 trust cascade as direction (Gaia DR3 / HIP2 PM primary), falling to a
 designation-keyed rescue cascade where that tier states no motion
 (`scripts/catalog/distance/pm-rescue/README.md`), plus a radial term from the
-rv cascade. AT-HYG's printed `pm_*` and `rv` cells supply neither. At load the runtime advances every
+rv cascade. At load the runtime advances every
 position to the model clock — `p(t) = p(J2016) + v·(t − 2016)`,
 `src/client/loaders/epoch-advance-pure.ts`, run once before the scene
 builds so hover / focus / constellation lines / binaries all inherit

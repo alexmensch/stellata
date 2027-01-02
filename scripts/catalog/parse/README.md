@@ -96,7 +96,7 @@ Two deliberate departures:
   an empty file still fails as having no header row.
 - A file this repo writes is read through its `defineArtifact` codec
   (`../../util/tsv/README.md#artifact-codecs`) — the manifest's
-  `MEMBERSHIP_MANIFEST`, the spine's `INHERITED_SPINE` and the rest — which
+  `MEMBERSHIP_MANIFEST` and the rest — which
   demands the header be its column list **byte for byte, in order** and every
   row carry exactly that many cells, where `readTable` resolves columns by
   name in any order. A header that merely parses is a file nobody meant to
@@ -272,10 +272,8 @@ each into what [placement lineage](../distance/README.md#placement-lineage),
 [brightness-colour lineage](../photometry/README.md#brightness-colour-lineage)
 and [size lineage](../spectral/README.md#size-lineage) write.
 
-The manifest carries no `x0/y0/z0`, and AT-HYG's was never consumed: it is a
-mixed-epoch merge artifact, tabulated at ~3 dp (a 206 AU grid) and internally
-inconsistent with the same row's printed ra/dec by up to tens of arcsec on
-high-PM stars ([Driver astrometry](/docs/science-catalog-ingestion.md#driver-astrometry--at-hyg-precision-findings-and-the-direct-sourcing-decision)).
+The manifest carries no position: each record's is resolved here
+([Driver astrometry](/docs/science-catalog-ingestion.md#driver-astrometry--at-hyg-precision-findings-and-the-direct-sourcing-decision)).
 
 **Sol walks the same steps as every row.** Its curated record
 ([Curated records](../record/README.md#curated-records)) supplies the

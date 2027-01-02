@@ -13,7 +13,7 @@ export interface CellSet<C extends string> {
 export interface CorrectedTable<R, C extends string> {
   /** The corrections file, which every error names. */
   readonly file: string;
-  /** What the corrected rows are, as an error reads it: "spine". */
+  /** What the corrected rows are, as an error reads it: "MSC orbit". */
   readonly target: string;
   keyOf(row: R): string;
   get(row: R, cell: C): string;

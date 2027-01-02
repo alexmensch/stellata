@@ -83,7 +83,7 @@ export interface StarDesignationFields {
    *  divergence `catalog-designations.ts` exists to prevent. */
   hdAlt: readonly number[];
   hrAlt: readonly number[];
-  /** Raw AT-HYG Gliese/GJ cell; whitespace collapses to `_` per /docs/sid.md#3-designation-namespaces. */
+  /** The Gliese/GJ cell as the record states it; whitespace collapses to `_` per /docs/sid.md#3-designation-namespaces. */
   gl: string | null;
   gaiaSourceId: string | null;
   /** Synthetic key WITH its `synth-` prefix, or null. */

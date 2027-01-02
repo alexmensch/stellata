@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { PrimaryTables } from '../../spine/primaries-audit-pure';
+import type { PrimaryTables } from '../../primaries/primaries-index-pure';
 import type { SeedRow } from '../seeding/seed-rows-pure';
 import { bindingReviewKey } from '../ledger-rows-pure';
 import { bindingEvidence } from './binding-gate-pure';
