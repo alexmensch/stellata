@@ -27,6 +27,7 @@ import { NAME_OVERRIDES } from '../naming/name-overrides-source';
 import { WGSN_FAINTS_CORRECTIONS } from '../naming/wgsn-faints-corrections-source';
 import { WGSN_NEC_CORRECTIONS } from '../naming/wgsn-nec-corrections-source';
 import { HIP_PHOTOMETRY } from '../photometry/hip-photometry-source';
+import { GCVS_CROSSID } from '../parse/gcvs/gcvs-source';
 import { iv25HdSets } from '../simbad/close-pair-hd-pure';
 import { hdNumbers, parseSimbadTycHdTsv, type SimbadTycHdIndex } from '../simbad/simbad-tyc-hd-parse';
 import { SIMBAD_TYC_HD } from '../simbad/simbad-tyc-hd-source';
@@ -99,6 +100,9 @@ function heldCells({ iv25: iv25Rows, simbad }: PrintedTables): HeldCells {
     const value = hipparcos.get(object)?.text(column) ?? null;
     return value === null ? [] : [value];
   };
+  const gcvs = GCVS_CROSSID.read();
+  const numbersOf = (names: ReadonlyMap<number, string>) => (variable: string): string[] =>
+    [...names].flatMap(([number, name]) => (name === variable ? [String(number)] : []));
   const tyc = (object: string): string => object.replace(/^TYC /, '');
   return new Map<CatalogueColumn, (object: string) => Reading>([
     ['iv25/HD', (object) => [...(iv25.get(tyc(object)) ?? [])].map(String)],
@@ -108,6 +112,8 @@ function heldCells({ iv25: iv25Rows, simbad }: PrintedTables): HeldCells {
     }],
     ['i239/HD', (object) => cell(object, 'hd')],
     ['i239/Vmag', (object) => cell(object, 'vmag')],
+    ['gcvs/HD', numbersOf(gcvs.byHd)],
+    ['gcvs/HIP', numbersOf(gcvs.byHip)],
     ['orb6/P', orb6Periods(parseOrb6(sourceText(ORB6), ORB6).entries)],
   ]);
 }

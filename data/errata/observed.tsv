@@ -18,3 +18,74 @@ simbad/TYC 7167-1508-1/HD		83231	83232	HIP 47108: the HD catalogue types HD 8323
 i239/HIP 90265/HD		336187	336196	Ross 709 is HD 336196: its proper motion carries it past both positions the HD extension charts list for the number (HEASARC hdec), and HD 336187 is TYC 2110-1815-1, 12' away
 wgsn/NEC 6339/Designation		If[StringTake["ρ2", 3] == "HIP", "", name]	ρ2 Ara	HIP 83057: the Bayer/other cell prints the spreadsheet formula that should have filled it, with the letter inside
 orb6/22347-0336 GAA 24 Aa,Ab GaA2023/P	LL Aqr period	21.17845 d	20.17845 d	LL Aqr (HIP 111454): the orbit ORB6 cites, Gallenne 2023 (/data/papers/index.md#gallenne2023), prints 20.17845(4) d in Table 6, and GCVS gives 20.1784 d
+iv25/TYC 182-2741-1/HD		60826	(absent)	HD 60826 is BE CMi: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 50 arcsec from this entry
+iv25/TYC 4249-2245-1/HD		205777	(absent)	HD 205777 is LU Cep: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 57 arcsec from this entry
+iv25/TYC 3251-743-1/HD		1167	(absent)	HD 1167 is X And: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 145 arcsec from this entry
+iv25/TYC 3266-1264-1/HD		4350	(absent)	HD 4350 is U Cas: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 115 arcsec from this entry
+iv25/TYC 2808-2027-1/HD		7540	(absent)	HD 7540 is UZ And: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 44 arcsec from this entry
+iv25/TYC 8490-705-1/HD		15280	(absent)	HD 15280 is S Hor: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 170 arcsec from this entry
+gcvs/V0619 Cam/HD		26525	(absent)	HD 26525: IV/25 and SIMBAD both put the number on TYC 4328-1782-1, 49 arcsec from GCVS's own position for the variable
+iv25/TYC 2411-1908-1/HD		35556	(absent)	HD 35556 is S Aur: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 60 arcsec from this entry
+iv25/TYC 2938-836-1/HD		42311	(absent)	HD 42311 is RR Aur: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 136 arcsec from this entry
+iv25/TYC 148-1862-1/HD		49247	(absent)	HD 49247 is DF Mon: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 116 arcsec from this entry
+iv25/TYC 749-127-1/HD		53847	(absent)	HD 53847 is V CMi: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 76 arcsec from this entry
+iv25/TYC 164-1203-1/HD		56567	(absent)	HD 56567 is RR Mon: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 78 arcsec from this entry
+iv25/TYC 200-308-1/HD		70072	(absent)	HD 70072 is RY Hya: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 74 arcsec from this entry
+iv25/TYC 9196-1340-1/HD		81055	(absent)	HD 81055 is RW Car: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 63 arcsec from this entry
+iv25/TYC 8175-136-1/HD		81432	(absent)	HD 81432 is RS Vel: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 65 arcsec from this entry
+iv25/TYC 8943-1070-1/HD		88918	(absent)	HD 88918 is SU Car: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 116 arcsec from this entry
+iv25/TYC 8626-2808-1/HD		93308	303308	HD 93308 is eta Car: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 61 arcsec from this entry
+iv25/TYC 8619-935-1/HD		95821	(absent)	HD 95821 is CN Vel: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 24 arcsec from this entry
+iv25/TYC 282-716-1/HD		108105	(absent)	HD 108105 is SS Vir: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 133 arcsec from this entry
+iv25/TYC 3021-255-1/HD		111223	(absent)	HD 111223 is U CVn: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 135 arcsec from this entry
+iv25/TYC 9006-5418-1/HD		126004	(absent)	HD 126004 is V0807 Cen: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 13 arcsec from this entry
+iv25/TYC 7827-1557-1/HD		130471	(absent)	HD 130471 is RY Cen: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 63 arcsec from this entry
+iv25/TYC 8685-2908-1/HD		132125	(absent)	HD 132125 is Y Lup: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 128 arcsec from this entry
+iv25/TYC 9274-1472-1/HD		149221	(absent)	HD 149221 is RU TrA: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 38 arcsec from this entry
+gcvs/OY Ara/HD		149990	(absent)	HD 149990: IV/25 and SIMBAD both put the number on TYC 8337-550-1, 56 arcsec from GCVS's own position for the variable
+iv25/TYC 7361-215-1/HD		154566	(absent)	HD 154566 is TU Sco: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 117 arcsec from this entry
+iv25/TYC 7895-61-1/HD		157436	(absent)	HD 157436 is SW Sco: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 97 arcsec from this entry
+iv25/TYC 8350-1514-1/HD		157768	(absent)	HD 157768 is RR Ara: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 121 arcsec from this entry
+iv25/TYC 8742-2048-1/HD		161416	(absent)	HD 161416 is RZ Ara: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 184 arcsec from this entry
+iv25/TYC 7389-1138-1/HD		161652	320669	HD 161652 is SV Sco: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 33 arcsec from this entry
+iv25/TYC 8348-293-1/HD		162729	(absent)	HD 162729 is V Ara: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 92 arcsec from this entry
+iv25/TYC 8352-1593-1/HD		163086	(absent)	HD 163086 is W Ara: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 76 arcsec from this entry
+iv25/TYC 1561-1615-1/HD		164307	(absent)	HD 164307 is RY Her: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 122 arcsec from this entry
+iv25/TYC 7899-2278-1/HD		165065	(absent)	HD 165065 is RR CrA: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 110 arcsec from this entry
+iv25/TYC 8367-1796-1/HD		169324	(absent)	HD 169324 is T Tel: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 23 arcsec from this entry
+iv25/TYC 7913-2378-1/HD		169343	(absent)	HD 169343 is RX CrA: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 121 arcsec from this entry
+iv25/TYC 3130-1597-1/HD		173798	(absent)	HD 173798 is RW Lyr: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 173 arcsec from this entry
+iv25/TYC 6886-1881-1/HD		177868	(absent)	HD 177868 is AG Sgr: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 77 arcsec from this entry
+iv25/TYC 7925-720-1/HD		177951	(absent)	HD 177951 is RZ CrA: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 99 arcsec from this entry
+iv25/TYC 6308-1404-1/HD		179451	(absent)	HD 179451 is TW Sgr: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 51 arcsec from this entry
+iv25/TYC 6304-1981-1/HD		179769	(absent)	HD 179769 is RX Sgr: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 175 arcsec from this entry
+iv25/TYC 4229-274-1/HD		180050	(absent)	HD 180050 is U Dra: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 107 arcsec from this entry
+iv25/TYC 6308-1927-1/HD		181060	(absent)	HD 181060 is Z Sgr: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 36 arcsec from this entry
+iv25/TYC 6301-431-1/HD		182794	(absent)	HD 182794 is AN Sgr: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 52 arcsec from this entry
+iv25/TYC 3565-1288-1/HD		187159	(absent)	HD 187159 is TU Cyg: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 123 arcsec from this entry
+gcvs/V1812 Aql/HD		187659	(absent)	HD 187659: IV/25 and SIMBAD both put the number on TYC 5146-670-1, 95 arcsec from GCVS's own position for the variable
+iv25/TYC 9090-1180-1/HD		189993	(absent)	HD 189993 is RR Pav: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 149 arcsec from this entry
+iv25/TYC 1080-582-1/HD		190970	(absent)	HD 190970 is SY Aql: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 168 arcsec from this entry
+iv25/TYC 2672-338-1/HD		192788	(absent)	HD 192788 is SX Cyg: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 106 arcsec from this entry
+iv25/TYC 1651-950-1/HD		199170	(absent)	HD 199170 is X Del: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 123 arcsec from this entry
+iv25/TYC 2688-3289-1/HD		199252	(absent)	HD 199252 is UX Cyg: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 49 arcsec from this entry
+iv25/TYC 1113-947-1/HD		202051	(absent)	HD 202051 is R Equ: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 80 arcsec from this entry
+iv25/TYC 7987-454-1/HD		203370	(absent)	HD 203370 is W Mic: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 105 arcsec from this entry
+iv25/TYC 2193-1510-1/HD		206890	(absent)	HD 206890 is RR Peg: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 102 arcsec from this entry
+iv25/TYC 8437-25-1/HD		207192	(absent)	HD 207192 is R Gru: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 62 arcsec from this entry
+iv25/TYC 2728-869-1/HD		209641	(absent)	HD 209641 is RT Peg: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 16 arcsec from this entry
+iv25/TYC 4008-382-1/HD		222914	(absent)	HD 222914 is Z Cas: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 126 arcsec from this entry
+iv25/TYC 9133-866-1/HD		224379	(absent)	HD 224379 is R Tuc: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 136 arcsec from this entry
+iv25/TYC 3656-276-1/HD		225082	(absent)	HD 225082 is Y Cas: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 49 arcsec from this entry
+gcvs/GY Sge/HD		231915	(absent)	HD 231915: IV/25 and SIMBAD both put the number on TYC 1609-1660-1, 158 arcsec from GCVS's own position for the variable
+gcvs/GQ Ori/HD		253058	(absent)	HD 253058: IV/25 and SIMBAD both put the number on TYC 734-2337-1, 30 arcsec from GCVS's own position for the variable
+iv25/TYC 744-1027-2/HD		256320	256321	HD 256320 is FI Ori: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 66 arcsec from this entry
+iv25/TYC 1329-396-1/HD		259888	(absent)	HD 259888 is BD Gem: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 146 arcsec from this entry
+gcvs/HU Per/HD		275742	(absent)	HD 275742: IV/25 and SIMBAD both put the number on TYC 2863-3073-1, 38 arcsec from GCVS's own position for the variable
+iv25/TYC 6849-1359-1/HD		316633	(absent)	HD 316633 is V0732 Sgr: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 14 arcsec from this entry
+gcvs/AZ Sgr/HD		319342	(absent)	HD 319342: IV/25 and SIMBAD both put the number on TYC 7393-615-1, 188 arcsec from GCVS's own position for the variable
+gcvs/V0490 Sco/HD		320100	(absent)	HD 320100: IV/25 and SIMBAD both put the number on TYC 7384-109-1, 149 arcsec from GCVS's own position for the variable
+iv25/TYC 7903-5099-1/HD		324876	(absent)	HD 324876 is MQ CrA: GCVS's cross-identification and SIMBAD both give the variable the number, and GCVS and SIMBAD both place it 90 arcsec from this entry
+gcvs/EQ Vul/HD		337188	(absent)	HD 337188: IV/25 and SIMBAD both put the number on TYC 2117-436-1, 14 degrees from GCVS's own position for the variable
+gcvs/V2309 Oph/HIP		85148	(absent)	HIP 85148 is TYC 6837-119-1, 61 arcsec from the variable: GCVS's own position, its GSC 6837.00013 and SIMBAD's position for the name all say another star
+gcvs/V1165 Aql/HIP		97991	(absent)	HIP 97991 is TYC 1066-1370-1, 51 arcsec from the variable: GCVS's own position, its GSC 1066.00563 and SIMBAD's position for the name all say another star

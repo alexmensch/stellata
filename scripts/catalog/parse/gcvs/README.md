@@ -76,6 +76,10 @@ often too faint for Tycho-2 on the night it looked. Over the manifest's rows
 | HD | ξ UMa B, 11.7″ | V807 Cen, 13.1″ (GCVS's own GSC number is another star's) |
 | HIP or its Gaia source | GS Leo, 13.9″ | V1165 Aql, 51.2″ |
 
+SIMBAD, asked on 2027-01-02 for all 73 HD numbers, puts 63 on GCVS's variable and
+10 on IV/25's star. Each number whose wrong source that shows is in the
+[errata register](/data/errata/README.md); a variable GCVS gives two HD numbers is not.
+
 Shipped records it refuses, the parked rows aside: <!-- count:build-catalog/gcvsRefusedByPlace -->74<!-- /count -->.
 
 ## What a matched star takes

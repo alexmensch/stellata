@@ -70,7 +70,7 @@ A feed reads what the catalogue prints, before our corrections, through
   has put right, and `crossed-hd-pure.test.ts` fails the row that then corrects
   nothing;
 - **`heldCells`** looks up every erratum on an HD number in IV/25, SIMBAD or
-  I/239, a magnitude in I/239 or a period in ORB6, and `buildRegister` fails one no longer printed;
+  I/239, an HD or HIP in GCVS's cross-identifications, a magnitude in I/239 or a period in ORB6, and `buildRegister` fails one no longer printed;
 - **`refresh:simbad-wds-xids`** fails an override whose object SIMBAD's own ids
   now reach;
 - **`build:binaries`** fails a `one-star` row once WDS drops either entry or parts

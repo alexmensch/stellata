@@ -8,6 +8,7 @@ export const RECIPIENTS = {
   'usno-wds': 'Washington Double Star and Sixth Orbit Catalogs, USNO',
   athyg: 'AT-HYG, astronexus',
   jha: 'Journal for the History of Astronomy',
+  'sai-gcvs': 'General Catalogue of Variable Stars, Sternberg Astronomical Institute',
 } as const;
 export type Recipient = keyof typeof RECIPIENTS;
 
@@ -30,6 +31,7 @@ export const CATALOGUES = {
   msc: { name: 'Multiple Star Catalog', recipient: 'msc', paper: 'tokovinin2018', columns: ['K1,K2'] },
   wds: { name: 'Washington Double Star Catalog', recipient: 'usno-wds', paper: 'mason2001', columns: ['pair'] },
   orb6: { name: 'Sixth Catalog of Orbits of Visual Binary Stars', recipient: 'usno-wds', paper: 'hartkopf2001', columns: ['P'] },
+  gcvs: { name: 'General Catalogue of Variable Stars, cross-identifications', recipient: 'sai-gcvs', paper: 'samus2017', columns: ['HD', 'HIP'] },
   athyg: { name: 'AT-HYG', recipient: 'athyg', paper: null, columns: ['TYC'] },
   wagman1987: { name: "Wagman 1987, Flamsteed's Missing Stars", recipient: 'jha', paper: 'wagman1987', columns: ['HD'] },
 } as const satisfies Record<string, Catalogue>;
