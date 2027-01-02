@@ -15,6 +15,7 @@ import {
   WHITE_DWARF_RADIUS_R_SUN,
   absmagFromSpectral,
   boloCorr,
+  boloCorrAtTeff,
   physicalRadius,
   resolveApsisTeff,
   spectralClassCi,
@@ -26,6 +27,34 @@ import {
 function info(letter: MkLetter, subclass: number, lumClass: MkLumClass | null = 2): SpectralInfo {
   return { kind: 'mk', letter, subclass, lumClass };
 }
+
+describe('physicalRadius of a star with a published temperature', () => {
+  it('sizes a star on its temperature and that temperature\'s own correction, whatever its class', () => {
+    expect(physicalRadius(-4.87, SPECTRAL_UNKNOWN, 7250)).toMatchObject({ route: 'published-teff', teffK: 7250, clamp: null, rSun: expect.closeTo(55.4, 1) });
+    expect(physicalRadius(-4.87, classifyFromSimbad('Cpec')!, null).rSun).toBeCloseTo(1234, 0);
+  });
+
+  it('reads no class and no measured temperature, carrying the one it displaces', () => {
+    const teff = { kelvin: 3249, solution: 'gspphot' } as const;
+    for (const type of ['Cpec', 'DA2', 'WN5', 'G0Ib']) {
+      expect(physicalRadius(-4.44, classifyFromSimbad(type)!, 7000, teff), type)
+        .toEqual({ ...physicalRadius(-4.44, SPECTRAL_UNKNOWN, 7000), refusedTeff: teff });
+    }
+  });
+
+  it('agrees with the class chain where a class\'s own temperature is the one published', () => {
+    for (const type of ['F5Ib', 'G0Ib', 'K0Ib', 'B5Ib']) {
+      const mk = classifyFromSimbad(type)!;
+      expect(boloCorrAtTeff(tempKelvin(mk)), type).toBeCloseTo(boloCorr(mk), 12);
+      expect(physicalRadius(-4, SPECTRAL_UNKNOWN, tempKelvin(mk)).rSun, type).toBeCloseTo(physicalRadius(-4, mk, null).rSun, 9);
+    }
+  });
+
+  it('holds the end corrections past either end of the classes, and the stand-in where no float holds the light', () => {
+    expect([boloCorrAtTeff(90_000), boloCorrAtTeff(1_000)]).toEqual([-4.9, -4.1]);
+    expect(physicalRadius(-2000, SPECTRAL_UNKNOWN, 7000).route).toBe('non-finite-luminosity');
+  });
+});
 
 describe('spectralClassCi', () => {
   it('derives a hot-blue B−V for an early-type class (tier 4)', () => {
@@ -101,7 +130,7 @@ describe('tempKelvin', () => {
   });
 });
 
-const rSun = (...args: Parameters<typeof physicalRadius>): number => physicalRadius(...args).rSun;
+const rSun = (absmag: number, spectral: SpectralInfo): number => physicalRadius(absmag, spectral, null).rSun;
 
 describe('physicalRadius', () => {
 
@@ -116,7 +145,7 @@ describe('physicalRadius', () => {
 
   it('sizes a white dwarf at the fixed typical radius, whatever its absmag', () => {
     const wd: SpectralInfo = { kind: 'white-dwarf', wdSubclass: 2 };
-    expect(physicalRadius(11, wd)).toEqual({ route: 'white-dwarf', rSun: WHITE_DWARF_RADIUS_R_SUN, refusedTeff: null });
+    expect(physicalRadius(11, wd, null)).toEqual({ route: 'white-dwarf', rSun: WHITE_DWARF_RADIUS_R_SUN, refusedTeff: null });
     expect(rSun(0, wd)).toBe(WHITE_DWARF_RADIUS_R_SUN);
   });
 
@@ -130,23 +159,23 @@ describe('physicalRadius', () => {
 
   it('clamps absurdly bright catalog rows to the ceiling and says so', () => {
     // absmag=-30 is unphysical (pre-cap luminosity ≈ 10^14 L☉).
-    const r = physicalRadius(-30, info(0, 0));
+    const r = physicalRadius(-30, info(0, 0), null);
     expect(r).toMatchObject({ route: 'class-teff', rSun: RADIUS_CEILING_R_SUN, clamp: 'ceiling' });
   });
 
   it('clamps absurdly dim catalog rows to the floor and says so', () => {
-    const r = physicalRadius(30, info(6, 9));
+    const r = physicalRadius(30, info(6, 9), null);
     expect(r).toMatchObject({ route: 'class-teff', rSun: RADIUS_FLOOR_R_SUN, clamp: 'floor' });
   });
 
   it('names a luminosity no float can hold, and ships the 1 R☉ stand-in', () => {
-    expect(physicalRadius(-2000, info(4, 2))).toEqual({
+    expect(physicalRadius(-2000, info(4, 2), null)).toEqual({
       route: 'non-finite-luminosity', rSun: NON_FINITE_LUMINOSITY_RADIUS_R_SUN, absmag: -2000,
     });
   });
 
   it('reports how the tables read the class index', () => {
-    const route = (i: SpectralInfo) => physicalRadius(4.83, i);
+    const route = (i: SpectralInfo) => physicalRadius(4.83, i, null);
     expect(route(info(4, 2))).toMatchObject({ route: 'class-teff', classIndex: 'stated', clamp: null, absmag: 4.83 });
     expect(route(classifyFromGspspec('K')!)).toMatchObject({ classIndex: 'default', teffK: 4410 });
     expect(route(SPECTRAL_UNKNOWN)).toMatchObject({ classIndex: 'unknown-class', teffK: 5000 });
@@ -171,7 +200,7 @@ describe('physicalRadius', () => {
     const gspspecK = classifyFromGspspec('K')!;
     const tableR = rSun(5.9, gspspecK);
     const teff = { kelvin: 5150, solution: 'gspphot' } as const;
-    const apsis = physicalRadius(5.9, gspspecK, teff);
+    const apsis = physicalRadius(5.9, gspspecK, null, teff);
     expect(apsis).toMatchObject({ route: 'apsis-teff', teff, classIndex: 'default' });
     expect(apsis.rSun).toBeCloseTo(tableR * (4410 / 5150) ** 2, 6);
   });
@@ -179,9 +208,9 @@ describe('physicalRadius', () => {
   it('refuses the measured Teff for white dwarfs and Wolf-Rayets, carrying it on the route', () => {
     const teff = { kelvin: 5000, solution: 'gspspec' } as const;
     const wd: SpectralInfo = { kind: 'white-dwarf', wdSubclass: 2 };
-    expect(physicalRadius(11, wd, teff)).toEqual({ route: 'white-dwarf', rSun: WHITE_DWARF_RADIUS_R_SUN, refusedTeff: teff });
+    expect(physicalRadius(11, wd, null, teff)).toEqual({ route: 'white-dwarf', rSun: WHITE_DWARF_RADIUS_R_SUN, refusedTeff: teff });
     const wr = classifyFromSimbad('WN5')!;
-    const refused = physicalRadius(-4.0, wr, teff);
+    const refused = physicalRadius(-4.0, wr, null, teff);
     expect(refused).toMatchObject({ route: 'class-teff', refusedTeff: teff });
     expect(refused.rSun).toBeCloseTo(rSun(-4.0, wr), 9);
   });

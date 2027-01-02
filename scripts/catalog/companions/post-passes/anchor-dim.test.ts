@@ -46,6 +46,14 @@ describe('dimAnchors', () => {
     expect(anchor.physicalRadius).toBe(dims[0].anchorRadius.rSun);
   });
 
+  it('re-sizes a dust-dimmed anchor on its published temperature', () => {
+    const routeOf = (publishedTeffK: number | null) => {
+      const anchor = makeStar({ x: 10, absmag: BLEND_MAG, vVia: 'gaia_riello', publishedTeffK });
+      return dimAnchors([candidate(makeStar({ x: 10, absmag: 6 }))], () => anchor).dims[0].anchorRadius.route;
+    };
+    expect([routeOf(7000), routeOf(null)]).toEqual(['published-teff', 'class-teff']);
+  });
+
   it('leaves the anchor alone when "anchor alone" already fits', () => {
     const anchor = makeStar({ x: 10, absmag: 5, vVia: 'gaia_riello' });
     const faint = makeStar({ x: 10, absmag: 15 });

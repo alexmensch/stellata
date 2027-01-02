@@ -65,7 +65,9 @@ export function encodeCatalog({ catalog, apsisMap, multiplicityStatus, binaryPri
     const s = stars[i];
     const apsisRow = s.gaiaSourceId !== null ? apsisMap.get(s.gaiaSourceId) : undefined;
     const apsis = {} as Record<ApsisField, number>;
-    for (const name of APSIS_FIELDS) apsis[name] = apsisRow?.[name] ?? NO_APSIS;
+    for (const name of APSIS_FIELDS) apsis[name] = (s.publishedTeffK === null ? apsisRow?.[name] : undefined) ?? NO_APSIS;
+    // The viewer draws and lists this slot's Teff first (/src/catalog-format/record/README.md#binary-catalog-format-publiccatalogbini--manifest).
+    if (s.publishedTeffK !== null) apsis.teffGspphot = s.publishedTeffK;
 
     writeStarRecord(view, off, {
       x: s.x, y: s.y, z: s.z,

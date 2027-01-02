@@ -224,15 +224,17 @@ rows its spectral class rests on. `sizeLineageRows` serialises it through an
 exhaustive `switch`:
 
 - one outcome row per record, its code the route — `size.class-teff`,
-  `size.apsis-teff`, `size.white-dwarf` or `size.non-finite-luminosity`;
+  `size.apsis-teff`, `size.published-teff`, `size.white-dwarf` or
+  `size.non-finite-luminosity`;
 - a Stefan–Boltzmann row carries the de-extincted `absmag` it used, to
   `ABSMAG_PARAM_DECIMALS` places, `class_index` (`stated`, `default` where
   the tables read `DEFAULT_SUBCLASS`, `unknown-class`), `clamp` where a bound
   clamped it, and on the Apsis route the `solution` (gspphot or gspspec);
 - a `refused` row per Apsis solution outside the sanity window, and one where
-  a white dwarf's or Wolf-Rayet's own treatment overrides the Teff, each
+  a white dwarf's or Wolf-Rayet's own treatment or a published Teff overrides it, each
   naming its `solution` and citing the Apsis row;
-- the outcome cites the class's source rows, and the Apsis row on that route.
+- the outcome cites the class's source rows, and the Apsis row on that route;
+  a `published-teff` one cites its published row alone.
 
 Every code declares its params on `SIZE_CODES`
 ([Declared params](../lineage/reason-codes/README.md#declared-params)): the

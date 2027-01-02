@@ -35,6 +35,7 @@ const EXEMPT: Readonly<Record<string, readonly string[]>> = {
     'binaries/spot_check_ground_truth.tsv', 'horizons/earth-orientation-truth.tsv', 'horizons/moon-radec-truth.tsv', 'horizons/moon-vector-truth.tsv',
     'horizons/planet-radec-truth.tsv', 'horizons/planet-vector-truth.tsv', 'horizons/sub-observer-truth.tsv',
   ],
+  'values papers state for stars their own dust dims; each catalogue it overrules recorded the light it saw': ['dust-dimmed/published_values.tsv'],
   'our own lists, overruling no catalogue': [
     'gaia/gaia_dr2_neighbourhood_request.tsv', 'local-group/aliases.tsv', 'membership/sibling-rendered.tsv', 'membership/sibling-unrendered.tsv',
     'naming/eponyms.tsv', 'naming/simbad_short_forms.tsv', 'sid/shell-objects.tsv', 'sid/sol-objects.tsv',

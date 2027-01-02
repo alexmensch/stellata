@@ -403,7 +403,8 @@ Placement's count block is its lines folded per live code
 ([Counts fold from lineage](../lineage/README.md#counts-fold-from-lineage)),
 so its snapshot keys are its codes. A total several codes share is no key of
 its own: the LMC cone's candidates are the snap plus its three refusals, Bailer-Jones's
-eligible rows are `distance.bailer-jones` plus `distance.bailer-jones-absent`,
+eligible rows are `distance.bailer-jones` plus `distance.bailer-jones-geometric`
+(a dust-dimmed star's) and `distance.bailer-jones-absent`,
 and the Gaia rv tier is the sum of its five error bands.
 
 `placement-derived` holds what no single code carries: the tier each shipped

@@ -107,9 +107,10 @@ V = G − f(BP−RP)      Riello 2021 (/data/papers/index.md#riello2021), inside
 ```
 
 Per-tier routing, the stage's count block over every row that reached the V step
-([Brightness-colour lineage](#brightness-colour-lineage)): `gaia_riello` **<!-- count:build-catalog/brightness-colour.v.gaia-riello.gaia-colour -->956,603<!-- /count -->** at Gaia's own colour and
+([Brightness-colour lineage](#brightness-colour-lineage)): `gaia_riello` **<!-- count:build-catalog/brightness-colour.v.gaia-riello.gaia-colour -->956,593<!-- /count -->** at Gaia's own colour and
 **<!-- count:build-catalog/brightness-colour.v.gaia-riello.combined-colour -->7,240<!-- /count -->** combined with Tycho-2's ·
-`printed_hip` **<!-- count:build-catalog/brightness-colour.v.printed-hip -->951<!-- /count -->** · `tycho2` **<!-- count:build-catalog/brightness-colour.v.tycho2.inside-bt-vt-range -->187<!-- /count -->** inside its counted
+`printed_hip` **<!-- count:build-catalog/brightness-colour.v.printed-hip.gaia-not-applicable -->951<!-- /count -->** where Gaia's relation does not apply
+and **<!-- count:build-catalog/brightness-colour.v.printed-hip.brightest-of-dust-dimmed -->2<!-- /count -->** as a dust-dimmed star's brightest reading · `tycho2` **<!-- count:build-catalog/brightness-colour.v.tycho2.inside-bt-vt-range -->187<!-- /count -->** inside its counted
 colour range and **<!-- count:build-catalog/brightness-colour.v.tycho2.outside-bt-vt-range -->6<!-- /count -->** outside · `gliese` **<!-- count:build-catalog/brightness-colour.v.gliese -->22<!-- /count -->** · `curated`
 **<!-- count:build-catalog/brightness-colour.v.curated -->1<!-- /count -->**, residual `none` **<!-- count:build-catalog/brightness-colour.v.none -->636<!-- /count -->** — rows no tier lights, which park
 as `no_v_magnitude`, so a shipped record never carries it (`ShippedBrightness`'s
@@ -156,14 +157,14 @@ afford the same conservatism as one with three.
 B−V = (G−V)(BP−RP) − (G−B)(BP−RP)    inside both relations' validity
   → printed `I/239` B−V               data/hipparcos/, keyed on the record's HIP
   → Gaia synthetic B−V                data/gaia/gaia_dr3_gspc.tsv, BP−RP ≤ 3.0
-  → intrinsic spectral-class colour   no-Apsis rows only
+  → intrinsic spectral-class colour   rows with no Apsis or published Teff only
   → none                              the record bakes SOLAR_BV_FALLBACK
 ```
 
-Per-tier routing over the shipped records: `gaia_relation` **<!-- count:build-catalog/brightness-colour.ci.gaia-relation.gaia-colour -->874,992<!-- /count -->** at Gaia's
+Per-tier routing over the shipped records: `gaia_relation` **<!-- count:build-catalog/brightness-colour.ci.gaia-relation.gaia-colour -->874,985<!-- /count -->** at Gaia's
 own colour and **<!-- count:build-catalog/brightness-colour.ci.gaia-relation.combined-colour -->7,215<!-- /count -->** combined with Tycho-2's ·
-`printed_hip_bv` **<!-- count:build-catalog/brightness-colour.ci.printed-hip-bv -->9,322<!-- /count -->** · `gspc` **<!-- count:build-catalog/brightness-colour.ci.gspc -->12,105<!-- /count -->** ·
-`spectral_derived` **<!-- count:build-catalog/brightness-colour.ci.spectral-derived -->3,766<!-- /count -->** · `none` **<!-- count:build-catalog/brightness-colour.ci.none -->57,610<!-- /count -->**, which
+`printed_hip_bv` **<!-- count:build-catalog/brightness-colour.ci.printed-hip-bv -->9,328<!-- /count -->** · `gspc` **<!-- count:build-catalog/brightness-colour.ci.gspc -->12,106<!-- /count -->** ·
+`spectral_derived` **<!-- count:build-catalog/brightness-colour.ci.spectral-derived -->3,765<!-- /count -->** · `none` **<!-- count:build-catalog/brightness-colour.ci.none -->57,611<!-- /count -->**, which
 bakes the solar colour. The relation carries the bulk; the two measured tiers under
 it take the rows past its colour and saturation bounds, and the rest reach
 neither and take a derived colour or none.
@@ -182,9 +183,10 @@ ran. The three measured tiers are observed; the spectral-class colour and the
 solar value a `none` row bakes are intrinsic. `companionCiIsObserved` states
 the same contract for promoted companions.
 
-The derived tier is gated on `apsisTeff === null` because the shader is a
-two-tier read — `iTeffApsis > 0 ? Ballesteros(iTeffApsis) : iCi` — so an
-Apsis star never renders its baked `ci`. The measured tiers are ungated:
+<a id="the-derived-tier-gate"></a>The derived tier is gated on `apsisTeff === null && publishedTeff === null`
+because the shader is a two-tier read —
+`iTeffApsis > 0 ? Ballesteros(iTeffApsis) : iCi`, a published Teff filling that
+slot too — so a star with either never renders its baked `ci`. The measured tiers are ungated:
 storing a measurement costs nothing and the field is read by more than the
 shader.
 
@@ -303,11 +305,39 @@ disagreement distribution cannot overturn. It costs 912 no-Apsis rows
 (2% of the population reachable at 4.0), which fall through to the two
 measured tiers below rather than to a derived colour.
 
+## Dust-dimmed stars
+
+A star its own dust hides or dims
+([which ones](../parse/gcvs/README.md#dust-dimmed-stars)) ships the light of the
+star, so the reading through the least dust wins, not the highest tier. Its V
+is the published level it holds between fades (`published`,
+[`v_mag`](/data/dust-dimmed/README.md#what-each-quantity-is)) where a paper
+states one: R CrB 5.8, RY Sgr 6.36, UW Cen 9.33, S Aps 9.7, V CrA 9.75.
+Otherwise it is the brightest of
+
+- the Gaia-derived V;
+- the printed Hipparcos V;
+- GCVS's V at maximum light (`gcvs_max`), which no other star reads.
+
+R CrB shows why: Gaia's 2014–2017 mean sat inside its 2007–2018 minimum, V
+9.38, where GCVS prints 5.71 at maximum. Each dimmer reading is a
+`dimmed_by_dust` refusal, and each reading a published level displaces a
+`published_level_stated` one. Where none of the three reads the star, the ordinary
+cascade runs (WX CrA, on Tycho-2).
+
+Dust also reddens, so its B−V comes from whichever of Gaia and Hipparcos read
+the star brighter (`clearerCatalogue`): R CrB takes Hipparcos's 0.608, not the
+1.34 Gaia saw through the minimum, and RS Tel keeps Gaia's. That catalogue's
+tiers go first (`CLEARER_CI_TIERS`), Gaia's relation and its synthetic colour
+both ahead of the printed one where Gaia is the clearer; GCVS states no colour.
+The viewer draws the star from its published temperature, where there is one,
+as it draws any other from its Apsis one.
+
 ## Which tiers give a system blend — `vTierIsSystemBlend`
 
 A printed tier publishes one magnitude per catalogue entry, and a close pair is
 one entry, so `printed_hip`, `tycho2` and `gliese` V all sum every component
-the catalogue failed to split. A Gliese cell naming a component V/70A never
+the catalogue failed to split, and so do `gcvs_max` and `published`. A Gliese cell naming a component V/70A never
 resolved also falls back to the system entry (`Gl 165A` reads the `Gl 165 AB`
 row). `gaia_riello` does not: Gaia deblends a large part of
 the sub-arcsec population into per-component sources, and on 2,971 of the pairs
@@ -330,10 +360,11 @@ one — that class of bug is unreachable rather than guarded against.
 
 [§ 5](/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers) defines the bright tier as *rows whose Gaia
 photometry is missing or outside the transform's validity*, and the
-`printed_hip` branch is exactly that set — saturated sources, rows with a
+`v.printed-hip.gaia-not-applicable` branch is exactly that set — saturated sources, rows with a
 band missing, and colours outside the published range all land there without
 anything applying a magnitude threshold from outside. A star is never
-routed by how famous it is.
+routed by how famous it is. The tier's other branch is a dust-dimmed star whose
+printed V is its brightest reading ([Dust-dimmed stars](#dust-dimmed-stars)).
 
 ## Brightness-colour lineage
 
