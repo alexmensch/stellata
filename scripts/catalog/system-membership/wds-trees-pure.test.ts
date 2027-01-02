@@ -53,7 +53,7 @@ describe('wdsTrees', () => {
     const far = '00111-0008';
     const pairs = [pair(near, 'A', 'B', 1, 9), pair(far, 'A', 'B', 7, 9), pair(far, 'A', 'C', 7, 8)];
     const { trees, refusals, counts } = wdsTrees(pairs, (i) => (i === 9 || i === 1 ? atWds(near) : atWds(far)));
-    expect(refusals).toEqual([{ kind: 'wds-identity', record: 9, wdsId: far }]);
+    expect(refusals).toEqual([{ kind: 'wds-identity', record: 9, wdsId: far, pairs: [`multiples:${far}-A,B/B`] }]);
     expect(trees.map(({ wdsId, root }) => ({ wdsId, root }))).toEqual([
       { wdsId: far, root: g(null, r(7), r(8)) },
       { wdsId: near, root: g(null, r(1), r(9)) },
@@ -66,7 +66,7 @@ describe('wdsTrees', () => {
     const b = '08514+1149';
     const pairs = [pair(a, 'A', 'B', 1, 5), pair(a, 'A', 'C', 1, 2), pair(b, 'A', 'B', 3, 5), pair(b, 'A', 'C', 3, 4)];
     const { trees, refusals, counts } = wdsTrees(pairs, () => atWds(a, 0.5));
-    expect(refusals).toEqual([a, b].map((wdsId) => ({ kind: 'wds-ambiguous', record: 5, wdsId })));
+    expect(refusals).toEqual([a, b].map((wdsId) => ({ kind: 'wds-ambiguous', record: 5, wdsId, pairs: [`multiples:${wdsId}-A,B/B`] })));
     expect(trees.map((t) => t.root)).toEqual([g(null, r(1), r(2)), g(null, r(3), r(4))]);
     expect(counts).toMatchObject({ systemWdsIdentityGated: 0, systemWdsAmbiguous: 1 });
   });

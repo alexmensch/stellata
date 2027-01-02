@@ -36,6 +36,8 @@ export interface WdsRefusal {
   readonly kind: 'wds-identity' | 'wds-ambiguous';
   readonly record: number;
   readonly wdsId: string;
+  /** The rows of the pairs naming the record under it. */
+  readonly pairs: readonly string[];
 }
 
 export type WdsTreeCounts = {
@@ -159,11 +161,16 @@ export function wdsTrees(
   }
 
   const counts: WdsTreeCounts = { systemWdsIdentityGated: 0, systemWdsAmbiguous: 0, systemWdsTokenConflicts: 0 };
+  const pairsOf = (record: number, wdsId: string): readonly string[] => {
+    const pairs = claims.get(record)?.get(wdsId);
+    if (pairs === undefined) throw new Error(`system membership: no pair of ${wdsId} names record ${record}`);
+    return pairs;
+  };
   const refusals: WdsRefusal[] = [];
   const evicted = new Map<string, Set<number>>();
   const evict = (kind: WdsRefusal['kind'], wdsId: string, record: number) => {
     evicted.set(wdsId, (evicted.get(wdsId) ?? new Set()).add(record));
-    refusals.push({ kind, record, wdsId });
+    refusals.push({ kind, record, wdsId, pairs: pairsOf(record, wdsId) });
   };
   for (const [record, ids] of claims) {
     if (ids.size < 2) continue;
@@ -187,7 +194,7 @@ export function wdsTrees(
     const { root, tokenOf } = systemTree(tokens, counts);
     if (root?.kind !== 'group') continue;
     const placements = new Map([...tokenOf].map(([record, component]): [number, WdsPlacement] =>
-      [record, { component, pairs: claims.get(record)!.get(wdsId)! }]));
+      [record, { component, pairs: pairsOf(record, wdsId) }]));
     trees.push({ wdsId, root, placements });
   }
   return { trees, refusals, counts };

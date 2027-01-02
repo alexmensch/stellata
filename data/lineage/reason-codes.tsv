@@ -610,8 +610,8 @@ multiplicity.system.geometric	multiplicity	none	outcome	live	2027-01-02		The rec
 multiplicity.system.geometric-lent	multiplicity	none	refused	live	2027-01-02		A mutual nearest pair within 0.005 pc set aside because at least one of the two stands at a distance taken from another record; the other is cited.
 multiplicity.system.none	multiplicity	none	outcome	live	2027-01-02		The record is in no system, though a claimant weighed it or evidence naming it was set aside.
 multiplicity.system.wds	multiplicity	none	outcome	live	2027-01-02		The record sits where its WDS system's component tree puts it, at params.component or, with none, at the tree's root; the founding rows of the pairs naming it are cited.
-multiplicity.system.wds-ambiguous	multiplicity	none	refused	live	2027-01-02		A WDS id set aside: it is one of several within 30 arcminutes that claim the record, so none places it.
-multiplicity.system.wds-identity	multiplicity	none	refused	live	2027-01-02		A WDS id set aside: several ids claim the record, and this one's coordinates lie over 30 arcminutes from it.
+multiplicity.system.wds-ambiguous	multiplicity	none	refused	live	2027-01-02		A WDS id set aside: it is one of several within 30 arcminutes that claim the record, so none places it. The pairs naming it there are cited.
+multiplicity.system.wds-identity	multiplicity	none	refused	live	2027-01-02		A WDS id set aside: several ids claim the record, and this one's coordinates lie over 30 arcminutes from it. The pairs naming it there are cited.
 naming.dc.anchor	naming	none	outcome	live	2026-11-06		The record's designations render against the designation constellation of its system anchor.
 naming.dc.displaced	naming	none	refused	live	2026-11-06		The IV/27A constellation, refused because the IAU WGSN designation names a different one.
 naming.dc.flamsteed	naming	none	outcome	live	2027-01-01		The record's designations render against the constellation its own Flamsteed number is in, IV/27A carrying no row for the star.

@@ -14,6 +14,7 @@ const wds: RecordGroup = { id: '07346+3153', members: [1, 0, 2] };
 const castor: RecordGroup = { id: '07346+3153', members: [0, 3] };
 const curated: RecordGroup = { id: null, members: [5, 6] };
 const optical: RecordGroup = { id: '18000+1000', members: [7, 8] };
+const OTHER_PAIR = 'multiples:18000+1000-AB/B';
 const PAIR = 'multiples:07346+3153-AB/B';
 
 // 0–3 one system: 0 at A, 1 and 4 a geometric pair under B, 2 at the WDS root, 3 a CCDM extra.
@@ -52,7 +53,7 @@ const decisions: MultiplicityDecisions = {
   refusals: [
     { kind: 'ccdm-optical', record: 7, group: optical },
     { kind: 'ccdm-optical', record: 8, group: optical },
-    { kind: 'wds-identity', record: 11, wdsId: '18000+1000' },
+    { kind: 'wds-identity', record: 11, wdsId: '18000+1000', pairs: [OTHER_PAIR] },
   ],
 };
 const records = enterPhase('sorted', Array.from({ length: 12 }, (_, i) => ({
@@ -101,7 +102,7 @@ describe('multiplicityLineageRows', () => {
       ['system.ccdm-optical', { ccdm_id: '18000+1000' }, evidence],
       ['primary.none', {}, []], ['system.none', {}, []],
     ]);
-    expect(of(11)).toEqual([['system.wds-identity', { wds_id: '18000+1000' }, []], ['primary.none', {}, []], ['system.none', {}, []]]);
+    expect(of(11)).toEqual([['system.wds-identity', { wds_id: '18000+1000' }, [OTHER_PAIR]], ['primary.none', {}, []], ['system.none', {}, []]]);
   });
 
   it('gives every record one primary and one system outcome, or not-applicable alone', () => {
