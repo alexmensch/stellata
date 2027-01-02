@@ -107,7 +107,7 @@ export interface RowCoder<B extends string> {
   declaredParams(code: string): ParamDeclarations | undefined;
 }
 
-/** The params a row of branch `B` of `C` carries: its code's declared type in a stage whose every code declares its params, else any params. */
+/** The params a row of branch `B` of `C` carries: its code's declared type in a stage whose every live code declares its params, else any params. */
 export type RowParams<C, B extends string> = DeclaresAllParams<C> extends true ? CodeParams<C, B> : LineageParams;
 
 /** A row of `codes`' stage, its role its code's declared one, its params checked against and ordered by its code's declaration when it has one, and its evidence `evidenceTexts`': the one way a stage builds its rows. */
@@ -121,6 +121,12 @@ export function stageRow<B extends string, C extends RowCoder<B>>(
   return {
     stage: codes.stage, key, role: codes.roleOf(code), code, params: paramsText(written), evidence: evidenceTexts(key, evidence),
   };
+}
+
+/** A row's params read back as its code's declared type; throws for a row of another code. */
+export function rowParamsAs<B extends string, C extends RowCoder<B>>(codes: C, row: LineageRow, branch: B): RowParams<C, B> {
+  if (row.code !== codes.code(branch)) throw new Error(`${row.key}: ${row.code} read as ${branch}`);
+  return paramsOf(row) as RowParams<C, B>;
 }
 
 /** The row's line, refused when the stage does not write it, does not declare its code, declares it an admission code, or declares it in another role. */
