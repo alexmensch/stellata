@@ -10,18 +10,17 @@ export const HENRY_DRAPER_COLUMNS = [
 ] as const;
 
 /** What the catalogue prints in place of a magnitude, by the number III/135A codes it as. */
-const PRINTED_WORDS: ReadonlyMap<number, 'nebula' | 'variable' | 'nova' | 'cluster'> = new Map([
-  [20, 'nebula'], [30, 'variable'], [40, 'nova'], [50, 'cluster'],
-]);
+const PRINTED_WORDS = { 20: 'nebula', 30: 'variable', 40: 'nova', 50: 'cluster' } as const;
+type PrintedWord = (typeof PRINTED_WORDS)[keyof typeof PRINTED_WORDS];
 
-const BASES = { '': 'unstated', 0: 'measured', 1: 'inferred' } as const;
-
+const BASES = { '': 'unstated', '0': 'measured', '1': 'inferred' } as const;
+const COMBINED = { '': false, C: true } as const;
 const REMARKS = { '': null, D: 'deleted', E: 'plate_edge', G: 'agk1_position', M: 'multiple_images', R: 'printed_remark', '*': 'nebulous' } as const;
 
 export type HdMagnitude =
   /** `inferred`: from the other magnitude and the type, not measured; `unstated` where the table carries no code. `combined`: of more than this entry's star. */
-  | { readonly kind: 'magnitude'; readonly mag: number; readonly basis: 'measured' | 'inferred' | 'unstated'; readonly combined: boolean }
-  | { readonly kind: 'nebula' | 'variable' | 'nova' | 'cluster' };
+  | { readonly kind: 'magnitude'; readonly mag: number; readonly basis: (typeof BASES)[keyof typeof BASES]; readonly combined: boolean }
+  | { readonly kind: PrintedWord };
 
 export interface HdCatalogueRow {
   readonly hd: number;
@@ -36,14 +35,20 @@ export interface HdCatalogueRow {
   readonly ref: OneRowRef<number>;
 }
 
-type Row = TableRow<(typeof HENRY_DRAPER_COLUMNS)[number]>;
+type HenryDraperColumn = (typeof HENRY_DRAPER_COLUMNS)[number];
+type Row = TableRow<HenryDraperColumn>;
+
+/** The meaning of a coded cell; a code `meanings` lacks stops the read. */
+function decoded<M extends Readonly<Record<string, unknown>>>(row: Row, column: HenryDraperColumn, meanings: M): M[keyof M] {
+  return meanings[row.oneOf(column, Object.keys(meanings))] as M[keyof M];
+}
 
 function magnitude(row: Row, band: 'ptm' | 'ptg'): HdMagnitude | null {
   const mag = row.float(band);
   if (mag === null) return null;
-  const word = PRINTED_WORDS.get(mag);
+  const word = (PRINTED_WORDS as Readonly<Record<number, PrintedWord | undefined>>)[mag];
   if (word !== undefined) return { kind: word };
-  return { kind: 'magnitude', mag, basis: BASES[row.oneOf(`q_${band}`, ['', '0', '1'])], combined: row.oneOf(`n_${band}`, ['', 'C']) === 'C' };
+  return { kind: 'magnitude', mag, basis: decoded(row, `q_${band}`, BASES), combined: decoded(row, `n_${band}`, COMBINED) };
 }
 
 export function parseHenryDraperTsv(text: string, from: Declared & RowKeyed<number>): Map<number, HdCatalogueRow> {
@@ -59,7 +64,7 @@ export function parseHenryDraperTsv(text: string, from: Declared & RowKeyed<numb
       photovisual: magnitude(row, 'ptm'),
       photographic: magnitude(row, 'ptg'),
       spectralType: row.text('sp'),
-      remark: REMARKS[row.oneOf('remark', ['', 'D', 'E', 'G', 'M', 'R', '*'])],
+      remark: decoded(row, 'remark', REMARKS),
       ref: sourceRowRef(from, hd),
     });
   }
