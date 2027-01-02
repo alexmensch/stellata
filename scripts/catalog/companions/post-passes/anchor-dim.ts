@@ -201,11 +201,11 @@ function dimAnchor<C extends AnchorDimCandidate>(anchor: NamedStar, cands: reado
   const reSplit: AnchorDim<C>['reSplit'] = [];
   for (const { cand, delta } of relatives) {
     cand.member.absmag = anchor.absmag + delta;
-    const radius = physicalRadius(cand.member.absmag, cand.memberSpectral);
+    const radius = physicalRadius(cand.member.absmag, cand.memberSpectral, cand.member.publishedTeffK);
     cand.member.physicalRadius = radius.rSun;
     reSplit.push({ cand, absmag: cand.member.absmag, radius });
   }
-  const anchorRadius = physicalRadius(anchor.absmag, recordSpectralInfo(anchor));
+  const anchorRadius = physicalRadius(anchor.absmag, recordSpectralInfo(anchor), anchor.publishedTeffK);
   anchor.physicalRadius = anchorRadius.rSun;
   for (const c of independents) judge(c, 'subtracted');
   for (const { cand } of relatives) judge(cand, 're-split');

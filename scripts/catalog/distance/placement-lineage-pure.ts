@@ -21,7 +21,7 @@ import {
 import { properMotionVia, pmRescueOutcome, type PmRescueOutcome, type PmRescueResolution } from './pm-rescue/pm-rescue';
 import type { SpeedBand, VelocityVia } from './velocity';
 import { rvErrorBand, type RadialVelocityResolution, type RvErrorBand } from './radial-velocity/radial-velocity';
-import { winningLayer, type BailerJonesStep, type LmcKinematicVerdict } from './refinement/distance-overrides-pure';
+import { winningLayer, type BailerJonesStep, type PosteriorBasis, type LmcKinematicVerdict } from './refinement/distance-overrides-pure';
 import { PLACEMENT_LINEAGE } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
 import type { DistVia } from '../../../src/catalog-format/record/catalog-pure';
 
@@ -115,9 +115,10 @@ export const RV_SIMBAD_BRANCHES = {
 } as const;
 
 export const BAILER_JONES_BRANCHES = {
-  override: 'distance.bailer-jones',
+  preferred: 'distance.bailer-jones',
+  geometric: 'distance.bailer-jones-geometric',
   absent: 'distance.bailer-jones-absent',
-} as const satisfies Record<Exclude<BailerJonesStep['kind'], 'not-applied'>, string>;
+} as const satisfies Record<PosteriorBasis | 'absent', string>;
 
 const VELOCITY_BRANCHES = {
   above_escape: 'velocity.above-escape',
@@ -179,6 +180,8 @@ export const PLACEMENT_CODES = stageCodes(PLACEMENT_LINEAGE.stage, {
   'rv.refused.no-5p-solution': refusalCode('2026-10-30', 'Gaia\'s RVS velocity on a position-only solution, whose spectrum is a blend.'),
   'rv.refused.gaia-release': refusalCode('2026-10-30', 'SIMBAD\'s radial velocity cites a Gaia release on a record whose own Gaia fit is position-only.'),
   'distance.bailer-jones': outcomeCode('2026-10-30', 'The posterior distance of Bailer-Jones 2021 (/data/papers/index.md#bailerjones2021) replaces the inverted Gaia DR3 parallax.'),
+  'distance.bailer-jones-geometric': withParams(outcomeCode('2027-01-02', 'The record is a star its own dust dims (GCVS type RCB or RCB:, or FG Sge), so the geometric posterior of Bailer-Jones 2021 (/data/papers/index.md#bailerjones2021) replaces the inverted Gaia DR3 parallax: the photogeometric one takes the G and colour Gaia saw for the star\'s own.'), {}),
+  'distance.published': withParams(outcomeCode('2027-01-02', 'The record is a star its own dust dims (GCVS type RCB or RCB:, or FG Sge) whose Gaia DR3 fit a paper finds not valid, so the distance that paper supports replaces the inverted parallax.'), {}),
   'distance.bailer-jones-absent': outcomeCode('2026-10-30', 'The inverted Gaia DR3 parallax is eligible for a Bailer-Jones posterior that the committed pull lacks.'),
   'distance.lmc-kinematic': outcomeCode('2026-10-30', 'Inside the LMC cone and sharing its proper motion, the record snaps to the LMC distance.'),
   'distance.lmc-refused-by-own-parallax': refusalCode('2026-10-30', 'The LMC snap is refused: the record\'s own parallax is more than 10 sigma above the LMC\'s.'),
@@ -267,6 +270,8 @@ export type Placement =
     readonly direction: Exclude<DirectionResolution, { via: 'none' }>;
     /** Null where the direction tier stated its own proper motion. */
     readonly pmRescue: PmRescueResolution | null;
+    /** The published distance it ships, past both layers below; null where none is stated. */
+    readonly published: AnySourceRowRef | null;
     readonly bailerJones: BailerJonesStep;
     readonly lmc: LmcStep;
     readonly rv: RvStep;
@@ -277,11 +282,12 @@ export type ParkedPlacement = Exclude<Placement, { kind: 'placed' | 'deferred-to
 export type DeferredPlacement = Extract<Placement, { kind: 'deferred-to-component' }>;
 export type PlacedPlacement = Extract<Placement, { kind: 'placed' }>;
 
-type DistanceLayers = Pick<PlacedPlacement, 'parallax' | 'bailerJones' | 'lmc'>;
+type DistanceLayers = Pick<PlacedPlacement, 'parallax' | 'published' | 'bailerJones' | 'lmc'>;
 
 /** The tier a placed row's distance stood on when the LMC override weighed it. */
 export function distViaBeforeLmc(p: DistanceLayers): Exclude<DistVia, 'lmc_kinematic'> {
-  return p.bailerJones.kind === 'override' ? 'bailer_jones' : p.parallax.via;
+  const layer = winningLayer({ ...p, lmc: 'outside_cone' });
+  return layer === 'bailer_jones' || layer === 'published' ? layer : p.parallax.via;
 }
 
 /** The tier a placed row's shipped distance came from. */
@@ -375,9 +381,12 @@ export function placementLineageRows(p: Placement): LineageRow[] {
         row(PM_RESCUE_BRANCHES[pmRescueOutcome(p.pmRescue)], none,
           p.pmRescue.via === 'none' ? [] : p.pmRescue.evidence);
       }
-      if (p.bailerJones.kind === 'override') row(BAILER_JONES_BRANCHES.override, none, [p.bailerJones.ref]);
-      if (p.bailerJones.kind === 'absent') row(BAILER_JONES_BRANCHES.absent, none, []);
-      if (p.lmc !== 'outside_cone') row(LMC_BRANCHES[p.lmc], none, []);
+      if (p.published !== null) row('distance.published', none, [p.published]);
+      else {
+        if (p.bailerJones.kind === 'override') row(BAILER_JONES_BRANCHES[p.bailerJones.basis], none, [p.bailerJones.ref]);
+        if (p.bailerJones.kind === 'absent') row(BAILER_JONES_BRANCHES.absent, none, []);
+        if (p.lmc !== 'outside_cone') row(LMC_BRANCHES[p.lmc], none, []);
+      }
       const { rv } = p.rv;
       for (const r of rv.refusals) refused(RV_REFUSAL_BRANCHES[r.reason], r);
       if (p.rv.kind === 'rejected') {

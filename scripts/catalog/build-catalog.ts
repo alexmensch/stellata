@@ -51,7 +51,7 @@ async function preAllocationStages(inputHashes: FileHashes): Promise<PreAllocati
   }, walk.manifestFounded, naming.coherenceVerdicts);
   const { sorted, sortedKey } = sortByApparentV(promoted, (s) => avSolToStar(inputs.dustGrid, s.x, s.y, s.z));
   const { records, ...passes } = sortedPasses(sorted, {
-    multiplesRows, synthGaiaBridges, simbadSpectral: inputs.simbadSpectral, movedRecords: promotion.movedRecords,
+    multiplesRows, synthGaiaBridges, simbadSpectral: inputs.simbadSpectral, gcvs: inputs.gcvs, movedRecords: promotion.movedRecords,
     stepInputs: inputHashes,
   });
   const ownErrors = ownDistanceErrors(records, { ...inputs.directions, gliese: inputs.gliese });
