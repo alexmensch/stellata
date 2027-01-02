@@ -1806,7 +1806,8 @@ A&A 668, A119 (2022) · [doi:10.1051/0004-6361/202244921](https://doi.org/10.105
 | Claim | Value | Status | Page | Passage |
 |---|---|---|---|---|
 | FG Sge's light curve resembles an R CrB star's |  | verified | p. 2 | “is similar to those of R CrB stars – a class of F–G supergiants in which optically thick dust clouds are ejected in random directions” |
-| Temperature of FG Sge before its dust, from photometry of 1983 | 5500 K | verified | p. 4, Sect. 4 | “which they fit with a photospheric model with T eff = 5500 K” |
+| Temperature of FG Sge before its dust, Jurcsik & Montesinos's 1999 fit to photometry of 1983, as this paper reports it | 5500 K | verified | p. 4, Sect. 4 | “which they fit with a photospheric model with T eff = 5500 K” |
+| That temperature is disputed: the paper cites 5500 K and 4445 K, and models 4500, 5000 and 5500 K | 4445–5500 K | verified | p. 4, Sect. 4 | “The effective temperature of the central star is controversial” |
 | Distance adopted for FG Sge | 3.0 +1.2 −1.0 kpc | verified | p. 4, Sect. 4 | “In the present work, we adopted a distance of 3.0+1.2” |
 
 <a id="osterbrock2006"></a>

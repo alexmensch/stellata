@@ -20,8 +20,9 @@ stated twice; `gcvsIndex` refuses a star the class test does not name.
   different methods differ by up to hundreds of kelvin for one star. A colour is no
   substitute: the same paper finds ordinary stars' colour–temperature relations
   "extremely likely" to shift these hydrogen-poor ones. FG Sge's is a fit to
-  its 1983 photometry ([Ohnaka 2022](/data/papers/index.md#ohnaka2022)),
-  before it made dust. LT Dra has none.
+  its 1983 photometry, before it made dust, by Jurcsik & Montesinos in 1999, as
+  [Ohnaka 2022](/data/papers/index.md#ohnaka2022) reports it; that paper calls
+  the temperature controversial and models 4,500 to 5,500 K. LT Dra has none.
 - **`v_mag`** — V at the level the star holds between fades. GCVS prints the
   brightest V recorded, which for a pulsating star is the top of a pulse: 5.8
   against 6.36 for RY Sgr. The class's brightest absolute magnitude is about −5.2

@@ -1,7 +1,7 @@
 # Published values for the stars their own dust dims, each read before a catalogue's own.
 # Hand-curated: one value per row, its source cited. See README.md.
 gcvs_name	quantity	value	source
-FG Sge	teff_k	5500	Ohnaka 2022 (/data/papers/index.md#ohnaka2022) Sect. 4: fitted to photometry of 1983, before the dust
+FG Sge	teff_k	5500	Ohnaka 2022 (/data/papers/index.md#ohnaka2022) Sect. 4, reporting Jurcsik & Montesinos's 1999 fit to photometry of 1983, before the dust
 LV TrA	teff_k	5625	Crawford 2023 (/data/papers/index.md#crawford2023) Table 2, as HD 148839
 R CrB	teff_k	6750	Crawford 2023 (/data/papers/index.md#crawford2023) Table 2
 R CrB	v_mag	5.8	Tisserand 2024 (/data/papers/index.md#tisserand2024) Sect. 3.2: apparent V at maximum brightness
