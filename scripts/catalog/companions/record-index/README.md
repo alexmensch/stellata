@@ -61,12 +61,14 @@ An inner pair's primary with no record under its own synth key, or an identifier
 of its own, is forced onto
 its PARENT component's record: the
 parent pair is `assignParentRelations`' pick
-(`parent-relations-pure.ts`), and the slot is whichever end of that
+(`parent-relations-pure.ts`: the bound one, on an orbit and then at the
+tightest separation, over an element-less wide pair that names the same
+component), and the slot is whichever end of that
 pair carries the parent token, walked outer-first so a deeper nest takes its
 parent's re-homed slot. This is the shared-slot invariant the runtime walk
-rides ([Hierarchical walk](/src/client/binaries/README.md#hierarchical-walk)).
+and the focal-frame ride depend on ([Hierarchical walk](/src/client/binaries/README.md#hierarchical-walk)).
 Castor Ba carries A's blended source, so its own resolve lands on A's record;
-AB already resolved B. Where a component carries no identifier of its own
+AB already resolved B. A and B of 02398-4254 share a HIP that Gaia later split. Where a component carries no identifier of its own
 AND its parent does, the re-home is the only thing that resolves the pair at
 all: WDS 02536-6420's Ba resolves to nothing while B (HD 18341)
 and synth Bb both ship, and `binaries.bin` renders the pair through B. A

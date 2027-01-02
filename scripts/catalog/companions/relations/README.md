@@ -29,20 +29,8 @@ equal duplicates is kept. A relation whose outer pair was dropped has no parent.
 
 ## Shared slots and duplicate relations
 
-An inner pair's primary
-must resolve to its parent component's catalog slot — the shared-slot
-invariant the runtime walk + focal-frame ride depend on (see
-[Hierarchical walk](/src/client/binaries/README.md#hierarchical-walk)). When a sibling
-shares its identifier with the system primary (Castor A & B blend to one
-Gaia source; A & B of 02398-4254 share a HIP Gaia later split), the inner
-pair's own id-first resolve lands on the wrong sibling. Two coupled
-corrections: `assignParentRelations` (`../record-index/parent-relations-pure.ts`)
-picks the *bound* parent (has-orbit, then tightest sep) over a
-coincidental element-less wide pair, and the pair resolution re-homes
-each inner pair's primary onto that parent's member slot
+An inner pair shares its parent component's record
 ([The parent re-home](../record-index/README.md#the-parent-re-home)).
-`companion-promotion.ts`'s post-pass makes the baked catalog placement
-agree (see [Companion promotion](../README.md#companion-promotion)).
 
 A blended primary the synth re-home can't reach (its component was dropped
 by promotion, or it's a compound / secondary-side collapse) still resolves
