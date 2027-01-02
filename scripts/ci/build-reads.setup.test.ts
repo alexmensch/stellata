@@ -23,18 +23,26 @@ let root: string;
 beforeEach(() => { root = mkdtempSync(join(tmpdir(), 'build-reads-')); });
 afterEach(() => { rmSync(root, { recursive: true, force: true }); });
 
-function runFile(read: keyof typeof READS, mark: string): { status: number | null; output: string } {
+function writeConfig(): void {
   writeFileSync(join(root, 'vitest.config.ts'), `export default {
     server: { fs: { strict: false } },
     test: { globals: true, include: ['*.test.ts'], setupFiles: [${JSON.stringify(join(REPO_ROOT, 'scripts/ci/build-reads.setup.ts'))}] },
   };`);
+}
+
+function run(): { status: number | null; output: string } {
+  const { status, stdout, stderr } = spawnSync(join(REPO_ROOT, 'node_modules/.bin/vitest'), ['run', '--root', root], {
+    cwd: root, encoding: 'utf8', env: { ...process.env, [EVERY_INPUT_ENV]: '1' },
+  });
+  return { status, output: stdout + stderr };
+}
+
+function runFile(read: keyof typeof READS, mark: string): { status: number | null; output: string } {
+  writeConfig();
   writeFileSync(join(root, 'one.test.ts'), `${mark}
     import { existsSync, mkdirSync, mkdtempSync, promises, readdirSync, rmSync } from 'node:fs';
     it('reads', async () => { ${READS[read]}; });`);
-  const run = spawnSync(join(REPO_ROOT, 'node_modules/.bin/vitest'), ['run', '--root', root], {
-    cwd: root, encoding: 'utf8', env: { ...process.env, [EVERY_INPUT_ENV]: '1' },
-  });
-  return { status: run.status, output: run.stdout + run.stderr };
+  return run();
 }
 
 it.each(['a built file', 'the folder the build writes into', 'a built file, by promise'] as const)('fails an unmarked file that reads %s, and passes it marked', (read) => {
@@ -42,6 +50,14 @@ it.each(['a built file', 'the folder the build writes into', 'a built file, by p
   expect(unmarked.output).toContain(`add the line "${READS_BUILD_MARK}"`);
   expect(unmarked.status).toBe(1);
   expect(runFile(read, READS_BUILD_MARK)).toMatchObject({ status: 0 });
+});
+
+it('leaves a file whose tests all skip to the no-skip rule', () => {
+  writeConfig();
+  writeFileSync(join(root, 'one.test.ts'), `
+    import { existsSync } from 'node:fs';
+    describe.skipIf(existsSync(${AT} + '/build/stamps') || true)('built', () => { it('reads', () => {}); });`);
+  expect(run()).toMatchObject({ status: 0, output: expect.stringContaining('1 skipped') });
 });
 
 it.each(['a committed file', 'its own scratch folder under build/'] as const)('passes an unmarked file that reads %s, and fails it marked', (read) => {

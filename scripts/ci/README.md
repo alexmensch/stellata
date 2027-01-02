@@ -64,8 +64,10 @@ before every test file by `vitest.config.ts`, watches `node:fs` for reads under
 `build/` and of anything git does not hold under `public/`, and compares them
 with the mark when the file ends:
 
-- **Unmarked, but it read the build** — fails in every run, `pnpm test`
-  included, built or not: asking whether a built file exists is a read.
+- **Unmarked, but it read the build** — fails in any run that runs one of its
+  tests, `pnpm test` included, built or not: asking whether a built file exists
+  is a read. A file whose tests all skip is never checked, since vitest then
+  runs no hook; `tests-without-build` fails it for the skip.
 - **Marked, but it read none** — fails only under `test:no-skip`, since a suite
   that skips for want of LFS content never gets as far as the build.
 
