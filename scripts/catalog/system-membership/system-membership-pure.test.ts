@@ -120,7 +120,6 @@ describe('buildSystemMembership', () => {
 
   it('pins every count', () => {
     expect(counts).toEqual({
-      systemWdsIdentityGated: 0, systemWdsAmbiguous: 0, systemWdsTokenConflicts: 0,
       systems: 3,
       systemsWithWds: 1, systemsWithCcdm: 2, systemsWithGeometric: 2,
       systemGeometricLentDropped: 1,

@@ -44,6 +44,7 @@ export const MULTIPLICITY_CODES = stageCodes(MULTIPLICITY_LINEAGE.stage, {
   'system.none': withParams(outcomeCode(ADDED, 'The record is in no system, though a claimant weighed it or evidence naming it was set aside.'), {}),
   'system.wds-identity': withParams(refusalCode(ADDED, `A WDS id set aside: several ids claim the record, and this one's coordinates lie over ${WDS_IDENTITY_MAX_ARCMIN} arcminutes from it. The pairs naming it there are cited.`), { wds_id: TEXT }),
   'system.wds-ambiguous': withParams(refusalCode(ADDED, `A WDS id set aside: it is one of several within ${WDS_IDENTITY_MAX_ARCMIN} arcminutes that claim the record, so none places it. The pairs naming it there are cited.`), { wds_id: TEXT }),
+  'system.wds-token-conflict': withParams(refusalCode(ADDED, 'A component token set aside: one WDS system reaches the record under this token and under the unrelated one it sits at. The pairs naming it there are cited.'), { wds_id: TEXT, component: TEXT }),
   'system.ccdm-optical': withParams(refusalCode(ADDED, `A CCDM group the record leaves: its nearest member lies over ${OPTICAL_DOUBLE_MIN_SEP_PC} pc from it at Gaia-quality distances.`), { ccdm_id: CCDM_ID }),
   'system.geometric-lent': withParams(refusalCode(ADDED, `A mutual nearest pair within ${BINARY_MAX_SEP_PC} pc set aside because at least one of the two stands at a distance taken from another record; the other is cited.`), {}),
   'not-applicable': withParams(outcomeCode(ADDED, 'No claimant weighs the record and no evidence puts it in a system.'), {}),
@@ -142,6 +143,7 @@ export function* multiplicityLineageRows(
     switch (r.kind) {
       case 'wds-identity': return row(r.record, 'system.wds-identity', { wds_id: r.wdsId }, r.pairs);
       case 'wds-ambiguous': return row(r.record, 'system.wds-ambiguous', { wds_id: r.wdsId }, r.pairs);
+      case 'wds-token-conflict': return row(r.record, 'system.wds-token-conflict', { wds_id: r.wdsId, component: r.component }, r.pairs);
       case 'ccdm-optical': return row(r.record, 'system.ccdm-optical', idParam('ccdm_id', r.group), ccdmEvidence(r.group));
       case 'geometric-lent': return row(r.record, 'system.geometric-lent', {}, [keyOf(r.partner)]);
     }

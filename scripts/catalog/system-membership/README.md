@@ -82,7 +82,7 @@ then the canonical-anchor order — which is where the parent re-home put it
 (an unresolved close pair one entry stands for) places it at the ends'
 nearest shared token — `Aa`,`Ab` → `A` — or at the root when they share
 none. Reached under unrelated tokens otherwise it is a data defect, placed
-the same way and counted (`systemWdsTokenConflicts`). A
+the same way, each token passed over a `system.wds-token-conflict` row. A
 component's parent is its nearest ancestor token present (`Aa1` → `Aa` →
 `A`), else the smallest compound holding its letters (`B` → `BC`), else the
 root. Empty groups drop and one-child groups collapse, so a group with a
@@ -98,10 +98,10 @@ rows of different ids, `stellata-hooj.57`). Roots never merge on it:
    WDS entry can list a component degrees away (Proxima, 2.2° from α Cen's
    id). On 2026-11-15 the 3 mis-bound records sat ≤ 0.6′ from one id and
    ≥ 94′ from the other, and the 14 cluster-field records ≤ 3.1′ from all,
-   so any bound in between gives the same result. Counted
-   `systemWdsIdentityGated`.
+   so any bound in between gives the same result. Each id left
+   is a `system.wds-identity` row.
 2. **Ambiguity.** A record the gate does not leave in exactly one id joins
-   none through WDS (`systemWdsAmbiguous`): in a cluster field neither sky
+   none through WDS (`system.wds-ambiguous` rows): in a cluster field neither sky
    nor 3D position says which system it belongs to, if any. CCDM or a
    geometric pair can still place it.
 
@@ -146,6 +146,6 @@ aside. The `multiplicity` lineage stage writes both
 ## Counts
 
 The `multiplicity-derived` count block carries `SystemMembershipCounts`:
-systems, systems per source, the counts above, and records per companion kind.
-Member records, and CCDM members the optical gate dropped, are counted by
+systems, systems per source, `systemGeometricLentDropped`, and records per
+companion kind. Member records and everything a gate set aside are counted by
 their lineage codes.

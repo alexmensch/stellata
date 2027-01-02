@@ -24,7 +24,7 @@ describe('multiplicitySummary', () => {
     const n = codeCount(MULTIPLICITY_CODES, counts);
     expect(multiplicitySummary(counts, {
       binaryPairs: 1, binaryMutualPairs: 2, ccdmGroups: 3, ccdmResolved: 4, componentDesignations: 9, multiplicityResolved: 10,
-      multiplicityUnresolved: 11, systemWdsIdentityGated: 12, systemWdsAmbiguous: 13, systemWdsTokenConflicts: 14, systems: 15,
+      multiplicityUnresolved: 11, systems: 15,
       systemsWithWds: 16, systemsWithCcdm: 17, systemsWithGeometric: 18, systemGeometricLentDropped: 19,
       companionEclipsingPartner: 20, companionSimbadMultiple: 21, companionCcdm: 22,
     })).toBe(
@@ -32,7 +32,7 @@ describe('multiplicitySummary', () => {
         + `${n('primary.optical')} suppressed as optical doubles; wings on ${n('primary.pair-variable')} pair variables and `
         + `${n('primary.renderable-companion')} renderable-companion primaries; 9 component designations; 10 resolved, 11 unresolved (SIMBAD '**', nothing resolved)\n`
         + `  system membership: 15 systems over ${n('system.wds') + n('system.ccdm') + n('system.geometric')} records (WDS 16, CCDM 17, geometric 18); `
-        + `WDS shared records 12 identity-gated, 13 ambiguous, 14 token conflicts; ${n('system.ccdm-optical')} optical CCDM members, `
+        + `WDS ids set aside ${n('system.wds-identity')} on identity, ${n('system.wds-ambiguous')} ambiguous, ${n('system.wds-token-conflict')} token conflicts; ${n('system.ccdm-optical')} optical CCDM members, `
         + '19 geometric pairs dropped on a lent distance; no-record companions: 20 eclipsing or ellipsoidal, 21 SIMBAD multiple, 22 CCDM',
     );
   });

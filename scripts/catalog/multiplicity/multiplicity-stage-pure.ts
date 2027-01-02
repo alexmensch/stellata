@@ -8,7 +8,7 @@ import { codeCount } from '../lineage/reason-codes/reason-codes-pure';
 import type { Sorted } from '../record/record-phase';
 import { MULTIPLICITY_CODES, type MultiplicityCounts } from './multiplicity-lineage-pure';
 
-/** The multiplicity counts that are no record's decision, filed beside the stage's folded codes; system membership's share is ../system-membership/README.md#counts. */
+/** The multiplicity counts no row of the stage states — pairs, groups, systems, the status byte's tallies and the no-record companions' — filed beside its folded codes; system membership's share is ../system-membership/README.md#counts. */
 export type MultiplicityDerivedCounts = MultiplicityPassCounts & SystemMembershipCounts;
 
 /** The flag, CCDM and status passes' share of the block. */
@@ -65,8 +65,8 @@ export function multiplicitySummary(counts: MultiplicityCounts, derived: Multipl
     + `and ${n('primary.renderable-companion')} renderable-companion primaries; ${d.componentDesignations} component designations; `
     + `${d.multiplicityResolved} resolved, ${d.multiplicityUnresolved} unresolved (SIMBAD '**', nothing resolved)\n`
     + `  system membership: ${d.systems} systems over ${systemRecords} records (WDS ${d.systemsWithWds}, CCDM ${d.systemsWithCcdm}, `
-    + `geometric ${d.systemsWithGeometric}); WDS shared records ${d.systemWdsIdentityGated} identity-gated, ${d.systemWdsAmbiguous} ambiguous, `
-    + `${d.systemWdsTokenConflicts} token conflicts; ${n('system.ccdm-optical')} optical CCDM members, `
+    + `geometric ${d.systemsWithGeometric}); WDS ids set aside ${n('system.wds-identity')} on identity, ${n('system.wds-ambiguous')} ambiguous, `
+    + `${n('system.wds-token-conflict')} token conflicts; ${n('system.ccdm-optical')} optical CCDM members, `
     + `${d.systemGeometricLentDropped} geometric pairs dropped on a lent distance; no-record companions: ${d.companionEclipsingPartner} eclipsing or ellipsoidal, `
     + `${d.companionSimbadMultiple} SIMBAD multiple, ${d.companionCcdm} CCDM`;
 }

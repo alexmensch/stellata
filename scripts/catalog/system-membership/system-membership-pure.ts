@@ -13,7 +13,7 @@ import {
 import { isOpticalDoubleMember, type OpticalDoubleStar, type RecordGroup } from '../multiplicity/binary-flags-pure';
 import type { CoherenceVerdict } from '../multiplicity/system-coherence';
 import type { DoublesEvidence } from '../multiplicity/visual-doubles';
-import { group, normalized, wdsTrees, type WdsPairEnds, type WdsPlacement, type WdsRefusal, type WdsTree, type WdsTreeCounts } from './wds-trees-pure';
+import { group, normalized, wdsTrees, type WdsPairEnds, type WdsPlacement, type WdsRefusal, type WdsTree } from './wds-trees-pure';
 import type { Sorted, Unsorted } from '../record/record-phase';
 
 export interface MembershipRecord extends OpticalDoubleStar {
@@ -43,7 +43,7 @@ export type SystemRefusal =
   | { readonly kind: 'ccdm-optical'; readonly record: number; readonly group: RecordGroup }
   | { readonly kind: 'geometric-lent'; readonly record: number; readonly partner: number };
 
-export type SystemMembershipCounts = WdsTreeCounts & {
+export type SystemMembershipCounts = {
   systems: number;
   /** Systems each source joined at least two records of. */
   systemsWithWds: number;
@@ -211,7 +211,6 @@ export function buildSystemMembership(inputs: SystemMembershipInputs): {
     routes,
     refusals,
     counts: {
-      ...wds.counts,
       systems: systems.length,
       systemsWithWds: withSource('wds'),
       systemsWithCcdm: withSource('ccdm'),

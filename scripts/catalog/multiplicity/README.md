@@ -37,8 +37,8 @@ scripts/catalog/multiplicity/
     (+ test)                      lineage stage: its reason codes, its count
                                   block and the serialiser over both
                                   (#multiplicity-lineage).
-  multiplicity-stage-pure.ts      MultiplicityDerivedCounts, the counts that
-    (+ test)                      are no record's decision, which each pass
+  multiplicity-stage-pure.ts      MultiplicityDerivedCounts, the counts no
+    (+ test)                      lineage row states, which each pass
                                   returns its share of under its snapshot
                                   key (system membership's included,
                                   ../system-membership/README.md#counts);
@@ -310,7 +310,7 @@ where no claimant weighs it and no evidence places it:
 | `primary.group-claimed` | a claimant's pick passed over: the `claimant`, the `holder` its `group` already had — the pick itself where an earlier claimant took it |
 | `primary.optical` | the CCDM pick the optical-double gate refused |
 | `system.wds` / `.geometric` / `.ccdm` | a system member, under the route that placed it ([The union](../system-membership/README.md#the-union)), with its `system` and `position` |
-| `system.wds-identity` / `.wds-ambiguous` / `.ccdm-optical` / `.geometric-lent` | evidence naming the record that a gate set aside |
+| `system.wds-identity` / `.wds-ambiguous` / `.wds-token-conflict` / `.ccdm-optical` / `.geometric-lent` | evidence naming the record that a gate set aside |
 | `primary.none` / `system.none` | the half that does not hold, for a record the other half names |
 
 `system` is the origin key of the system's first record in catalogue order.
@@ -321,8 +321,9 @@ the tree drops when a token holds one record. A curated
 `KNOWN_VISUAL_DOUBLES` system has no CCDM id, so its rows carry no `ccdm_id`
 and cite no CCDM row.
 
-The stage's count block is its lines folded per code; the counts that are no
-record's decision (pairs, groups, systems) are `multiplicity-derived`. It founds
+The stage's count block is its lines folded per code; the counts no row
+states (pairs, groups, systems, the status byte's tallies and the no-record
+companions') are `multiplicity-derived`. It founds
 no record, so it writes no identity rows, and every code's effect is `none`.
 `MULTIPLICITY_LINEAGE_BUDGET` pins 10.2 MB and 18 s: 1,052,165 rows came to
 9,733,700 bytes gzipped, written in 2.4 s with no diff on the M6 (2027-01-02).
