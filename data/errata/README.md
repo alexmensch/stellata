@@ -46,15 +46,16 @@ pair by convention stay out.
 ## The fault column
 
 Every override, disposition and mixed corrections file has a `fault` column, and
-a blank one fails the build. The exception is a file whose verdict already says
-whose fault it is: in `coincident_companions.tsv`, `one-star` is WDS's and the
-others name no error. It is `ours`, or the cells at fault as register ids
+a blank one fails the build. It is `ours`, or the cells at fault as register ids
 joined by `|`: `i239/HIP 73542/HD|simbad/TYC 1485-347-1/HD`.
 
 `ours` is also the answer where no catalogue is shown to be wrong: a row
 disposed `undecided`, a blend whose number either star could carry, a value no
 catalogue states. Name a catalogue only where the row's own evidence shows the
 cell wrong. A cell two rows rest on is named by one of them.
+
+`coincident_companions.tsv` has no `fault` column, since its `verdict` settles it:
+`one-star` is an error of WDS's, and the other verdicts name none.
 
 ## Verdicts
 
