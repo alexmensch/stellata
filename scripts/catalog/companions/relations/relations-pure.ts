@@ -9,7 +9,8 @@ import { topologicalWalkOrder } from '../record-index/parent-relations-pure';
 
 /** README.md#runtime-pairs-lineage. `kept` is the index of the pair that won the relation. */
 export type PairFate =
-  | { readonly kind: 'emitted' | 'primary-unresolved' | 'secondary-unresolved' | 'degenerate-idx' }
+  | { readonly kind: 'emitted'; readonly primary: number; readonly secondary: number }
+  | { readonly kind: 'primary-unresolved' | 'secondary-unresolved' | 'degenerate-idx' }
   | { readonly kind: 'same-relation-alias' | 'duplicate-relation'; readonly kept: number };
 
 /** README.md#shared-slots-and-duplicate-relations */
@@ -37,9 +38,9 @@ function pairFate(resolved: readonly ResolvedPair[], i: number, winners: Readonl
   const { pair, rendered } = resolved[i];
   if (rendered.primary === null) return { kind: 'primary-unresolved' };
   if (rendered.secondary === null) return { kind: 'secondary-unresolved' };
+  if (!distinctEnds(rendered)) return { kind: 'degenerate-idx' };
   const kept = winners.get(relationKey(rendered));
-  if (kept === undefined) return { kind: 'degenerate-idx' };
-  if (kept === i) return { kind: 'emitted' };
+  if (kept === undefined || kept === i) return { kind: 'emitted', primary: rendered.primary, secondary: rendered.secondary };
   return { kind: sameRelationAlias(pair, resolved[kept].pair) ? 'same-relation-alias' : 'duplicate-relation', kept };
 }
 
@@ -51,10 +52,11 @@ export function decideRelations(
   const winners = relationWinners(resolved, walk);
   const fates = resolved.map((_, i) => pairFate(resolved, i, winners));
   const relations = walk.flatMap((i): PairRelation[] => {
-    const { pair, rendered, parent } = resolved[i];
-    if (fates[i].kind !== 'emitted' || !distinctEnds(rendered)) return [];
+    const fate = fates[i];
+    if (fate.kind !== 'emitted') return [];
+    const { pair, parent } = resolved[i];
     return [{
-      systemId: pair.systemId, primary: rendered.primary, secondary: rendered.secondary,
+      systemId: pair.systemId, primary: fate.primary, secondary: fate.secondary,
       parent: parent !== null && fates[parent].kind === 'emitted' ? resolved[parent].pair.systemId : null,
     }];
   });

@@ -68,10 +68,10 @@ describe('decideRelations', () => {
   it('a duplicate relation of disjoint letters is a collapse, of related ones an alias, each naming the kept pair', () => {
     const m = map({ byGaia: { 1: 100, 2: 320 } });
     expect(decide([pair('00000+0000-AC'), pair('00000+0000-BC')], m).fates)
-      .toEqual([{ kind: 'emitted' }, { kind: 'duplicate-relation', kept: 0 }]);
+      .toEqual([{ kind: 'emitted', primary: 100, secondary: 320 }, { kind: 'duplicate-relation', kept: 0 }]);
     // 18025+4414: AB and Aa,B name one link at two granularities.
     expect(decide([pair('00000+0000-AB'), pair('00000+0000-Aa,B')], m).fates)
-      .toEqual([{ kind: 'emitted' }, { kind: 'same-relation-alias', kept: 0 }]);
+      .toEqual([{ kind: 'emitted', primary: 100, secondary: 320 }, { kind: 'same-relation-alias', kept: 0 }]);
   });
 
   it('a duplicate relation keeps the orbit-bearing member over an earlier element-less one', () => {
@@ -79,7 +79,7 @@ describe('decideRelations', () => {
       [pair('00000+0000-AC'), pair('00000+0000-BC', ORBIT)],
       map({ byGaia: { 1: 100, 2: 320 } }),
     );
-    expect(fates).toEqual([{ kind: 'duplicate-relation', kept: 1 }, { kind: 'emitted' }]);
+    expect(fates).toEqual([{ kind: 'duplicate-relation', kept: 1 }, { kind: 'emitted', primary: 100, secondary: 320 }]);
     expect(relations.map((r) => r.systemId)).toEqual(['00000+0000-BC']);
   });
 
