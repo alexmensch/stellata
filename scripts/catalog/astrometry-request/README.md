@@ -198,7 +198,7 @@ The request drives `refresh:gaia-astrometry`
 the astrometry pull, which is tier 1 of the direction cascade and the rv
 cascade, the source of the BP/RP the V and ci cascades transform, both
 gates' evidence above, and the binaries' per-component astrometry.
-`refresh:gaia-gspc`, `refresh:gaia-apsis` and `refresh:bailer-jones` read the
-same request. `pnpm run build:classic-ids` and `pnpm run
+`refresh:gaia-gspc`, `refresh:gaia-variability`, `refresh:gaia-apsis` and
+`refresh:bailer-jones` read the same request. `pnpm run build:classic-ids` and `pnpm run
 build:membership` — CI asserts both artifacts byte-identical — are what prove a
 change to this request did not move either gate.

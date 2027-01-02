@@ -61,6 +61,10 @@ export const MANUAL_STEPS: readonly ManualStep[] = [
     'scripts/refresh/gaia-request/gaia-request-outputs.ts', 'GAIA_GSPC_OUTPUTS',
   ),
   tsManual(
+    { kind: 'pull', inputs: [DATA_FILES.astrometryRequest, DATA_FILES.gaiaMagnitudePull] }, 'refresh:gaia-variability', 'scripts/refresh/gaia-request/refresh-gaia-variability.ts',
+    'scripts/refresh/gaia-request/gaia-request-outputs.ts', 'GAIA_VARIABILITY_OUTPUTS',
+  ),
+  tsManual(
     { kind: 'pull', inputs: [DATA_FILES.gaiaDr2NeighbourhoodRequest] }, 'refresh:gaia-dr2-neighbourhood', 'scripts/refresh/gaia-request/refresh-gaia-dr2-neighbourhood.ts',
     'scripts/refresh/gaia-request/gaia-request-outputs.ts', 'GAIA_DR2_NEIGHBOURHOOD_OUTPUTS',
   ),

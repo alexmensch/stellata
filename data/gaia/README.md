@@ -37,6 +37,15 @@ gaia_dr3_vari_cepheid.tsv              ~1 MB, LFS. Every DR3 Cepheid (15,021):
                                        G-band maximum.
 gaia_dr3_vari_rrlyrae.tsv              ~15 MB, LFS. The same for every DR3
                                        RR Lyrae star (271,779).
+gaia_dr3_vari_summary.tsv              ~5 MB, LFS. Brightest and faintest G, BP
+                                       and RP of every deep-population source
+                                       in a DR3 table that gives a period
+                                       (56,367), and which tables hold it.
+gaia_dr3_vari_{eclipsing_binary,long_period_variable,ms_oscillator,rotation_modulation}.tsv
+                                       1 MB at most, LFS. Those sources'
+                                       frequencies (per day), or the rotators'
+                                       period (days)
+                                       (/scripts/refresh/gaia-request/README.md#variability).
 gaia_dr3_apsis.tsv                     ~70 MB, LFS. gspphot ∪ gspspec
                                        Teff/logg/[M/H]/A0 + spectraltype_esphs,
                                        over the deep population (1,288,721).
@@ -48,10 +57,10 @@ gaia_dr3_gspc.tsv                      ~31 MB, LFS. Johnson-Kron-Cousins B and
                                        request at 389,776 ids — the ci
                                        cascade's tier below the Table-5.9
                                        relation.
-gaia_dr3_{astrometry,gspc,apsis}.asked.tsv  1 MB at most, LFS. What each
+gaia_dr3_{astrometry,gspc,apsis,vari_summary}.asked.tsv  1 MB at most, LFS. What each
                                        table cannot say of the ids asked: those
-                                       with no row and, for Apsis, those asked
-                                       for by id
+                                       with no row and, for Apsis and the
+                                       variability summary, those asked for by id
                                        (/scripts/refresh/pull/README.md#asking-only-for-new-ids).
 gaia_astrometry_source_id_request.tsv     ~7.3 MB, LFS. The one astrometry
                                        source_id request — the classic-ID
@@ -353,14 +362,14 @@ science-side rationale.
 
 ## Refresh
 
-`pnpm run refresh:gaia-{hip,tyc,astrometry-catalog,nss,apsis,gspc,magnitude,dr2-neighbourhood}` →
+`pnpm run refresh:gaia-{hip,tyc,astrometry,nss,pulsators,apsis,gspc,variability,magnitude,dr2-neighbourhood}` →
 [`scripts/refresh/`](../../scripts/refresh/README.md). DR4 transition
 order is documented there. `refresh:gaia-magnitude` has no input beyond its
 own magnitude bound, so it runs at any point in that order. The pulls that
 read a source_id request file run after whatever writes it —
-`refresh:gaia-gspc`, `refresh:gaia-apsis` and `refresh:bailer-jones` read the
-same `gaia_astrometry_source_id_request.tsv` as the astrometry pull, so
-they share its ordering constraint:
+`refresh:gaia-gspc`, `refresh:gaia-variability`, `refresh:gaia-apsis` and
+`refresh:bailer-jones` read the same `gaia_astrometry_source_id_request.tsv`
+as the astrometry pull, so they share its ordering constraint:
 
 - `refresh:gaia-astrometry` reads
   `gaia_astrometry_source_id_request.tsv`, so it must run **after**

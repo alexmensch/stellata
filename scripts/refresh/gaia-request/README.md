@@ -1,6 +1,6 @@
 # Request-scoped Gaia DR3 pulls
 
-The three pulls that ask `gaiadr3.*` for a list of ids rather than a whole
+The four pulls that ask `gaiadr3.*` for a list of ids rather than a whole
 table, on the TypeScript runtime's `request` scope
 ([pull/README.md](../pull/README.md)):
 
@@ -8,6 +8,7 @@ table, on the TypeScript runtime's `request` scope
 |---|---|---|---|
 | `refresh:gaia-astrometry` | `gaia_source` | `gaia_astrometry_source_id_request.tsv` (`build:astrometry-request`) | `gaia_dr3_astrometry.tsv` |
 | `refresh:gaia-gspc` | `synthetic_photometry_gspc` | the same request | `gaia_dr3_gspc.tsv` |
+| `refresh:gaia-variability` | `vari_summary` and four `vari_*` period tables | the same request and the magnitude pull's sources | `gaia_dr3_vari_*.tsv` ([Variability](#variability)) |
 | `refresh:gaia-dr2-neighbourhood` | `dr2_neighbourhood` | `gaia_dr2_neighbourhood_request.tsv` (frozen) | `gaia_dr2_neighbourhood.tsv` |
 
 Every file is under `data/gaia/`; output and request paths are `DATA_FILES`'
@@ -17,8 +18,9 @@ Every file is under `data/gaia/`; output and request paths are `DATA_FILES`'
 `DR2_NEIGHBOURHOOD_REQUEST` (`../../sid/dr2-neighbourhood-source.ts`), half
 of the frozen dry-run pair.
 
-Astrometry and GSPC ask only for ids added since their last run, listing the
-ids with no row in `gaia_dr3_{astrometry,gspc}.asked.tsv`
+Astrometry, GSPC and the variability summary ask only for ids added since
+their last run, listing the ids with no row in
+`gaia_dr3_{astrometry,gspc,vari_summary}.asked.tsv`
 ([Asking only for new ids](../pull/README.md#asking-only-for-new-ids)).
 
 ## Files
@@ -29,8 +31,10 @@ ids with no row in `gaia_dr3_{astrometry,gspc}.asked.tsv`
 - `astrometry-request-source.ts` — the astrometry request's
   declaration, in a leaf of its own so an entry reaches it only when it reads
   it ([Reached means read](../../util/sources/README.md#reached-means-read)).
-- `gaia-request-outputs.ts` — the three `declareOutputs`.
-- `refresh-gaia-{astrometry,gspc,dr2-neighbourhood}.ts` —
+- `gaia-variability-pure.ts` (+ test) — `variabilityPull`, the phased pull of
+  [Variability](#variability).
+- `gaia-request-outputs.ts` — the four `declareOutputs`.
+- `refresh-gaia-{astrometry,gspc,variability,dr2-neighbourhood}.ts` —
   one entry per step, each building its `Pull` over its request.
 - `gaia-request.test.ts` — replies recorded from ESA for each table's spot
   rows (astrometry on 2026-12-09, GSPC and DR2 on 2026-11-08), and ARI's for
@@ -84,3 +88,32 @@ validated-range share is a property of how bright the catalogue is, not of
 the pull's health. `DR2_ROWS_PER_ID` is the most rows one DR3 id answers in
 the committed table, which the test holds; at 2,500 × 4 × 2 + 1 a batch fits
 ESA's 50,000.
+
+## Variability
+
+The periods and light ranges of Gaia DR3's variables among the catalogue's deep
+population ([magnitude/](../magnitude/README.md#the-deep-population--a-bounded-leg-plus-a-request-leg)),
+asked in two rounds:
+
+1. **Which sources.** `vari_summary`, for every source flagged in one of the six
+   tables that give a period (`in_vari_*`), with its brightest and faintest G, BP and RP. Two legs, one row per source: the
+   magnitude pull's sources by id, then the astrometry request's others. Joining
+   a class table to `gaia_source` for the bound is very slow on ESA; an
+   `IN` of 5,000 ids takes 4 s there and 0.4 s on ARI (2027-01-02).
+2. **Their periods.** `vari_eclipsing_binary`, `vari_long_period_variable`,
+   `vari_ms_oscillator` and `vari_rotation_modulation`, each asked only for the
+   sources flagged in it. `vari_cepheid` and `vari_rrlyrae` are
+   `refresh:gaia-pulsators`'.
+
+`vari_short_timescale` is not among the six: its period agrees with GCVS's on 1
+of 341 shared eclipsing stars.
+
+**The magnitude leg's ids are read from the committed magnitude pull and held
+between runs.** The pull's `parameters` state `G_MAG_FLOOR`, which with the
+release decides them, so a moved floor asks for everything again.
+
+Gates: each leg has its own band (magnitude 55,000 – 56,000, request 800 –
+1,200), and every source `vari_summary` flags must have its row in that
+table. Magnitudes are REAL, `{fixed: 6, float32: true}`; frequencies (per day)
+DOUBLE, `{fixed: 12}`; `best_rotation_period` (days) DOUBLE, `{fixed: 8}`. A
+long-period star's frequency is empty where Gaia found none, 27,207 of 41,294.

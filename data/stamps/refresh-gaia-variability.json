@@ -1,0 +1,21 @@
+{
+  "inputs": {
+    "data/gaia/gaia_astrometry_source_id_request.tsv": "5a1486f3db14c8f83a51e4e7caa25ef1a49577c0",
+    "data/gaia/gaia_dr3_magnitude_pull.tsv": "fa33497ee41786c41f45784e011ec3c0d2ef70e1"
+  },
+  "outputs": {
+    "data/gaia/gaia_dr3_vari_eclipsing_binary.tsv": "ccfa1f5ee982ad258ae5914cd7e6373878323530",
+    "data/gaia/gaia_dr3_vari_long_period_variable.tsv": "f3e5c100d1c45e74b4306132730227074c047b35",
+    "data/gaia/gaia_dr3_vari_ms_oscillator.tsv": "9948e0a23b81703134fb513725d3d998da8eeb50",
+    "data/gaia/gaia_dr3_vari_rotation_modulation.tsv": "07debf3629a92d6e497bbf8365fba891fac64ab0",
+    "data/gaia/gaia_dr3_vari_summary.asked.tsv": "9af7167cde20afe11c54ca2f6e343e65906db6d5",
+    "data/gaia/gaia_dr3_vari_summary.tsv": "d7c97a43bb099e030259da4b4f0dde07387d3aa5"
+  },
+  "query": "8a41a506c17739294ae2669c623e0354b31bcd35",
+  "answeredBy": [
+    "ESA-sync",
+    "ARI-sync"
+  ],
+  "release": "Gaia DR3",
+  "requestFrom": []
+}
