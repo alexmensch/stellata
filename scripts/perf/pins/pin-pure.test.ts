@@ -600,12 +600,6 @@ describe('compareToPin', () => {
       expect(verdictAt(1.15)).toEqual(['compute-dear-p50', 'dearer']);
     });
 
-    it('prints the compute row ungated against a pin taken before the dear mode was recorded', () => {
-      const pin = pinOf([SOL_COMPUTE]);
-      const old = { ...pin, rows: pin.rows.map(({ computeDearP50: _, ...row }) => row) };
-      expect(compareToPin(old, file([SOL_COMPUTE])).rows[1].verdict).toBe('ungated');
-    });
-
     // Both gates read one implementation of the floor, so the tighter cannot
     // certify what the looser rejects. Measured: mw120's compute repeat
     // scatter is 0.009 ms against a pinned 0.289, so 0.06 is a fifth of the
@@ -999,6 +993,14 @@ describe('assertPinFile and the path', () => {
     const pin = pinOf();
     expect(() => assertPinFile({ ...pin, rows: [...pin.rows, { ...pin.rows[0], name: 'mw90' }] }, 'x.json'))
       .toThrow('x.json pins scenario "mw90", no canon vantage');
+  });
+
+  it('refuses a compute row pinned without its dear-mode median, naming the offline re-write', () => {
+    const pin = pinOf([scenario('sol', 'webgpu', withCompute(dwell(stats(25.2), stats(21.8)), stats(1.4), [1.4]))]);
+    expect(assertPinFile(pin, 'x.json').rows[0].computeDearP50).toBe(1.4);
+    const old = { ...pin, rows: pin.rows.map(({ computeDearP50: _, ...row }) => row) };
+    expect(() => assertPinFile(old, 'x.json')).toThrow(`sol|webgpu's compute stream without its dear-mode median`);
+    expect(() => assertPinFile(old, 'x.json')).toThrow(`pnpm run perf:pin -- ${pin.sourceRuns[0]}`);
   });
 
   it('files one pin per adapter under scripts/perf/pins', () => {

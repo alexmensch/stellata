@@ -787,6 +787,13 @@ export function assertPinFile(value: unknown, source: string): PinFile {
   if (stranger !== undefined) {
     throw new PinError(`${source} pins scenario ${JSON.stringify(stranger?.name)}, no canon vantage`);
   }
+  const lacking = pin.rows.find((r: Partial<PinRow>) => r.compute != null && r.computeDearP50 == null);
+  if (lacking !== undefined) {
+    throw new PinError(
+      `${source} pins ${lacking.key}'s compute stream without its dear-mode median — ` +
+      `re-write it offline: pnpm run perf:pin -- ${pin.sourceRuns?.join(' ') ?? '<its source runs>'}`,
+    );
+  }
   return pin as PinFile;
 }
 

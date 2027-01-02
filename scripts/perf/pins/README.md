@@ -158,7 +158,10 @@ is chosen per vantage,
 by which spans least over the comparable population
 ([The compute floor](../floors/README.md#the-compute-floor) has the table and
 what counts as dear),
-and the `metric` column names it: `compute-p10` or `compute-dear-p50`.
+and the `metric` column names it: `compute-p10` or `compute-dear-p50`. A pin
+holding a compute stream without that median is refused on reading
+(`assertPinFile`); `perf:pin` re-writes it from its own source runs
+([From saved runs](#from-saved-runs)).
 
 No guard inside a run flags its share. Every one of the M4 runs reads
 `stateGuard: steady`, and the quarter medians of the 58 % run are flat
