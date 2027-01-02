@@ -10,7 +10,8 @@ committed table and never by hand. The table, its columns and its provenance:
 scripts/catalog/henry-draper/
   henry-draper-source.ts       HENRY_DRAPER, the committed table as a map from
     (+ test)                   HD to HdCatalogueRow, and its parse.
-  henry-draper-fixture.ts      Test-only: the table's header line.
+  henry-draper-fixture.ts      Test-only: henryDraperTsv, the table's text from
+                               rows.
 ```
 
 ## Reading a row

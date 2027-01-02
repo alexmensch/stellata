@@ -1,3 +1,8 @@
-// Test-only: the header of data/henry-draper/henry_draper.tsv, for suites that write rows of it.
+// Test-only Henry Draper table text. See README.md.
 
-export const HENRY_DRAPER_HEADER = 'hd\tdm\tra_b1900_deg\tde_b1900_deg\tptm\tq_ptm\tn_ptm\tptg\tq_ptg\tn_ptg\tsp\tintensity\tremark';
+import { HENRY_DRAPER_COLUMNS } from './henry-draper-source';
+
+/** Rows are tab-joined cells in `HENRY_DRAPER_COLUMNS` order. */
+export function henryDraperTsv(...rows: readonly string[]): string {
+  return [HENRY_DRAPER_COLUMNS.join('\t'), ...rows].join('\n');
+}

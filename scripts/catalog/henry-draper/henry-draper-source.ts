@@ -5,7 +5,7 @@ import { sourceRowRef, type OneRowRef, type RowKeyed } from '../../util/sources/
 import { defineSource, type Declared } from '../../util/sources/source';
 import { readTable, type TableRow } from '../../util/tsv/table-pure';
 
-const COLUMNS = [
+export const HENRY_DRAPER_COLUMNS = [
   'hd', 'dm', 'ra_b1900_deg', 'de_b1900_deg', 'ptm', 'q_ptm', 'n_ptm', 'ptg', 'q_ptg', 'n_ptg', 'sp', 'intensity', 'remark',
 ] as const;
 
@@ -36,7 +36,7 @@ export interface HdCatalogueRow {
   readonly ref: OneRowRef<number>;
 }
 
-type Row = TableRow<(typeof COLUMNS)[number]>;
+type Row = TableRow<(typeof HENRY_DRAPER_COLUMNS)[number]>;
 
 function magnitude(row: Row, band: 'ptm' | 'ptg'): HdMagnitude | null {
   const mag = row.float(band);
@@ -48,7 +48,7 @@ function magnitude(row: Row, band: 'ptm' | 'ptg'): HdMagnitude | null {
 
 export function parseHenryDraperTsv(text: string, from: Declared & RowKeyed<number>): Map<number, HdCatalogueRow> {
   const out = new Map<number, HdCatalogueRow>();
-  for (const row of readTable({ ...from, columns: COLUMNS }, text)) {
+  for (const row of readTable({ ...from, columns: HENRY_DRAPER_COLUMNS }, text)) {
     const hd = row.requiredInt('hd');
     if (out.has(hd)) row.fail(`HD ${hd} has more than one row`);
     out.set(hd, {

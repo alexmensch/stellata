@@ -4,10 +4,10 @@ import { describe, expect, it } from 'vitest';
 
 import { lfsContentReadable, REPO_ROOT } from '../../util/paths';
 import { sourceRowRef } from '../../util/sources/row-ref-pure';
-import { HENRY_DRAPER_HEADER } from './henry-draper-fixture';
+import { henryDraperTsv } from './henry-draper-fixture';
 import { HENRY_DRAPER, parseHenryDraperTsv } from './henry-draper-source';
 
-const parse = (...rows: string[]) => parseHenryDraperTsv([HENRY_DRAPER_HEADER, ...rows].join('\n'), HENRY_DRAPER);
+const parse = (...rows: string[]) => parseHenryDraperTsv(henryDraperTsv(...rows), HENRY_DRAPER);
 
 describe('parseHenryDraperTsv', () => {
   it('reads a row by its HD, each magnitude with whether it was measured and of how many stars', () => {

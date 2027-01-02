@@ -1,14 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
 import { HENRY_DRAPER, parseHenryDraperTsv } from '../../henry-draper/henry-draper-source';
-import { HENRY_DRAPER_HEADER } from '../../henry-draper/henry-draper-fixture';
+import { henryDraperTsv } from '../../henry-draper/henry-draper-fixture';
 import { hdCatalogueMismatch } from './hd-catalogue-cell-pure';
 
-const CATALOGUE = parseHenryDraperTsv([
-  HENRY_DRAPER_HEADER,
+const CATALOGUE = parseHenryDraperTsv(henryDraperTsv(
   '1\t\t1\t2\t7.7\t0\t\t8.7\t1\t\tK0\t4\t',
   '2\t\t1\t2\t30.0\t0\t\t30.0\t0\t\tNb\t\tR',
-].join('\n'), HENRY_DRAPER);
+), HENRY_DRAPER);
 
 describe('hdCatalogueMismatch', () => {
   it('passes the printed magnitude and type, and names what the catalogue prints instead', () => {
