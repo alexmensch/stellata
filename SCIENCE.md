@@ -102,7 +102,8 @@ Each source keeps its own terms: [The source data](README.md#the-source-data),
 What the files built from them are under: [The built catalogue files](README.md#the-built-catalogue-files).
 
 - **Gaia DR3** (astrometry, photometry, astrophysical parameters,
-  non-single-star orbits): ESA / DPAC, https://gea.esac.esa.int/archive/ —
+  non-single-star orbits, times of maximum light for Cepheids and
+  RR Lyrae): ESA / DPAC, https://gea.esac.esa.int/archive/ —
   [Vallenari 2023](/data/papers/index.md#vallenari2023). Licence
   [CC BY-NC 3.0 IGO](https://www.cosmos.esa.int/web/gaia-users/license). Per-source ADQL pulls under `data/gaia/`; per-table provenance in
   `data/gaia/README.md`. The roles the rest of the model rests on:
@@ -217,8 +218,7 @@ What the files built from them are under: [The built catalogue files](README.md#
 - **GCVS 5.1** (variable-star catalogue + cross-identification):
   http://www.sai.msu.su/gcvs/gcvs/ — [Samus 2017](/data/papers/index.md#samus2017), Sternberg Astronomical
   Institute. `data/gcvs/gcvs5.txt` (main file) + `data/gcvs/crossid.txt`
-  (Hip/HD/Tyc/etc. → GCVS name mappings). Times of maximum for Cepheids and
-  RR Lyrae come first from Gaia DR3's `vari_cepheid` and `vari_rrlyrae`. Free for research/educational
+  (Hip/HD/Tyc/etc. → GCVS name mappings). Free for research/educational
   use with attribution.
 - **Hipparcos CCDM + MultFlag cross-reference**: VizieR
   `I/239/hip_main`, HIP main catalogue ([ESA 1997](/data/papers/index.md#esa1997)). We commit a three-column
