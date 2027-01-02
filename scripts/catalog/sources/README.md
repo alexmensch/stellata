@@ -13,14 +13,15 @@ direction and velocity in `../distance/`, the anchor grade in
 scripts/catalog/sources/
   gaia-astrometry-source.ts       GAIA_ASTROMETRY and GaiaAstrometryRow,
     (+ test)                      the one Gaia DR3 astrometry row fold: the
-                                  catalogue table reads it whole
-                                  (parseGaiaAstrometryTsv), and the
+                                  catalogue table yields its rows one at a
+                                  time (gaiaAstrometryRows), so holding a map
+                                  of them is the reader's own choice; the
                                   magnitude term streams its pull through it
-                                  with a keep-set (gaiaAstrometryAccumulator,
-                                  `../parse/README.md#streaming-a-committed-table`),
-                                  and the SIMBAD values pull streams it row by
-                                  row without holding it
-                                  (gaiaAstrometryLineReader). The binaries
+                                  with a keep-set, and the SIMBAD values pull
+                                  row by row without holding it
+                                  (gaiaAstrometryLineReader,
+                                  `../parse/README.md#streaming-a-committed-table`).
+                                  The binaries
                                   read their rows through the same fold.
                                   A row's `solution` is a union: 2p, or a
                                   5p / 6p fit carrying the colour it used

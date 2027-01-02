@@ -106,7 +106,8 @@ one before:
    cross-walk, less what the magnitude gate refuses. Every
    kept Gaia row enters `srcToAstrometry` calibrated
    ([Gaia DR3 parallax calibration](/scripts/catalog/distance/gaia-calibration/README.md)):
-   its `parallaxMas` and `parallaxErrorMas` are the corrected pair, the
+   `readCalibratedAstrometry` corrects it as it is read, so its
+   `parallaxMas` and `parallaxErrorMas` are the corrected pair, the
    published one kept on `parallaxCalibration`.
 5. Rescue blank-components rows, over the WDS rows and the orphans (an orphan's
    donor row is not rescued), and align blank ORB6 rows to AB.
@@ -157,7 +158,7 @@ has a companion before Stage 2 binds it, so
 [the close-companion gate](/scripts/catalog/distance/README.md#the-close-companion-gate)
 never fires here and Gaia's place stands. The Gaia
 map is the post-exclusion pull with the magnitude term's rows added where
-the pull holds none (`addMagnitudeTermAstrometry`, its keep-set the
+the pull holds none (`readCalibratedAstrometry`, its keep-set the
 `term=magnitude` sources of the same one read of the manifest), the record
 build's same two files, so Stage 3 routes a source the term admitted. A HIP
 or a Gaia source on two records stops the build.
@@ -297,7 +298,7 @@ Synthesized pairs then flow through Stages 4-7 like any WDS pair:
 Stage 4 attaches the orbit through its normal routes, Stage 5 keeps
 them (both-Gaia tier for blended children, orbit-on-file otherwise),
 Stage 6 emits them with system-anchor positions, and
-`build:binaries-runtime` nests them under their outer pair via the
+`build:catalog` nests them under their outer pair via the
 component-letter hierarchy. Build counters:
 `synthesized_orb6_orphan_pairs`, `synthesized_nss_inner_pairs`.
 

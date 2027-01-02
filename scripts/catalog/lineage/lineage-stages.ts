@@ -8,11 +8,11 @@ import { PAIRS_CODES } from '../../binaries/pairs-lineage-pure';
 import { SYSTEM_PLACEMENT_CODES } from '../../binaries/placement/placement-lineage-pure';
 import { BINDING_CODES } from '../../binaries/resolve/binding-lineage-pure';
 import { RESOLVE_CODES } from '../../binaries/resolve/resolve-lineage-pure';
-import { RUNTIME_PAIRS_CODES } from '../../binaries/runtime/runtime-pairs-lineage-pure';
 import { ALLOCATION_CODES } from '../../sid/allocation-lineage-pure';
 import { SIBLING_ARTIFACTS } from '../../sid/sibling-artifacts-pure';
 import { CLASSIC_ID_CODES } from '../classic-ids/classic-id-lineage-pure';
 import { PROMOTION_CODES } from '../companions/promotion-lineage/promotion-lineage-pure';
+import { RUNTIME_PAIRS_CODES } from '../companions/relations/runtime-pairs-lineage-pure';
 import { PLACEMENT_CODES } from '../distance/placement-lineage-pure';
 import { MEMBERSHIP_CODES } from '../membership/membership-lineage-pure';
 import { COHERENCE_CODES } from '../multiplicity/coherence-lineage-pure';
@@ -49,10 +49,10 @@ export const LINEAGE_STAGES: readonly LineageStage[] = [
   { codes: SIZE_CODES, spec: SIZE_LINEAGE },
   { codes: COHERENCE_CODES, spec: COHERENCE_LINEAGE },
   { codes: PROMOTION_CODES, spec: PROMOTION_LINEAGE },
+  { codes: RUNTIME_PAIRS_CODES, spec: RUNTIME_PAIRS_LINEAGE },
   { codes: OVERLAP_CODES, spec: OVERLAP_LINEAGE },
   { codes: MULTIPLICITY_CODES, spec: MULTIPLICITY_LINEAGE },
   { codes: ALLOCATION_CODES, spec: ALLOCATION_LINEAGE },
   { codes: NAMING_CODES, spec: NAMING_LINEAGE },
-  { codes: RUNTIME_PAIRS_CODES, spec: RUNTIME_PAIRS_LINEAGE },
   ...Object.values(SIBLING_ARTIFACTS).map(({ codes, lineage }) => ({ codes, spec: lineage })),
 ];

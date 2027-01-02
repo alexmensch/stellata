@@ -291,7 +291,7 @@ output is actually re-pulled. The column list is part of both queries, so an
 added column stales both records and the build names both refreshes.
 
 Both carry `radial_velocity` and `radial_velocity_error`. The rv cascade
-reads them, and `parseGaiaAstrometryTsv` requires the error column;
+reads them, and `gaiaAstrometryRows` requires the error column;
 its consumer is the build-counts ratchet, not a filter — the cascade takes
 DR3's value whatever error it states
 (`../catalog/distance/radial-velocity/README.md`). The binaries read no rv.

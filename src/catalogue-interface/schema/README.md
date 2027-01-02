@@ -323,7 +323,7 @@ under `name-overrides`, the source the composer's override tier reads.
 | `a_sid` | integer | primary, root anchor or host |
 | `b_sid` | integer | secondary, component or orbiter |
 | `parent_relation_id` | integer `NULL` | the outer pair a `pair` sits inside |
-| `source` | text | the judgement that made the relation; a tag once stellata-hhaw.62.9 lists its values |
+| `source` | `wds` \| `orb6` \| `msc` \| `gaia_nss` \| `ccdm` \| `geometric` | the catalogue that first listed the pair or lettered the component; `geometric` for a neighbour |
 
 `pair_orbit`, keyed on `relation_id`, holds a `pair`'s elements and WDS
 geometry: `p_days`, `t_jd`, `e`, `a_au`, `i_rad`, `omega_rad`,
@@ -331,14 +331,19 @@ geometry: `p_days`, `t_jd`, `e`, `a_au`, `i_rad`, `omega_rad`,
 `dmag`, each `NULL` where absent, with `orbit_source` over the elements and
 `a_source` over `a_au` (`multiples.tsv`'s `orbit_via`, `a_via`).
 
-- **`pair`** — today's `binaries.bin` records and the CCDM and eclipsing
-  claims, each a judgement of the catalogue's pair resolution
+- **`pair`** — today's `binaries.bin` records and the CCDM pairs of two
+  records, each a judgement of the catalogue's pair resolution
   ([Boundary stages](../architecture/README.md#boundary-stages)).
 - **`geometric-neighbour-j2016`** — the directed nearest record within
   `BINARY_MAX_SEP_PC`, measured on the J2016.0 positions.
 - **`component-of`** — a WDS component to its root's anchor record.
 - **`orbits`** — a planet, moon or probe to its host. No generator states a
-  host yet; the Sol-objects step (stellata-hhaw.62.21) supplies it.
+  host yet; the Sol-objects step (stellata-hhaw.62.21) supplies it, and adds
+  its `source` value.
+
+`source` is not `orbit_source`: a pair the MSC first listed can be drawn on a
+Gaia orbit. The pair's catalogue reaches the hand-off on `multiples.tsv`
+(stellata-hhaw.62.51).
 
 ## `meta`
 

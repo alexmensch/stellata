@@ -69,6 +69,9 @@ scripts/catalog/companions/
                                   (placement/README.md).
   eclipsing-pair/                 Which drawn companion eclipses each
                                   eclipsing star (eclipsing-pair/README.md).
+  relations/                      Which pairs are relations, each one's
+                                  parent and every other pair's fate
+                                  (relations/README.md).
   post-passes/                    Inner-pair re-home, systemic velocity,
                                   system motion, blend split, anchor flux conservation
                                   (post-passes/README.md).
@@ -204,7 +207,7 @@ Per-row gates and resolution:
   sibling cursor's mint is reused); with no honest placement the cursor falls
   back to the blended hit. Two primaries keep the donor's record: a
   sub-letter's (Castor Ca), whose re-homing the inner-pair post-pass and the
-  writer's parent override own, and one copying its own companion
+  [parent re-home](record-index/README.md#the-parent-re-home) own, and one copying its own companion
   (23328-1651 BC), where the pair's one entry is the primary's record and the
   companion mints.
 - **Absmag.** Preference order: `primary_absmag + WDS Δmag` when the

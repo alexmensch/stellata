@@ -7,6 +7,7 @@ import { gaia5pRow, mscOrbit, mscSystem } from './load-fixture';
 import { assembleReferenceCatalogs, stage1Counts, type Stage1Inputs } from './reference-catalogs';
 import type { SimbadWdsXid } from './simbad-pure';
 import { stage1Report } from './stage1-report-pure';
+import { calibrateGaiaRows } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
 import { printedHipTable } from '../../catalog/photometry/photometry-fixture';
 
 function inputs(over: Partial<Stage1Inputs> = {}): Stage1Inputs {
@@ -33,7 +34,7 @@ function inputs(over: Partial<Stage1Inputs> = {}): Stage1Inputs {
     hipVMag: printedHipTable([[1, 1], [2, 1]]),
     tycToGaia: new Map(),
     nss: new Map(),
-    astrometry: new Map([
+    astrometry: calibrateGaiaRows([
       ['11', gaia5pRow({ sourceId: '11', gMag: 9 })],
       ['99', gaia5pRow({ sourceId: '99', gMag: 9 })],
     ]),

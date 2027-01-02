@@ -630,7 +630,9 @@ consume it in two complementary ways:
    carrying Kepler elements (when known) plus the sep+PA the
    `BinaryOrbitField` uses for per-frame orbital evaluation.
    `build/catalog-pair-ends.json` carries each pair's two ends as
-   catalog.bin record indices, resolved by the catalogue build.
+   catalog.bin record indices, and which pairs are kept and nest inside
+   which, all decided by the catalogue build
+   ([Pair relations](/scripts/catalog/companions/relations/README.md)).
 
 Implementation: `scripts/binaries/build-binaries.ts` for the WDS+ORB6
 pipeline (engineer walk-through in `scripts/binaries/README.md`);

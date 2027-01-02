@@ -125,7 +125,8 @@ export const PAIRS_CODES = stageCodes(PAIRS_LINEAGE.stage, {
 export type PairsCounts = StageCounts<typeof PAIRS_CODES>;
 
 export interface PairDecisions {
-  readonly reference: Pick<ReferenceCatalogs, 'wdsDedup' | 'mergedEntries' | 'blankRescue'>;
+  /** What Stage 1 did with each WDS row it dropped, merged or left blank. */
+  readonly wdsRowFates: Pick<ReferenceCatalogs, 'wdsDedup' | 'mergedEntries' | 'blankRescue'>;
   readonly optical: Stage5Result;
   readonly multiples: Pick<Stage6Result, 'placed' | 'droppedNoPosition'> & {
     readonly rows: readonly Pick<MultiplesRecord, 'systemId' | 'comp' | 'orbitRole'>[];
@@ -151,14 +152,14 @@ function opticalCode(via: OpticalVia) {
   return isRejectedVia(via) ? `rejected.${kebab(rejectionTier(via))}` as const : `optical.${kebab(via)}` as const;
 }
 
-export function* pairsLineageRows({ reference, optical, multiples }: PairDecisions): Generator<LineageRow> {
-  for (const { row, outcome } of reference.wdsDedup) {
+export function* pairsLineageRows({ wdsRowFates, optical, multiples }: PairDecisions): Generator<LineageRow> {
+  for (const { row, outcome } of wdsRowFates.wdsDedup) {
     if (outcome === 'dropped') yield stageRow(PAIRS_CODES, sourceRowRefText(row.origin), 'duplicate-row', {}, []);
   }
-  for (const { verdict, dropped, kept } of reference.mergedEntries) {
+  for (const { verdict, dropped, kept } of wdsRowFates.mergedEntries) {
     yield stageRow(PAIRS_CODES, sourceRowRefText(dropped.origin), 'one-star', {}, [componentRowKey(kept, verdict.first.comp)]);
   }
-  for (const d of reference.blankRescue) {
+  for (const d of wdsRowFates.blankRescue) {
     if (d.outcome === 'rescued') continue;
     const evidence = d.outcome === 'donor' ? d.donatedTo.map((p) => sourceRowRefText(p.origin)) : [];
     yield stageRow(PAIRS_CODES, sourceRowRefText(d.row.origin), `blank-${d.outcome}`, {}, evidence);
@@ -183,7 +184,7 @@ const NO_IDS = { tyc: null, hip: null, hd: null, gl: null, gaiaSourceId: null } 
 const sideSyntheticIds = (p: DecomposedPair) => pairSyntheticIds(p.primary.wdsId, p.primary.component, p.secondary.component);
 
 /** One identity row per entry merged into another, and per pair Stage 5 rejected or Stage 6 could not place, that names a component no multiples.tsv row composes, carrying that component's synthetic key, so a SID keyed on it joins the pair's merge, retire or park. */
-export function pairsIdentity({ reference, optical, multiples }: { readonly reference: Pick<ReferenceCatalogs, 'mergedEntries'> } & Pick<PairDecisions, 'optical' | 'multiples'>): IdentityRow[] {
+export function pairsIdentity({ wdsRowFates, optical, multiples }: { readonly wdsRowFates: Pick<ReferenceCatalogs, 'mergedEntries'> } & Pick<PairDecisions, 'optical' | 'multiples'>): IdentityRow[] {
   const named = multiplesSyntheticIds(multiples.rows);
   const placed = new Set(multiples.placed);
   const rows: IdentityRow[] = [];
@@ -191,7 +192,7 @@ export function pairsIdentity({ reference, optical, multiples }: { readonly refe
     const departed = [...new Set(ids)].filter((id) => !named.has(id));
     if (departed.length > 0) rows.push(identityRow(sourceRowRefText(origin), recordKeyCells(NO_IDS), departed.map(synthDesignation)));
   };
-  for (const { verdict, dropped } of reference.mergedEntries) depart(dropped, [syntheticIdIn(verdict.wdsId, verdict.second.letter)]);
+  for (const { verdict, dropped } of wdsRowFates.mergedEntries) depart(dropped, [syntheticIdIn(verdict.wdsId, verdict.second.letter)]);
   for (const p of optical.optical.keys()) {
     if (!placed.has(p)) depart(p.pair, sideSyntheticIds(p));
   }

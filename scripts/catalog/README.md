@@ -56,7 +56,8 @@ layout, its codec, the chunk plan and the search-index wire entry — is
   everything that addresses records *after* the apparent-V sort
   ([Record order](../../src/catalog-format/record/README.md#record-order)): the row-index
   sidecar, the renderable-companion wings bit, and the component-letter
-  designations the display-name composer builds on.
+  designations the display-name composer builds on; `relations/` decides
+  which pairs are relations between two records, and each one's parent.
 - `overlap/` — the overlap gate: which records `catalog.bin` draws inside
   one another, catalogue-wide.
 - `naming/` — the IAU WGSN authority ladder end to end: ingest, the
@@ -108,8 +109,9 @@ layout, its codec, the chunk plan and the search-index wire entry — is
 
 ```
 scripts/catalog/
-  build-catalog.ts (+ test)       The wiring: each stage in phase order
-                                  (stages/README.md), then one
+  build-catalog.ts (+ test)       The wiring: each stage in phase order,
+                                  handed only what the last left it
+                                  (stages/README.md#heap), then one
                                   emitArtifacts of everything they built —
                                   the chunked binary, manifests, both
                                   committed ledgers, the SID registry and

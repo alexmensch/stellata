@@ -2,7 +2,7 @@
 // figures, variability, multiplicity, pair resolution, overlaps and system
 // membership. See README.md#the-phases.
 
-import { MULTIPLICITY_LINEAGE, OVERLAP_LINEAGE } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
+import { MULTIPLICITY_LINEAGE, OVERLAP_LINEAGE, RUNTIME_PAIRS_LINEAGE } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
 import { serializeSystemMembership } from '../../../src/catalog-format/system-membership/system-membership-format';
 import { MSC_SYSTEMS } from '../../binaries/load/msc-systems-source';
 import { pairsFromRows } from '../../binaries/pairs-pure';
@@ -11,6 +11,10 @@ import type { MultiplesTsvRow } from '../companions/multiples-row';
 import { systemLookup, systemRows } from '../companions/identity/system-members-pure';
 import { decideEclipsingPairs, drawnOrbits, eclipsingStars, listedPairs, periodDisagreements } from '../companions/eclipsing-pair/eclipsing-pairs';
 import { resolvePairs } from '../companions/record-index/pair-resolution-pure';
+import { decideRelations } from '../companions/relations/relations-pure';
+import {
+  RUNTIME_PAIRS_CODES, RUNTIME_PAIRS_INVARIANTS, RUNTIME_PAIRS_LINEAGE_BUDGET, runtimePairsLineageLines,
+} from '../companions/relations/runtime-pairs-lineage-pure';
 import {
   buildCatalogRowIndexMap, buildComponentDesignations, renderableCompanionClaims, renderableOrbitRelations,
   resolvedMemberIndices,
@@ -81,6 +85,11 @@ export function sortedPasses(sorted: Sorted, inputs: SortedPassInputs) {
 
   const rowIndexMap = buildCatalogRowIndexMap(records, inputs.synthGaiaBridges);
   const resolvedPairs = resolvePairs(pairsFromRows(inputs.multiplesRows), rowIndexMap);
+  const { relations, fates } = decideRelations(resolvedPairs);
+  const runtimePairsEmission = catalogCountedStageLineage({
+    spec: RUNTIME_PAIRS_LINEAGE, codes: RUNTIME_PAIRS_CODES, lines: () => runtimePairsLineageLines(resolvedPairs, fates),
+    budget: RUNTIME_PAIRS_LINEAGE_BUDGET, invariants: RUNTIME_PAIRS_INVARIANTS, inputs: inputs.stepInputs,
+  });
   const primaries = binaryPrimaries({
     geometric: (claimed) => geometricClaims(records, binaries.mutual, claimed),
     ccdm: (claimed) => ccdmClaims(records, doubles, claimed),
@@ -132,6 +141,7 @@ export function sortedPasses(sorted: Sorted, inputs: SortedPassInputs) {
 
   return {
     records, figureLines, gcvsCounts, pulsationAnchorCounts, componentDesignations, rowIndexMap, resolvedPairs, overlapEmission, multiplicityEmission, multiplicityDerived,
+    relations, runtimePairsEmission,
     eclipsingPairs: eclipsing.pairs,
     binaryPrimaries: primaries.primaries,
     multiplicityStatus: statuses.status,
