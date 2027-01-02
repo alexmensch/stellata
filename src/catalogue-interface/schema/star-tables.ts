@@ -26,7 +26,7 @@ const radius = oneOf({ radius_rsun: real, radius_clamp: tag('floor', 'ceiling') 
 const measuredLight = {
   v_mag: group({
     v_mag_sol: real,
-    v_mag_sol_source: tag('gaia_riello', 'printed_hip', 'tycho2', 'gliese', 'curated'),
+    v_mag_sol_source: tag('gaia_riello', 'printed_hip', 'tycho2', 'gliese', 'gcvs_max', 'published', 'curated'),
   }),
   av_sol_j2016: real,
   absmag: real,
@@ -40,10 +40,11 @@ const measuredLight = {
   spectral: group({ spectral_text: text, spectral_source: tag('curated', 'simbad', 'gspspec') }),
   temperature: group({
     teff_k: real,
-    teff_route: tag('apsis-gspphot', 'apsis-gspspec', 'class-table', 'white-dwarf-sion', 'wolf-rayet-ramp'),
+    teff_route: tag('apsis-gspphot', 'apsis-gspspec', 'published', 'class-table', 'white-dwarf-sion', 'wolf-rayet-ramp'),
   }),
   radius_route: union({
     'apsis-teff': { radius },
+    'published-teff': { radius },
     'class-teff': { radius: nullable(radius) },
     'white-dwarf': { radius_rsun: real },
     'non-finite-luminosity': {},
@@ -64,7 +65,7 @@ export const STAR = {
     }),
     radial_velocity: group({ rv_sol_km_s: real, rv_source: tag('gaia_dr3', 'simbad') }),
     distance_source: nullable(tag(
-      'bailer_jones', 'lmc_kinematic', 'gaia_dr3_inversion', 'hip2_parallax', 'cns5_plx', 'gliese_plx',
+      'bailer_jones', 'published', 'lmc_kinematic', 'gaia_dr3_inversion', 'hip2_parallax', 'cns5_plx', 'gliese_plx',
       'simbad_plx', 'pair_member_parallax', 'gliese_photometric_plx', 'curated',
     )),
     direction_source: tag(

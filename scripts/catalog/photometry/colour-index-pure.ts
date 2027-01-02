@@ -13,7 +13,7 @@ import type { CascadeResult, CascadeRefusal, CitedValue, UniformValues } from '.
 import { throughRelation, type StarColour, type Tycho2Colour } from './gaia-photometry/star-colour-pure';
 import type { GspcColour } from './gspc-parse';
 import type { PrintedHipValue } from './hip-photometry-parse-pure';
-import { rielloGMinusV, type CitedPhotometry } from './v-magnitude-pure';
+import { rielloGMinusV, type CitedPhotometry, type ClearerCatalogue } from './v-magnitude-pure';
 import { sourceRowRefText, type AnySourceRowRef } from '../../util/sources/row-ref-pure';
 
 /** Gaia DR3 documentation, Carrasco 2022 (/data/papers/index.md#gaiadr3doc) Sect. 5.5.1
@@ -100,7 +100,7 @@ export function gspcBMinusV(
   return { kind: 'value', value: gspc.bMinusV };
 }
 
-const CI_VIA_VALUES = [
+export const CI_VIA_VALUES = [
   'gaia_relation',
   'printed_hip_bv',
   'gspc',
@@ -110,13 +110,23 @@ const CI_VIA_VALUES = [
 
 export type CiVia = (typeof CI_VIA_VALUES)[number];
 
+/** The tiers that measure a colour, in cascade order. */
+const MEASURED_CI_TIERS = ['gaia_relation', 'printed_hip_bv', 'gspc'] as const satisfies readonly CiVia[];
+type MeasuredCiTier = (typeof MEASURED_CI_TIERS)[number];
+
+/** The same tiers for a dust-dimmed star: the clearer catalogue's colours first (README.md#dust-dimmed-stars). */
+const CLEARER_CI_TIERS = {
+  gaia: ['gaia_relation', 'gspc', 'printed_hip_bv'],
+  hipparcos: ['printed_hip_bv', 'gaia_relation', 'gspc'],
+} as const satisfies Record<ClearerCatalogue, readonly MeasuredCiTier[]>;
+
 /** Whether a B−V from this tier is observed-convention — reddened by the real
  *  Sol→star extinction, so build-time de-extinction must subtract `A_V / R_V`
  *  from it. The three measured tiers are; the spectral-class colour and the
  *  solar default `none` takes are intrinsic already. `companionCiIsObserved`
  *  gates on the same contract; getting it wrong double-counts extinction. */
 export function ciIsObserved(via: CiVia): boolean {
-  return via === 'gaia_relation' || via === 'printed_hip_bv' || via === 'gspc';
+  return (MEASURED_CI_TIERS as readonly CiVia[]).includes(via);
 }
 
 /** A candidate colour a tier did not take. `apsis_teff_renders` is the derived
@@ -124,7 +134,7 @@ export function ciIsObserved(via: CiVia): boolean {
  *  Teff instead; that refusal cites the Apsis row. */
 export type ColourIndexRefusal = CascadeRefusal<
   Exclude<CiVia, 'none'>,
-  PhotometryRefusal | 'non_finite' | 'apsis_teff_renders'
+  PhotometryRefusal | 'non_finite' | 'apsis_teff_renders' | 'published_teff_renders' | 'dimmed_by_dust'
 >;
 
 interface ColourIndex { readonly bMinusV: number }
@@ -135,6 +145,14 @@ type ColourIndexValues = UniformValues<Exclude<CiVia, 'gaia_relation'>, ColourIn
 
 /** B−V. `none` is a row no tier colours; the record takes `SOLAR_BV_FALLBACK`. */
 export type ColourIndexResolution = CascadeResult<ColourIndexValues, ColourIndexRefusal>;
+
+/** One tier's answer before the cascade's refusals ride on it, or its refusal. */
+type ColourAttempt = Omit<Extract<ColourIndexResolution, { via: 'gaia_relation' }>, 'refusals'>
+  | Omit<Extract<ColourIndexResolution, { via: 'printed_hip_bv' }>, 'refusals'>
+  | Omit<Extract<ColourIndexResolution, { via: 'gspc' }>, 'refusals'>
+  | ColourIndexRefusal;
+
+const refused = <T extends ColourIndexRefusal['tier'], R extends ColourIndexRefusal['reason']>(tier: T, reason: R, ref: AnySourceRowRef) => ({ tier, reason, ref });
 
 /** One row's candidate colours, one per tier below the relation. Named rather
  *  than positional because three of them are nullable and a swap would
@@ -150,9 +168,13 @@ export interface ColourIndexSources {
   printedHipBv: PrintedHipValue | null;
   /** Non-null suppresses the derived tier — see below. */
   apsisTeff: CitedValue<number> | null;
+  /** A dust-dimmed star's, drawn in place of any Apsis one; non-null suppresses the derived tier too. */
+  publishedTeff: CitedValue<number> | null;
   /** `spectralClassCi`, or null where the class yields no real colour, with
    *  the rows the spectral class rests on. */
   spectralCi: { readonly value: number; readonly evidence: readonly AnySourceRowRef[] } | null;
+  /** `clearerCatalogue`. */
+  clearer: ClearerCatalogue | null;
 }
 
 /** B−V through the cascade: the Gaia relation, else printed `I/239` B−V, else
@@ -163,40 +185,51 @@ export interface ColourIndexSources {
  *  **Printed sits above synthetic**, which inverts the order that contract
  *  states, because the synthetic tier now runs outside the standardisation
  *  that ties it to the ground system — README.md#why-the-gspc-tier-does-not-gate-on-the-flag.
- * Every corpus row carrying both prefers printed.
- *
- *  The derived tier is gated on `apsisTeff === null` because the shader reads
- *  `iTeffApsis > 0 ? Ballesteros(iTeffApsis) : iCi`: deriving a colour an
- *  Apsis star will never render is work whose only effect would be to move the
- *  routing counts. */
+ * Every corpus row carrying both prefers printed. A dust-dimmed star's order follows `clearer`.
+ *  What gates the derived tier: README.md#the-derived-tier-gate. */
 export function resolveColourIndex(
-  { photometry, tycho2Colour, gspc, printedHipBv, apsisTeff, spectralCi }: ColourIndexSources,
+  { photometry, tycho2Colour, gspc, printedHipBv, apsisTeff, publishedTeff, spectralCi, clearer }: ColourIndexSources,
 ): ColourIndexResolution {
-  const refusals: ColourIndexRefusal[] = [];
-  const hit = (
-    via: Exclude<CiVia, 'none' | 'gaia_relation'>, bMinusV: number, evidence: readonly AnySourceRowRef[],
-  ): ColourIndexResolution => ({ via, value: { bMinusV }, evidence, refusals });
-
-  if (photometry !== null) {
-    const transformed = throughRelation(photometry, tycho2Colour, gaiaBMinusV);
-    if (transformed.kind === 'value') {
+  const attempts: Record<MeasuredCiTier, () => ColourAttempt | null> = {
+    gaia_relation: () => {
+      if (photometry === null) return null;
+      const transformed = throughRelation(photometry, tycho2Colour, gaiaBMinusV);
+      if (transformed.kind === 'refused') return refused('gaia_relation', transformed.reason, photometry.ref);
       const { value: bMinusV, tycho2Weight, evidence } = transformed;
-      return { via: 'gaia_relation', value: { bMinusV, tycho2Weight }, evidence, refusals };
+      return { via: 'gaia_relation', value: { bMinusV, tycho2Weight }, evidence };
+    },
+    printed_hip_bv: () => {
+      if (printedHipBv === null) return null;
+      return Number.isFinite(printedHipBv.value)
+        ? { via: 'printed_hip_bv', value: { bMinusV: printedHipBv.value }, evidence: [printedHipBv.ref] }
+        : refused('printed_hip_bv', 'non_finite', printedHipBv.ref);
+    },
+    gspc: () => {
+      if (gspc === null) return null;
+      const synthetic = gspcBMinusV(photometry, gspc);
+      return synthetic.kind === 'value'
+        ? { via: 'gspc', value: { bMinusV: synthetic.value }, evidence: [gspc.ref] }
+        : refused('gspc', synthetic.reason, gspc.ref);
+    },
+  };
+  const refusals: ColourIndexRefusal[] = [];
+  const order: readonly MeasuredCiTier[] = clearer === null ? MEASURED_CI_TIERS : CLEARER_CI_TIERS[clearer];
+  for (const [i, tier] of order.entries()) {
+    const attempt = attempts[tier]();
+    if (attempt === null) continue;
+    if ('via' in attempt) {
+      const outranked = MEASURED_CI_TIERS.slice(0, MEASURED_CI_TIERS.indexOf(tier)).filter((t) => order.indexOf(t) > i);
+      for (const dusty of outranked.map((t) => attempts[t]())) {
+        if (dusty !== null) refusals.push('via' in dusty ? refused(dusty.via, 'dimmed_by_dust', dusty.evidence[0]) : dusty);
+      }
+      return { ...attempt, refusals };
     }
-    refusals.push({ tier: 'gaia_relation', reason: transformed.reason, ref: photometry.ref });
-  }
-  if (printedHipBv !== null) {
-    if (Number.isFinite(printedHipBv.value)) return hit('printed_hip_bv', printedHipBv.value, [printedHipBv.ref]);
-    refusals.push({ tier: 'printed_hip_bv', reason: 'non_finite', ref: printedHipBv.ref });
-  }
-  if (gspc !== null) {
-    const synthetic = gspcBMinusV(photometry, gspc);
-    if (synthetic.kind === 'value') return hit('gspc', synthetic.value, [gspc.ref]);
-    refusals.push({ tier: 'gspc', reason: synthetic.reason, ref: gspc.ref });
+    refusals.push(attempt);
   }
   if (spectralCi !== null) {
-    if (apsisTeff === null) return hit('spectral_derived', spectralCi.value, spectralCi.evidence);
-    refusals.push({ tier: 'spectral_derived', reason: 'apsis_teff_renders', ref: apsisTeff.ref });
+    if (apsisTeff === null && publishedTeff === null) return { via: 'spectral_derived', value: { bMinusV: spectralCi.value }, evidence: spectralCi.evidence, refusals };
+    refusals.push(publishedTeff !== null
+      ? refused('spectral_derived', 'published_teff_renders', publishedTeff.ref) : refused('spectral_derived', 'apsis_teff_renders', apsisTeff!.ref));
   }
   return { via: 'none', refusals };
 }

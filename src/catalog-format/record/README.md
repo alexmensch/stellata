@@ -182,6 +182,11 @@ for its coverage and the runtime colour-LUT re-key it enables.
                           gspphot. `NaN` (`NO_APSIS` sentinel) for the
                           ~15% of records absent from gspphot or whose
                           cell was blank. Tested with `Number.isNaN`.
+                          A dust-dimmed star's published Teff takes this slot
+                          and blanks the other six
+                          ([`teff_k`](/data/dust-dimmed/README.md#what-each-quantity-is)):
+                          readers take it first, so colour and card agree
+                          with its radius.
   - 56–59 `float32`      **logg_gspphot** (log cgs); NaN = absent.
   - 60–63 `float32`      **mh_gspphot** ([M/H] dex); NaN = absent.
   - 64–67 `float32`      **azero_gspphot** (mag, line-of-sight extinction); NaN = absent.

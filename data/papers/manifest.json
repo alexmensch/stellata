@@ -23,6 +23,14 @@
       "bytes": 938181
     }
   ],
+  "arkhipova2022": [
+    {
+      "file": "arkhipova2022.pdf",
+      "source_url": "https://arxiv.org/pdf/2206.02493",
+      "sha256": "913a9d6a7fd190a5a58e35739eecd649e2e94e3ab629dea8a0a946c2f6c56760",
+      "bytes": 702921
+    }
+  ],
   "arzoumanian2011": [
     {
       "file": "arzoumanian2011.pdf",
@@ -229,6 +237,14 @@
       "source_url": "https://arxiv.org/pdf/1106.3564",
       "sha256": "718400d7670006f036040284c5c1d5bb719a7ba43c3317fe9d9f035ceca71238",
       "bytes": 863193
+    }
+  ],
+  "crawford2023": [
+    {
+      "file": "crawford2023.pdf",
+      "source_url": "https://arxiv.org/pdf/2210.04416",
+      "sha256": "e0509198878861b949114962494f367282fd6ce86560158443ef6ad76a0ccaf6",
+      "bytes": 3407392
     }
   ],
   "creevey2023": [
@@ -493,6 +509,14 @@
       "source_url": "https://arxiv.org/pdf/2302.12960",
       "sha256": "02275903ffe13cb76702ca6c81dea4e980ff6d13cbe7a0286aa49d4702d3479a",
       "bytes": 4680517
+    }
+  ],
+  "gehrz2005": [
+    {
+      "file": "gehrz2005.pdf",
+      "source_url": "https://iopscience.iop.org/article/10.1086/428569/pdf",
+      "sha256": "909d3e817384659d311b17fe537ef55bb4feea50bd8c3c6e132075589a5cab5b",
+      "bytes": 800810
     }
   ],
   "gieren2013": [
@@ -1053,6 +1077,14 @@
       "bytes": 369501
     }
   ],
+  "ohnaka2022": [
+    {
+      "file": "ohnaka2022.pdf",
+      "source_url": "https://arxiv.org/pdf/2212.07448",
+      "sha256": "052338cba9a12320213b6c4e70652cccd0bd186d4eecbc22965f11b2c088d442",
+      "bytes": 254416
+    }
+  ],
   "pace2025": [
     {
       "file": "pace2025.pdf",
@@ -1345,6 +1377,22 @@
       "source_url": "https://arxiv.org/pdf/1012.3591",
       "sha256": "425ce797df82d4ec3930c52f8d100e5379c9fa7e5435bf223f38d2efbb5ca9ed",
       "bytes": 926068
+    }
+  ],
+  "tisserand2022": [
+    {
+      "file": "tisserand2022.pdf",
+      "source_url": "https://arxiv.org/pdf/2112.07693",
+      "sha256": "4a04259ea9b49c071c34e8efe41bf036b666d0e2aad5bfd244fb1816b86044f8",
+      "bytes": 5911740
+    }
+  ],
+  "tisserand2024": [
+    {
+      "file": "tisserand2024.pdf",
+      "source_url": "https://arxiv.org/pdf/2309.10148",
+      "sha256": "0ea1310b0e8ae7c851d753793a5bba63f7527e8e1e9aa90215d1eea62fc3fd60",
+      "bytes": 5621850
     }
   ],
   "tokovinin2017": [

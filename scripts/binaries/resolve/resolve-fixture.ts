@@ -1,6 +1,7 @@
 // Test-only builders for Stage 2's inputs and records.
 
 import type { ManifestDesignations, ManifestHds } from '../load/manifest-stars-pure';
+import type { DustDimmedStars } from '../../catalog/parse/gcvs/gcvs-index';
 import { emptyGlieseIndex, type GlieseIndex } from '../../catalog/gliese-parse-pure';
 import { emptySimbadValueIndex, type SimbadValueIndex } from '../../catalog/simbad/simbad-values-parse';
 import type { Cns5Astrometry } from '../../catalog/classic-ids/classic-ids-parse';
@@ -52,6 +53,7 @@ export function indices(over: {
   hipToManifestGaia?: ReadonlyMap<number, string>;
   manifestHds?: Partial<ManifestHds>;
   manifestDesignations?: Partial<ManifestDesignations>;
+  dustDimmed?: Partial<DustDimmedStars>;
   matchedTycs?: IdentifierIndices['matchedTycs'];
   tycho2?: ReadonlyMap<string, Tycho2Row>;
   cns5?: ReadonlyMap<string, Cns5Astrometry>;
@@ -85,6 +87,7 @@ export function indices(over: {
     manifestHds: { bySource: over.manifestHds?.bySource ?? new Map(), bySourcelessHip: over.manifestHds?.bySourcelessHip ?? new Map() },
     manifestMotions: new Map(), manifestHips: new Set(over.hipToManifestGaia?.keys()),
     manifestDesignations: { bySource: over.manifestDesignations?.bySource ?? new Map(), byHip: over.manifestDesignations?.byHip ?? new Map() },
+    dustDimmed: { bySource: new Map(), bySourcelessHip: new Map(), ...over.dustDimmed },
     values: {
       directions: { gaiaAstrometry: srcToAstrometry, hip2, nss: nssOrigins(srcToNss), tycho2, cns5: over.cns5 ?? new Map() },
       gliese, simbadValues: over.simbadValues ?? emptySimbadValueIndex(), excludedGaiaFits: over.excludedSources ?? new Set(),

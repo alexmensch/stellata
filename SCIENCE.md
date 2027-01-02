@@ -174,7 +174,8 @@ What the files built from them are under: [The built catalogue files](README.md#
   slice at `data/hipparcos/hip_main_vmag.tsv`): [ESA 1997](/data/papers/index.md#esa1997). The
   printed tier of the V-magnitude cascade for stars whose Gaia photometry
   is saturated or outside the [Riello 2021](/data/papers/index.md#riello2021) transform's validity range,
-  and the printed tier of the ci cascade below the synthetic photometry —
+  or whose own dust dimmed Gaia's reading below it
+  ([Dust-dimmed stars](scripts/catalog/photometry/README.md#dust-dimmed-stars)), and the printed tier of the ci cascade below the synthetic photometry —
   the only measured colour reaching the rows with no Gaia source at all.
   Licence [CC BY-NC 3.0 IGO](https://www.cosmos.esa.int/web/hipparcos/catalogues), credit ESA.
 - **Hipparcos, the new reduction** (`I/311/hip2`, at
