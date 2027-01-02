@@ -66,7 +66,7 @@ not compile:
 | `walked` | the manifest walk | `applyStarNames`, `systemCoherenceVerdicts`, `applySystemCoherence` |
 | `named` | the walked passes | `promoteCompanions` |
 | `promoted` | promotion | `sortByApparentV` |
-| `sorted` | `sortByApparentV` | `buildHipToIndex`, `inferBinaries`, `applyVariability`, `ccdmClaims`, `pairVariableClaims`, `buildCatalogRowIndexMap`, `renderableCompanionClaims`, `physicalOverlaps`, `overlapLineageLines`, `multiplicityStatuses`, `buildSystemMembership`, `lentDistanceRecords`, `catalogSidObjects`, `recordsCounts`, `assignDisplayNames`, `namingLineageLines` |
+| `sorted` | `sortByApparentV` | `buildHipToIndex`, `inferBinaries`, `applyVariability`, `ccdmClaims`, `pairVariableClaims`, `buildCatalogRowIndexMap`, `renderableCompanionClaims`, `physicalOverlaps`, `overlapLineageLines`, `multiplicityStatuses`, `buildSystemMembership`, `lentDistanceRecords`, `multiplicityLineageLines`, `catalogSidObjects`, `recordsCounts`, `assignDisplayNames`, `namingLineageLines` |
 
 A reader of positions taken before the sort — `coherenceLineageLines`,
 `promotionLineage`, `movedRecords` — takes `Unsorted`, any phase but
@@ -92,8 +92,8 @@ Each order it holds, and why:
 
 Passes in one phase are free to run in either order: naming and coherence.
 The `FLAG_BINARY_PRIMARY` claimants' precedence — geometric, CCDM,
-pair variable, renderable wings — is the argument order of the one
-`binaryPrimaries` call ([Binary-primary claims](../multiplicity/README.md#binary-primary-claims)),
+pair variable, renderable wings — is the order of `PRIMARY_CLAIMANTS`, which
+`binaryPrimaries` runs them in ([Binary-primary claims](../multiplicity/README.md#binary-primary-claims)),
 and `encodeCatalog` sets the bit from its union.
 
 `Finalised` is the sorted records with each one's SID and display name, built

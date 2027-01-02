@@ -192,7 +192,8 @@ founded on ([The origin key](../../catalog/lineage/identity/README.md#the-origin
 — Tycho-2 (`i259:<tyc>`), I/239 (`i239:<hip>`), CNS5
 (`cns5:<cns5 id>`) and V/70A (`v70a:<number+comp>`) — the tables classic-ID lineage keys a designation on,
 IV/25 (`iv25:<tyc>`), V/50 (`v50:<hr>`), IV/27A (`iv27a:<hd>`) and Gaia's HIP cross-match
-(`gaia-dr3-hip:<hip>`), and the tables placement cites: the Gaia DR3
+(`gaia-dr3-hip:<hip>`), the HIP–CCDM cross-reference multiplicity cites
+(`i239-ccdm:<hip>`), and the tables placement cites: the Gaia DR3
 astrometry catalogue (`gaia-dr3-astrometry:<source_id>`) and NSS two-body
 table (`gaia-dr3-nss:<source_id>`), HIP2 (`i311:<hip>`), SIMBAD's values pull
 (`simbad:<simbad_oid>`) and Bailer-Jones 2021 (`i352:<source_id>`), and the
