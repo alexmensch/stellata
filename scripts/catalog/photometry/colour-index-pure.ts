@@ -110,13 +110,17 @@ const CI_VIA_VALUES = [
 
 export type CiVia = (typeof CI_VIA_VALUES)[number];
 
+/** The tiers that measure a colour, in cascade order. */
+const MEASURED_CI_TIERS = ['gaia_relation', 'printed_hip_bv', 'gspc'] as const satisfies readonly CiVia[];
+type MeasuredCiTier = (typeof MEASURED_CI_TIERS)[number];
+
 /** Whether a B−V from this tier is observed-convention — reddened by the real
  *  Sol→star extinction, so build-time de-extinction must subtract `A_V / R_V`
  *  from it. The three measured tiers are; the spectral-class colour and the
  *  solar default `none` takes are intrinsic already. `companionCiIsObserved`
  *  gates on the same contract; getting it wrong double-counts extinction. */
 export function ciIsObserved(via: CiVia): boolean {
-  return via === 'gaia_relation' || via === 'printed_hip_bv' || via === 'gspc';
+  return (MEASURED_CI_TIERS as readonly CiVia[]).includes(via);
 }
 
 /** A candidate colour a tier did not take. `apsis_teff_renders` is the derived
@@ -135,6 +139,14 @@ type ColourIndexValues = UniformValues<Exclude<CiVia, 'gaia_relation'>, ColourIn
 
 /** B−V. `none` is a row no tier colours; the record takes `SOLAR_BV_FALLBACK`. */
 export type ColourIndexResolution = CascadeResult<ColourIndexValues, ColourIndexRefusal>;
+
+/** One tier's answer before the cascade's refusals ride on it, or its refusal. */
+type ColourAttempt = Omit<Extract<ColourIndexResolution, { via: 'gaia_relation' }>, 'refusals'>
+  | Omit<Extract<ColourIndexResolution, { via: 'printed_hip_bv' }>, 'refusals'>
+  | Omit<Extract<ColourIndexResolution, { via: 'gspc' }>, 'refusals'>
+  | ColourIndexRefusal;
+
+const refused = <T extends ColourIndexRefusal['tier'], R extends ColourIndexRefusal['reason']>(tier: T, reason: R, ref: AnySourceRowRef) => ({ tier, reason, ref });
 
 /** One row's candidate colours, one per tier below the relation. Named rather
  *  than positional because three of them are nullable and a swap would
@@ -172,31 +184,38 @@ export interface ColourIndexSources {
 export function resolveColourIndex(
   { photometry, tycho2Colour, gspc, printedHipBv, apsisTeff, spectralCi }: ColourIndexSources,
 ): ColourIndexResolution {
-  const refusals: ColourIndexRefusal[] = [];
-  const hit = (
-    via: Exclude<CiVia, 'none' | 'gaia_relation'>, bMinusV: number, evidence: readonly AnySourceRowRef[],
-  ): ColourIndexResolution => ({ via, value: { bMinusV }, evidence, refusals });
-
-  if (photometry !== null) {
-    const transformed = throughRelation(photometry, tycho2Colour, gaiaBMinusV);
-    if (transformed.kind === 'value') {
+  const attempts: Record<MeasuredCiTier, () => ColourAttempt | null> = {
+    gaia_relation: () => {
+      if (photometry === null) return null;
+      const transformed = throughRelation(photometry, tycho2Colour, gaiaBMinusV);
+      if (transformed.kind === 'refused') return refused('gaia_relation', transformed.reason, photometry.ref);
       const { value: bMinusV, tycho2Weight, evidence } = transformed;
-      return { via: 'gaia_relation', value: { bMinusV, tycho2Weight }, evidence, refusals };
-    }
-    refusals.push({ tier: 'gaia_relation', reason: transformed.reason, ref: photometry.ref });
-  }
-  if (printedHipBv !== null) {
-    if (Number.isFinite(printedHipBv.value)) return hit('printed_hip_bv', printedHipBv.value, [printedHipBv.ref]);
-    refusals.push({ tier: 'printed_hip_bv', reason: 'non_finite', ref: printedHipBv.ref });
-  }
-  if (gspc !== null) {
-    const synthetic = gspcBMinusV(photometry, gspc);
-    if (synthetic.kind === 'value') return hit('gspc', synthetic.value, [gspc.ref]);
-    refusals.push({ tier: 'gspc', reason: synthetic.reason, ref: gspc.ref });
+      return { via: 'gaia_relation', value: { bMinusV, tycho2Weight }, evidence };
+    },
+    printed_hip_bv: () => {
+      if (printedHipBv === null) return null;
+      return Number.isFinite(printedHipBv.value)
+        ? { via: 'printed_hip_bv', value: { bMinusV: printedHipBv.value }, evidence: [printedHipBv.ref] }
+        : refused('printed_hip_bv', 'non_finite', printedHipBv.ref);
+    },
+    gspc: () => {
+      if (gspc === null) return null;
+      const synthetic = gspcBMinusV(photometry, gspc);
+      return synthetic.kind === 'value'
+        ? { via: 'gspc', value: { bMinusV: synthetic.value }, evidence: [gspc.ref] }
+        : refused('gspc', synthetic.reason, gspc.ref);
+    },
+  };
+  const refusals: ColourIndexRefusal[] = [];
+  for (const tier of MEASURED_CI_TIERS) {
+    const attempt = attempts[tier]();
+    if (attempt === null) continue;
+    if ('via' in attempt) return { ...attempt, refusals };
+    refusals.push(attempt);
   }
   if (spectralCi !== null) {
-    if (apsisTeff === null) return hit('spectral_derived', spectralCi.value, spectralCi.evidence);
-    refusals.push({ tier: 'spectral_derived', reason: 'apsis_teff_renders', ref: apsisTeff.ref });
+    if (apsisTeff === null) return { via: 'spectral_derived', value: { bMinusV: spectralCi.value }, evidence: spectralCi.evidence, refusals };
+    refusals.push(refused('spectral_derived', 'apsis_teff_renders', apsisTeff.ref));
   }
   return { via: 'none', refusals };
 }
