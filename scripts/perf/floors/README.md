@@ -47,16 +47,19 @@ scatter is measured separately
 
 ## The comparable population
 
-Every per-vantage constant below is derived by `floors.test.ts` from the
-archived runs themselves, listed in `POPULATION_GROUPS`. The population is
-every GPU-paced M6 dwell a gate would compare against the pin — 960 frames,
+Every per-vantage constant below is derived by `floors.test.ts` from
+`.perf-runs/` itself. The population is every GPU-paced M6 dwell there that a
+gate would compare against the pin (`isComparable`) — 960 frames,
 4.096 Mpx, canon position, a record count within 1 % of the others', no
 setup lever, **and its frame row steady**, the last because a trending
-context is refused rather than banded ([State guard](../pins/README.md#state-guard)):
-fifteen full sweeps and fourteen Tier 1 runs visiting mw120 and sol alone, from
-02cf403f to 44909cd4, less one trending mw120 dwell the test names. A run added
-to the population is added to that list,
-in its own group unless it shares a frame-path-identical tree with one.
+context is refused rather than banded ([State guard](../pins/README.md#state-guard)).
+The tables here read fifteen full sweeps and fourteen Tier 1 runs visiting
+mw120 and sol alone, from 02cf403f to 44909cd4.
+
+**Archiving a run puts it in the population**, so a run that moves a statistic
+or a floor fails the test in the PR that adds it, which re-derives the constant
+and the table. The one thing kept by hand is `SAME_TREE_RUNS`: a second run of a
+frame-path-identical tree is added there, and every other run is its own group.
 
 **The runs are grouped by tree, and the two readings of the population
 answer different questions.** Its **population span** — max minus min over

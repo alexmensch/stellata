@@ -1,54 +1,63 @@
+import { readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { compareCodeUnits } from '../../../src/astro-core/order-pure';
 import { dwellPacing, judgedMove, preconditionRefusal, recordCountRefusal } from '../diff/diff-pure';
-import { CANON_POSITIONS } from '../pins/pin-pure';
+import { adapterSlug, CANON_POSITIONS, pinKey } from '../pins/pin-pure';
 import { COMPUTE_VALUE, computeJudgement, dwellComputeReading } from '../dwell/dwell-pure';
-import { readJsonFile } from '../run-file/run-file';
+import { readJsonFile, RUN_FILE_SUFFIX } from '../run-file/run-file';
 import { SCENARIO_NAMES, type ScenarioName } from '../scenarios';
-import { assertPerfFile, type ScenarioRecord } from '../schema';
+import { assertPerfFile, PERF_SCHEMA, type ScenarioRecord } from '../schema';
 import {
   COMPUTE_GATE, type ComputeGate, type ComputeStatistic, CPU_CLOCK_STEP_MS, CPU_SCATTER_FLOOR_MS, DWELL_FLOOR_FRACTION, DWELL_FLOOR_MS, computeFloorMs, cpuFloorMs, dwellFloorMs,
 } from './floors';
 
-/** Every GPU-paced M6 dwell a gate would compare against the pin, grouped by
- *  frame-path-identical tree. README.md#the-comparable-population. */
-const POPULATION_GROUPS: readonly (readonly string[])[] = [
-  ['.perf-runs/2026-11-03/8cg-49-42-gpu-all-3.json.gz', '.perf-runs/2026-11-03/8cg-49-42-gpu-all-4.json.gz'],
+const ARCHIVE = '.perf-runs';
+
+/** The eligible runs taken on one frame-path-identical tree. Every other
+ *  eligible run is its own group. README.md#the-comparable-population. */
+const SAME_TREE_RUNS: readonly (readonly string[])[] = [
+  ['2026-11-03/8cg-49-42-gpu-all-3.json.gz', '2026-11-03/8cg-49-42-gpu-all-4.json.gz'],
   [
-    '.perf-runs/2026-11-04/8cg-49-38-m6-pin.json.gz', '.perf-runs/2026-11-04/8cg-49-38-tier1-1.json.gz',
-    '.perf-runs/2026-11-04/8cg-49-38-tier1-2.json.gz', '.perf-runs/2026-11-04/8cg-49-38-m6-check.json.gz',
+    '2026-11-04/8cg-49-38-m6-pin.json.gz', '2026-11-04/8cg-49-38-tier1-1.json.gz',
+    '2026-11-04/8cg-49-38-tier1-2.json.gz', '2026-11-04/8cg-49-38-m6-check.json.gz',
   ],
-  ['.perf-runs/2026-11-04/hhaw-45-15-tier1.json.gz'],
-  ['.perf-runs/2026-11-05/hhaw-45-36-tier1.json.gz'],
-  ['.perf-runs/2026-11-05/hhaw-45-46-1-pin.json.gz'],
-  ['.perf-runs/2026-11-11/hhaw-45-17-3-tier1.json.gz'],
-  ['.perf-runs/2026-11-14/hhaw-45-92-tier1.json.gz'],
-  ['.perf-runs/2026-12-01/uadc30-tier1.json.gz', '.perf-runs/2026-12-01/uadc30-tier1-run2.json.gz'],
-  ['.perf-runs/2026-12-01/8cg-49-50-m6-pin.json.gz'],
-  ['.perf-runs/2026-12-01/uadc-80-tier1.json.gz'],
-  ['.perf-runs/2026-12-01/hooj-17-9-2-tier2.json.gz'],
-  ['.perf-runs/2026-12-01/hooj-17-9-2-tier2-b.json.gz', '.perf-runs/2026-12-01/hooj-17-9-2-tier2-c.json.gz'],
-  ['.perf-runs/2026-12-02/hooj-44-4-3-tier1.json.gz'],
-  ['.perf-runs/2026-12-09/hooj-17-9-12-tier1.json.gz'],
-  ['.perf-runs/2026-12-09/hooj-44-4-1-tier2.json.gz'],
-  ['.perf-runs/2026-12-09/hooj-44-4-1-tier2-rerun.json.gz'],
-  ['.perf-runs/2026-12-09/uadc-81-tier1.json.gz'],
-  ['.perf-runs/2026-12-10/uadc-33-tier2.json.gz'],
-  ['.perf-runs/2026-12-10/uadc-56-tier1.json.gz'],
-  ['.perf-runs/2026-12-13/hooj-62-6-tier1.json.gz'],
-  ['.perf-runs/2027-01-01/uadc-29-tier2.json.gz', '.perf-runs/2027-01-01/uadc-29-tier2-rerun.json.gz'],
-  ['.perf-runs/2027-01-02/67qp-tier2.json.gz'],
+  ['2026-12-01/uadc30-tier1.json.gz', '2026-12-01/uadc30-tier1-run2.json.gz'],
+  ['2026-12-01/hooj-17-9-2-tier2-b.json.gz', '2026-12-01/hooj-17-9-2-tier2-c.json.gz'],
+  ['2027-01-01/uadc-29-tier2.json.gz', '2027-01-01/uadc-29-tier2-rerun.json.gz'],
 ];
 
-const TRENDED: readonly string[] = ['.perf-runs/2027-01-01/uadc-29-tier2-rerun.json.gz mw120'];
+const M6_SLUG = 'apple-m6-metal-3';
+const CANON_MPX = 4.096;
+const CANON_FRAMES = 960;
+const REFERENCE_RECORDS = 979678;
 
-const isTrending = (r: ScenarioRecord): boolean => r.dwell?.throughputStats?.stateGuard === 'trending';
+function isComparable(r: ScenarioRecord): boolean {
+  return !r.failed && !r.tainted && r.dwell?.throughputStats?.stateGuard === 'steady'
+    && dwellPacing(r) === 'gpu' && r.params.frames === CANON_FRAMES && r.bufferMpx === CANON_MPX
+    && r.position === CANON_POSITIONS.get(pinKey(r))
+    && preconditionRefusal({}, r.params) === null && recordCountRefusal(REFERENCE_RECORDS, r.recordCount) === null;
+}
 
-const DWELLS = POPULATION_GROUPS.map((group) => group.flatMap(
-  (path) => assertPerfFile(readJsonFile(path), path).scenarios.map((record) => ({ path, record })),
-));
+function comparableDwells(path: string): readonly ScenarioRecord[] {
+  const value = readJsonFile(`${ARCHIVE}/${path}`);
+  if ((value as { schema?: unknown }).schema !== PERF_SCHEMA) return [];
+  const { run, scenarios } = assertPerfFile(value, path);
+  return adapterSlug(run.gpu) === M6_SLUG && run.browser.headless ? scenarios.filter(isComparable) : [];
+}
 
-const GROUPS: readonly (readonly ScenarioRecord[])[] = DWELLS
-  .map((group) => group.map(({ record }) => record).filter((r) => !isTrending(r)));
+const ELIGIBLE: ReadonlyMap<string, readonly ScenarioRecord[]> = new Map(
+  readdirSync(ARCHIVE, { recursive: true, encoding: 'utf-8' })
+    .filter((path) => path.endsWith(RUN_FILE_SUFFIX)).sort(compareCodeUnits)
+    .map((path) => [path, comparableDwells(path)] as const)
+    .filter(([, dwells]) => dwells.length > 0),
+);
+
+const GROUPED = new Set(SAME_TREE_RUNS.flat());
+
+const GROUPS: readonly (readonly ScenarioRecord[])[] = [
+  ...SAME_TREE_RUNS.map((group) => group.flatMap((path) => ELIGIBLE.get(path) ?? [])),
+  ...[...ELIGIBLE].filter(([path]) => !GROUPED.has(path)).map(([, dwells]) => dwells),
+];
 
 const POPULATION: readonly ScenarioRecord[] = GROUPS.flat();
 
@@ -70,17 +79,13 @@ function repeatSpan(name: ScenarioName, read: Read): number {
 }
 
 describe('the floor population', () => {
-  it('leaves out the trending dwells a gate refuses, and only those', () => {
-    expect(DWELLS.flat().filter(({ record }) => isTrending(record)).map(({ path, record }) => `${path} ${record.name}`))
-      .toEqual(TRENDED);
+  it('finds every same-tree run in the archive, eligible', () => {
+    expect([...GROUPED].filter((path) => !ELIGIBLE.has(path))).toEqual([]);
   });
 
-  it('holds only rows a gate would compare against the pin', () => {
-    const catalogue = POPULATION[0].recordCount;
-    for (const r of POPULATION) {
-      expect([r.name, dwellPacing(r), r.params.frames, r.bufferMpx, r.position,
-        r.dwell?.throughputStats?.stateGuard, preconditionRefusal({}, r.params), recordCountRefusal(catalogue, r.recordCount)])
-        .toEqual([r.name, 'gpu', 960, 4.096, CANON_POSITIONS.get(`${r.name}|${r.backend.actual}`), 'steady', null, null]);
+  it('holds repeat runs of one tree at every vantage', () => {
+    for (const name of SCENARIO_NAMES) {
+      expect([name, GROUPS.some((g) => g.filter((r) => r.name === name).length > 1)]).toEqual([name, true]);
     }
   });
 });
