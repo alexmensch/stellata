@@ -33,10 +33,11 @@ scripts/catalog/companions/record-index/
   pair-ends-pure.ts (+ test) PairEnds, distinctEnds, PairRelation, and
                              catalog-pair-ends.json's serializer and parse,
                              which throws on a missing section or sha1, a
-                             malformed cell, a relation that is no pair of
-                             two records or comes before its parent, or an
-                             eclipsing pair that is no relation (the
-                             serializer too) or names no end.
+                             malformed cell or an eclipsing pair that names
+                             no end; both throw on a relation that is no
+                             pair of two records, is repeated or comes
+                             before its parent, and on an eclipsing pair
+                             that is no relation.
   catalog-pair-ends-source.ts
                              CATALOG_PAIR_ENDS, that file declared.
   pair-ends-gate.test.ts     The built file: no companion end reached

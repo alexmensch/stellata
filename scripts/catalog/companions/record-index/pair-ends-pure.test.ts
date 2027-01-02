@@ -37,6 +37,13 @@ describe('parseCatalogPairEnds', () => {
     expect(parse([['X-AB', 'X-CD']])).toThrow(/comes before its parent/);
   });
 
+  it('writes no file it would refuse to read', () => {
+    const write = (relations: typeof RELATIONS) => () => serializeCatalogPairEnds({ ...ENDS, relations, eclipsing: new Map() });
+    expect(write([...RELATIONS].reverse())).toThrow(/comes before its parent/);
+    expect(write([RELATIONS[0], RELATIONS[0]])).toThrow(/is listed twice/);
+    expect(write([{ systemId: '03082+4057-AB', primary: 300, secondary: 400, parent: null }])).toThrow(/is no pair of two records/);
+  });
+
   it('neither writes nor reads an eclipsing pair that is no relation, and refuses one naming no end', () => {
     expect(() => parseCatalogPairEnds(JSON.stringify({ ...FILE, eclipsing: { 'X-CD': ['primary'] } }))).toThrow(/eclipsing names X-CD/);
     expect(() => serializeCatalogPairEnds({ ...ENDS, relations: [] })).toThrow(/eclipsing names 03082\+4057-Aa,Ab/);

@@ -35,6 +35,22 @@ export interface CatalogPairEnds {
   readonly eclipsing: EclipsingPairs;
 }
 
+type RelationLink = Pick<PairRelation, 'systemId' | 'parent'>;
+
+/** Each link with its pair's two records; throws on one that is no pair of two records, is listed twice or comes before its parent. */
+function checkedRelations(pairs: ReadonlyMap<string, PairEnds>, links: readonly RelationLink[]): PairRelation[] {
+  const listed = new Set<string>();
+  return links.map(({ systemId, parent }) => {
+    const refuse = (why: string): never => { throw new Error(`catalog pair ends: relation ${systemId} ${why}`); };
+    const ends = pairs.get(systemId);
+    if (ends === undefined || !distinctEnds(ends)) return refuse('is no pair of two records');
+    if (listed.has(systemId)) return refuse('is listed twice');
+    if (parent !== null && !listed.has(parent)) return refuse(`comes before its parent ${parent}`);
+    listed.add(systemId);
+    return { systemId, primary: ends.primary, secondary: ends.secondary, parent };
+  });
+}
+
 /** Throws on an eclipsing pair that is no relation: its card would name no companion. */
 function assertEclipsingRelated(eclipsing: EclipsingPairs, relations: readonly PairRelation[]): void {
   const related = new Set(relations.map((r) => r.systemId));
@@ -48,7 +64,7 @@ export function serializeCatalogPairEnds({ multiplesSha1, pairs, relations, ecli
   return JSON.stringify({
     multiplesSha1,
     pairs: Object.fromEntries([...pairs].map(([systemId, e]) => [systemId, [e.primary, e.secondary]])),
-    relations: relations.map((r) => [r.systemId, r.parent]),
+    relations: checkedRelations(pairs, relations).map((r) => [r.systemId, r.parent]),
     eclipsing: Object.fromEntries([...eclipsing].map(([systemId, stars]) => [systemId, [...stars]])),
   }) + '\n';
 }
@@ -63,24 +79,19 @@ function section(raw: Record<string, unknown>, name: string): object {
   return value;
 }
 
-function parseRelations(raw: Record<string, unknown>, pairs: ReadonlyMap<string, PairEnds>): PairRelation[] {
+/** A relations cell's `[system_id, parent]`. */
+function parseLinks(raw: Record<string, unknown>): RelationLink[] {
   const cells = raw.relations;
   if (!Array.isArray(cells)) throw new Error('catalog pair ends: section relations is missing');
-  const listed = new Set<string>();
-  return cells.map((cell: unknown): PairRelation => {
-    const refuse = (why: string): never => { throw new Error(`catalog pair ends: relation ${JSON.stringify(cell)} ${why}`); };
-    if (!Array.isArray(cell) || cell.length !== 2) return refuse('is not a pair and its parent');
-    const [systemId, parent] = cell as [string, string | null];
-    const ends = pairs.get(systemId);
-    if (ends === undefined || !distinctEnds(ends)) return refuse('is no pair of two records');
-    if (listed.has(systemId)) return refuse('is listed twice');
-    if (parent !== null && !listed.has(parent)) return refuse('comes before its parent');
-    listed.add(systemId);
-    return { systemId, primary: ends.primary, secondary: ends.secondary, parent };
+  return cells.map((cell: unknown): RelationLink => {
+    if (!Array.isArray(cell) || cell.length !== 2) {
+      throw new Error(`catalog pair ends: relation ${JSON.stringify(cell)} is not a pair and its parent`);
+    }
+    return { systemId: cell[0], parent: cell[1] };
   });
 }
 
-/** Throws on a missing sha1 or section, a malformed cell, a relation parseRelations refuses, or an eclipsing pair that is no relation or names no end. */
+/** Throws on a missing sha1 or section, a malformed cell, a relation checkedRelations refuses, or an eclipsing pair that is no relation or names no end. */
 export function parseCatalogPairEnds(text: string): CatalogPairEnds {
   const raw = JSON.parse(text) as Record<string, unknown>;
   const multiplesSha1 = readMultiplesSha1(raw, 'catalog pair ends');
@@ -91,7 +102,7 @@ export function parseCatalogPairEnds(text: string): CatalogPairEnds {
     }
     pairs.set(systemId, { primary: cell[0], secondary: cell[1] });
   }
-  const relations = parseRelations(raw, pairs);
+  const relations = checkedRelations(pairs, parseLinks(raw));
   const eclipsing = new Map<string, ReadonlySet<PairEnd>>();
   for (const [systemId, stars] of Object.entries(section(raw, 'eclipsing'))) {
     if (!Array.isArray(stars) || stars.length === 0 || !stars.every(isPairEnd)) {
