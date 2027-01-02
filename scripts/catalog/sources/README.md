@@ -13,8 +13,9 @@ direction and velocity in `../distance/`, the anchor grade in
 scripts/catalog/sources/
   gaia-astrometry-source.ts       GAIA_ASTROMETRY and GaiaAstrometryRow,
     (+ test)                      the one Gaia DR3 astrometry row fold: the
-                                  catalogue table reads it whole
-                                  (parseGaiaAstrometryTsv), and the
+                                  catalogue table yields its rows one at a
+                                  time (gaiaAstrometryRows), so holding a map
+                                  of them is the reader's own choice; the
                                   magnitude term streams its pull through it
                                   with a keep-set, and the SIMBAD values pull
                                   row by row without holding it

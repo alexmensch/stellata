@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  GAIA_ASTROMETRY, gaiaAstrometryLineReader, parseGaiaAstrometryTsv, type GaiaAstrometryRow,
+  GAIA_ASTROMETRY, gaiaAstrometryLineReader, gaiaAstrometryRows, type GaiaAstrometryRow,
 } from './gaia-astrometry-source';
 import { MAGNITUDE_PULL } from '../membership/magnitude-term/magnitude-pull-source';
 import { sourceRowRef } from '../../util/sources/row-ref-pure';
@@ -37,9 +37,11 @@ function streamed(lines: readonly string[], keep: ReadonlySet<string>): Map<stri
   return rows;
 }
 
+const parseWhole = (text: string) => new Map(gaiaAstrometryRows(text, GAIA_ASTROMETRY));
+
 describe('gaia-astrometry-source', () => {
-  it('parseGaiaAstrometryTsv decodes rows and null cells, each solution with the colour its fit used', () => {
-    const map = parseGaiaAstrometryTsv([HEADER, FIVE_PAR, TWO_PAR, SIX_PAR, ''].join('\n'), GAIA_ASTROMETRY);
+  it('gaiaAstrometryRows decodes rows and null cells, each solution with the colour its fit used', () => {
+    const map = parseWhole([HEADER, FIVE_PAR, TWO_PAR, SIX_PAR, ''].join('\n'));
     expect(map.size).toBe(3);
     expect(map.get('123')).toEqual({
       solution: { kind: 'five-parameter', nuEffUsedInAstrometry: 1.5432 }, eclLatDeg: -43.123456,
@@ -69,25 +71,25 @@ describe('gaia-astrometry-source', () => {
   });
 
   it('stops on a row whose solution, parallax and colour disagree, or a position with no ecliptic latitude', () => {
-    const parse = (row: string) => () => parseGaiaAstrometryTsv([HEADER, row].join('\n'), GAIA_ASTROMETRY);
+    const parse = (row: string) => () => parseWhole([HEADER, row].join('\n'));
     expect(parse(FIVE_PAR.replace('\t31\t1.5432\t', '\t31\t\t'))).toThrow(/123: astrometric_params_solved 31 .* names no DR3 solution/);
     expect(parse(FIVE_PAR.replace('\t31\t', '\t3\t'))).toThrow(/names no DR3 solution/);
     expect(parse(SIX_PAR.replace('\t95\t', '\t63\t'))).toThrow(/names no DR3 solution/);
     expect(parse(TWO_PAR.replace('\t12.5\t', '\t\t'))).toThrow(/456: a position with no ecl_lat/);
   });
 
-  it('parseGaiaAstrometryTsv skips a row with no position or epoch', () => {
-    const map = parseGaiaAstrometryTsv([
+  it('gaiaAstrometryRows skips a row with no position or epoch', () => {
+    const map = parseWhole([
       HEADER,
       TWO_PAR,
       TWO_PAR.replace('456\t200.0', '457\t'),
       line({ source_id: '458', ra: '10', dec: '20', astrometric_params_solved: '3', ecl_lat: '1' }),
-    ].join('\n'), GAIA_ASTROMETRY);
+    ].join('\n'));
     expect([...map.keys()]).toEqual(['456']);
   });
 
-  it('parseGaiaAstrometryTsv throws on a missing column', () => {
-    expect(() => parseGaiaAstrometryTsv('source_id\tra\tdec\n', GAIA_ASTROMETRY)).toThrow(/missing required columns/);
+  it('gaiaAstrometryRows throws on a missing column', () => {
+    expect(() => parseWhole('source_id\tra\tdec\n')).toThrow(/missing required columns/);
   });
 
   it('gaiaAstrometryLineReader keeps only the requested sources', () => {
@@ -101,7 +103,7 @@ describe('gaia-astrometry-source', () => {
     const seen = new Map<string, unknown>();
     const read = gaiaAstrometryLineReader(GAIA_ASTROMETRY, (sourceId, row) => seen.set(sourceId, row));
     for (const l of lines) read(l);
-    expect(seen).toEqual(parseGaiaAstrometryTsv(lines.join('\n'), GAIA_ASTROMETRY));
+    expect(seen).toEqual(parseWhole(lines.join('\n')));
   });
 
   it('gaiaAstrometryLineReader resolves source_id by name, not by position', () => {
