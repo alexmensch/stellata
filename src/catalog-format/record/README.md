@@ -173,7 +173,7 @@ for its coverage and the runtime colour-LUT re-key it enables.
                           the JS reader exposes them via `BigUint64Array`.
                           The ~0.4% residual is dominated by Gaia-saturated
                           bright binaries (Sirius, Vega, Procyon, …) absent
-                          from both AT-HYG and the cross-walk; their orbital
+                          from the cross-walks; their orbital
                           rendering flows through
                           `data/binaries/multiples.tsv` instead.
   - 52–55 `float32`      **teff_gspphot** (K) — Gaia DR3 Apsis Teff from

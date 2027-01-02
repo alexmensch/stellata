@@ -97,6 +97,10 @@ enough to see it.
 
 ## Data sources
 
+Each source keeps its own terms: [The source data](README.md#the-source-data),
+[Licences of catalogue tables](/data/README.md#licences-of-catalogue-tables).
+What the files built from them are under: [The built catalogue files](README.md#the-built-catalogue-files).
+
 - **Gaia DR3** (astrometry, photometry, astrophysical parameters,
   non-single-star orbits): ESA / DPAC, https://gea.esac.esa.int/archive/ —
   [Vallenari 2023](/data/papers/index.md#vallenari2023). Licence
@@ -129,17 +133,6 @@ enough to see it.
       star rather than fitting a population — which is what lets it serve the
       red rows the relation's colour bound excludes
       ([The ci cascade](scripts/catalog/photometry/README.md#the-ci-cascade)).
-- **AT-HYG v3.3** (stellar catalogue): https://codeberg.org/astronexus/athyg
-  — maintained by David Nash. No build input is
-  AT-HYG's or derived from it. The frozen `data/athyg/inherited-spine.tsv`, its
-  record of which designations name one star, and the upstream
-  `data/athyg/athyg_33_classic_ids.csv` stay committed as provenance, read by two
-  audits and a guard.
-  Membership is the primaries-derived manifest at
-  `data/membership/membership-manifest.tsv`, which the record build walks;
-  every field on a record is sourced from a first-order catalogue this build
-  pulls itself. Licence CC-BY-SA-4.0 follows the subset it derives from.
-  Contract: [§ 3](docs/catalog-driver.md#3-the-inherited-spine) and [§ 3.1](docs/catalog-driver.md#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries).
 - **Classic-designation cross indexes** (HD / HR / Bayer / Flamsteed /
   Gliese), the classic-ID label overlay and part of the membership term
   it derives from — four frozen
@@ -159,8 +152,8 @@ enough to see it.
       Catalogue 5th revised ed. HR ↔ HD. No licence stated.
     - `J/A+A/670/A19/cns5` — [Golovin 2023](/data/papers/index.md#golovin2023). GJ ↔ Gaia EDR3 source_id ↔ HIP,
       volume-limited to 25 pc. CC BY 4.0.
-  Live SIMBAD/VizieR resolution is deliberately **not** used for the
-  identifier spine — the build never touches the network, and
+  Live SIMBAD/VizieR resolution is **not** used for
+  identifiers — the build never touches the network, and
   component-level cross-IDs churn between queries.
 - **IAU WGSN naked-eye catalogue + faint approved names** (`NEC.csv`,
   <!-- count:wgsn/necRows -->9,297<!-- /count --> rows; `wgsnFaints.csv`, <!-- count:wgsn/faintsRows -->132<!-- /count --> rows; 2025-05 release under
@@ -172,6 +165,11 @@ enough to see it.
   designations with component attribution. Supersedes the 2022 IAU-CSN
   text file. Normalised + keyed by `pnpm run build:wgsn`
   (`data/iau-wgsn/README.md`).
+- **Flamsteed's 1725 catalogue** (`data/flamsteed/`):
+  [Wagman 1987](/data/papers/index.md#wagman1987), transcribed by hand
+  2027-01-01. Which star each of his numbers names, where the Bright Star
+  Catalogue prints none, and his count per constellation; the first source of a
+  star's Flamsteed number ([The rule](scripts/catalog/flamsteed/README.md#the-rule)).
 - **Hipparcos printed V and B − V** (`I/239/hip_main`, `HIP`+`Vmag`+`B-V`
   slice at `data/hipparcos/hip_main_vmag.tsv`): [ESA 1997](/data/papers/index.md#esa1997). The
   printed tier of the V-magnitude cascade for stars whose Gaia photometry
@@ -240,8 +238,8 @@ enough to see it.
   of Visual Binary Stars (ORB6)**: [Mason 2001](/data/papers/index.md#mason2001) (WDS);
   [Hartkopf 2001](/data/papers/index.md#hartkopf2001) (ORB6).
   Maintained continuously at the U.S. Naval Observatory and Georgia
-  State University. Used to recover binary-pair geometry that AT-HYG
-  collapses to a single row: visually-resolved separations ρ and
+  State University. Used to recover binary-pair geometry that other catalogues
+  collapse to a single row: visually-resolved separations ρ and
   position angles θ from WDS, full orbital element fits (P, T, e,
   a, i, ω, Ω) from ORB6 for ~4k systems. Raw fixed-width text files
   committed under `data/wds/`, downloaded directly from
@@ -467,8 +465,7 @@ project-wide non-goals list. Per-subsystem physics, formulas, and
 modelling decisions split out into `docs/`:
 
 ```
-docs/science-catalog-ingestion.md      The merge AT-HYG performed,
-                                        Bailer-Jones + LMC-kinematic
+docs/science-catalog-ingestion.md      Bailer-Jones + LMC-kinematic
                                         distance overrides, driver
                                         astrometry, current-epoch
                                         space-motion propagation.

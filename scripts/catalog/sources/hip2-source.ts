@@ -24,11 +24,8 @@ export interface Hip2AstrometryRow {
 
 const HIP2_COLUMNS = ['hip', 'ra_icrs', 'de_icrs', 'plx', 'e_plx', 'pm_ra', 'pm_de', 'e_pm_ra', 'e_pm_de'] as const;
 
-/** `hips` is every HIP the table publishes, positioned or not — what the
- *  primaries audit attests a cell against. */
 export interface Hip2Table {
   astrometry: Map<number, Hip2AstrometryRow>;
-  hips: Set<number>;
 }
 
 export function parseHip2Tsv(text: string, from: Declared & RowKeyed<number>): Hip2Table {
@@ -56,7 +53,7 @@ export function parseHip2Tsv(text: string, from: Declared & RowKeyed<number>): H
       ref: sourceRowRef(from, hip),
     });
   }
-  return { astrometry: out, hips };
+  return { astrometry: out };
 }
 
 export const HIP2 = defineSource({

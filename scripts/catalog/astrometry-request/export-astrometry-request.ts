@@ -22,8 +22,8 @@ import { pairLinksFrom } from '../membership/merge-derivation/pair-rule/pair-rul
 import { PAIR_REVIEW_DISPOSITIONS } from '../membership/pair-review-dispositions-source';
 import { primariesCells } from '../membership/seeding/primaries-cells-pure';
 import { printedVLookups } from '../photometry/v-magnitude-pure';
-import { indexCns5, indexPrimaries } from '../spine/primaries-audit-pure';
-import { loadPrimaryTables } from '../spine/primaries-tables';
+import { indexCns5, indexPrimaries } from '../primaries/primaries-index-pure';
+import { loadPrimaryTables } from '../primaries/primaries-tables';
 import { emitArtifacts } from '../../util/emit-artifacts';
 
 const OUT = ASTROMETRY_REQUEST_OUTPUTS.files.request;

@@ -33,7 +33,7 @@ export interface PairMemberSiblingRefusals {
 }
 
 export interface PairMemberParallaxIndex {
-  /** Every identifier a spine row can ask with → the WDS root holding it. */
+  /** Every identifier a record can ask with → the WDS root holding it. */
   rootByGaia: Map<string, string>;
   rootByHip: Map<number, string>;
   /** Per root, the anchor-grade member parallaxes, most precise first. */

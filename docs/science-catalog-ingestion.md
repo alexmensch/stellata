@@ -1,83 +1,33 @@
 # Stellar catalog ingestion
 
-Covers the AT-HYG/Gaia/Hipparcos merge, the [Bailer-Jones 2021](/data/papers/index.md#bailerjones2021) and
+Covers the population the catalogue draws, the [Bailer-Jones 2021](/data/papers/index.md#bailerjones2021) and
 LMC-kinematic distance overrides, driver-astrometry precision, and
-current-epoch space-motion propagation. Spans `scripts/catalog/`, `data/athyg/`,
+current-epoch space-motion propagation. Spans `scripts/catalog/`,
 `data/gaia/`, `data/bailer-jones/`. See `SCIENCE.md` for scope
 principles and data-source policy that apply across the whole catalog,
-and `docs/catalog-driver.md` for where the row set itself is going.
+and `docs/catalog-driver.md` for where the row set comes from.
 
-## AT-HYG is being retired as the driver — read this first
+## What this document covers — read this first
 
-**A decision taken 2026-07-27 supersedes the "keep AT-HYG as the driver"
-call this document records below.** Catalogue accuracy settled it: Gaia
-DR3 becomes the membership driver, the classic identifiers (HD / HR /
-Bayer / Flamsteed / HIP / Gl) become a label overlay joined onto it
-rather than a membership source, and each remaining field moves to its
-own source cascade. The durable contract — driver model, identifier
-sources, rescue tiers, per-field cascades, and the parity gate any
-membership change must pass — is **`docs/catalog-driver.md`**. Phase
-sequencing, per-child scope, and the audit empirics live in bd (epic
-`stellata-3bsf`, then magnitude completeness, then Gaia DR4); this
-document deliberately carries none of that.
+Which stars there are, what they are called and where each field comes from is
+**`docs/catalog-driver.md`**'s: membership is the primaries-derived manifest
+(`data/membership/membership-manifest.tsv`,
+[§ 3.1](/docs/catalog-driver.md#31-the-membership-rule)), the classic identifiers
+are labels, and each field has its own source cascade. Johnson V and absolute
+magnitude are `scripts/catalog/photometry/README.md`'s. This document covers
+what keys on a record's `gaia_source_id` and position: the distance stack
+([Bailer-Jones 2021](/data/papers/index.md#bailerjones2021) → LMC kinematic →
+bounded-scope cutoff), the direction cascade, Apsis parameters and space-motion
+propagation.
 
-What that means for reading the rest of this file:
+**Three passages measure AT-HYG, and are dated research records**: the override's
+DR3 ceiling, the cross-match completeness artefact, and
+[Driver astrometry](#driver-astrometry--at-hyg-precision-findings-and-the-direct-sourcing-decision).
+AT-HYG v3.3, David Nash's merge of Tycho-2, Hipparcos, Gaia DR3 and Gliese, was
+the catalogue this build first read. They say why each cascade replaced its
+columns: no build input derives from it.
 
-- **Still current.** The distance stack ([Bailer-Jones 2021](/data/papers/index.md#bailerjones2021) → LMC kinematic →
-  bounded-scope cutoff), the direction cascade, Apsis parameters, and
-  space-motion propagation are all driver-independent — they key on
-  `gaia_source_id`, and the swap does not touch them. That is why the
-  astrometry decision below is a *scoped* decision that survives.
-- **Historical.** Everything framed on AT-HYG's own columns — the `*_src`
-  provenance survey, the Tycho/HIP magnitude-family split, the cross-match
-  completeness artefact — describes the input set a build that no longer
-  exists read. AT-HYG has left the input set entirely: membership is the
-  primaries-derived manifest (`data/membership/membership-manifest.tsv`,
-  [§ 3.1](/docs/catalog-driver.md#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries)), which `readStars` walks, and the frozen
-  inherited spine survives only as that manifest's baseline and its record of
-  AT-HYG's merge decisions.
-- **Already moved.** Johnson V and absolute magnitude no longer come
-  from AT-HYG at all: V is transformed from Gaia photometry with a
-  printed-Hipparcos rescue tier, and absmag is always derived from
-  (V, distance) — `scripts/catalog/photometry/README.md`.
-
-AT-HYG is not a single survey — it's a heterogeneous merge that David
-Nash maintains across Tycho-2 (bulk positions and photometry, ~2.5M
-stars complete to V≈11), Hipparcos (the bright end), Gaia DR3 (most
-distances and a small fraction of positions), and Gliese (nearby stars).
-The classic-IDs subset we consume isn't a population from any one of
-those — it's whichever rows from the merge carry at least one classical
-designation (proper name, Bayer, Flamsteed, HIP, HD, HR, or Gliese).
-
-**Per-row provenance.** Every row carries four `*_src` columns naming
-which underlying catalog supplied each piece of data:
-
-- `pos_src` — origin of `ra`/`dec`. ~99.4% Tycho-2 (`T`), <1% HIP / GJ.
-- `dist_src` — origin of `dist` and the derived `x0`/`y0`/`z0`. ~97.9%
-  Gaia DR3 (`G_R3`), ~1.2% no distance available (`N`), small remainders
-  from HIP / Gaia DR2 / Gliese.
-- `mag_src` — origin of apparent `mag`. ~62.5% Tycho-2 V_T (`T`),
-  ~37.2% Hipparcos (`HIP`), <1% Gliese.
-- `pm_src` — origin of proper motion. Nothing reads it: the space-motion
-  cascade takes its PM from whichever tier the direction cascade selected,
-  and re-keys through the rescue cascade where that tier states none
-  ([Current-epoch star positions](#current-epoch-star-positions--space-motion-propagation-to-t)).
-
-The two source families have meaningfully different magnitude
-distributions: HIP-sourced rows average `mag ≈ 8.4`, while Tycho-sourced
-rows average `mag ≈ 10.2` and reach the Tycho-2 completeness limit at
-V_T ≈ 11.5. This is a statement about **which rows exist**, and it
-outlives the driver swap — the manifest's spine-origin rows are exactly this
-population, so the `naked-eye` (m_lim = 6.5) preset still draws essentially
-only from
-the HIP family while `binoculars` (10.5) and `all` (15) progressively
-expose the Tycho-dominated one. What each of those rows is *rendered* at
-is no longer AT-HYG's `mag`: the V cascade resolves it per record
-(`scripts/catalog/photometry/README.md`). Pushing the population itself
-deeper — a Gaia-native V ≤ 11 floor — is the completeness phase, not this
-document.
-
-**What we keep at build time.** No AT-HYG cell gates membership any more. A
+**What we keep at build time.** A
 manifest row leaves without a record in one of two ways
 ([Per-row pipeline](/scripts/catalog/parse/README.md#per-row-pipeline)):
 
@@ -103,22 +53,22 @@ override rescued from a catastrophic 1/π estimate keeps its corrected distance
 whenever that distance falls inside scope.
 
 There is no source-aware filtering. The binary record
-preserves none of the `*_src` columns either, so the renderer can't
+keeps no source per value, so the renderer can't
 distinguish a Tycho-positioned, Gaia-distanced row from a "pure"
 Hipparcos one — every star is shaded by the same physical model
 ([Stellar physics](/docs/science-stellar-modelling.md#stellar-physics),
 [Stellar perception model](/docs/science-stellar-modelling.md#stellar-perception-model)). The record does carry each
-star's Gaia DR3 `source_id` (when AT-HYG has it) plus Apsis
+star's Gaia DR3 `source_id` (where it is bound to one) plus Apsis
 astrophysical parameters (Teff/logg/[M/H]/A0 from gspphot ∪ gspspec)
 keyed by it — the source-ID anchor downstream consumers (cross-match
 and Apsis-direct stellar parameters) key off.
 
 <a id="multi-layer-distance-refinement"></a>**Multi-layer distance refinement.** Three overrides run in fixed order
-on every AT-HYG row before the bounded-scope cutoff above fires:
+on every row before the bounded-scope cutoff above fires:
 
 1. **[Bailer-Jones 2021](/data/papers/index.md#bailerjones2021) Bayesian posterior** — replaces the catastrophic
-   1/π Gaia inverse-parallax estimator for AT-HYG rows whose distance
-   was sourced from Gaia DR3 (or DR2) parallax. Targets the noisy
+   1/π Gaia inverse-parallax estimator for rows whose distance
+   is their own Gaia DR3 parallax. Targets the noisy
    regime that hosts the brightest, most luminous, longest-baseline
    stars (B/A supergiants, AGB stars), where Lutz-Kelker bias plus the
    sampling distribution's heavy tail push individual estimators by an
@@ -147,8 +97,8 @@ kinematic layer (same sky-cone + bulk-PM identification pattern and
 parallax-consistency veto, distinct anchor distances) and bump the
 cutoff as each new modelled population enters scope.
 
-**[Bailer-Jones 2021](/data/papers/index.md#bailerjones2021) DR3 distance override (Layer 1).** AT-HYG's `dist` for
-the ~98% G_R3 majority is Gaia DR3's naive `1 / π` parallax inversion —
+**[Bailer-Jones 2021](/data/papers/index.md#bailerjones2021) DR3 distance override (Layer 1).** For
+most rows the parallax cascade's distance is Gaia DR3's `1 / π` inversion —
 unbiased only when parallax S/N is high. For low-S/N parallaxes (the
 distant luminous stars that dominate the visual scene's outer
 volume) the inverse-parallax estimator catastrophically fails:
@@ -175,9 +125,9 @@ absmag is derived once, from the cascade's V at whatever distance the
 whole override stack settled on, so a star placed at a new distance and
 *lit* for the old one is unreachable rather than guarded against.
 
-Rows whose `dist_src` is `HIP` / `GJ` / `N` / `OTHER` are deliberately
+Rows the parallax cascade placed by another source are
 excluded from the override even when they also carry a Gaia DR3
-source_id: their catalogued distance is a Hipparcos parallax, a
+source_id: their distance is a Hipparcos parallax, a
 Gliese–Jahreiß nearby-star value, or a curated entry from another
 source, all of which are reliable at the close distances they
 typically cover. Overriding them with B-J would be a silent
@@ -185,11 +135,8 @@ regression — when the Gaia parallax for a close, bright star has
 low S/N (a not-uncommon failure mode for very bright stars in DR3),
 B-J's posterior collapses onto its Galactic-density prior tail at
 10–40 kpc and pushes a well-known nearby star out by 1–2 orders of
-magnitude. The override fires for ~99.5% of Gaia-inverse-distanced
-AT-HYG rows; the residual 0.5% are source_ids absent from the
-[Bailer-Jones 2021](/data/papers/index.md#bailerjones2021) publication and keep their AT-HYG values. The override
-also rescues ~15 stars previously dropped at filter (3): catastrophic
-parallax inversions whose Bayesian distance is < 50 kpc.
+magnitude. A Gaia-placed row whose source_id is absent from the
+[Bailer-Jones 2021](/data/papers/index.md#bailerjones2021) publication keeps its inversion.
 
 **The override is at its DR3 ceiling — don't re-probe.** A 2026-05
 audit walked every identifier chain for the residual: of the AT-HYG
@@ -231,7 +178,7 @@ logic — so each migration gets a calibrated named-disagreements report
 rather than a "trust the diff" sign-off.
 
 **LMC kinematic distance refinement (Layer 2).** [Bailer-Jones 2021](/data/papers/index.md#bailerjones2021)'s
-Galactic-density prior has no LMC — so for AT-HYG's ~60 LMC
+Galactic-density prior has no LMC — so for the catalogue's LMC
 supergiants (HDE 268xxx range), the posterior peaks somewhere
 intermediate (5–20 kpc) instead of the LMC's true ~50 kpc. Without a
 second layer this regresses today's behaviour: a "line of stars
@@ -245,11 +192,9 @@ PM of μ_α* = 1.910 ± 0.020, μ_δ = 0.229 ± 0.047 mas/yr, well inside
 the tolerance) has its `dist` snapped to the LMC's eclipsing-binary distance
 (49.59 kpc, [Pietrzyński 2019](/data/papers/index.md#pietrzynski2019), shipped as 49.594; CDS
 J/other/Natur/567.200), with
-`absmag` recomputed from the new distance. ~54 rows are
-flagged at LMC depth each build — close to the ~60 estimated from the
-AT-HYG/Gaia source data. SMC, Sgr dSph, and other Magellanic-system
-populations are too faint for AT-HYG's brightness cut today; the same
-approach will extend when DR4 lands or AT-HYG goes deeper.
+`absmag` recomputed from the new distance. SMC, Sgr dSph, and other Magellanic-system
+populations are mostly too faint for the catalogue's magnitude floor; the same
+approach extends to them if the floor deepens.
 
 <a id="astrophysical-parameters-from-gaia-dr3-apsis"></a>**Astrophysical parameters from Gaia DR3 Apsis.** Apsis is Gaia DR3's
 astrophysical-parameters pipeline
@@ -270,9 +215,9 @@ a value the paper's tag list does not include.
 Stellata pulls all seven Apsis floats plus the ESP-ELS spectral-type
 enum per Gaia DR3 source_id into `data/gaia/gaia_dr3_apsis.tsv` and
 writes them per record into the binary at offsets 52–79 (see
-[Binary catalog format](/src/catalog-format/record/README.md#binary-catalog-format-publiccatalogbini--manifest)). Coverage: ~99.6% of
-AT-HYG rows that resolve to a Gaia DR3 source_id match an Apsis row;
-~85% have a non-null T_eff in at least one of gspphot or gspspec. That
+[Binary catalog format](/src/catalog-format/record/README.md#binary-catalog-format-publiccatalogbini--manifest)). Coverage, as of 2026-07 over the
+records of the day bound to a Gaia DR3 source_id: ~99.6% matched an Apsis row
+and ~85% had a non-null T_eff in at least one of gspphot or gspspec. That
 last number is the population the renderer's colour LUT path can re-
 key from the [Ballesteros 2012](/data/papers/index.md#ballesteros2012) B-V relation to Apsis-direct T_eff;
 the ~15% gap (typically faint Tycho-only stars without high-S/N BP/RP
@@ -300,8 +245,8 @@ Three downstream paths consume Apsis directly:
 A `NaN` cell at any of the seven Apsis float offsets is the canonical
 absent sentinel; consumers test with `Number.isNaN(x)`.
 
-**Known cross-match completeness artefact.** Filter (1) above is the
-load-bearing one: AT-HYG can only emit `x0`/`y0`/`z0` for a Tycho-2
+**Cross-match completeness artefact (measured on AT-HYG's rows).**
+AT-HYG could only emit `x0`/`y0`/`z0` for a Tycho-2
 star when that star's Gaia DR3 distance lookup succeeded, and Gaia DR3's
 crossmatch success rate is *spatially non-uniform* — Gaia scans the sky
 in great-circle strips with overlapping caustics, and DR3's footprint
@@ -317,15 +262,12 @@ Tycho+Gaia-DR3 composite rows are the bulk of the new population.
 Treatment (filter by source, wait for Gaia DR4, or live with it) is
 deferred until a denser-than-mag-11 ingest makes the call necessary.
 
-The driver swap carried the artefact forward verbatim: the inherited spine
-enumerated exactly the rows AT-HYG's cross-match luck admitted. The spine
-retirement is the first thing to change its shape — the membership manifest
-admits every IV/25 Tycho-2 star the AT-HYG subset's HD link defect had
-dropped ([§ 3.1](/docs/catalog-driver.md#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries)), which is a selection on what the
-frozen primaries publish rather than on whether a Tycho row found a DR3
-distance. Whether that dilutes the rectangles or sharpens them is a
+The membership manifest's shape differs: it admits every Tycho-2 star IV/25
+numbers ([§ 3.1](/docs/catalog-driver.md#31-the-membership-rule)), which is a
+selection on what the frozen primaries publish rather than on whether a Tycho row
+found a DR3 distance. Whether that dilutes the rectangles or sharpens them is a
 measurement nobody has taken; it is not what the additions were made for.
-The completeness phase's Gaia-native magnitude pull selects on `V` and is a
+The Gaia-native magnitude pull selects on `V` and is a
 third selection function again. Judging any of them is a job for the parity
 ledger every membership change runs through ([Parity](/docs/catalog-driver.md#6-parity--the-gate-on-any-membership-change)).
 
@@ -459,7 +401,7 @@ from the same astrometry files, closing the consistency gap by
 construction. **J2016.0 is the scene epoch** — Gaia DR3's native epoch,
 adopted catalogue-wide ([Reference epoch](/data/README.md#reference-epoch-and-proper-motion)) so the
 Gaia-dominant corpus needs no propagation and only the shrinking HIP2 /
-AT-HYG minority advances; the binary pipeline mirrors the same
+Tycho-2 minority advances; the binary pipeline mirrors the same
 `CATALOG_SCENE_EPOCH` in `scripts/binaries/multiples/multiples-rows-pure.ts`. Epoch
 propagation is the RV-free linear space-motion form (tangent-basis
 advance + renormalise): exact in cos δ, <0.002″ error at Barnard's-scale
@@ -477,7 +419,7 @@ scene epoch the Gaia tier is a zero-Δt no-op, so it is a
 placement/tier-routing pin; the propagation formula (tangent / sign /
 cos δ) is exercised by the HIP2 tier and pinned independently against
 SIMBAD J2000 in `direction-cascade.test.ts`. Gaia DR4 slots in as a
-source-file swap inside the same cascade ([Refreshing data when DR4 / new AT-HYG lands](/scripts/refresh/README.md#refreshing-data-when-dr4--new-at-hyg-lands)).
+source-file swap inside the same cascade ([Refreshing data when DR4 lands](/scripts/refresh/README.md#refreshing-data-when-dr4-lands)).
 
 ## Current-epoch star positions — space-motion propagation to `t`
 
@@ -493,42 +435,21 @@ focus on — the high-PM nearby neighbours (drift table:
 Barnard's Star at ~1.8 arcmin from the J2016.0 base).
 
 **Position baseline.** Post-direction-cascade ([Driver astrometry](#driver-astrometry--at-hyg-precision-findings-and-the-direct-sourcing-decision)
-above), every record's position is J2016.0 *by construction* — Gaia
-DR3 5p at its native J2016.0 (no propagation), HIP2 propagated
-J1991.25 → J2016.0, or AT-HYG printed ra/dec as-is for the 30
-residual rows (including Sol). The old "AT-HYG says J2000 but HIP
-rows are empirically J1991.25" ambiguity is resolved upstream of
-this design; propagation starts from a clean epoch. This runtime
-advance therefore starts from J2016.0, not J2000.0.
+above), every record's position is J2016.0 *by construction*: each tier's
+position is carried from its own epoch to J2016.0 as the build reads it
+([Direction resolution](/scripts/catalog/distance/README.md#direction-resolution)).
+This runtime advance therefore starts from J2016.0, not J2000.0.
 
-**Velocity sources.** Route per row through the same trust cascade
-the direction resolution uses, so position and velocity always come
-from the same solution:
-
-1. **Gaia DR3 5p PM** (`pmra` = μ_α*, `pmdec`, mas/yr) — on 311,129
-   of the 315,050 pulled source_ids (98.8%);
-   `data/gaia/gaia_dr3_astrometry.tsv` already carries the
-   columns.
-2. **HIP2 PM** for the rows the cascade routes to HIP2 (2,509
-   without usable Gaia parallax + 138 PM-discrepant) —
-   `data/hipparcos/` [van Leeuwen 2007](/data/papers/index.md#vanleeuwen2007) columns already committed.
-3. **AT-HYG `pm_ra`/`pm_dec`** (mas/yr, 98.9% coverage,
-   merge-artifact provenance) for rows with neither, else **zero**.
-   Rows with no PM from any source stay at J2016.0 — that residual
-   is a few hundred faint distant stars whose drift is
-   sub-arcsecond per century, plus Sol, which carries no PM row and
-   so correctly stays fixed at the origin; exact per-tier counts
-   get pinned in `build-counts` at implementation time.
-
-**Radial velocity requires no new pull.** AT-HYG's `rv` column
-(km/s) is non-zero on 267,093 rows (84.2%), and its `rv_src` is
-`G_R3` on 258,297 of those — it already *is* Gaia DR3 RVS data,
-with small HYG-legacy (7,995) and other (~800) tails. Use it
-directly where present, zero otherwise. Adding `radial_velocity`
-to the astrometry-catalog refresh schema is a DR4-transition
-upgrade, not a prerequisite. RV barely moves the needle visually
-(Barnard's −110 km/s changes its distance ~0.6% per century) but
-costs nothing to include, and matters at scrubber timescales.
+**Velocity sources.** Position and proper motion come from the same solution,
+the tier the direction cascade selected; where that tier states no motion, a
+rescue cascade keyed on the record's own designations supplies one
+([Space-motion velocity](/scripts/catalog/distance/README.md#space-motion-velocity),
+[The proper-motion rescue cascade](/scripts/catalog/distance/pm-rescue/README.md)).
+The radial term is Gaia's, else a cited SIMBAD value, else zero
+([The cascade](/scripts/catalog/distance/radial-velocity/README.md#the-cascade)).
+It barely moves the needle visually (Barnard's −110 km/s changes its distance
+~0.6% per century) but matters at scrubber timescales. Sol carries no motion and
+stays at the origin.
 
 **Propagation math.** Linear space motion in the equatorial
 Cartesian frame `catalog.bin` uses:

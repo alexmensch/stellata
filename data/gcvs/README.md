@@ -29,7 +29,7 @@ crossid.txt    ~12 MB, LFS. Hip/HD/Tyc/etc. → GCVS name mappings.
   magnitude amplitude (max-mag → min-mag-I) and epoch (`M0`, JD less
   2,400,000: a maximum on a pulsator, a minimum on an eclipser) per row.
 - `parseGcvsCrossref` reads `crossid.txt`; only `Hip` and `HD`
-  prefixes are extracted since AT-HYG carries those.
+  prefixes are extracted, the two the join keys on.
 - `applyVariability` walks the post-sort catalog and looks up each
   star by HIP first, HD fallback.
 - Rows without a parseable period, or with zero amplitude, are

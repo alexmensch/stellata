@@ -273,9 +273,7 @@ export type RowOutcome =
 /** Every reference table a readStars walk consumes, as one bundle.
  *
  *  `loadReadStarsInputs` assembles the production set and satisfies this whole
- *  interface, so no caller can drop a table by miscounting arguments — which a
- *  positional list did let the inherited-spine generator do, running the walk
- *  with the V cascade's bright tier absent. A test supplies the subset its case
+ *  interface, so no caller can drop a table by miscounting arguments. A test supplies the subset its case
  *  needs and the rest degrade to empty. */
 export interface ReadStarsOptions {
   conAssignment: ConstellationAssignment;
@@ -375,7 +373,7 @@ export function rowResolver({
     const { hip, gaiaSourceId } = row;
     const curated = curatedRecords(row);
     // Read off the manifest column, never re-derived: the binding is the one
-    // the manifest justified (/docs/catalog-driver.md#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries), and re-deciding
+    // the manifest justified (/docs/catalog-driver.md#31-the-membership-rule), and re-deciding
     // it here would re-run a cross-walk against reference tables that have
     // moved since.
     const gaiaRow = gaiaSourceId !== null
@@ -473,8 +471,7 @@ export function rowResolver({
     // A record-parity park (/docs/catalog-driver.md#61-record-parity), not a drop: no tier states where this row is, so its
     // distance has nothing to multiply. Mostly HIPs on no Tycho-2 entry a bound
     // sibling placed and printed HIP photometry lit, which no positional tier
-    // reaches — the SIMBAD values cohort is still keyed on the spine and holds
-    // no row for them.
+    // reaches — the SIMBAD values cohort holds no row for them.
     if (direction.via === 'none') {
       return {
         kind: 'parked',

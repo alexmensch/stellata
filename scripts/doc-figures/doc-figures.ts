@@ -18,8 +18,9 @@ import {
 } from './doc-figures-pure';
 
 export const RECORD_COUNT_KEY = 'build-catalog/recordCount';
-const SPINE_ROWS_KEY = 'inherited-spine/rows';
-/** The catalogue has never held fewer records than the spine nor more than today's; 5% either side catches a rounding of either end. */
+/** The fewest records a released catalogue has held; today's `recordCount` is the most. */
+const SIZE_FLOOR = 313_257;
+/** Either side of the range, so a rounding of either end is caught. */
 const SIZE_RANGE_SLACK = 0.05;
 
 /** Surfaces a marker cannot sit in (YAML strings, a plain-text file served as is): their catalogue size must equal the current rounding. */
@@ -80,7 +81,7 @@ export function scanCatalogueSize(root: string): CatalogueSizeScan {
   const snapshots = loadSnapshots(root);
   const recordCount = snapshotNumber(snapshots, RECORD_COUNT_KEY);
   const range = [
-    snapshotNumber(snapshots, SPINE_ROWS_KEY) * (1 - SIZE_RANGE_SLACK),
+    SIZE_FLOOR * (1 - SIZE_RANGE_SLACK),
     recordCount * (1 + SIZE_RANGE_SLACK),
   ] as const;
   const allowed = new Set(markerlessSizeForms(recordCount));

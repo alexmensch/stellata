@@ -73,7 +73,7 @@ Tooling (allocation, risk-set export, DR reconciliation) lives in
 ambiguous-designation drop policy that decides which designations may
 key a ledger row.
 
-Derived-edge inputs (gaia↔hip cross-walks, AT-HYG co-designations,
+Derived-edge inputs (gaia↔hip cross-walks, manifest co-designations,
 `multiples.tsv` synth keys, `simbad_wds_xids.tsv`) live in their own
 source folders and are recomputed each allocation run, never stored
 here — [§ 4.1](/docs/sid.md#41-same-as-equivalence-graph) carries the recompute-vs-store boundary.

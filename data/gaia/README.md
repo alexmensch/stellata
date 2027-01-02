@@ -221,7 +221,7 @@ printed tier to key on. `V >= G + 0.0268` does not bound them from above, so
 `G <= 11` decides nothing about their floor membership.
 
 **They do not enter, and no new rule decides that.** Membership is
-`SPINE ∪ MAGNITUDE PULL(V ≤ floor)` ([§ 1](/docs/catalog-driver.md#1-the-driver-model)), and the
+`THE PRIMARIES' STARS ∪ MAGNITUDE PULL(V ≤ floor)` ([§ 1](/docs/catalog-driver.md#1-the-driver-model)), and the
 magnitude term's predicate is a bound on V. A source carrying no V satisfies no
 predicate over V, so 925 of these are never candidates — non-selection by the
 term's own definition, not a drop the [§ 6.1](/docs/catalog-driver.md#61-record-parity) no-silent-drops rule speaks to.

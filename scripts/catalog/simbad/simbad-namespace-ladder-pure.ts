@@ -5,7 +5,7 @@ export const SIMBAD_NAMESPACE_VALUES = ['source_id', 'hip', 'gj', 'tyc'] as cons
 export type SimbadNamespace = (typeof SIMBAD_NAMESPACE_VALUES)[number];
 
 /** The identifiers one record offers a SIMBAD join. `gl` is the raw Gliese
- *  cell from either side — the spine spells that column `gl` and SIMBAD `gj`
+ *  cell from either side — the manifest spells that column `gl` and SIMBAD `gj`
  *  — and the ladder folds it itself, so no caller handles the two
  *  spellings. */
 export interface SimbadRecordKeys {
@@ -28,9 +28,9 @@ export function emptySimbadNamespaceIndex<T>(): SimbadNamespaceIndex<T> {
   };
 }
 
-/** The designation part of a spine `gl` cell or a SIMBAD `gj` id, folded to
+/** The designation part of a record's `gl` cell or a SIMBAD `gj` id, folded to
  *  one spelling: `Gl 165A`, `GJ 165A` and `165 A` all yield `165A`. The two
- *  sides spell the same star differently — the spine carries both catalogue
+ *  sides spell the same star differently — records carry both catalogue
  *  words and SIMBAD stores its own spacing — so both go through this before
  *  they meet. It folds strictly more than `glSuffix` in
  *  `scripts/refresh/simbad/membership-keys-pure.ts`, which strips only the catalogue word
