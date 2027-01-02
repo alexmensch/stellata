@@ -74,7 +74,8 @@ commit's first parent (the main it was built on). It starts from:
    merged the landed branch, as a coordinated run's PRs do before landing.
 3. **The only one there is**, uncounted: main's on a PR's first run, its own
    when main has no build under the prefix (typically a PR that changes
-   `pnpm-lock.yaml`). With neither, a cold build.
+   `pnpm-lock.yaml`), or either after GitHub evicted the other. With neither, a
+   cold build.
 
 `restore-build.ts` extracts each candidate in turn, counts, removes what it
 extracted, then extracts the one it picks; the log gives both counts and the
@@ -134,11 +135,14 @@ cleared, and a step that failed
 verification recorded the outputs it built, so a committed copy that still
 differs stales it again on the next push.
 
-**Main keeps one entry.** Of main's builds a pull request restores only the newest,
-so after each push to `main` `test.yml`'s `prune-main-builds` job deletes
-every data build saved on `main` but the newest run's, whatever prefix the
-others carry. The run id and attempt in the key decide which is newest, not
-the creation time: a re-run of an older main run saves last but holds the
+**Each ref keeps one entry.** A run restores only the newest build of `main`
+and the newest of its own pull request, so after each run `test.yml`'s
+`prune-older-builds` job deletes every data build saved on that ref but the
+newest run's, whatever prefix the others carry. An entry is about 450 to 620 MB
+(2027-01-02) and GitHub evicts the least recently used past the repository's
+10 GB, so a build nothing reads pushes out another pull request's only one.
+The run id and attempt in the key decide which is newest, not
+the creation time: a re-run of an older run saves last but holds the
 older commit's build. It runs whether or not
 `build-catalog` passed, since a failed run saves too, and is a job of its own
 so that only it holds `actions: write`. `cache-cleanup.yml` deletes a pull

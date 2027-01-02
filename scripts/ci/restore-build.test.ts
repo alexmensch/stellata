@@ -79,9 +79,11 @@ describe('restoreBuild', () => {
   });
 });
 
+const JOB_STEP_INDENT = 6;
+const workflow = readFileSync(resolve(__dirname, '../../.github/workflows/test.yml'), 'utf8');
+const steps = stepsOf(workflow, JOB_STEP_INDENT);
+
 describe("test.yml's data build restore", () => {
-  const JOB_STEP_INDENT = 6;
-  const steps = stepsOf(readFileSync(resolve(__dirname, '../../.github/workflows/test.yml'), 'utf8'), JOB_STEP_INDENT);
   const own = stepWhere(steps, /^id: own-build$/m);
   const moved = stepWhere(steps, /mv "\$RUNNER_TEMP\/data-build\.tar"/);
   const main = stepWhere(steps, /^id: main-build$/m);
@@ -109,5 +111,25 @@ describe("test.yml's data build restore", () => {
       .toEqual([own, main].map((step) => `\${{ steps.${field(step, 'id')}.outputs.cache-matched-key }}`));
     expect(field(moved, 'run')).toBe('mv "$RUNNER_TEMP/data-build.tar" "$RUNNER_TEMP/own-build.tar"');
     expect(field(restore, 'run')).toMatch(/restore-build\.ts "\$OWN_KEY" "\$RUNNER_TEMP\/own-build\.tar" "\$MAIN_KEY" "\$RUNNER_TEMP\/data-build\.tar"$/);
+  });
+});
+
+describe("test.yml's data build prune", () => {
+  const prune = stepWhere(steps, /uses: \.\/\.github\/actions\/delete-caches/);
+  const filter = /delete: >-\n([\s\S]+)$/.exec(prune)![1];
+  const deleted = (keys: readonly string[]): string[] => {
+    const entries = JSON.stringify(keys.map((key) => ({ id: key, key })));
+    return execFileSync('jq', ['-r', filter], { input: entries, encoding: 'utf8' }).split('\n').filter(Boolean).sort();
+  };
+
+  it("lists the run's own ref, main's or a pull request's", () => {
+    expect(field(prune, 'ref')).toBe('${{ github.ref }}');
+  });
+
+  it.each([
+    ["main's", 'data-build-Linux-node1-py3-abc-main-', 'data-build-Linux-node2-py3-def-main-'],
+    ["a pull request's, whichever main each was built on", 'data-build-Linux-node1-py3-abc-pr-0a1b-', 'data-build-Linux-node1-py3-abc-pr-9f8e-'],
+  ])('keeps only the newest run and attempt of %s', (_, one, other) => {
+    expect(deleted([`${one}100-2`, `${other}99-3`, `${other}100-1`])).toEqual([`${other}99-3`, `${other}100-1`].sort());
   });
 });

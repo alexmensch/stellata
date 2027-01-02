@@ -185,16 +185,17 @@ jobs:
         run: pnpm run check:asset-sizes
 
   # see /scripts/ci/README.md#the-data-build-cache
-  prune-main-builds:
-    name: Delete main's older data builds
-    if: ${{ !cancelled() && github.event_name == 'push' }}
+  prune-older-builds:
+    name: Delete this ref's older data builds
+    # A fork's token cannot delete.
+    if: ${{ !cancelled() && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) }}
     needs: build-catalog
     runs-on: ubuntu-latest
     permissions:
       actions: write
       contents: read
     # Two runs deleting one entry at once would fail the second.
-    concurrency: prune-main-builds
+    concurrency: prune-older-builds-${{ github.ref }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -204,5 +205,5 @@ jobs:
           ref: ${{ github.ref }}
           key: ${{ env.DATA_BUILD }}
           delete: >-
-            sort_by(.key | capture("-main-(?<run>\\d+)-(?<attempt>\\d+)$") | [.run, .attempt | tonumber])
+            sort_by(.key | capture("-(?:main|pr-[0-9a-f]+)-(?<run>\\d+)-(?<attempt>\\d+)$") | [.run, .attempt | tonumber])
             | .[:-1][].id
