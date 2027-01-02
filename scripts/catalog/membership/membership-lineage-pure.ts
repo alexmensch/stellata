@@ -152,7 +152,6 @@ const UNATTESTED_BRANCHES = {
   gl: 'unattested.gl',
 } as const satisfies Record<UnattestedCell, string>;
 
-/** The designation a code names, whichever family it is of. */
 const DESIGNATION_PARAMS = textParams('designation');
 const UNATTESTED_PARAMS = textParams('value');
 
