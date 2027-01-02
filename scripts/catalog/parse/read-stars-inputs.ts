@@ -22,6 +22,8 @@ import { CNS5 } from '../classic-ids/cns5-source';
 import { cns5AstrometryByGj } from '../classic-ids/classic-ids-parse';
 import { createConstellationAssignment, iauEdgeRecords } from './constellations/constellations';
 import { STELLARIUM } from './constellations/stellarium-source';
+import { GAIA_HIP_XMATCH } from './gaia-hip-xmatch-source';
+import { readGcvsIndex, type GcvsIndex } from './gcvs/gcvs-index';
 import { closestCompanionBySource } from '../distance/closest-companion-pure';
 import { hdSyntheticBridges } from '../../sid/sid-pure';
 import { loadStoredEdges } from '../../sid/stored-edges';
@@ -93,6 +95,7 @@ export type InputsCounts = {
  *  compile error here until this loader supplies it. */
 export interface ReadStarsInputs extends Required<ReadStarsOptions> {
   dustGrid: DustGrid;
+  gcvs: GcvsIndex;
   counts: InputsCounts;
 }
 
@@ -148,6 +151,11 @@ export async function loadReadStarsInputs(): Promise<ReadStarsInputs> {
   );
   const gliese = timed('Parsing printed Gliese V/70A values', () => GLIESE.read(), (g) => `${g.rowCount} rows`);
 
+  const gcvs = timed(
+    'Parsing GCVS variable-star catalogue', () => readGcvsIndex(GAIA_HIP_XMATCH.read().sources),
+    ({ sizes }) => `${sizes.gcvsEntries} entries with a period`,
+  );
+
   const multiples = readMultiplesTsv();
   const companionGaiaSources = companionOwnGaiaSources(multiples);
   const bridged = bridgedCompanions(multiples, hdSyntheticBridges(loadStoredEdges()));
@@ -197,6 +205,6 @@ export async function loadReadStarsInputs(): Promise<ReadStarsInputs> {
   return {
     curatedRecords: CURATED_RECORDS,
     bailerJones, apsisMap, gspcMap, simbadSpectral, sptypeOverrides, simbadValues, directions,
-    hipVMag, hipBv, gliese, excludedGaiaFits: new Set(ASTROMETRY_EXCLUSIONS.read().keys()), pairMemberParallax, companionGaiaSources, bridgedCompanions: bridged, closestCompanionArcsec, dustGrid, conAssignment, counts,
+    hipVMag, hipBv, gliese, excludedGaiaFits: new Set(ASTROMETRY_EXCLUSIONS.read().keys()), pairMemberParallax, companionGaiaSources, bridgedCompanions: bridged, closestCompanionArcsec, dustGrid, conAssignment, gcvs, counts,
   };
 }

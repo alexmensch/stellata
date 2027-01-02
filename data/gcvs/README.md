@@ -29,13 +29,15 @@ crossid.txt    ~12 MB, LFS. Hip/HD/Tyc/etc. → GCVS name mappings.
   magnitude amplitude (max-mag → min-mag-I) per row.
 - `parseGcvsCrossref` reads `crossid.txt`; only `Hip` and `HD`
   prefixes are extracted since AT-HYG carries those.
-- `applyVariability` walks the post-sort catalog and looks up each
-  star by HIP first, HD fallback.
-- Rows without a parseable period, or with zero amplitude, are
-  dropped (constant stars, supernovae, irregular variables we can't
-  render periodically).
+- `gcvsIndex` (`gcvs-index.ts`) finds a star's entry by Gaia source,
+  then HIP, then HD, and `applyVariability` attaches it to each record.
+- Rows without a parseable period, or with zero amplitude, keep their
+  entry and state no variability (constant stars, supernovae, irregular
+  variables we can't render periodically).
 
 ## Consumed by
 
+- `scripts/catalog/parse/read-stars-inputs.ts` loads the index before the
+  record walk.
 - `scripts/catalog/stages/sorted-stage.ts` (`applyVariability` attaches
   period + amplitude to each record, which catalog.bin carries in bytes 36–39).

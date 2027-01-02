@@ -8,6 +8,7 @@ import { buildHipToIndex, inferBinaries } from '../multiplicity/binary-flags-pur
 import { applySystemCoherence, type CoherenceVerdict } from '../multiplicity/system-coherence';
 import { applyStarNames, type StarNamingInputs } from '../naming/apply-star-names';
 import { assignDisplayNames } from '../naming/display-names';
+import { gcvsIndex } from '../parse/gcvs/gcvs-index';
 import { applyVariability } from '../parse/gcvs/gcvs-parse';
 import { makeStar } from '../parse/star-fixture';
 import { sortByApparentV } from './record-order-pure';
@@ -27,8 +28,7 @@ describe('record phases', () => {
     const promoted = enterPhase('promoted', [makeStar()]);
     const sorted = enterPhase('sorted', [makeStar()]);
     const sids = allocatedSids([1]);
-    const xref = { byHip: new Map(), byHd: new Map(), byGaia: new Map() };
-    const gcvs = { variables: new Map(), closePairs: new Set<string>() };
+    const gcvs = gcvsIndex(new Map(), { byHip: new Map(), byHd: new Map(), byGaia: new Map() });
     // Each refused call beside the same call in its own phase, which must
     // compile, so a refusal can only come from the tag.
     const refusedBesideInPlace = [
@@ -74,8 +74,8 @@ describe('record phases', () => {
       ],
       [
         // @ts-expect-error variability fills desigCon only where IV/27A left it empty
-        () => applyVariability(walked, gcvs, xref),
-        () => applyVariability(sorted, gcvs, xref),
+        () => applyVariability(walked, gcvs),
+        () => applyVariability(sorted, gcvs),
       ],
       [
         // @ts-expect-error display names take the sorted records

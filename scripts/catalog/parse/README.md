@@ -45,8 +45,8 @@ scripts/catalog/parse/
                                   (`gaia-dr3-hip:<hip>`).
   gaia-xmatch.ts (+ test)         Gaia DR3 best-neighbour cross-walk parsing
                                   (HIP + TYC, one shared accumulator). The HIP
-                                  walk now serves the GCVS byGaia bridge in
-                                  ../stages/sorted-stage.ts, not the record walk. The
+                                  walk serves the GCVS byGaia bridge
+                                  (gcvs/gcvs-index.ts), not the record walk. The
                                   TYC reader streams and takes a keep-set —
                                   its table is 2.5 M rows — and a lookup
                                   outside that set throws (`keptTycSources`),

@@ -2,8 +2,10 @@
 
 Parsing `data/gcvs/` and cross-matching it onto catalog records: which
 stars are named as variables, and which of those carry a period the
-renderer can pulsate. Consumed by `../../stages/sorted-stage.ts` only; the row walk
-that owns everything else about a record is `../README.md`.
+renderer can pulsate. `readGcvsIndex` is the one way to a star's entry;
+`../read-stars-inputs.ts` loads it before the walk, and
+`../../stages/sorted-stage.ts` attaches the names and periods from the same
+index. The row walk that owns everything else about a record is `../README.md`.
 
 ## Files in this area
 
@@ -19,16 +21,18 @@ scripts/catalog/parse/gcvs/
                            attaches names and pulsation, returning
                            GcvsCounts, the snapshot's gcvs count block
                            (gcvsSummary is its log line).
+  gcvs-index.ts            gcvsIndex, the one match of a star to its entry
+                           (Gaia source, then HIP, then HD), and
+                           readGcvsIndex, which builds it from both files.
 ```
 
-`parseGcvsMain` + `parseGcvsCrossref`, through the sorted stage, read two
-files from `data/`:
+`parseGcvsMain` + `parseGcvsCrossref` read two files from `data/`:
 
 - `gcvs5.txt` — pipe-delimited fixed-width; we pull the GCVS designation,
   period (days), and magnitude amplitude (from max-mag / min-mag-I).
-  Rows without a parseable period, or with zero amplitude, are skipped
-  (constant stars, supernovae, irregular variables we can't render
-  periodically).
+  A row without a parseable period, or with zero amplitude, keeps its entry
+  and states no variability (constant stars, supernovae, irregular variables
+  we can't render periodically).
 - `crossid.txt` — maps foreign-catalogue IDs (`Hip nnnn`, `HD nnnn`, …)
   to GCVS designations. Only `Hip` and `HD` are extracted since the spine
   carries those.

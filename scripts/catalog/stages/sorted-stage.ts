@@ -31,9 +31,7 @@ import {
 } from '../overlap/overlap-lineage-pure';
 import { buildFigureLines } from '../parse/constellations/constellations';
 import { STELLARIUM } from '../parse/constellations/stellarium-source';
-import { GAIA_HIP_XMATCH } from '../parse/gaia-hip-xmatch-source';
-import { applyVariability, bridgeGcvsByGaia, gcvsSummary, type VariabilitySource } from '../parse/gcvs/gcvs-parse';
-import { GCVS, GCVS_CROSSID } from '../parse/gcvs/gcvs-source';
+import { applyVariability, gcvsSummary } from '../parse/gcvs/gcvs-parse';
 import type { ReadStarsInputs } from '../parse/read-stars-inputs';
 import type { MultiplicityFields, NamedStar } from '../parse/stars-parse';
 import { attach, type Sorted } from '../record/record-phase';
@@ -46,6 +44,7 @@ export interface SortedPassInputs {
   readonly multiplesRows: readonly MultiplesTsvRow[];
   readonly synthGaiaBridges: ReadonlyMap<string, string>;
   readonly simbadSpectral: ReadStarsInputs['simbadSpectral'];
+  readonly gcvs: ReadStarsInputs['gcvs'];
   /** Records coherence moved onto their system's distance or promotion re-curated onto their anchor's. */
   readonly movedRecords: ReadonlySet<NamedStar>;
   readonly stepInputs: FileHashes;
@@ -64,7 +63,8 @@ export function sortedPasses(sorted: Sorted, inputs: SortedPassInputs) {
   const linked = attach(sorted, (_, i): MultiplicityFields => ({ companionIdx: binaries.nearest[i] }));
   console.log(`  in ${binariesTime()}`);
 
-  const { records, counts: gcvsCounts } = variability(linked);
+  const { records, counts: gcvsCounts } = applyVariability(linked, inputs.gcvs);
+  console.log(`  ${gcvsSummary(gcvsCounts)}`);
 
   console.log('Parsing Hipparcos CCDM double-star cross-reference...');
   const ccdmTime = stopwatch();
@@ -116,20 +116,4 @@ export function sortedPasses(sorted: Sorted, inputs: SortedPassInputs) {
     multiplicityStatus: statuses.status,
     systemMembership: serializeSystemMembership(systems.membership),
   };
-}
-
-/** GCVS onto the records: xref.byGaia is bridged from byHip through the Gaia
- *  DR3 ↔ HIP cross-walk, so a record with a gaia_source_id but no HIP still resolves. */
-function variability<S extends VariabilitySource>(sorted: Sorted<S>) {
-  console.log('Parsing GCVS variable-star catalogue...');
-  const gcvsTime = stopwatch();
-  const gcvs = GCVS.read();
-  const xref = GCVS_CROSSID.read();
-  const crosswalkTime = stopwatch();
-  const hipToGaia = GAIA_HIP_XMATCH.read().sources;
-  console.log(`  Gaia DR3 ↔ HIP cross-walk: ${hipToGaia.size} entries in ${crosswalkTime()}`);
-  bridgeGcvsByGaia(xref, hipToGaia);
-  const variable = applyVariability(sorted, gcvs, xref);
-  console.log(`  ${gcvsSummary(variable.counts)} in ${gcvsTime()}`);
-  return variable;
 }

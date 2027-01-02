@@ -17,6 +17,7 @@ import { CON_INDEX } from '../constellations/constellations';
 import { ascending } from '../../../../src/astro-core/order-pure';
 import type { NamedStar, VariableFields } from '../stars-parse';
 import { attach, type Sorted } from '../../record/record-phase';
+import type { GcvsIndex, GcvsMatch } from './gcvs-index';
 
 /** The fields the GCVS cross-match reads. */
 export type VariabilitySource = Pick<NamedStar, 'gaiaSourceId' | 'hip' | 'hd' | 'desigCon'>;
@@ -120,12 +121,15 @@ export interface VarStarData {
   varType: number;
 }
 
-export interface GcvsMain {
-  /** Entries with a usable period and amplitude. */
-  variables: Map<string, VarStarData>;
-  /** Every entry whose type names a close pair, with a period or not. */
-  closePairs: Set<string>;
+export interface GcvsEntry {
+  /** Null where the entry states no usable period and amplitude. */
+  readonly variability: VarStarData | null;
+  /** Its type names a close pair, with a period or not. */
+  readonly closePair: boolean;
 }
+
+/** Every entry by designation, bare transiting-planet hosts aside. */
+export type GcvsMain = ReadonlyMap<string, GcvsEntry>;
 
 export interface VarStarXref {
   byHip: Map<number, string>;
@@ -146,8 +150,7 @@ const GCVS_CROSSID_COL_LEFT = 0;   // "<CATALOG> <NUM>"
 const GCVS_CROSSID_COL_RIGHT = 1;  // "= <GCVS_NAME>"
 
 export function parseGcvsMain(text: string): GcvsMain {
-  const variables = new Map<string, VarStarData>();
-  const closePairs = new Set<string>();
+  const entries = new Map<string, GcvsEntry>();
   for (const fields of splitPipeDelimited(text)) {
     if (fields.length < GCVS_MAIN_MIN_FIELDS) continue;
     const name = normalizeGcvsName(fields[GCVS_MAIN_COL_NAME] ?? '');
@@ -155,26 +158,31 @@ export function parseGcvsMain(text: string): GcvsMain {
     // A bare transiting-planet host is neither an intrinsic variable nor
     // a stellar multiple — drop it so it renders as an ordinary star.
     if (isPlanetaryTransitOnly(fields[GCVS_MAIN_COL_TYPE])) continue;
-    if (hasPairComponent(fields[GCVS_MAIN_COL_TYPE])) closePairs.add(name);
-    const minMagRaw = (fields[GCVS_MAIN_COL_MIN_MAG] ?? '').trim();
-    const maxMag = parseGcvsNumber(fields[GCVS_MAIN_COL_MAX_MAG] ?? '');
-    const minMag = parseGcvsNumber(minMagRaw);
-    const periodDays = parseGcvsNumber(fields[GCVS_MAIN_COL_PERIOD] ?? '');
-    const varType = classifyGcvsVarType(fields[GCVS_MAIN_COL_TYPE]);
-    if (periodDays === null || periodDays <= 0) continue;
-    // A parenthesised min-mag cell is GCVS amplitude notation: the
-    // bracketed value IS the full amplitude (minimum unknown), not a
-    // minimum magnitude — subtracting max would go negative and drop
-    // the row (β Cen: 0.045 − 0.61).
-    const amp = minMagRaw.startsWith('(')
-      ? minMag
-      : maxMag !== null && minMag !== null
-        ? minMag - maxMag // min is dimmer (higher number) than max
-        : null;
-    if (amp === null || amp <= 0) continue;
-    variables.set(name, { periodDays, amplitudeMag: amp, varType });
+    entries.set(name, {
+      variability: variabilityOf(fields),
+      closePair: hasPairComponent(fields[GCVS_MAIN_COL_TYPE]),
+    });
   }
-  return { variables, closePairs };
+  return entries;
+}
+
+function variabilityOf(fields: readonly string[]): VarStarData | null {
+  const periodDays = parseGcvsNumber(fields[GCVS_MAIN_COL_PERIOD] ?? '');
+  if (periodDays === null || periodDays <= 0) return null;
+  const minMagRaw = (fields[GCVS_MAIN_COL_MIN_MAG] ?? '').trim();
+  const maxMag = parseGcvsNumber(fields[GCVS_MAIN_COL_MAX_MAG] ?? '');
+  const minMag = parseGcvsNumber(minMagRaw);
+  // A parenthesised min-mag cell is GCVS amplitude notation: the
+  // bracketed value IS the full amplitude (minimum unknown), not a
+  // minimum magnitude — subtracting max would go negative and drop
+  // the row (β Cen: 0.045 − 0.61).
+  const amplitudeMag = minMagRaw.startsWith('(')
+    ? minMag
+    : maxMag !== null && minMag !== null
+      ? minMag - maxMag // min is dimmer (higher number) than max
+      : null;
+  if (amplitudeMag === null || amplitudeMag <= 0) return null;
+  return { periodDays, amplitudeMag, varType: classifyGcvsVarType(fields[GCVS_MAIN_COL_TYPE]) };
 }
 
 export function parseGcvsCrossref(text: string): VarStarXref {
@@ -218,7 +226,7 @@ export function parseGcvsCrossref(text: string): VarStarXref {
 // as a warning, not a silent overwrite.
 export function bridgeGcvsByGaia(
   xref: VarStarXref,
-  hipToGaia: Map<number, string>,
+  hipToGaia: ReadonlyMap<number, string>,
 ): void {
   xref.byGaia.clear();
   const hipsByGaia = new Map<string, number[]>();
@@ -280,44 +288,22 @@ export function gcvsSummary(c: GcvsCounts): string {
     + `gaia=${c.gcvsMatchedByGaia}, hip=${c.gcvsMatchedByHip}, hd=${c.gcvsMatchedByHd})`;
 }
 
-// Cross-match each star against GCVS via gaia_source_id (first; bridged
-// from the HIP↔Gaia DR3 cross-walk), HIP (second), or HD (third). The
-// gaia-first priority lets AT-HYG rows that carry a gaia_source_id
-// but have an empty HIP cell still resolve through xref.byGaia, where
-// the HIP-only path would miss them.
-//
 // The resolved designation is attached as `gcvsName` (search) whenever a
 // name resolves; period / amplitude / varType (rendering) apply only when
 // the GCVS main table also gave that name a period — the two gates are
 // independent, so aperiodic variables stay findable by name.
 export function applyVariability<S extends VariabilitySource>(
   stars: Sorted<S>,
-  gcvs: GcvsMain,
-  xref: VarStarXref,
+  gcvs: GcvsIndex,
 ): { records: Sorted<S & VariableFields>; counts: GcvsCounts } {
-  let matchedByGaia = 0;
-  let matchedByHip = 0;
-  let matchedByHd = 0;
+  const matched: Record<GcvsMatch['by'], number> = { gaia: 0, hip: 0, hd: 0 };
   let named = 0;
   const records = attach(stars, (s): VariableFields => {
     const fields: VariableFields = { periodDays: 0, amplitudeMag: 0, varType: 0, pairComponent: false, gcvsName: null };
-    let gcvsName: string | undefined;
-    let source: 'gaia' | 'hip' | 'hd' | null = null;
-    if (s.gaiaSourceId !== null) {
-      gcvsName = xref.byGaia.get(s.gaiaSourceId);
-      if (gcvsName) source = 'gaia';
-    }
-    if (!gcvsName && s.hip !== null) {
-      gcvsName = xref.byHip.get(s.hip);
-      if (gcvsName) source = 'hip';
-    }
-    if (!gcvsName && s.hd !== null) {
-      gcvsName = xref.byHd.get(s.hd);
-      if (gcvsName) source = 'hd';
-    }
-    if (!gcvsName || !source) return fields;
-    fields.gcvsName = gcvsName;
-    fields.pairComponent = gcvs.closePairs.has(gcvsName);
+    const match = gcvs.match(s);
+    if (match === null) return fields;
+    fields.gcvsName = match.name;
+    fields.pairComponent = match.entry?.closePair ?? false;
     named++;
     // A GCVS designation names its own constellation (LT Vul is Vulpecula's
     // whatever any catalogue column says), but it fills `desigCon` only
@@ -327,30 +313,25 @@ export function applyVariability<S extends VariabilitySource>(
     // cannot serve both: IV/27A wins because its consumers BUILD the label
     // from this field, while a GCVS label reads the constellation out of the
     // designation string itself and only loses its expanded alias.
-    const desigCon = gcvsDesignationConIndex(gcvsName);
+    const desigCon = gcvsDesignationConIndex(match.name);
     if (desigCon !== NO_CONSTELLATION_INDEX
         && s.desigCon.via === 'none') {
       s.desigCon = { via: 'gcvs', index: desigCon };
     }
-    const data = gcvs.variables.get(gcvsName);
-    if (!data) return fields;
+    const data = match.entry?.variability ?? null;
+    if (data === null) return fields;
     fields.periodDays = data.periodDays;
     fields.amplitudeMag = data.amplitudeMag;
     fields.varType = data.varType;
-    if (source === 'gaia') matchedByGaia++;
-    else if (source === 'hip') matchedByHip++;
-    else matchedByHd++;
+    matched[match.by]++;
     return fields;
   });
   return { records, counts: {
-    gcvsEntries: gcvs.variables.size,
-    gcvsHipXrefs: xref.byHip.size,
-    gcvsHdXrefs: xref.byHd.size,
-    gcvsGaiaXrefs: xref.byGaia.size,
-    gcvsMatched: matchedByGaia + matchedByHip + matchedByHd,
-    gcvsMatchedByGaia: matchedByGaia,
-    gcvsMatchedByHip: matchedByHip,
-    gcvsMatchedByHd: matchedByHd,
+    ...gcvs.sizes,
+    gcvsMatched: matched.gaia + matched.hip + matched.hd,
+    gcvsMatchedByGaia: matched.gaia,
+    gcvsMatchedByHip: matched.hip,
+    gcvsMatchedByHd: matched.hd,
     gcvsNamed: named,
   } };
 }
