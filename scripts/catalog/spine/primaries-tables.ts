@@ -1,8 +1,6 @@
-// Loads the frozen primary tables AT-HYG merged, for the primaries audit and
-// the membership manifest build. See README.md#the-primaries-audit.
+// Loads the frozen primary tables the membership build reads. See README.md.
 
 import { WGSN_DESIGNATIONS } from '../naming/wgsn-designations-tsv';
-import { WGSN_NAMES } from '../naming/wgsn-names-tsv';
 import { GAIA_HIP_XMATCH } from '../parse/gaia-hip-xmatch-source';
 import { GAIA_TYC_XMATCH } from '../parse/gaia-tyc-xmatch-source';
 import { BSC5 } from '../classic-ids/bsc5-source';
@@ -20,41 +18,7 @@ import { HIP_PHOTOMETRY } from '../photometry/hip-photometry-source';
 import { artifactRows } from '../../util/sources/source';
 import { TYCHO2 } from '../tycho2-source';
 import { loadStoredEdges } from '../../sid/stored-edges';
-import {
-  glAliasesFromEdges,
-  type BindingTables, type PrimaryTables, type WgsnKeys,
-} from './primaries-audit-pure';
-
-function readWgsn(): WgsnKeys {
-  const names = new Set<string>();
-  const hd = new Set<number>();
-  const hip = new Set<number>();
-  for (const row of artifactRows(WGSN_NAMES)) {
-    names.add(row.name);
-    for (const alias of row.aliases) if (alias) names.add(alias);
-    if (row.hip !== null) hip.add(row.hip);
-    if (row.hd !== null) hd.add(row.hd);
-  }
-  for (const row of artifactRows(WGSN_DESIGNATIONS)) {
-    if (row.hip !== null) hip.add(row.hip);
-    if (row.hd !== null) hd.add(row.hd);
-  }
-  return { names, hd, hip };
-}
-
-/** The binding derivation's inputs alone. `keepTycs` narrows the 2.5 M-row TYC
- *  cross-walk to the Tycho ids the caller will look up. */
-export async function loadBindingTables(keepTycs: ReadonlySet<string>): Promise<BindingTables> {
-  const sptype = SIMBAD_SPTYPE.read();
-  return {
-    cns5: CNS5.read(),
-    glAliases: glAliasesFromEdges(loadStoredEdges()),
-    tycToSource: await GAIA_TYC_XMATCH.read(keepTycs),
-    hipToSource: GAIA_HIP_XMATCH.read().sources,
-    simbadBySourceId: sptype.xids,
-    simbadSourceless: sptype.sourcelessXids,
-  };
-}
+import { glAliasesFromEdges, type PrimaryTables } from './primaries-audit-pure';
 
 /** The 2.5 M-row TYC cross-walk is narrowed to the ids a caller can look up: IV/25's and every entry of the Tycho-2 pull. */
 export async function loadPrimaryTables(): Promise<PrimaryTables> {
@@ -63,10 +27,16 @@ export async function loadPrimaryTables(): Promise<PrimaryTables> {
   const keep = new Set<string>(iv25.map((r) => r.tyc));
   for (const tyc of tycho2.keys()) keep.add(tyc);
   const i239 = HIP_PHOTOMETRY.read();
+  const sptype = SIMBAD_SPTYPE.read();
   const iv27a = CROSS_INDEX.read();
   const v50 = BSC5.read();
   return {
-    ...await loadBindingTables(keep),
+    cns5: CNS5.read(),
+    glAliases: glAliasesFromEdges(loadStoredEdges()),
+    tycToSource: await GAIA_TYC_XMATCH.read(keep),
+    hipToSource: GAIA_HIP_XMATCH.read().sources,
+    simbadBySourceId: sptype.xids,
+    simbadSourceless: sptype.sourcelessXids,
     iv25,
     v50,
     iv27a,
@@ -75,7 +45,6 @@ export async function loadPrimaryTables(): Promise<PrimaryTables> {
     hdI239: i239.hds,
     i239HipHd: i239.hdByHip,
     hip2: HIP2.read(),
-    wgsn: readWgsn(),
     tycho2,
     flamsteed: flamsteedIndex({
       catalogue: flamsteedCatalogue(WAGMAN_STARS.read(), WAGMAN_COUNTS.read(), v50),

@@ -40,8 +40,7 @@ scripts/catalog/membership/binding/
                                 position witnesses, and the candidate set the
                                 astrometry request has to cover. Pure, and
                                 imports nothing from the manifest —
-                                `../../spine/` and
-                                `../../astrometry-request/` read it too.
+                                `../../astrometry-request/` reads it too.
   binding-outcomes-pure.ts      What every primaries row's derivation
                                 records: rowDeriver, the refused, runner-up and
                                 unweighed candidates' outcomes, the identity
