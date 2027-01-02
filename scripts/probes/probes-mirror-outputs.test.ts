@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { PROBE_MISSIONS } from '../../src/catalog-format/probes/probe-roster';
-import { rosterFileName } from '../../src/catalog-format/public-artifacts/public-artifacts';
+import { rosterFileName } from '../../src/catalog-format/public-artifacts/roster-file-name';
 import { declaresName } from '../util/mirror-to-public';
 import { MIRROR_OUTPUTS } from './probes-mirror-outputs';
 
