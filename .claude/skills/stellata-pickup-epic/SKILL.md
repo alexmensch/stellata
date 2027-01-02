@@ -141,11 +141,14 @@ level label ([Version policy](/RELEASING.md#version-policy)).
 ## The trial merge's check
 
 `pickup-epic`'s trial merge, run before a PR's approval question, has one
-check here, the README line cap:
+check here, the README line cap, its path expanded in the main checkout:
 
 ```bash
-pnpm exec vitest run tests/readme-size.test.ts
+"$PWD/node_modules/.bin/vitest" run tests/readme-size.test.ts
 ```
+
+Never `pnpm exec`: it installs dependencies into the trial's worktree first,
+and a failed install exits 1, which reads as a failed check.
 
 A failure names each README over the cap and its line count, and the worker
 splits it
