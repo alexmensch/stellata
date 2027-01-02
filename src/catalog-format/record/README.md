@@ -310,7 +310,7 @@ reconstructs the source buffer byte-for-byte.
 limit). Two things follow from the ramp, and both are the point:
 
 - **Chunk 0 is the first-paint payload.** Measured on today's build:
-  **<!-- count:build-catalog/recordsInFirstChunk -->10,012<!-- /count --> records, 703 KB gzipped, ending at apparent V 6.61** —
+  **<!-- count:build-catalog/recordsInFirstChunk -->10,012<!-- /count --> records, 703 KB gzipped, complete to apparent V 6.61** —
   the constellation figures and the naked-eye sky ([Record order](#record-order)), and it is
   smaller than every other artifact boot fetches, so the star catalogue
   stops being the thing first paint waits on. `recordsInFirstChunk` in
@@ -323,9 +323,9 @@ limit). Two things follow from the ramp, and both are the point:
   so a doubling is ~0.75 mag). Past the 16 MiB ceiling each chunk is a flat
   ~161k records instead, ~0.3 mag apiece at this density. Measured,
   cumulative, today's <!-- count:build-catalog/recordCount -->980,862<!-- /count -->-record build; the build prints this table's
-  `records` and `faintest V` columns on every run:
+  `records` and `complete to V` columns on every run:
 
-  | chunk | raw | gz | cumulative gz | records | faintest V |
+  | chunk | raw | gz | cumulative gz | records | complete to V |
   | --- | --- | --- | --- | --- | --- |
   | 0 | 1 MiB | 703 KB | 703 KB | <!-- count:build-catalog/recordsInFirstChunk -->10,012<!-- /count --> | 6.61 |
   | 1 | 2 MiB | 1.43 MB | 2.14 MB | 30,177 | 7.61 |
@@ -338,9 +338,9 @@ limit). Two things follow from the ramp, and both are the point:
   | 8 | 16 MiB | 10.71 MB | 64.64 MB | 957,764 | 11.56 |
   | 9 | 2.29 MiB | 1.33 MB | 65.98 MB | <!-- count:build-catalog/recordCount -->980,862<!-- /count --> | 26.60 |
 
-  The last row's faintest V is a promoted companion at 3.6 pc with M_V 28.8,
-  not a bad sort — the column is each chunk's faintest, so it tracks the
-  population's tail rather than a bound.
+  The column is the V of the last record so far: every star brighter than it has
+  arrived. Chunk 0 also holds the few figure stars fainter than its own. The last
+  row's is a promoted companion at 3.6 pc with M_V 28.8, not a bad sort.
 
 The ceiling is what the deploy limit constrains; the floor is what latency
 constrains. Flattening the ramp to save requests trades first paint for a
