@@ -48,8 +48,7 @@ export interface BinariesDecisions {
   readonly optical: Stage5Result;
   readonly placement: PlacementDecisions['placement'];
   readonly multiples: Pick<Stage6Result, 'rows' | 'placed' | 'droppedNoPosition' | 'massReads' | 'anchors'>;
-  /** The WDS rows Stage 1 dropped, merged or left blank. */
-  readonly wdsRowFates: PairDecisions['reference'];
+  readonly wdsRowFates: PairDecisions['wdsRowFates'];
   readonly tallies: StageTallies;
   /** Stage 1's row bands and the companions-at-one-place check. */
   readonly checks: readonly Check[];
@@ -63,7 +62,7 @@ function binariesRun<F extends string, S extends F, C extends StageCodes<string,
 }
 
 export function binariesEmission(decisions: BinariesDecisions): Emission<keyof typeof BINARIES_OUTPUTS.files> {
-  const { resolved, verdicts, astrometry: routed, boundGaiaRows, orbits: sourced, optical, multiples, wdsRowFates: reference, tallies, checks } = decisions;
+  const { resolved, verdicts, astrometry: routed, boundGaiaRows, orbits: sourced, multiples, tallies, checks } = decisions;
   const inputs = stepInputHashes();
   const binding = countedStageLineage(binariesRun(inputs, {
     spec: BINDING_LINEAGE, codes: BINDING_CODES, lines: () => bindingLineageLines(multiples.rows), budget: BINDING_LINEAGE_BUDGET, invariants: [],
@@ -83,8 +82,8 @@ export function binariesEmission(decisions: BinariesDecisions): Emission<keyof t
     invariants: SYSTEM_PLACEMENT_INVARIANTS,
   }), SYSTEM_PLACEMENT_CODES);
   const pairs = countedStageLineage(binariesRun(inputs, {
-    spec: PAIRS_LINEAGE, codes: PAIRS_CODES, lines: () => pairsLineageLines({ reference, optical, multiples }), budget: PAIRS_LINEAGE_BUDGET,
-    invariants: [], siblings: () => ({ 'pairs.identity': identityText(pairsIdentity({ reference, optical, multiples })) }),
+    spec: PAIRS_LINEAGE, codes: PAIRS_CODES, lines: () => pairsLineageLines(decisions), budget: PAIRS_LINEAGE_BUDGET,
+    invariants: [], siblings: () => ({ 'pairs.identity': identityText(pairsIdentity(decisions)) }),
   }), PAIRS_CODES);
   const anchors = stageLineage(binariesRun(inputs, {
     spec: ANCHORS_LINEAGE, codes: ANCHORS_CODES, lines: () => anchorsLineageLines(multiples.anchors), budget: ANCHORS_LINEAGE_BUDGET,

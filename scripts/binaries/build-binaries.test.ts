@@ -465,7 +465,7 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
     const astrometry = astrometryCounts(astrometryLines);
     const orbits = orbitsCounts(orbitsLineageLines(d.orbits));
     const placement = foldStageLines(SYSTEM_PLACEMENT_CODES, placementLineageLines(d));
-    const pairs = foldStageLines(PAIRS_CODES, pairsLineageLines({ reference: d.wdsRowFates, optical: d.optical, multiples: d.multiples }));
+    const pairs = foldStageLines(PAIRS_CODES, pairsLineageLines(d));
     expect(asWritten(binariesCounts(d.tallies, { binding, resolve, astrometry, orbits, placement, pairs })) === readRepoFile(BUILD_BINARIES_COUNTS.file)).toBe(true);
   });
 });
