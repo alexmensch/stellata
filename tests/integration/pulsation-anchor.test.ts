@@ -1,3 +1,5 @@
+// @reads-build
+
 // The shipped record drawn by the viewer's own clock peaks when the star was observed to.
 
 import { existsSync } from 'node:fs';

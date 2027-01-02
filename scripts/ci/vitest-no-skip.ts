@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 
 import { REPO_ROOT } from '../util/paths';
-import { EVERY_INPUT_ENV, groupOf, parsePart, splitByTime, type TestPart } from './test-groups-pure';
+import { EVERY_INPUT_ENV, groupOf, parsePart, READS_BUILD_MARK, splitByTime, type TestPart } from './test-groups-pure';
 import { OTHER_FILE_SECONDS, TEST_SECONDS } from './test-seconds';
 import { filesAstray, filesOver, testsNotRun, type VitestJsonReport } from './vitest-skips-pure';
 
@@ -27,7 +27,8 @@ export function filesOfPart(files: readonly string[], { group, index, parts }: T
 export function main(): number {
   const args = process.argv.slice(2);
   const all = testFiles();
-  const files = args.length === 0 ? all : filesOfPart(all, parsePart(args));
+  const part = args.length === 0 ? null : parsePart(args);
+  const files = part === null ? all : filesOfPart(all, part);
   const reportPath = join(mkdtempSync(join(tmpdir(), 'vitest-no-skip-')), 'report.json');
   const run = spawnSync(
     'pnpm',
@@ -43,7 +44,8 @@ export function main(): number {
   const problems = [...filesAstray(report, files, REPO_ROOT), ...testsNotRun(report, REPO_ROOT)];
   for (const line of problems) console.log(`::error::${line}`);
   if (report.numTotalTests === 0 || problems.length > 0) {
-    console.log(`${problems.length} problems over ${report.numTotalTests} tests; every input is present here, so none may skip`);
+    const inputs = part?.group === 'without-build' ? `but the data build is present: a file that needs it carries the line "${READS_BUILD_MARK}"` : 'is present';
+    console.log(`${problems.length} problems over ${report.numTotalTests} tests; none may skip, since every input ${inputs}`);
     return 1;
   }
   return 0;
