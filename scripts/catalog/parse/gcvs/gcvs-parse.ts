@@ -182,7 +182,7 @@ export function parseGcvsCrossref(text: string): VarStarXref {
   const byHd = new Map<number, string>();
   for (const fields of splitPipeDelimited(text)) {
     // Each line: "<CATALOG> <NUM>          | = <GCVS_NAME>  | | |"
-    // We only care about Hip and HD since those are what AT-HYG carries.
+    // We only care about Hip and HD, the keys the cross-match below reads.
     const leftRaw = fields[GCVS_CROSSID_COL_LEFT] ?? '';
     const rightRaw = fields[GCVS_CROSSID_COL_RIGHT] ?? '';
     if (!leftRaw || !rightRaw) continue;
@@ -282,7 +282,7 @@ export function gcvsSummary(c: GcvsCounts): string {
 
 // Cross-match each star against GCVS via gaia_source_id (first; bridged
 // from the HIP↔Gaia DR3 cross-walk), HIP (second), or HD (third). The
-// gaia-first priority lets AT-HYG rows that carry a gaia_source_id
+// gaia-first priority lets rows that carry a gaia_source_id
 // but have an empty HIP cell still resolve through xref.byGaia, where
 // the HIP-only path would miss them.
 //

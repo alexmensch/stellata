@@ -112,19 +112,15 @@ export function createStarFocusProvider(
       if (names.length > 0) {
         rows.push({ label: 'Known companions', value: names.join('\n') });
       }
-      // Sol carries no survey ids by construction — a provenance row
-      // would misread as Tycho-2.
-      if (idx !== catalog.solIndex) {
-        const prov = coarseProvenance({
-          gaiaSourceId: catalog.gaiaSourceId[idx],
-          hip: catalog.hip[idx],
-          hd: entry?.hd,
-          gl: entry?.gl,
-          syntheticCompanion:
-            (catalog.flags[idx] & FLAG_BINARY_COMPANION_SYNTHETIC) !== 0,
-        });
-        if (prov.length > 0) rows.push({ label: 'Known from', value: prov.join(' · ') });
-      }
+      const prov = coarseProvenance({
+        gaiaSourceId: catalog.gaiaSourceId[idx],
+        hip: catalog.hip[idx],
+        hd: entry?.hd,
+        gl: entry?.gl,
+        syntheticCompanion:
+          (catalog.flags[idx] & FLAG_BINARY_COMPANION_SYNTHETIC) !== 0,
+      });
+      if (prov.length > 0) rows.push({ label: 'Known from', value: prov.join(' · ') });
       const conIdx = catalog.constellation[idx];
       if (conIdx !== NO_CONSTELLATION_INDEX) {
         rows.push({ label: 'Constellation', value: catalog.constellations[conIdx].name });

@@ -201,7 +201,7 @@ function brightestOnTier<V extends PrintedVVia>(
  *  `PRINTED_V_TIERS` order — the V cascade's printed tiers and both binding
  *  gates read a printed V through this alone.
  *
- *  **Lists, not cells.** A spine row states one key per tier, but an overlay
+ *  **Lists, not cells.** A record states one key per tier, but an overlay
  *  entry is keyed on a Gaia source that several HIPs or Tycho entries may route
  *  to, and the brightest of them is the one saturation is a property of. */
 export function printedV(keys: PrintedVKeys, lookups: PrintedVLookups): PrintedV | null {

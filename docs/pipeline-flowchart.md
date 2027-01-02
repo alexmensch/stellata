@@ -25,7 +25,6 @@ flowchart TD
     SIMBAD["SIMBAD<br/>spectral types · cross-identifications ·<br/>cited values"]
     GCVS["GCVS<br/>variable-star periods and amplitudes"]
     WDS["WDS · ORB6 · MSC<br/>double stars · published orbits ·<br/>multiple-system hierarchies"]
-    ATHYG["AT-HYG v3.3, frozen<br/>which identifiers name one star"]
     EDEN["Edenhofer et al. 3D dust map"]
     ZUCKER["Zucker et al.<br/>molecular-cloud catalogues"]
     PELG["Pelgrims et al.<br/>Local Bubble surface"]
@@ -111,7 +110,6 @@ flowchart TD
   CLASSIC --> IDN
   WGSN --> IDN
   SIMBAD --> IDN
-  ATHYG --> IDN
   I3 -.->|requested sources| GAIA
 
   GAIA --> CATG
@@ -153,7 +151,7 @@ flowchart TD
   classDef validation fill:#c05621,stroke:#7b341e,color:#fff
   classDef client fill:#553c9a,stroke:#322659,color:#fff
 
-  class GAIA,BJ,HIP,TYC,CLASSIC,WGSN,SIMBAD,GCVS,WDS,ATHYG,EDEN,ZUCKER,PELG,LVDB,SKY,JPL source
+  class GAIA,BJ,HIP,TYC,CLASSIC,WGSN,SIMBAD,GCVS,WDS,EDEN,ZUCKER,PELG,LVDB,SKY,JPL source
   class PULL refresh
   class M1,M2,M3,M4,M5,I1,I2,I3,I4,I5,I6,C1,C2,C3,C4,C5,C6,C7,C8,C9,C10,ORB,LIN,E1,E2,E3,E4,E5,E6 stage
   class V1,V2,V3,V4 validation
@@ -187,11 +185,6 @@ A few sources sit outside that loop and are replaced by hand when a new
 release appears: the Washington Double Star catalogue and its orbit
 catalogue, the variable-star catalogue, the Stellarium figures, the
 nearby-galaxy database, the cloud and Local Bubble tables.
-
-AT-HYG, the compiled catalogue Stellata was first built from, no longer
-decides anything about what ships. It stays committed, frozen, for one
-job: it is the record of AT-HYG's decisions about which identifiers name
-one star — something no primary catalogue publishes.
 
 ## Multiple-star assembly
 
@@ -241,7 +234,7 @@ below as well as the star catalogue.
 
 ## Identity — which stars exist and what they are called
 
-Three questions that AT-HYG used to answer together are now answered
+Three questions are answered
 separately, each from the catalogues that actually publish the answer.
 
 **Labels.** The classic designations — HD, HR, Bayer, Flamsteed, Gliese —
@@ -258,8 +251,8 @@ passes the same brightness check as the double stars: two cross-matches
 agreeing is not proof, since both routinely land on the same wrong source
 next to a star too bright for Gaia. Gaia saturates near magnitude 3, so a
 Gaia-keyed table cannot carry Vega, Sirius or Betelgeuse at all; for those,
-and for stars the cross-indexes miss, AT-HYG's frozen cells remain the
-fallback.
+and for stars the cross-indexes miss, the labels come from the primary
+catalogues' own links.
 
 **Names.** The IAU working group on star names is the only authority on
 what a star is called: it supplies the <!-- count:build-catalog/namingIauNamed -->447<!-- /count --> approved proper names the
@@ -294,8 +287,7 @@ originates one on its own. Every candidate passes the brightness check and
 a check that it is not a sibling component's source. Where the witnesses
 disagree, or reach nothing, the record goes to a review queue, and a
 committed disposition — each with its measured evidence — settles it. A
-label no primary catalogue attests (a Flamsteed number only AT-HYG
-printed, for instance) is removed and listed on a ledger rather than
+label no primary catalogue attests is removed and listed on a ledger rather than
 shipped.
 
 ## Star-catalogue assembly

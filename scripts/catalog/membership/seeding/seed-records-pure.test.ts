@@ -8,7 +8,7 @@ import { v70aPositionAt } from '../../gliese-astrometry-pure';
 import { tycho2Row } from '../../tycho2-fixture';
 import { parseGlieseTsv } from '../../gliese-parse-pure';
 import { GLIESE } from '../../gliese-source';
-import type { PrimaryTables } from '../../spine/primaries-audit-pure';
+import type { PrimaryTables } from '../../primaries/primaries-index-pure';
 import type { CellDisposition } from '../merge-derivation/cell-dispositions-pure';
 import {
   hdHolders, printedGl, seedGls, seedHds, seedPlaces, seedRulings, splitComponents,

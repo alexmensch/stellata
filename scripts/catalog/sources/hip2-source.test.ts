@@ -19,15 +19,14 @@ describe('hip2-source', () => {
     });
   });
 
-  it('parseHip2Tsv lists a HIP with no position among the published HIPs', () => {
+  it('parseHip2Tsv leaves out a HIP with no position', () => {
     const tsv = [
       'hip\tra_icrs\tde_icrs\tplx\te_plx\tpm_ra\tpm_de\te_pm_ra\te_pm_de',
       '32349\t101.2\t-16.7\t379.21\t1.58\t-546.01\t-1223.07\t1.33\t1.24',
       '7\t\t\t\t\t\t\t\t',
     ].join('\n');
-    const { astrometry, hips } = parseHip2Tsv(tsv, HIP2);
+    const { astrometry } = parseHip2Tsv(tsv, HIP2);
     expect([...astrometry.keys()]).toEqual([32349]);
-    expect([...hips]).toEqual([32349, 7]);
   });
 
   it('parseHip2Tsv stops on a HIP published twice, naming the second row', () => {

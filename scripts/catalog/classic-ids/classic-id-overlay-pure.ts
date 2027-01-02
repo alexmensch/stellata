@@ -77,7 +77,7 @@ function gateKeys(
  *  gates. Dropping the WHOLE row rather than just its `hip` cell is the point:
  *  both walks routinely land on the same wrong source, so if the source is not
  *  the star then every designation keyed on it is misattributed, and the
- *  labels ride the inherited spine instead.
+ *  labels come from the seeds instead.
  *
  *  An unweighable row binds rather than drops, so `unpulled` and the null-G
  *  count are the gate's own coverage alarms, split by cause
@@ -279,8 +279,8 @@ export function joinOverlayCandidates(walks: OverlayWalks): OverlayCandidates {
   const { tyc2Hd, crossIndex, bsc5, cns5, tycToSource, hipToSource } = walks;
   const reaches: DesignationReach[] = [];
 
-  // HD → TYC → source_id is the primary route: every HD-bearing AT-HYG row
-  // also carries a TYC, so no HD needs the HIP route as an authority.
+  // HD → TYC → source_id is the primary route: IV/25 prints each
+  // HD beside a TYC, so no HD needs the HIP route as an authority.
   const hdToSources = new Map<number, string[]>();
   const entriesByHd = new Map<number, Tyc2HdRow[]>();
   const tycsBySource = new Map<string, string[]>();

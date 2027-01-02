@@ -15,13 +15,6 @@ scripts/catalog/lineage/identity/
                                  codec those ledgers share and recordKey,
                                  the joined tuple a ledger row and a
                                  manifest row match on.
-  refounding-pure.ts (+ test)    refoundingOf, the old key → new key map of a
-                                 baseline keyed on spine lines, and
-                                 refoundedLines, its lines under the new keys
-                                 (#re-founding).
-  refounding.ts (+ test)         baselineKeys: whether a baseline needs that map,
-                                 and the map, off the identity file its header
-                                 names.
 ```
 
 ## The origin key
@@ -45,24 +38,8 @@ exists, so its rows are keyed on the catalogue row stating each designation
 | a cloud or Local Group object | its record in `clouds.json` / `local-group.json`, by slug (`clouds:<slug>`, `local-group:<slug>`) |
 | (no record) a same-class SID merge whose key only a stored same-as edge carries | that edge: `sameas:` followed by its two designations ([SID events](/scripts/sid/README.md#sid-events)) |
 
-## Re-founding
-
-A baseline built while a record's key was its spine line (`spine:<line>`) or its
-IV/25 row (`iv25:<tyc>`) holds the same records under other keys. The diff reads such a
-baseline through the old → new map (`baselineKeys`), in `key`,
-`params` and `evidence` alike, so a record shows only what else changed and
-never as one deleted and another added. The map is derived, not committed, from
-the identity file the baseline was built beside, found by the sha1 its header
-records; where that file is gone the diff is refused. An
-old key is the current record whose identity row states the same five cells and
-designations. A record whose identity also changed, or that shares it with
-another, keeps its old key, and
-diffs as removed and added. A cited row that the new key names leaves `evidence`,
-where a row never cites its own origin ([Row contract](../README.md#row-contract)).
-
 `decideMembership` keys every record on the row that founds it and refuses two
-on one. `refoundingOf` matches the two builds' identity files, and
-the build prints how many of the baseline's old keys it matched.
+on one.
 
 ## The identity row
 

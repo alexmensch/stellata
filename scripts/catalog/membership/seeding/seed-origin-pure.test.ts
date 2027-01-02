@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { glieseTsv } from '../../gliese-fixture';
 import { parseGlieseTsv } from '../../gliese-parse-pure';
 import { GLIESE } from '../../gliese-source';
-import { indexCns5 } from '../../spine/primaries-audit-pure';
+import { indexCns5 } from '../../primaries/primaries-index-pure';
 import { ORIGIN_KEYS } from '../origin-keys';
 import { seedOrigins } from './seed-origin-pure';
 

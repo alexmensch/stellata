@@ -33,7 +33,7 @@ from pathlib import Path
 
 import requests
 
-CSV_PATH = Path(__file__).resolve().parents[2] / "data" / "athyg_33_classic_ids.csv"
+CSV_PATH = Path(__file__).with_name("athyg_33_classic_ids.csv")
 OUT_TSV = Path(__file__).resolve().parent / "apsis_sample.tsv"
 OUT_TXT = Path(__file__).resolve().parent / "apsis_coverage.txt"
 

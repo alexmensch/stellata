@@ -3,8 +3,8 @@
 import { pushTo } from '../../../util/map-buckets-pure';
 import { formatGlieseDisplay } from '../../classic-ids/label-merge/label-merge-pure';
 import type { GlieseRow } from '../../gliese-parse-pure';
-import type { LinkTables } from '../../spine/association-audit-pure';
-import type { PrimaryTables } from '../../spine/primaries-audit-pure';
+import type { LinkTables } from '../../primaries/link-tables-pure';
+import type { PrimaryTables } from '../../primaries/primaries-index-pure';
 import { cns5Gl } from '../../classic-ids/classic-ids-parse';
 
 /** One CNS5 row's GJ, in the record's form, and the Gaia source the row carries. */

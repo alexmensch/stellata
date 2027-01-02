@@ -10,7 +10,7 @@ import { HIP2 } from '../../sources/hip2-source';
 import type { Tycho2Row } from '../../tycho2-parse';
 import { TYCHO2 } from '../../tycho2-source';
 import { readArtifact } from '../../../util/sources/source';
-import { loadPrimaryTables } from '../../spine/primaries-tables';
+import { loadPrimaryTables } from '../../primaries/primaries-tables';
 import { MEMBERSHIP_MANIFEST } from '../membership-manifest-tsv';
 import { pairLinksFrom } from '../merge-derivation/pair-rule/pair-rule-pure';
 import {

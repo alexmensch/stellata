@@ -158,7 +158,7 @@ describe('createStarFocusProvider', () => {
     expect(rowValue(out.rows, 'Velocity')).toBe('14 km/s\nℓ 0° · b +0°');
   });
 
-  it('coarse provenance reflects populated id fields, Tycho-2 when none, WDS for synths', () => {
+  it('coarse provenance reflects populated id fields, no row when none, WDS for synths', () => {
     const config = buildConfig();
     expect(rowValue(createStarFocusProvider(config).format(0).rows, 'Known from')).toBe(
       'Hipparcos · HD',
@@ -166,8 +166,7 @@ describe('createStarFocusProvider', () => {
     expect(rowValue(createStarFocusProvider(config).format(1).rows, 'Known from')).toBe(
       'Gaia DR3',
     );
-    // No ids at all: an AT-HYG Tycho-2-only star.
-    expect(rowValue(createStarFocusProvider(config).format(2).rows, 'Known from')).toBe('Tycho-2');
+    expect(rowValue(createStarFocusProvider(config).format(2).rows, 'Known from')).toBeUndefined();
     // Synthetic promoted companion: minted from a WDS measurement.
     config.catalog.flags[2] = 0x20;
     expect(rowValue(createStarFocusProvider(config).format(2).rows, 'Known from')).toBe('WDS');

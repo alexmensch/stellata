@@ -69,8 +69,8 @@ the per-class counts, `wgsn-expected.json` pins them:
   print `G12.53`, `G11.36` and `G9.36` — a Gaia G in the V column, in a file
   with no Gmag column. The parse reads Vmag strictly, so
   `wgsn_faints_corrections.tsv` empties those three cells, each row with its
-  evidence, before the parse sees them. The file keeps the corrections
-  discipline the spine's has ([Cell corrections](/scripts/util/tsv/README.md#cell-corrections)):
+  evidence, before the parse sees them. The file keeps the shared corrections
+  discipline ([Cell corrections](/scripts/util/tsv/README.md#cell-corrections)):
   a row keying no faints row, or restating the cell's current value, fails
   `build:wgsn` — so a refresh that fixes the cells upstream retires its row
   rather than leaving it to do nothing.
