@@ -10,7 +10,7 @@ import { RUNTIME_PAIRS_LINEAGE } from '../../../../src/catalog-format/pipeline-o
 export const RUNTIME_PAIRS_LINEAGE_BUDGET = { gzipBytes: 175_000, writeMs: 1_000 };
 
 export const RUNTIME_PAIRS_CODES = stageCodes(RUNTIME_PAIRS_LINEAGE.stage, {
-  emitted: outcomeCode('2026-11-15', 'A pair kept as a relation between two catalogue records.'),
+  emitted: outcomeCode('2026-11-15', 'A pair emitted to the runtime orbit file as a record of its own.'),
   'dropped.primary-unresolved': outcomeCode('2026-11-15', 'A pair whose primary resolves to no catalogue record.'),
   'dropped.secondary-unresolved': outcomeCode('2026-11-15', 'A pair whose secondary resolves to no catalogue record.'),
   'dropped.degenerate-idx': outcomeCode('2026-11-15', 'A pair whose two ends resolve to one catalogue record.'),
