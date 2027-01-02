@@ -201,15 +201,17 @@ function touchParams({ verdict, sourceId }: VerdictTouch): LineageParams {
   };
 }
 
+export type IdParams = { readonly gaia?: string; readonly hip?: string };
+
 /** A Gaia source bare and a HIP as `hip:`, where bound: the forms trace matches a query on. */
-export function idParams(gaia: string | null, hip: number | null): LineageParams {
+export function idParams(gaia: string | null, hip: number | null): IdParams {
   return {
     ...(gaia === null ? {} : { gaia }),
     ...(hip === null ? {} : { hip: hipDesignation(hip) }),
   };
 }
 
-export function componentIdParams(c: Pick<ResolvedComponent, 'gaia' | 'hip'>): LineageParams {
+export function componentIdParams(c: Pick<ResolvedComponent, 'gaia' | 'hip'>): IdParams {
   return idParams(valueOf(c.gaia), valueOf(c.hip));
 }
 
