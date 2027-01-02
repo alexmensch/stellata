@@ -157,6 +157,9 @@ for its coverage and the runtime colour-LUT re-key it enables.
                           never follows from it: a pulsator in a close pair
                           has one too
                           ([GCVS](../../../scripts/catalog/parse/gcvs/README.md)).
+                          A record varies at all where
+                          `hasMeasuredVariability` holds: a period and an
+                          amplitude, both nonzero.
   - 38–39 `uint16`       **variability amplitude** in 0.001 mag units (0 = not variable)
   - 40–43 `uint32`       **HIP** (Hipparcos number; 0 = no HIP). Only ~37%
                           of the catalogue carries HIP — the rest are filled

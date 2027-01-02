@@ -76,6 +76,11 @@ export function isPairVariable(varType: number): boolean {
   return varType === VAR_TYPE_ECLIPSING || varType === VAR_TYPE_ELLIPSOIDAL;
 }
 
+/** GCVS gives the record both a period and an amplitude: the test every reader of its variability takes. */
+export function hasMeasuredVariability(r: { readonly periodDays: number; readonly amplitudeMag: number }): boolean {
+  return r.periodDays > 0 && r.amplitudeMag > 0;
+}
+
 // Multiplicity status stored at RECORD_LAYOUT.multiplicityStatus.
 // `resolved` = the record participates in a multiples.tsv system (a
 // companion is resolved in the model); `unresolved` = SIMBAD flags the

@@ -24,6 +24,7 @@ import { primaryMotionOf } from './baseline-motion-pure';
 import type { PairEvidence } from './evidence-pure';
 import type { WideBinaries } from './wide-binary-pure';
 import { isRejectedVia, type Judgement, type OpticalVia, type WitnessName } from './witnesses-pure';
+import { orbitOn } from '../orbits/orbit-fixture';
 
 export const DEFAULT_TOTAL_MASS = 2 * UNKNOWN_COMPONENT_MASS_MSUN;
 export const plx = (parallaxMas: number, parallaxErrorMas: number | null): Parallax => ({ parallaxMas, parallaxErrorMas });
@@ -86,7 +87,7 @@ export function evidence(c: Case = {}): PairEvidence {
   return {
     pair: p,
     readings: { primary: readingOf(p.primary, astrometry.primary, ix), secondary: readingOf(p.secondary, astrometry.secondary, ix) },
-    orbit: c.orbitVia === undefined ? NO_ORBIT : { orbitVia: c.orbitVia, elements: { ...ELEMENTS, pDays: c.orbitPeriodDays ?? null } },
+    orbit: c.orbitVia === undefined ? NO_ORBIT : orbitOn(c.orbitVia, { ...ELEMENTS, pDays: c.orbitPeriodDays ?? null }),
     astrometry,
     systemParallax: c.systemParallax ?? null,
     lent: c.lent == null ? null : { parallax: c.lent, basis: c.lentBasis ?? 'sound' },
