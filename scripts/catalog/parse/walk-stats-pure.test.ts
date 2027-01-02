@@ -93,7 +93,8 @@ describe('walkStatsFold', () => {
         kind: 'deferred', brightness: null,
         placement: { kind: 'deferred-to-component', by: 'gaia-source', key: 'i259:5', ids, parallax: { via: 'none', refusals: [refusal(5), refusal(6)] } },
         identity: {
-          gaiaSourceId: '5', mintKey: '5', hip: null, hd: 129988, hr: null, flam: null, hdAlt: [], hrAlt: [], gl: null, tyc: null,
+          gaiaSourceId: '5', mintKey: '5',
+          designations: { hip: null, hd: 129988, hr: null, flam: null, hdAlt: [], hrAlt: [], gl: null, tyc: null },
         },
       },
     ]);

@@ -48,8 +48,12 @@ scripts/catalog/companions/
                                   the sources single-component
                                   secondaries carry as their own, which
                                   the record walk defers to
-                                  promotion
+                                  promotion; bridgedCompanions: the
+                                  same for those with none, by a
+                                  same-as edge
                                   (../parse/README.md#per-row-pipeline).
+                                  keyedRows: each row's synthetic key and
+                                  full letter, read beside its primary.
                                   closestCompanionBySource: each source's
                                   smallest separation, for the direction
                                   cascade's gate

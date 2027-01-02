@@ -173,7 +173,8 @@ with no Gaia source or HIP that a same-as edge (`data/sid/sameas-overrides.tsv`,
 `synth:` ↔ `hd:`) names as a component with no identifier of its own in
 `multiples.tsv` defers the same way, whatever parallax reaches it
 (`placement.deferred.bridged-component`, `bridgedCompanions`): promotion mints that
-component on its synthetic key, so the star is drawn once (η CrB B, α Com B). The
+component on its synthetic key, so the star is drawn once (η CrB B, α Com B). An
+edge whose key promotion mints for no such component stops the build. The
 companion is placed from its pair, never by a parallax step 0 refused: the
 walk's `refused` list hands promotion those of every row left unplaced, parked
 or deferred ([Refused-parallax refusal](../companions/identity/README.md#refused-parallax-refusal)). A

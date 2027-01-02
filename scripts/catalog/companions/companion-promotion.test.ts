@@ -459,8 +459,8 @@ describe('a deferred record shipped as its companion', () => {
   ];
   const anchor = () => makeStar({ hip: 24000, gaiaSourceId: '3214697293514063000', absmag: 2.0, x: 100, y: 0, z: 0 });
   const deferred: DeferredIdentity = {
-    gaiaSourceId: '3214697293514063616', mintKey: '3214697293514063616', hip: null, hd: 33754, hr: null, flam: null,
-    hdAlt: [], hrAlt: [], gl: null, tyc: '4755-226-1',
+    gaiaSourceId: '3214697293514063616', mintKey: '3214697293514063616',
+    designations: { hip: null, hd: 33754, hr: null, flam: null, hdAlt: [], hrAlt: [], gl: null, tyc: '4755-226-1' },
   };
   const withDeferred = (d: DeferredIdentity) => inputs({ deferred: new Map([[d.mintKey, d]]) });
 
@@ -468,6 +468,7 @@ describe('a deferred record shipped as its companion', () => {
     const { newStars } = promote(rows(), [anchor()], withDeferred(deferred));
     expect(newStars).toHaveLength(1);
     expect(newStars[0]).toMatchObject({ gaiaSourceId: '3214697293514063616', hd: 33754, tyc: '4755-226-1', hip: null });
+    expect(newStars[0]).not.toHaveProperty('mintKey');
   });
 
   it('carries a bridged row\'s designations onto the mint of its synthetic key', () => {
@@ -483,11 +484,11 @@ describe('a deferred record shipped as its companion', () => {
   });
 
   it('refuses to mint when the deferred row and multiples.tsv name different HIPs for the source', () => {
-    expect(() => promote(rows(24001), [anchor()], withDeferred({ ...deferred, hip: 24002 }))).toThrow(/HIP 24002 .* HIP 24001/);
+    expect(() => promote(rows(24001), [anchor()], withDeferred({ ...deferred, designations: { ...deferred.designations, hip: 24002 } }))).toThrow(/HIP 24002 .* HIP 24001/);
   });
 
   it('leaves a HIP to the record of the source its deferred row binds (03424-8001 B)', () => {
-    const elsewhere = { ...deferred, gaiaSourceId: '3214697293514069999', mintKey: '3214697293514069999', hip: 24001 };
+    const elsewhere = { ...deferred, gaiaSourceId: '3214697293514069999', mintKey: '3214697293514069999', designations: { ...deferred.designations, hip: 24001 } };
     const { newStars } = promote(rows(24001), [anchor()], withDeferred(elsewhere));
     expect(newStars[0]).toMatchObject({ gaiaSourceId: '3214697293514063616', hip: null });
   });

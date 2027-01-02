@@ -225,7 +225,8 @@ export interface ShippedFacts {
 /** The manifest's identifier cells a walked record carries, which a deferred row's companion carries in its place. */
 export type RowDesignations = Pick<WalkedStar, 'hip' | 'hd' | 'hr' | 'flam' | 'hdAlt' | 'hrAlt' | 'gl' | 'tyc'>;
 
-export interface DeferredIdentity extends RowDesignations {
+export interface DeferredIdentity {
+  readonly designations: RowDesignations;
   readonly gaiaSourceId: string | null;
   /** What promotion mints the component on: its Gaia source, or its synthetic id where it has none. */
   readonly mintKey: string;
@@ -304,7 +305,7 @@ export interface ReadStarsOptions {
   /** README.md#per-row-pipeline. */
   companionGaiaSources?: ReadonlySet<string>;
   /** HD → the synthetic id of the companion a same-as edge calls that star: README.md#per-row-pipeline. */
-  bridgedCompanions?: ReadonlyMap<number, string>;
+  bridgedCompanions?: (hd: number) => string | undefined;
   /** Each Gaia source's closest `multiples.tsv` companion, which the direction cascade's HIP2 gate reads. */
   closestCompanionArcsec?: ReadonlyMap<string, number>;
   dustGrid?: DustGrid | null;
@@ -353,7 +354,7 @@ export function rowResolver({
   excludedGaiaFits = new Set(),
   pairMemberParallax = emptyPairMemberParallaxIndex(),
   companionGaiaSources = new Set(),
-  bridgedCompanions = new Map(),
+  bridgedCompanions = () => undefined,
   closestCompanionArcsec = new Map(),
   dustGrid = null,
 }: ReadStarsOptions): (row: ManifestRecord) => RowOutcome {
@@ -385,13 +386,13 @@ export function rowResolver({
     const key = row.originKey;
     const ids: RecordIdentifiers = { tyc: simbadKeys.tyc, hip, hd: row.hd, gl: simbadKeys.gl, gaiaSourceId };
 
-    const bridged = gaiaSourceId === null && hip === null && row.hd !== null ? bridgedCompanions.get(row.hd) : undefined;
+    const bridged = gaiaSourceId === null && hip === null && row.hd !== null ? bridgedCompanions(row.hd) : undefined;
     if (bridged !== undefined) {
       return {
         kind: 'deferred',
         placement: { kind: 'deferred-to-component', by: 'same-as', key, ids, mintKey: bridged },
         brightness: null,
-        identity: { ...rowDesignations(row), gaiaSourceId, mintKey: bridged },
+        identity: { designations: rowDesignations(row), gaiaSourceId, mintKey: bridged },
       };
     }
 
@@ -415,7 +416,7 @@ export function rowResolver({
         kind: 'deferred',
         placement: { kind: 'deferred-to-component', by: 'gaia-source', key, ids, parallax: plxRes },
         brightness: null,
-        identity: { ...rowDesignations(row), gaiaSourceId, mintKey: gaiaSourceId },
+        identity: { designations: rowDesignations(row), gaiaSourceId, mintKey: gaiaSourceId },
       };
     }
     // Not a `dropped` gate: a park is a deliberate record-parity ledger entry (/docs/catalog-driver.md#61-record-parity).

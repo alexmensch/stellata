@@ -246,7 +246,7 @@ describe('readStars defers a companion no parallax places to promotion', () => {
     );
     expect(stats.parked).toHaveLength(0);
     expect(counts[placement('deferred.binary-component')]).toBe(1);
-    expect(stats.deferred.get(sourceId)?.hd).toBe(129988);
+    expect(stats.deferred.get(sourceId)?.designations.hd).toBe(129988);
     expect(stats.refused).toEqual([{ gaiaSourceId: sourceId, hip: null, refusedPlxMas: [5], originKey: 'i259:1' }]);
   });
 });
@@ -254,7 +254,7 @@ describe('readStars defers a companion no parallax places to promotion', () => {
 describe('readStars defers a record a same-as edge names as a companion', () => {
   const walk = (row: object, hd: number) => readStarsDiscarding(
     manifestRows([{ ...AT_ORIGIN_SIGHTLINE, hd: '137108', ...row }]),
-    { ...BASE_OPTIONS, directions: AT_ORIGIN_DIRECTIONS(), bridgedCompanions: new Map([[hd, 'synth-15232+3017-B']]) },
+    { ...BASE_OPTIONS, directions: AT_ORIGIN_DIRECTIONS(), bridgedCompanions: (of) => (of === hd ? 'synth-15232+3017-B' : undefined) },
   );
 
   it('whatever parallax reaches it, and hands on its identifiers under the synthetic key', () => {
@@ -262,7 +262,7 @@ describe('readStars defers a record a same-as edge names as a companion', () => 
     expect(stars).toHaveLength(0);
     expect(stats.parked).toHaveLength(0);
     expect(counts[placement('deferred.bridged-component')]).toBe(1);
-    expect(stats.deferred.get('synth-15232+3017-B')).toMatchObject({ hd: 137108, gaiaSourceId: null });
+    expect(stats.deferred.get('synth-15232+3017-B')).toMatchObject({ designations: { hd: 137108 }, gaiaSourceId: null });
   });
 
   it('but not one no edge names, nor one with a Gaia source', () => {
