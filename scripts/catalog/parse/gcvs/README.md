@@ -27,9 +27,12 @@ scripts/catalog/parse/gcvs/
                            (Gaia source, then HIP, then HD; refused where
                            GCVS puts the variable elsewhere), and
                            readGcvsIndex, which builds it from both files.
-                           GcvsIndex.dustDimmed / dustDimmedStars: what the
-                           V, B−V and distance cascades read of a dust-dimmed
-                           star, for one star or for a whole manifest.
+                           GcvsIndex.light / gcvsLights: what the V, B−V and
+                           distance cascades read of a star, for one star or
+                           for a whole manifest.
+  gcvs-light-pure.ts       GcvsLight, what those cascades read, its published
+                           values (publishedOf), and gcvsLightAt, the
+                           binaries' read of it by a component's identifiers.
   dust-dimmed-source.ts    DustDimmed, what GCVS and the literature say of
                            one of those stars; DUST_DIMMED_PUBLISHED, their
                            published values declared, with their parse.

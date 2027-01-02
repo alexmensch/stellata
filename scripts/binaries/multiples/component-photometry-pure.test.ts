@@ -54,9 +54,9 @@ describe('componentPhotometry', () => {
   });
 
   it('takes the brightest reading of a star its own dust dims, by its source or its sourceless HIP', () => {
-    const maxV = (value: number) => ({ maxV: { value, ref: sourceRowRef(GCVS, 'R CrB') }, published: {} });
+    const maxV = (value: number) => ({ kind: 'dust-dimmed' as const, maxV: { value, ref: sourceRowRef(GCVS, 'R CrB') }, published: {} });
     const dimmed = indices({
-      srcToAstrometry: astrometryMap([gaia('1')]), hipVMag: printed(9, 6), dustDimmed: { bySource: new Map([['1', maxV(5)]]), bySourcelessHip: new Map([[9, maxV(5)]]) },
+      srcToAstrometry: astrometryMap([gaia('1')]), hipVMag: printed(9, 6), gcvsLights: { bySource: new Map([['1', maxV(5)]]), bySourcelessHip: new Map([[9, maxV(5)]]) },
     });
     expect(componentPhotometry(side(dimmed, '1', 9), null, 10, dimmed)).toMatchObject({ absmag: 5, photometryVia: 'gcvs_max' });
     expect(componentPhotometry(side(dimmed, null, 9), null, 10, dimmed)).toMatchObject({ absmag: 5, photometryVia: 'gcvs_max' });

@@ -15,6 +15,7 @@ import { lookupGliese, type GlieseIndex } from '../gliese-parse-pure';
 import { printedByHip, type PrintedHipValue } from './hip-photometry-parse-pure';
 import { throughRelation, type StarColour, type Tycho2Colour } from './gaia-photometry/star-colour-pure';
 import type { DustDimmed } from '../parse/gcvs/dust-dimmed-source';
+import type { GcvsLight } from '../parse/gcvs/gcvs-light-pure';
 import type { Tycho2Row } from '../tycho2-parse';
 import type { AnySourceRowRef } from '../../util/sources/row-ref-pure';
 
@@ -80,8 +81,7 @@ export interface VMagnitudeSources {
   printed: PrintedV | null;
   /** The record's curated V (`../record/curated-records.ts`). */
   curatedV: number | null;
-  /** Null for every star but a dust-dimmed one. */
-  dustDimmed: DustDimmed | null;
+  gcvsLight: GcvsLight | null;
 }
 
 /** `G − V` from the Riello cubic — the algebra alone, ungated. Callers want
@@ -239,9 +239,9 @@ function dustDimmedReadings(gaia: ReturnType<typeof gaiaReading>, printed: Print
 
 /** The catalogue that read a dust-dimmed star brighter, so through less dust; null for every other star and where neither read it. */
 export type ClearerCatalogue = 'gaia' | 'hipparcos';
-export function clearerCatalogue({ photometry, tycho2Colour, printed, dustDimmed }: VMagnitudeSources): ClearerCatalogue | null {
-  if (dustDimmed === null) return null;
-  for (const { via } of dustDimmedReadings(gaiaReading({ photometry, tycho2Colour }), printed, dustDimmed)) {
+export function clearerCatalogue({ photometry, tycho2Colour, printed, gcvsLight }: VMagnitudeSources): ClearerCatalogue | null {
+  if (gcvsLight?.kind !== 'dust-dimmed') return null;
+  for (const { via } of dustDimmedReadings(gaiaReading({ photometry, tycho2Colour }), printed, gcvsLight)) {
     if (via !== 'gcvs_max') return via === 'gaia_riello' ? 'gaia' : 'hipparcos';
   }
   return null;
@@ -253,14 +253,14 @@ export function clearerCatalogue({ photometry, tycho2Colour, printed, dustDimmed
  *  tier — in README.md#the-v-cascade. A dust-dimmed star takes its published
  *  level, else the brightest of its readings, first (README.md#dust-dimmed-stars). */
 export function resolveVMagnitude(
-  { photometry, tycho2Colour, printed, curatedV, dustDimmed }: VMagnitudeSources,
+  { photometry, tycho2Colour, printed, curatedV, gcvsLight }: VMagnitudeSources,
 ): VMagnitudeResolution {
   const refusals: VMagnitudeRefusal[] = [];
   const gaia = gaiaReading({ photometry, tycho2Colour });
   if (gaia?.kind === 'refused') refusals.push({ tier: 'gaia_riello', reason: gaia.reason, ref: gaia.ref });
-  if (dustDimmed !== null) {
-    const readings = dustDimmedReadings(gaia, printed, dustDimmed);
-    const stated = dustDimmed.published.v_mag;
+  if (gcvsLight?.kind === 'dust-dimmed') {
+    const readings = dustDimmedReadings(gaia, printed, gcvsLight);
+    const stated = gcvsLight.published.v_mag;
     if (stated !== undefined) {
       refusals.push(...readings.map(({ via, evidence }) => ({ tier: via, reason: 'published_level_stated', ref: evidence[0] } as const)));
       return { via: 'published', value: { vMag: stated.value }, evidence: [stated.ref], refusals };

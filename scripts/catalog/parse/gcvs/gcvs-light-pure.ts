@@ -1,0 +1,24 @@
+// What GCVS and the literature say of one star's light, for the V, colour and distance cascades. See README.md#what-a-matched-star-takes.
+
+import type { DustDimmed, PublishedValues } from './dust-dimmed-source';
+
+export type GcvsLight = { readonly kind: 'dust-dimmed' } & DustDimmed;
+
+/** The star's published values; none for a star no paper is read for. */
+export const publishedOf = (light: GcvsLight | null): PublishedValues => (light?.kind === 'dust-dimmed' ? light.published : {});
+
+/** The light of each of the manifest's records GCVS speaks of, by what a component is bound to. */
+export interface GcvsLights {
+  readonly bySource: ReadonlyMap<string, GcvsLight>;
+  /** Only the records binding no Gaia source. */
+  readonly bySourcelessHip: ReadonlyMap<number, GcvsLight>;
+}
+
+/** The light of the star a component's own identifiers name; null where GCVS says nothing of it. */
+export function gcvsLightAt({ bySource, bySourcelessHip }: GcvsLights, gaiaSourceId: string | null, hip: number | null): GcvsLight | null {
+  return (gaiaSourceId === null ? null : bySource.get(gaiaSourceId)) ?? (hip === null ? null : bySourcelessHip.get(hip)) ?? null;
+}
+
+export function dustDimmedSources({ bySource }: GcvsLights): Set<string> {
+  return new Set([...bySource].flatMap(([sourceId, { kind }]) => (kind === 'dust-dimmed' ? [sourceId] : [])));
+}

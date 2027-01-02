@@ -45,7 +45,8 @@ import { MAX_DIST_PC, readStars, rowResolver, type MultiplicityFields, type Nami
 import { CURATED_RECORDS } from '../record/curated-records';
 import { BAILER_JONES, parseBailerJonesTsv } from '../distance/refinement/bailer-jones-source';
 import { DUST_DIMMED_PUBLISHED } from './gcvs/dust-dimmed-source';
-import { dustDimmedStars, gcvsIndex } from './gcvs/gcvs-index';
+import { gcvsIndex, gcvsLights } from './gcvs/gcvs-index';
+import { dustDimmedSources } from './gcvs/gcvs-light-pure';
 import { parseGcvsMain } from './gcvs/gcvs-parse';
 import { LMC_CENTRE_DEC_DEG, LMC_CENTRE_RA_HOURS } from '../distance/refinement/distance-overrides-pure';
 import { AV_PER_EZGR } from '../../../src/astro-core/baker-constants';
@@ -814,7 +815,7 @@ describe('the walk\'s V, colour and distance for a dust-dimmed star', () => {
     const outcome = rowResolver({
       ...BASE_OPTIONS, gcvs, hipVMag: printedHipTable([[hip, hipV]]), hipBv: printedHipTable([[hip, hipBv]]),
       bailerJones: parseBailerJonesTsv(
-        `source_id\tr_med_geo\tr_med_photogeo\n${source}\t${posterior}\n`, BAILER_JONES, new Set(dustDimmedStars(records, gcvs).bySource.keys()),
+        `source_id\tr_med_geo\tr_med_photogeo\n${source}\t${posterior}\n`, BAILER_JONES, dustDimmedSources(gcvsLights(records, gcvs)),
       ),
       directions: tycho2Sources([], { gaiaAstrometry: new Map([[source, calibratedGaiaRow({ parallaxMas: 1, gMag, bpMag, rpMag })]]) }),
     })(records[0]);

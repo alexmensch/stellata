@@ -21,7 +21,8 @@ import {
 } from './v-magnitude-pure';
 import { GAIA_PHOTOMETRY_SATURATION_G, RIELLO_BP_RP_MAX, RIELLO_BP_RP_MIN } from './gaia-photometry/gaia-photometry-pure';
 import { PHOTOMETRY_REF, photometry, printedHipTable, printedVOf } from './photometry-fixture';
-import { DUST_DIMMED_PUBLISHED, type DustDimmed, type PublishedValues } from '../parse/gcvs/dust-dimmed-source';
+import { DUST_DIMMED_PUBLISHED, type PublishedValues } from '../parse/gcvs/dust-dimmed-source';
+import type { GcvsLight } from '../parse/gcvs/gcvs-light-pure';
 import { GCVS } from '../parse/gcvs/gcvs-source';
 import { HIP_PHOTOMETRY } from './hip-photometry-source';
 import { GLIESE } from '../gliese-source';
@@ -113,7 +114,7 @@ describe('resolveVMagnitude cascade', () => {
   const PRINTED_HIP = { vVia: 'printed_hip', vMag: 2.5, key: 1, ref: HIP_REF } as const;
   const resolve = (
     p: CitedPhotometry | null, printed: PrintedV | null, curatedV: number | null = null,
-  ) => resolveVMagnitude({ photometry: p, tycho2Colour: null, printed, curatedV, dustDimmed: null });
+  ) => resolveVMagnitude({ photometry: p, tycho2Colour: null, printed, curatedV, gcvsLight: null });
 
   it('transforms Gaia photometry when the relation applies', () => {
     const r = resolve(photometry({ gMag: 10, bpMag: 10.5, rpMag: 9.7 }), PRINTED_HIP);
@@ -162,7 +163,7 @@ describe('a dust-dimmed star', () => {
   const printedHip = (vMag: number): PrintedV => ({ vVia: 'printed_hip', vMag, key: 1, ref: HIP_REF });
   const resolve = (gMag: number | null, printed: PrintedV | null, maxV: number | null, published: PublishedValues = {}) => resolveVMagnitude({
     photometry: gMag === null ? null : photometry({ gMag, bpMag: gMag + 0.5, rpMag: gMag - 0.3 }), tycho2Colour: null, printed, curatedV: null,
-    dustDimmed: { maxV: maxV === null ? null : { value: maxV, ref: GCVS_REF }, published },
+    gcvsLight: { kind: 'dust-dimmed', maxV: maxV === null ? null : { value: maxV, ref: GCVS_REF }, published },
   });
 
   it('takes the brightest of its readings and names each dimmer one', () => {
@@ -193,8 +194,8 @@ describe('a dust-dimmed star', () => {
   });
 
   it('names the catalogue that read it brighter, GCVS aside', () => {
-    const clearer = (gMag: number | null, printed: PrintedV | null, dustDimmed: DustDimmed | null = { maxV: { value: 1, ref: GCVS_REF }, published: {} }) => clearerCatalogue({
-      photometry: gMag === null ? null : photometry({ gMag, bpMag: gMag + 0.5, rpMag: gMag - 0.3 }), tycho2Colour: null, printed, curatedV: null, dustDimmed,
+    const clearer = (gMag: number | null, printed: PrintedV | null, gcvsLight: GcvsLight | null = { kind: 'dust-dimmed', maxV: { value: 1, ref: GCVS_REF }, published: {} }) => clearerCatalogue({
+      photometry: gMag === null ? null : photometry({ gMag, bpMag: gMag + 0.5, rpMag: gMag - 0.3 }), tycho2Colour: null, printed, curatedV: null, gcvsLight,
     });
     expect([clearer(8.8, printedHip(5.89)), clearer(8.8, printedHip(9.9)), clearer(8.8, null), clearer(2.1, printedHip(5.89)), clearer(null, null)])
       .toEqual(['hipparcos', 'gaia', 'gaia', 'hipparcos', null]);

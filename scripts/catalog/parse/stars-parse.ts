@@ -80,6 +80,7 @@ import {
 } from '../gliese-parse-pure';
 import { tycho2ColourOf, type MatchedEntries } from '../photometry/gaia-photometry/star-colour-pure';
 import { NO_GCVS, type GcvsIndex } from './gcvs/gcvs-index';
+import { publishedOf } from './gcvs/gcvs-light-pure';
 import { ciIsObserved, resolveColourIndex } from '../photometry/colour-index-pure';
 import type { GspcColour } from '../photometry/gspc-parse';
 import { printedByHip, type PrintedHipValue } from '../photometry/hip-photometry-parse-pure';
@@ -451,7 +452,7 @@ export function rowResolver({
       tycho2Colour,
       printed,
       curatedV: curated?.vMagnitude ?? null,
-      dustDimmed: gcvs.dustDimmed(row),
+      gcvsLight: gcvs.light(row),
     };
     const vRes = resolveVMagnitude(vSources);
     if (vRes.via === 'none') {
@@ -496,7 +497,7 @@ export function rowResolver({
       gaiaSourceId: isBailerJonesEligible(gaiaSourceId, plxRes.via) ? gaiaSourceId : null, parallax: plxRes.value,
       raDeg: dirRes.position.raDeg, decDeg: dirRes.position.decDeg,
       pmRaMasyr: pm.motion?.pmRaMasyr ?? null, pmDecMasyr: pm.motion?.pmDecMasyr ?? null,
-      published: vSources.dustDimmed?.published.dist_pc ?? null,
+      published: publishedOf(vSources.gcvsLight).dist_pc ?? null,
     }, bailerJones);
     const dist = refined.distPc;
     const distVia = shippedDistVia({ ...refined, parallax: plxRes });
@@ -538,7 +539,7 @@ export function rowResolver({
     );
     const spectInfo = spectral.via === 'none' ? SPECTRAL_UNKNOWN : spectral.value.info;
     const apsisTeff = resolveApsisTeff(apsis?.value);
-    const publishedTeff = vSources.dustDimmed?.published.teff_k ?? null;
+    const publishedTeff = publishedOf(vSources.gcvsLight).teff_k ?? null;
     const citedApsisTeff = apsis === null || apsisTeff.teff === null
       ? null
       : { value: apsisTeff.teff.kelvin, ref: apsis.ref };

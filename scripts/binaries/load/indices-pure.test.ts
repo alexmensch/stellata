@@ -12,7 +12,7 @@ import { astrometryMap, hip2At } from '../resolve/resolve-fixture';
 
 function indices(over: Partial<IndexInputs> = {}) {
   return buildIndices({
-    hip2: new Map(), hipToGaia: new Map(), hipMatchArcsec: new Map(), hipReferenceComponent: new Map(), hipVMag: new Map(), hipToManifestGaia: new Map(), manifestHds: { bySource: new Map(), bySourcelessHip: new Map() }, manifestDesignations: { bySource: new Map(), byHip: new Map() }, dustDimmed: { bySource: new Map(), bySourcelessHip: new Map() }, manifestMotions: new Map(), manifestHips: new Set(),
+    hip2: new Map(), hipToGaia: new Map(), hipMatchArcsec: new Map(), hipReferenceComponent: new Map(), hipVMag: new Map(), hipToManifestGaia: new Map(), manifestHds: { bySource: new Map(), bySourcelessHip: new Map() }, manifestDesignations: { bySource: new Map(), byHip: new Map() }, gcvsLights: { bySource: new Map(), bySourcelessHip: new Map() }, manifestMotions: new Map(), manifestHips: new Set(),
     values: {
       directions: { gaiaAstrometry: over.srcToAstrometry ?? new Map(), hip2: over.hip2 ?? new Map(), nss: new Map(), tycho2: new Map(), cns5: new Map() },
       gliese: emptyGlieseIndex(), simbadValues: emptySimbadValueIndex(), excludedGaiaFits: new Set(),

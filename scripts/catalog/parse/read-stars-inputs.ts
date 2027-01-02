@@ -24,7 +24,8 @@ import { cns5AstrometryByGj } from '../classic-ids/classic-ids-parse';
 import { createConstellationAssignment, iauEdgeRecords } from './constellations/constellations';
 import { STELLARIUM } from './constellations/stellarium-source';
 import { GAIA_HIP_XMATCH } from './gaia-hip-xmatch-source';
-import { dustDimmedStars, readGcvsIndex } from './gcvs/gcvs-index';
+import { gcvsLights, readGcvsIndex } from './gcvs/gcvs-index';
+import { dustDimmedSources } from './gcvs/gcvs-light-pure';
 import { closestCompanionBySource } from '../distance/closest-companion-pure';
 import { hdSyntheticBridges } from '../../sid/sid-pure';
 import { loadStoredEdges } from '../../sid/stored-edges';
@@ -167,7 +168,7 @@ export async function loadReadStarsInputs(): Promise<ReadStarsInputs> {
 
   const bailerJones = timed(
     'Parsing Bailer-Jones DR3 distance posteriors',
-    () => BAILER_JONES.read(new Set(dustDimmedStars(artifactRows(MEMBERSHIP_MANIFEST), gcvs).bySource.keys())),
+    () => BAILER_JONES.read(dustDimmedSources(gcvsLights(artifactRows(MEMBERSHIP_MANIFEST), gcvs))),
     (b) => `${entries(b.distPc)}, ${b.geometric.size} dust-dimmed stars on the geometric one`,
   );
 

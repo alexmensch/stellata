@@ -155,7 +155,7 @@ The pipeline:
    `r_med_geo` alone: the photogeometric posterior assumes the G and colour
    Gaia saw are the star's own, and puts R CrB at 953 pc where the geometric
    one puts it at 736. The
-   read takes those stars' sources as its argument (`dustDimmedStars` over the manifest),
+   read takes those stars' sources as its argument (`dustDimmedSources` over the manifest),
    so neither build can leave them out.
 2. During `readStars`, every row with a non-empty `gaia` source_id
    whose parallax cascade resolved `gaia_dr3_inversion` is looked up

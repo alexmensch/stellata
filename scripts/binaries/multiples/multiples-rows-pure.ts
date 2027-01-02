@@ -3,7 +3,7 @@
 import type { UnitVector } from '../../../src/astro-core/equatorial-basis';
 import { jdOfJulianYear } from '../../../src/astro-core/precession';
 import type { BailerJonesIndex } from '../../catalog/distance/refinement/distance-overrides-pure';
-import { dustDimmedAt } from '../../catalog/parse/gcvs/gcvs-index';
+import { gcvsLightAt, publishedOf } from '../../catalog/parse/gcvs/gcvs-light-pure';
 import { resolveSpect, type ResolvedSpect } from '../components/component-spect-pure';
 import { componentHd } from '../components/component-hd-pure';
 import { canonicalCompLetter, componentKey } from '../component-tokens-pure';
@@ -256,7 +256,7 @@ export function standaloneRow(
     hip: xid.hip === null ? null : { value: xid.hip, origin: OWN },
   };
   const astrometry = routeAstrometry(ids, xid.gaiaSourceId === null ? null : closestCompanion.get(xid.gaiaSourceId) ?? null, indices);
-  const published = dustDimmedAt(indices.dustDimmed, xid.gaiaSourceId, componentHip(ids, indices))?.published.dist_pc ?? null;
+  const published = publishedOf(gcvsLightAt(indices.gcvsLights, xid.gaiaSourceId, componentHip(ids, indices))).dist_pc ?? null;
   const { position, astrometryVia } = place(astrometry, standalonePlacement(placement, xid, astrometry, { published, bailerJones }));
   const { spect, spectVia } = resolveSpect({ ...ids, wdsId: xid.wdsId, component: xid.component }, letters, indices);
   return {

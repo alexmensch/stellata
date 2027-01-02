@@ -3,7 +3,7 @@
 import type { Hip2AstrometryRow } from '../../catalog/sources/hip2-source';
 import { HIP2 } from '../../catalog/sources/hip2-source';
 import { GAIA_HIP_XMATCH } from '../../catalog/parse/gaia-hip-xmatch-source';
-import { dustDimmedStars, NO_GCVS, readGcvsIndex, type GcvsIndex } from '../../catalog/parse/gcvs/gcvs-index';
+import { gcvsLights, NO_GCVS, readGcvsIndex, type GcvsIndex } from '../../catalog/parse/gcvs/gcvs-index';
 import { GAIA_TYC_XMATCH } from '../../catalog/parse/gaia-tyc-xmatch-source';
 import type { TycSources } from '../../catalog/parse/gaia-xmatch';
 import { GAIA_ASTROMETRY } from '../../catalog/sources/gaia-astrometry-source';
@@ -197,7 +197,7 @@ export function assembleReferenceCatalogs(inputs: Stage1Inputs): ReferenceCatalo
     hipToManifestGaia: manifest.hipToGaia,
     manifestHds: manifest.hds,
     manifestDesignations: manifest.designations,
-    dustDimmed: inputs.manifest.kind === 'withheld' ? dustDimmedStars([], NO_GCVS) : dustDimmedStars(inputs.manifest.records, inputs.manifest.gcvs(values.directions)),
+    gcvsLights: inputs.manifest.kind === 'withheld' ? gcvsLights([], NO_GCVS) : gcvsLights(inputs.manifest.records, inputs.manifest.gcvs(values.directions)),
     manifestMotions: manifest.motionless,
     manifestHips: manifest.hips,
     values,

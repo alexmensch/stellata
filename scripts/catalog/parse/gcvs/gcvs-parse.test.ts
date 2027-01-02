@@ -4,7 +4,8 @@ import { sourceRowRef, sourceRowRefText } from '../../../util/sources/row-ref-pu
 import { DUST_DIMMED_PUBLISHED, parsePublishedValues } from './dust-dimmed-source';
 import { emptyDirectionSources } from '../../distance/direction-cascade';
 import { calibratedGaiaRow } from '../../sources/gaia-astrometry-fixture';
-import { dustDimmedStars, gcvsIndex } from './gcvs-index';
+import { gcvsIndex, gcvsLights } from './gcvs-index';
+import { publishedOf } from './gcvs-light-pure';
 import { GCVS as GCVS_TABLE } from './gcvs-source';
 import {
   applyVariability,
@@ -115,17 +116,17 @@ describe('gcvs-parse / dust-dimmed stars', () => {
   it('are listed by what a component is bound to', () => {
     const index = gcvsIndex(main, { byHip: new Map([[1, 'R CrB'], [2, 'FG Sge'], [3, 'S Dor']]), byHd: new Map(), byGaia: new Map() }, new Map(), NOWHERE);
     const at = (gaiaSourceId: string | null, hip: number) => ({ gaiaSourceId, hip, hd: null, tyc: null, gl: null });
-    const stars = dustDimmedStars([at('11', 1), at(null, 2), at('33', 3)], index);
-    expect(stars.bySource).toEqual(new Map([['11', { maxV: { value: 5.71, ref: sourceRowRef(GCVS_TABLE, 'R CrB') }, published: {} }]]));
-    expect(stars.bySourcelessHip).toEqual(new Map([[2, { maxV: null, published: {} }]]));
+    const stars = gcvsLights([at('11', 1), at(null, 2), at('33', 3)], index);
+    expect(stars.bySource).toEqual(new Map([['11', { kind: 'dust-dimmed', maxV: { value: 5.71, ref: sourceRowRef(GCVS_TABLE, 'R CrB') }, published: {} }]]));
+    expect(stars.bySourcelessHip).toEqual(new Map([[2, { kind: 'dust-dimmed', maxV: null, published: {} }]]));
   });
 
   it('carry their published values, each citing its row', () => {
     const published = parsePublishedValues('gcvs_name\tquantity\tvalue\tsource\nR CrB\tteff_k\t6750\tA\nR CrB\tv_mag\t5.8\tB\n', DUST_DIMMED_PUBLISHED);
     const index = gcvsIndex(main, { byHip: new Map([[1, 'R CrB']]), byHd: new Map(), byGaia: new Map() }, published, NOWHERE);
-    const values = index.dustDimmed({ gaiaSourceId: null, hip: 1, hd: null, tyc: null, gl: null })?.published;
-    expect([values?.teff_k?.value, values?.v_mag?.value, values?.dist_pc]).toEqual([6750, 5.8, undefined]);
-    expect(sourceRowRefText(values!.v_mag!.ref)).toBe('dust-dimmed:R CrB/v_mag');
+    const values = publishedOf(index.light({ gaiaSourceId: null, hip: 1, hd: null, tyc: null, gl: null }));
+    expect([values.teff_k?.value, values.v_mag?.value, values.dist_pc]).toEqual([6750, 5.8, undefined]);
+    expect(sourceRowRefText(values.v_mag!.ref)).toBe('dust-dimmed:R CrB/v_mag');
   });
 
   it('refuse a published value for any other star, one stated twice, and one that is no number', () => {

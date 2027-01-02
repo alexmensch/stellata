@@ -6,7 +6,8 @@ import { heldWhereMeasured, positionAt, type MeasuredPosition } from '../../meas
 import { sourceRowRef } from '../../../util/sources/row-ref-pure';
 import type { WalkedStar } from '../stars-parse';
 import { bridgeGcvsByGaia, type GcvsCounts, type GcvsEntry, type GcvsMain, type VarStarXref } from './gcvs-parse';
-import { DUST_DIMMED_PUBLISHED, type DustDimmed, type PublishedValues } from './dust-dimmed-source';
+import type { GcvsLight, GcvsLights } from './gcvs-light-pure';
+import { DUST_DIMMED_PUBLISHED, type PublishedValues } from './dust-dimmed-source';
 import { GCVS, GCVS_CROSSID } from './gcvs-source';
 
 export type GcvsKeys = Pick<WalkedStar, 'gaiaSourceId' | 'hip' | 'hd' | 'tyc' | 'gl'>;
@@ -32,8 +33,8 @@ export type GcvsTableSizes = Pick<GcvsCounts, 'gcvsEntries' | 'gcvsHipXrefs' | '
 export interface GcvsIndex {
   /** The star's own entry, through its Gaia source, else its HIP, else its HD; null where none names it. */
   readonly match: (star: GcvsKeys) => GcvsMatch | GcvsElsewhere | null;
-  /** What the star's entry and the literature say of the light its own dust hides; null for every other star. */
-  readonly dustDimmed: (star: GcvsKeys) => DustDimmed | null;
+  /** What the star's entry and the literature say of its light; null where the V cascade needs neither. */
+  readonly light: (star: GcvsKeys) => GcvsLight | null;
   readonly sizes: GcvsTableSizes;
 }
 
@@ -71,11 +72,11 @@ export function gcvsIndex(main: GcvsMain, xref: VarStarXref, published: Readonly
   };
   return {
     match,
-    dustDimmed: (star) => {
+    light: (star) => {
       const found = match(star);
       if (found?.kind !== 'matched' || found.entry === null || !found.entry.dustDimmed) return null;
       const { name, entry: { maxV } } = found;
-      return { maxV: maxV === null ? null : { value: maxV, ref: sourceRowRef(GCVS, name) }, published: published.get(name) ?? {} };
+      return { kind: 'dust-dimmed', maxV: maxV === null ? null : { value: maxV, ref: sourceRowRef(GCVS, name) }, published: published.get(name) ?? {} };
     },
     sizes: { gcvsEntries, gcvsHipXrefs: xref.byHip.size, gcvsHdXrefs: xref.byHd.size, gcvsGaiaXrefs: xref.byGaia.size },
   };
@@ -83,28 +84,16 @@ export function gcvsIndex(main: GcvsMain, xref: VarStarXref, published: Readonly
 
 export const NO_GCVS: GcvsIndex = gcvsIndex(new Map(), { byHip: new Map(), byHd: new Map(), byGaia: new Map() }, new Map(), emptyDirectionSources());
 
-/** The dust-dimmed stars among the manifest's records, by what a component is bound to. */
-export interface DustDimmedStars {
-  readonly bySource: ReadonlyMap<string, DustDimmed>;
-  /** Only the records binding no Gaia source. */
-  readonly bySourcelessHip: ReadonlyMap<number, DustDimmed>;
-}
-
-export function dustDimmedStars(records: Iterable<GcvsKeys>, gcvs: GcvsIndex): DustDimmedStars {
-  const bySource = new Map<string, DustDimmed>();
-  const bySourcelessHip = new Map<number, DustDimmed>();
+export function gcvsLights(records: Iterable<GcvsKeys>, gcvs: GcvsIndex): GcvsLights {
+  const bySource = new Map<string, GcvsLight>();
+  const bySourcelessHip = new Map<number, GcvsLight>();
   for (const record of records) {
-    const dimmed = gcvs.dustDimmed(record);
-    if (dimmed === null) continue;
-    if (record.gaiaSourceId !== null) bySource.set(record.gaiaSourceId, dimmed);
-    else if (record.hip !== null) bySourcelessHip.set(record.hip, dimmed);
+    const light = gcvs.light(record);
+    if (light === null) continue;
+    if (record.gaiaSourceId !== null) bySource.set(record.gaiaSourceId, light);
+    else if (record.hip !== null) bySourcelessHip.set(record.hip, light);
   }
   return { bySource, bySourcelessHip };
-}
-
-/** The dust-dimmed star a component's own identifiers name; null for every other. */
-export function dustDimmedAt({ bySource, bySourcelessHip }: DustDimmedStars, gaiaSourceId: string | null, hip: number | null): DustDimmed | null {
-  return (gaiaSourceId === null ? null : bySource.get(gaiaSourceId)) ?? (hip === null ? null : bySourcelessHip.get(hip)) ?? null;
 }
 
 /** GCVS's two files and the published values as one lookup, its HIPs bridged to Gaia sources by the DR3 ↔ HIP cross-walk, each star placed by `directions`. */

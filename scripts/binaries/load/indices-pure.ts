@@ -2,7 +2,7 @@
 
 import type { Hip2AstrometryRow } from '../../catalog/sources/hip2-source';
 import type { TycSources } from '../../catalog/parse/gaia-xmatch';
-import type { DustDimmedStars } from '../../catalog/parse/gcvs/gcvs-index';
+import type { GcvsLights } from '../../catalog/parse/gcvs/gcvs-light-pure';
 import { magnitudeOutcome } from '../../catalog/membership/binding/binding-gate-pure';
 import type { ColumnTable } from '../../util/tsv/table-pure';
 import type { ComponentKey } from '../component-tokens-pure';
@@ -45,7 +45,7 @@ export interface IdentifierIndices {
   readonly hipToManifestGaia: ReadonlyMap<number, string>;
   readonly manifestHds: ManifestHds;
   readonly manifestDesignations: ManifestDesignations;
-  readonly dustDimmed: DustDimmedStars;
+  readonly gcvsLights: GcvsLights;
   /** The tables the catalogue's cascades answer from. */
   readonly values: StarSources;
   /** Each source whose Gaia fit states no proper motion, to the motion its star ships on. */
@@ -102,7 +102,7 @@ export interface IndexInputs {
   readonly hipToManifestGaia: ReadonlyMap<number, string>;
   readonly manifestHds: ManifestHds;
   readonly manifestDesignations: ManifestDesignations;
-  readonly dustDimmed: DustDimmedStars;
+  readonly gcvsLights: GcvsLights;
   readonly manifestMotions: ManifestIndex['motionless'];
   /** Every HIP a manifest record carries: a cross-walk naming another source for one is not that star's. */
   readonly manifestHips: ManifestIndex['hips'];
@@ -185,7 +185,7 @@ export function buildIndices(inputs: IndexInputs): IdentifierIndices {
     hipToManifestGaia: inputs.hipToManifestGaia,
     manifestHds: inputs.manifestHds,
     manifestDesignations: inputs.manifestDesignations,
-    dustDimmed: inputs.dustDimmed,
+    gcvsLights: inputs.gcvsLights,
     values: inputs.values,
     motionlessSources: starMotions(inputs, srcToHip),
     hipToCcdm: inputs.ccdm.hipToCcdm,
