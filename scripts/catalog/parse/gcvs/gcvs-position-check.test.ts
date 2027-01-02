@@ -19,7 +19,7 @@ describe('the position check over the manifest', () => {
       ...emptyDirectionSources(), gaiaAstrometry: calibrateGaiaRows(GAIA_ASTROMETRY.read()), hip2: HIP2.read().astrometry, tycho2: TYCHO2.read(),
     });
     found = [...artifactRows(MEMBERSHIP_MANIFEST)].flatMap((record) => gcvs.match(record) ?? []);
-  }, 60_000);
+  });
 
   /** The furthest star accepted and the nearest refused, as [name, arcsec]. */
   function edges(byHd: boolean) {

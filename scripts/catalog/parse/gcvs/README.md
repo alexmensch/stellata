@@ -12,8 +12,9 @@ index. The row walk that owns everything else about a record is `../README.md`.
 
 ```
 scripts/catalog/parse/gcvs/
-  gcvs-source.ts           GCVS / GCVS_CROSSID, the two frozen files
-                           declared (../../../util/sources/).
+  gcvs-source.ts           GCVS and GCVS_CROSSID, the two frozen files
+  gcvs-crossid-source.ts   declared (../../../util/sources/), apart because
+                           the errata register reads the second alone.
   gcvs-parse.ts (+ test)   parseGcvsMain / parseGcvsCrossref (the two
                            frozen-file readers) with their cell parsers,
                            classifyGcvsVarType, isPlanetaryTransitOnly and

@@ -10,7 +10,8 @@ import type { WalkedStar } from '../stars-parse';
 import { bridgeGcvsByGaia, type GcvsCounts, type GcvsEntry, type GcvsMain, type VarStarXref } from './gcvs-parse';
 import type { GcvsLight, GcvsLights } from './gcvs-light-pure';
 import { DUST_DIMMED_PUBLISHED, type PublishedValues } from './dust-dimmed-source';
-import { GCVS, GCVS_CROSSID } from './gcvs-source';
+import { GCVS_CROSSID } from './gcvs-crossid-source';
+import { GCVS } from './gcvs-source';
 
 export type GcvsKeys = Pick<WalkedStar, 'gaiaSourceId' | 'hip' | 'hd' | 'tyc' | 'gl'>;
 
