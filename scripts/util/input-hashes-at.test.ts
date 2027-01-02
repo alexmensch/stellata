@@ -39,6 +39,7 @@ describe('inputHashesAt', () => {
     write('.gitignore', '*.log\n');
     write('.gitattributes', '*.bin filter=lfs\n');
     write('stored.bin', pointer('payload'));
+    write('é.bin', pointer('payload'));
     write('missing.bin', pointer('elsewhere'));
     write('data.tsv', 'a\n');
     write('kept.tsv', 'k\n');
@@ -52,6 +53,7 @@ describe('inputHashesAt', () => {
     write('new.tsv', 'n\n');
     write('build.log', 'l\n');
     write('stored.bin', 'edited\n');
+    write('é.bin', 'edited\n');
     write('missing.bin', 'edited\n');
     const object = join(root, '.git', 'lfs', 'objects', sha256('payload').slice(0, 2), sha256('payload').slice(2, 4));
     mkdirSync(object, { recursive: true });
@@ -93,9 +95,9 @@ describe('inputHashesAt', () => {
       .toEqual({ kind: 'hashed', hashes: { 'build.log': 'recorded', 'kept.tsv': hashBytes('k\n') } });
   });
 
-  it('hashes an LFS input from the local object its stored pointer names, never fetching one', () => {
-    expect(inputHashesAt(commit, hashesOf(['stored.bin']), root))
-      .toEqual({ kind: 'hashed', hashes: { 'stored.bin': hashBytes('payload') } });
+  it('hashes an LFS input, one git would quote included, from the local object its stored pointer names, never fetching one', () => {
+    expect(inputHashesAt(commit, hashesOf(['stored.bin', 'é.bin']), root))
+      .toEqual({ kind: 'hashed', hashes: { 'stored.bin': hashBytes('payload'), 'é.bin': hashBytes('payload') } });
     expect(inputHashesAt(commit, hashesOf(['missing.bin']), root))
       .toEqual({ kind: 'unknown', reason: `missing.bin: its LFS content at ${commit} is not stored locally` });
   });
