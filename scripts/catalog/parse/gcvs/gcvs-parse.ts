@@ -130,6 +130,13 @@ export function isPlanetaryTransitOnly(rawType: string | null | undefined): bool
   return classifyGcvsVarType(rawType) === VAR_TYPE_OTHER;
 }
 
+const OUTBURST_COMPONENT = /^(N[ABCR]?|UG(SS|SU|Z)?):?$/;
+
+/** Whether the star only erupts: a nova or dwarf nova with no other variability. See README.md#outbursting-stars. */
+export function onlyErupts(rawType: string): boolean {
+  return OUTBURST_COMPONENT.test(rawType.trim().toUpperCase().split(/[+/|]/)[0].trim()) && classifyGcvsVarType(rawType) === VAR_TYPE_OTHER;
+}
+
 // GCVS gives FG Sge a type of its own, '*', yet its dust has hidden it since 1992: Arkhipova 2022 (/data/papers/index.md#arkhipova2022).
 const DUST_DIMMED_BY_NAME: ReadonlySet<string> = new Set(['FG Sge']);
 const DUST_DIMMED_TYPE = /^RCB:?$/;
@@ -229,7 +236,7 @@ function swingOf(fields: readonly string[]): Pick<VarStarData, 'amplitudeMag' | 
 
 function variabilityOf(fields: readonly string[]): VarStarData | null {
   const periodDays = parseGcvsNumber(fields[GCVS_MAIN_COL_PERIOD] ?? '');
-  if (periodDays === null || periodDays <= 0) return null;
+  if (periodDays === null || periodDays <= 0 || onlyErupts(fields[GCVS_MAIN_COL_TYPE])) return null;
   const swing = swingOf(fields);
   if (swing === null || swing.amplitudeMag <= 0) return null;
   const epoch = parseGcvsNumber(fields[GCVS_MAIN_COL_EPOCH] ?? '');

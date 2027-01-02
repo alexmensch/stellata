@@ -187,8 +187,8 @@ cycle faint, or changed little in those years, a mean is not the middle. Measure
 cascade's V put the peak more than 1 mag from GCVS's on 111 of 268 Miras, 7 of
 621 semiregular stars and 1 of 302 Cepheids; R Leo peaked at V 6.90 against 4.4.
 
-It applies where GCVS gives a period, a class other than eclipsing or
-ellipsoidal, and both magnitudes in V
+It applies where GCVS gives a period, a class other than eclipsing,
+ellipsoidal or [nova](../parse/gcvs/README.md#outbursting-stars), and both magnitudes in V
 ([The level a star swings about](../parse/gcvs/README.md#the-level-a-star-swings-about)).
 Every other variable keeps the ordinary cascade: no fixed offset turns a `p`,
 `Hp` or `B` range into V. The colour order is untouched.

@@ -168,6 +168,12 @@ it holds, its temperature, and R CrB's distance.
 None of the class states a period, so none pulsates and no fade is drawn.
 Dust-dimmed records on main at 2027-01-02: 15 `RCB` / `RCB:` and FG Sge.
 
+<a id="outbursting-stars"></a>**A nova or dwarf nova does not pulse** (`onlyErupts`: GCVS's `N`, `NA`, `NB`, `NC`,
+`NR` and `UG` types with no other kind beside them). It sits faint and erupts, so a smooth swing between its two
+magnitudes would be wrong nearly all the time. It keeps its name and states no
+variability, and its V is the ordinary cascade's. Two shipped stars with a GCVS
+period are of these types: T CrB and SS Cyg.
+
 A bare
 transiting-planet host (GCVS EP with no superimposed intrinsic
 pulsator, `isPlanetaryTransitOnly`) is dropped from the cross-match

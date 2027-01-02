@@ -16,6 +16,7 @@ import {
   gcvsDesignationConIndex,
   isPlanetaryTransitOnly,
   normalizeGcvsName,
+  onlyErupts,
   parseGcvsMain,
   parseGcvsNumber,
   parseGcvsPlace,
@@ -375,6 +376,19 @@ describe('a pulsating star\'s V range', () => {
     for (const band of ['p', 'Hp', 'B', '*']) expect(light('M', '4.4', '11.3', band), band).toBeNull();
     for (const type of ['EA/SD', 'ELL']) expect(light(type, '4.4', '11.3', 'V'), type).toBeNull();
     expect(light('LB', '4.4', '11.3', 'V', '')).toBeNull();
+  });
+});
+
+describe('a nova or dwarf nova', () => {
+  it('keeps its entry and states no variability, unless another kind is named beside it', () => {
+    const row = (name: string, type: string, period: string) => ['270003', `${name} *`, '', type, '2.0', '10.8', '', 'V', '', '', period, '', 'M3III'].join('|');
+    const main = parseGcvsMain(gcvsMain([row('T     CrB', 'NR', '(29000.           )'), row('SS    Cyg', 'UGSS', '(   49.5          )'), row('V     Ecl', 'NA+EA', '0.2')]));
+    expect(['T CrB', 'SS Cyg', 'V Ecl'].map((name) => main.get(name)?.variability?.periodDays ?? null)).toEqual([null, null, 0.2]);
+  });
+
+  it('is GCVS\'s N and UG types alone, not the novalike or the symbiotic', () => {
+    expect(['N', 'NA', 'NB:', 'NC', 'NR', 'UG', 'UGSS', 'UGSU:', 'UGZ'].filter((t) => !onlyErupts(t))).toEqual([]);
+    expect(['NL', 'ZAND', 'UV', 'M', 'RS', 'UGZ+ZZ', 'UGSU+E'].filter(onlyErupts)).toEqual([]);
   });
 });
 
