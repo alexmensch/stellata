@@ -14,7 +14,7 @@ scripts/catalog/record/
                                   `Finalised`,
                                   and the tags' constructors (#record-phases).
   record-order-pure.ts (+ test)   `apparentVFromSol` — the key the build sorts
-                                  records on — `sortByApparentV`, the sort
+                                  records on — `sortIntoRecordOrder`, the sort
                                   that hands on `Sorted` records (Sol, the
                                   constellation figures' stars, the rest,
                                   no-light records last), and
@@ -66,8 +66,8 @@ not compile:
 | --- | --- | --- |
 | `walked` | the manifest walk | `applyStarNames`, `systemCoherenceVerdicts`, `applySystemCoherence` |
 | `named` | the walked passes | `promoteCompanions` |
-| `promoted` | promotion | `sortByApparentV` |
-| `sorted` | `sortByApparentV` | `buildHipToIndex`, `inferBinaries`, `applyVariability`, `anchorPulsations`, `ccdmClaims`, `pairVariableClaims`, `buildCatalogRowIndexMap`, `renderableCompanionClaims`, `physicalOverlaps`, `overlapLineageLines`, `multiplicityStatuses`, `buildSystemMembership`, `lentDistanceRecords`, `multiplicityLineageLines`, `catalogSidObjects`, `recordsCounts`, `assignDisplayNames`, `namingLineageLines` |
+| `promoted` | promotion | `sortIntoRecordOrder` |
+| `sorted` | `sortIntoRecordOrder` | `buildHipToIndex`, `inferBinaries`, `applyVariability`, `anchorPulsations`, `ccdmClaims`, `pairVariableClaims`, `buildCatalogRowIndexMap`, `renderableCompanionClaims`, `physicalOverlaps`, `overlapLineageLines`, `multiplicityStatuses`, `buildSystemMembership`, `lentDistanceRecords`, `multiplicityLineageLines`, `catalogSidObjects`, `recordsCounts`, `assignDisplayNames`, `namingLineageLines` |
 
 A reader of positions taken before the sort — `coherenceLineageLines`,
 `promotionLineage`, `movedRecords` — takes `Unsorted`, any phase but

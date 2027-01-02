@@ -12,7 +12,7 @@ import { emptyDirectionSources } from '../distance/direction-cascade';
 import { gcvsIndex } from '../parse/gcvs/gcvs-index';
 import { applyVariability } from '../parse/gcvs/gcvs-parse';
 import { makeStar } from '../parse/star-fixture';
-import { sortByApparentV } from './record-order-pure';
+import { sortIntoRecordOrder } from './record-order-pure';
 import { allocatedSids, enterPhase, finalise, type Records, type Sorted } from './record-phase';
 import type { Star } from '../parse/stars-parse';
 
@@ -50,8 +50,8 @@ describe('record phases', () => {
       ],
       [
         // @ts-expect-error the sort takes promoted records
-        () => sortByApparentV(named, () => 0, () => false),
-        () => sortByApparentV(promoted, () => 0, () => false),
+        () => sortIntoRecordOrder(named, () => 0, () => false),
+        () => sortIntoRecordOrder(promoted, () => 0, () => false),
       ],
       [
         // @ts-expect-error HIP → index is keyed on the sorted order

@@ -49,7 +49,7 @@ scripts/catalog/stages/
 
 Walked, named, promoted and sorted are tags on one record list; finalised
 adds each record's SID and display name beside it. The sort is
-`sortByApparentV` (`../record/record-order-pure.ts`), called from the wiring
+`sortIntoRecordOrder` (`../record/record-order-pure.ts`), called from the wiring
 because it is one call. Which pass takes which phase, and the orders that
 holds, is [Record phases](../record/README.md#record-phases).
 

@@ -21,7 +21,7 @@ export function apparentVFromSol(star: ApparentOrderStar, avSolToStar: number): 
 /** A NaN key scrambles the whole sort, so each key is checked finite before
  *  it. A no-light record has no key and follows every lit one, in input
  *  order; `sortedKey` covers the lit prefix alone. */
-export function sortByApparentV<S extends ApparentOrderStar & { readonly flags: number }>(
+export function sortIntoRecordOrder<S extends ApparentOrderStar & { readonly flags: number }>(
   records: Records<'promoted', S>,
   avSolToStar: (record: S) => number,
   inFigure: (record: S) => boolean,

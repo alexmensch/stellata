@@ -13,7 +13,7 @@ import { ownDistanceErrors } from './distance/parallax/own-parallax-pure';
 import { loadReadStarsInputs } from './parse/read-stars-inputs';
 import { figureHips } from './parse/constellations/constellations';
 import { STELLARIUM } from './parse/constellations/stellarium-source';
-import { sortByApparentV } from './record/record-order-pure';
+import { sortIntoRecordOrder } from './record/record-order-pure';
 import { allocationStage } from './stages/allocation-stage';
 import { catalogEmission, startCatalogBuild, type PreAllocation } from './stages/catalog-emission';
 import { finaliseStage } from './stages/finalise-stage';
@@ -52,7 +52,7 @@ async function preAllocationStages(inputHashes: FileHashes): Promise<PreAllocati
     deferred: walk.stats.deferred,
   }, walk.manifestFounded, naming.coherenceVerdicts);
   const figures = figureHips(STELLARIUM.read());
-  const { sorted, sortedKey } = sortByApparentV(
+  const { sorted, sortedKey } = sortIntoRecordOrder(
     promoted, (s) => avSolToStar(inputs.dustGrid, s.x, s.y, s.z), (s) => s.hip !== null && figures.has(s.hip),
   );
   const { records, ...passes } = sortedPasses(sorted, {

@@ -29,7 +29,7 @@ record encoder (`encode-catalog-pure.ts`), the search index's build
 ## Record order
 
 Records are sorted by **apparent V from Sol at J2016.0, brightest first**, after
-Sol and the stars the constellation figures visit, by `sortByApparentV`, the one
+Sol and the stars the constellation figures visit, by `sortIntoRecordOrder`, the one
 pass that hands on `Sorted` records
 ([Record phases](/scripts/catalog/record/README.md#record-phases)); indices are final after it. The key is
 `apparentVFromSol` in `/scripts/catalog/record/record-order-pure.ts`: the stored `absmag` is intrinsic,
