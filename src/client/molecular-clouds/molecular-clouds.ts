@@ -167,7 +167,6 @@ export class MolecularClouds {
       mesh.position.copy(c.centerAbs);
       mesh.quaternion.copy(c.quat);
       mesh.scale.set(c.axes[0], c.axes[1], c.axes[2]);
-      mesh.frustumCulled = false; // group origin is offset per frame
       mesh.renderOrder = ABSORPTION_RENDER_ORDER;
       this.absorptionGroup.add(mesh);
 
@@ -542,7 +541,6 @@ export class MolecularClouds {
         cloud.axes[2] * cloud.uEnv,
       );
     }
-    mesh.frustumCulled = false;
     mesh.renderOrder = RIM_RENDER_ORDER;
     return mesh;
   }

@@ -37,6 +37,8 @@ whole catalogue with the invisible members culled inside the shader.
 **A population drawn as one object per member owes the same test per
 member**, whatever its size: each frame the layer asks [§ 2](#2-contribution-gated-liveness)'s
 question of every member and hides the ones that cannot change a pixel.
+The view test is three's own per-mesh cull where the mesh's transform alone
+places it, floating-origin offset included.
 The layer-level verdict is no substitute, since one legible member holds
 it open for all the rest. Where a member draws two things, each gets its own
 test on its own extent.
@@ -45,9 +47,9 @@ test on its own extent.
 count every frame, the mag prefilter's ~30-instruction exit still cost a
 measured ~9 ms pixel-independent floor in the main pass at the default
 view (the dpr 2 → 0.5 scaling run recorded in stellata-8cg.1's notes). Three.js
-frustum culling is off on every layer (`frustumCulled = false`) because
-floating-origin rebasing invalidates the bounding spheres three would
-test — so a population out of view still pays its full vertex floor
+frustum culling is off (`frustumCulled = false`) wherever per-instance
+attributes or a vertex stage place the geometry, since the bounding spheres
+three would test do not know where it lands — so such a population out of view still pays its full vertex floor
 unless it compacts.
 
 **How to apply.** Any population past roughly ten thousand instances
@@ -80,7 +82,7 @@ layer that cannot skips its draw and its per-frame update.
 
 **Why.** This is the layer-level twin of the per-star vertex-stage
 collapse (rule 4). Layers pay their draw and their CPU update from every
-vantage, and with frustum culling off (rule 1) a molecular cloud behind
+vantage, and with frustum culling off (rule 1) a layer behind
 the camera, a shell subtending a fraction of a pixel, or an emitter whose
 peak is under the display floor all cost what they would cost if they
 were filling the screen. Each adopted gate started as exactly this test

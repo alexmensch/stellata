@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import { MolecularClouds, renderedCloudSizePx, type CloudFrame } from './molecular-clouds';
+import { CAMERA_FAR_PC, CAMERA_NEAR_PC } from '../camera/timing';
 import { makeFrameCtx } from '../scene/frame-ctx-mock';
 import type { Cloud, CloudCatalog } from './cloud-loader';
 import type { CloudSurface } from './cloud-surfaces-loader';
@@ -26,6 +27,8 @@ function frameAt(
   camera.position.copy(position);
   return makeFrameCtx(camera, { worldOffset });
 }
+
+const ORIGIN_PC = new THREE.Vector3();
 
 const SURFACE_ENVELOPE_U = 1.1;
 
@@ -561,6 +564,50 @@ describe('MolecularClouds / what the cloudAbsorption lever may price', () => {
 
   it('does not draw in chart mode', () => {
     expect(drawnAfter((c) => c.setMonochrome(true))).toBe(false);
+  });
+});
+
+describe('MolecularClouds / the view test three runs at the draw', () => {
+  // The renderer's own cull, on the app's depth range.
+  function drawnIn(c: MolecularClouds, frame: CloudFrame, lookAt: THREE.Vector3): boolean[] {
+    c.update(frame, true);
+    c.group.updateMatrixWorld(true);
+    const { camera } = frame;
+    camera.lookAt(lookAt);
+    camera.updateMatrixWorld();
+    const top = CAMERA_NEAR_PC * Math.tan(Math.PI / 6);
+    const projection = new THREE.Matrix4().makePerspective(
+      -top, top, top, -top, CAMERA_NEAR_PC, CAMERA_FAR_PC, THREE.WebGPUCoordinateSystem, true);
+    const frustum = new THREE.Frustum().setFromProjectionMatrix(
+      projection.multiply(camera.matrixWorldInverse), THREE.WebGPUCoordinateSystem, true);
+    return [absorptionGroup(c), rimGroup(c)].map((g) => {
+      const mesh = g.children[0] as THREE.Mesh;
+      return mesh.visible && (!mesh.frustumCulled || frustum.intersectsObject(mesh));
+    });
+  }
+  const centre = new THREE.Vector3(4000, 0, 0);
+  const catalog = makeMockCatalog([makeMockCloud({ centerAbs: centre })]);
+  const surface = {
+    ...makeSurface(), positions: new Float32Array([3995, 0, 0, 4005, 0, 0, 4000, 5, 0]),
+  };
+  const offset = new THREE.Vector3(3900, 0, 0);
+
+  it.each([
+    ['ellipsoid', null],
+    ['traced', new Map([[1, surface]])],
+  ])('keeps an on-screen cloud and drops one behind the camera (%s)', (_, surfaces) => {
+    const { c } = makeClouds(catalog, surfaces);
+    expect(drawnIn(c, frameAt(ORIGIN_PC, offset), new THREE.Vector3(1, 0, 0))).toEqual([true, true]);
+    expect(drawnIn(c, frameAt(ORIGIN_PC, offset), new THREE.Vector3(-1, 0, 0))).toEqual([false, false]);
+  });
+
+  it('keeps the cloud the camera is inside, whichever way it looks', () => {
+    const { c } = makeClouds(catalog);
+    for (const x of [1, -1]) {
+      const [absorption] = drawnIn(
+        c, frameAt(ORIGIN_PC, new THREE.Vector3(3995, 0, 0)), new THREE.Vector3(x, 0, 0));
+      expect(absorption).toBe(true);
+    }
   });
 });
 

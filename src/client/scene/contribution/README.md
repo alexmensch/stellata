@@ -206,7 +206,8 @@ otherwise, which is the conservative direction.
 
 **The contract is per layer.** Per-instance culling inside a layer —
 one cloud of ninety-six behind the camera — is [§ 1](/docs/render-rules.md#1-draw-at-visible-count-not-catalogue-count)'s
-territory and lives in the layer's own `update`
+territory and lives in the layer's own `update`, or in three's cull at the
+draw where the bounding spheres hold
 ([Which clouds draw](../../molecular-clouds/README.md#which-clouds-draw)); the layer-level
 verdict fires only when the whole population fails one test.
 
