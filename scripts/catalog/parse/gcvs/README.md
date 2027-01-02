@@ -40,8 +40,8 @@ scripts/catalog/parse/gcvs/
   and states no variability (constant stars, supernovae, irregular variables
   we can't render periodically).
 - `crossid.txt` — maps foreign-catalogue IDs (`Hip nnnn`, `HD nnnn`, …)
-  to GCVS designations. Only `Hip` and `HD` are extracted since the spine
-  carries those.
+  to GCVS designations. Only `Hip` and `HD` are extracted, the two the
+  join keys on.
 
 `applyVariability` then walks the post-sort catalog and for each star
 resolves a GCVS name (gaia_source_id first, then HIP, then HD), then

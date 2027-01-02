@@ -11,7 +11,7 @@ build-only `build/catalog-row-index-map.json`, `build/catalog-pair-ends.json` an
 Run via `pnpm run build:catalog`.
 
 Membership is `data/membership/membership-manifest.tsv` less the [§ 6.1](/docs/catalog-driver.md#61-record-parity) parks,
-and nothing else — `data/athyg/` left this build's input set entirely. A row
+and nothing else. A row
 the walk defers to a companion ships as the companion promotion mints
 ([Per-row pipeline](parse/README.md#per-row-pipeline)). Classic
 designations arrive already merged, so this build applies no label layer of its
@@ -90,8 +90,8 @@ layout, its codec, the chunk plan and the search-index wire entry — is
 - `membership/` — the membership term: the primaries-derived manifest
   (`pnpm run build:membership` → `data/membership/`), its parity gate and the
   [§ 6.1](/docs/catalog-driver.md#61-record-parity) ledgers. `parse/` reads it through `MEMBERSHIP_MANIFEST`, its codec.
-- `spine/` — AT-HYG's merge decisions, frozen: `data/athyg/inherited-spine.tsv`,
-  its codec, byte guard and the two audits that read it. No build does.
+- `primaries/` — the frozen tables membership is seeded from, loaded as one
+  set, with their indexes and the designations each links to one star.
 - `lineage/` — record lineage: every stage's per-record decision with its
   reason code and cited source rows, keyed on the record's origin source
   row; the trace command, the run-to-run diff, and the committed ledgers as
@@ -176,7 +176,7 @@ scripts/catalog/
   tycho2-cover-pure.ts (+ test)   tycho2Cover: every manifest TYC has a row
                                   in data/tycho2/, or its pair's entry does.
   tycho2-fixture.ts               Test-only Tycho2Row builder: suites in
-                                  distance/, parse/, spine/ and membership/
+                                  distance/, parse/ and membership/
                                   build these rows, and a field added to the
                                   interface lands here once.
   gliese-source.ts                GLIESE, V/70A's declaration.
@@ -195,8 +195,8 @@ scripts/catalog/
                                   (v70aJ2000At). FK4 → FK5 terms left out:
                                   membership/positional-witness/README.md#the-two-witnesses.
   gliese-fixture.ts               Test-only V/70A table text, its header
-                                  written once for the spine/ and
-                                  membership/ suites, and the GlieseRow
+                                  written once for the primaries/
+                                  and membership/ suites, and the GlieseRow
                                   builder distance/ and parse/ suites use;
                                   Gl 863.1 A (GL_863_1_A) for the V/70A
                                   astrometry and binaries Gliese-route suites.

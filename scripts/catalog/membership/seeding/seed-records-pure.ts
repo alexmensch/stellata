@@ -9,7 +9,7 @@ import { confirmsLabel, formatGlieseDisplay } from '../../classic-ids/label-merg
 import { v70aPositionAt } from '../../gliese-astrometry-pure';
 import { lookupGliese, type GlieseIndex, type GlieseRow } from '../../gliese-parse-pure';
 import { normaliseGjKey } from '../../simbad/simbad-namespace-ladder-pure';
-import { bareGjKey, type PrimaryTables } from '../../spine/primaries-audit-pure';
+import { bareGjKey, type PrimaryTables } from '../../primaries/primaries-index-pure';
 import type { SimbadXids } from '../../spectral/spectral-resolve';
 import type { ClosePairWitnesses } from '../../simbad/close-pair-hd-pure';
 import { hdNumbers } from '../../simbad/simbad-tyc-hd-parse';

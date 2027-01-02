@@ -61,9 +61,9 @@ Current namespaces:
 | Namespace | Key | Source | Stability class |
 | --- | --- | --- | --- |
 | `hip` | Hipparcos number | catalog.bin HIP field | frozen catalogue |
-| `hd` | Henry Draper number | AT-HYG / search index | frozen catalogue |
-| `hr` | Harvard Revised number | AT-HYG / search index | frozen catalogue |
-| `gl` | Gliese/GJ designation, trimmed AT-HYG cell with whitespace collapsed to `_` (`gl:Gl_804`) | AT-HYG / search index | frozen catalogue |
+| `hd` | Henry Draper number | membership manifest / search index | frozen catalogue |
+| `hr` | Harvard Revised number | membership manifest / search index | frozen catalogue |
+| `gl` | Gliese/GJ designation, trimmed, whitespace collapsed to `_` (`gl:Gl_804`) | membership manifest / search index | frozen catalogue |
 | `gaia_dr3` | Gaia DR3 source_id | catalog.bin gaia field | release-scoped; cross-release identity via [§ 6](#6-gaia-data-release-reconciliation) |
 | `synth` | `<wds_id>-<comp>` (the runtime synth key minus its `synth-` prefix) | companion promotion | synthetic; churns under WDS re-pairing ([§ 5](#5-synthetic-key-churn-wds-re-subdivision)) |
 | `cloud` | `clouds.json` `id` slug | clouds pipeline | slug — rename requires a bridge ([§ 4.1](#41-same-as-equivalence-graph)) |
@@ -97,7 +97,7 @@ per connected component. Edges split by the
 - **Recomputed every build** (never stored): all intra-release edges
   derivable from committed `data/` inputs — gaia↔hip
   (`gaia_dr3_hip_xmatch.tsv` via `gaia-xmatch.ts`), hip/hd/hr/gl
-  co-designations (same AT-HYG row / search-index entry),
+  co-designations (same manifest row / search-index entry),
   synth↔WDS-component identity (`multiples.tsv`), WDS↔Gaia
   per-component (`simbad_wds_xids.tsv`, `scripts/binaries/resolve/`), GCVS
   bridging (`bridgeGcvsByGaia`).
@@ -118,7 +118,7 @@ inputs at build time it is never stored; if it encodes a decision it
 is always stored.**
 
 A designation carried by more than one catalog record (an HD/HR/GL
-number covering both members of an AT-HYG component pair) names a
+number covering both members of a component pair) names a
 catalogue granularity, not one object: it joins no class and can key
 no ledger row. Policy detail in [Ambiguous designations](/scripts/sid/README.md#ambiguous-designations-are-dropped-not-assigned).
 
@@ -412,7 +412,7 @@ is structural, then procedural:
   [§ 4.2](#42-canonical-key--stability-first)) has **zero SID churn by construction** — the SID is pinned
   by the stable key; a DR bump merely attaches the new `gaia_dr4:`
   designation via the recomputed intra-release cross-walks
-  ([Refreshing data when DR4 lands](/scripts/refresh/README.md#refreshing-data-when-dr4--new-at-hyg-lands)).
+  ([Refreshing data when DR4 lands](/scripts/refresh/README.md#refreshing-data-when-dr4-lands)).
 - **Procedural (the `gaia_*`-keyed rows: 600,304 of 984,015, 61%, on
   2026-10-28; `pnpm run sid:risk-set` prints the current non-retired
   count):** carried
@@ -424,7 +424,7 @@ is structural, then procedural:
 
 Per DR bump. The classifier + risk-set exporter are B1 deliverables;
 running them is a refresh-time task alongside
-[Refreshing data when DR4 lands](/scripts/refresh/README.md#refreshing-data-when-dr4--new-at-hyg-lands).
+[Refreshing data when DR4 lands](/scripts/refresh/README.md#refreshing-data-when-dr4-lands).
 
 1. Extract the at-risk canonical keys: the ledger rows whose key
    namespace is `gaia_*`.

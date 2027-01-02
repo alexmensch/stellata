@@ -205,7 +205,7 @@ export function parseGcvsCrossref(text: string): VarStarXref {
   const byHd = new Map<number, string>();
   for (const fields of splitPipeDelimited(text)) {
     // Each line: "<CATALOG> <NUM>          | = <GCVS_NAME>  | | |"
-    // We only care about Hip and HD since those are what AT-HYG carries.
+    // We only care about Hip and HD, the keys the cross-match below reads.
     const leftRaw = fields[GCVS_CROSSID_COL_LEFT] ?? '';
     const rightRaw = fields[GCVS_CROSSID_COL_RIGHT] ?? '';
     if (!leftRaw || !rightRaw) continue;

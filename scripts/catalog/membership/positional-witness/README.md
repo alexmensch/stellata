@@ -34,7 +34,7 @@ scripts/catalog/membership/positional-witness/
                                   weighs a source. Pure.
   positional-witness-spread.test.ts
                                   The verdict counts and gaps below,
-                                  recomputed over the corrected spine's
+                                  recomputed over the
                                   pairs whose HIP Gaia cross-matches to no
                                   source and its unlinked GJ cells, and
                                   pinned. LFS-gated.

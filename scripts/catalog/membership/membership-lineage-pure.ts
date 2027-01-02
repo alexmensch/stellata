@@ -16,7 +16,7 @@ import {
 import type { IsoDate } from '../../util/iso-date-pure';
 import { decimalParam, enumParam, optional, textParam, type ParamValues } from '../lineage/reason-codes/code-params-pure';
 import { GATE_REASONS, type GateReason } from './binding/binding-gate-pure';
-import type { IdentifierCell } from '../spine/primaries-audit-pure';
+import type { IdentifierCell } from './label-attestation/label-attestation-pure';
 import { BRIGHT_TIER_MAG_CEILING } from '../classic-ids/classic-id-overlay-pure';
 import { BINDING_SOURCES, type BindingSource } from './binding/binding-derivation-pure';
 import {

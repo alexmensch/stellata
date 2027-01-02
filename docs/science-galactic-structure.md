@@ -748,11 +748,9 @@ is the authority on how such a row is read).
 
 Classical asterism lines come from Stellarium's modern sky culture
 (MIT-licensed, HIP-indexed). Each Stellarium polyline references stars
-by HIP number, which is resolved against AT-HYG's `hip` column at build
+by HIP number, which is resolved against the membership manifest's `hip` column at build
 time. Any unresolved HIP is a hard build error unless explicitly listed
-(with rationale) in `KNOWN_MISSING_HIPS` — currently α Phe (HIP 5165)
-and μ Sgr (HIP 89341), both stars Stellarium references that have empty
-position columns in the AT-HYG CSV.
+(with rationale) in `KNOWN_MISSING_HIPS`.
 
 Implementation: `scripts/catalog/build-catalog.ts`; see
 [Stick figures from Stellarium](/scripts/catalog/parse/constellations/README.md#stick-figures-from-stellarium) for

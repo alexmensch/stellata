@@ -2,7 +2,7 @@
 
 import { lookupGlieseOwnRow } from '../../gliese-parse-pure';
 import { normaliseGjKey } from '../../simbad/simbad-namespace-ladder-pure';
-import { CNS5_SUN, type PrimaryIndex, type PrimaryTables } from '../../spine/primaries-audit-pure';
+import { CNS5_SUN, type PrimaryIndex, type PrimaryTables } from '../../primaries/primaries-index-pure';
 import type { OriginKeys } from '../membership-lineage-pure';
 import type { SeedRow } from './seed-rows-pure';
 

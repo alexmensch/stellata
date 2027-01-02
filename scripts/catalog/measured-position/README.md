@@ -76,4 +76,3 @@ neighbours).
 | CNS5 | the row's `pos_epoch` |
 | SIMBAD | J2000 (`SIMBAD_REF_EPOCH`). SIMBAD prints no epoch: measured over the rows citing Gaia. A row citing 2MASS was observed on 2MASS's own date (stellata-uadc.69.30) |
 | V/70A | B1950, in its own equinox (`../gliese-astrometry-pure.ts`) |
-| AT-HYG | J1991.25 (`/scripts/binaries/sky-geometry-pure.ts`) |

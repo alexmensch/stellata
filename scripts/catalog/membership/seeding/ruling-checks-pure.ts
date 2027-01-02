@@ -1,7 +1,7 @@
 // Whether each reviewed cell disposition still rests on what the primaries print, and still changes a record. See README.md#a-ruling-that-no-longer-holds.
 
 import { ascending } from '../../../../src/astro-core/order-pure';
-import type { LinkTables } from '../../spine/association-audit-pure';
+import type { LinkTables } from '../../primaries/link-tables-pure';
 import type { CellDisposition, DiffersDisposition } from '../merge-derivation/cell-dispositions-pure';
 import type { HipPlacement } from './hip-placement-pure';
 import type { SeededGl, SeedPlace } from './seed-records-pure';
