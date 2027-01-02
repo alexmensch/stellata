@@ -325,8 +325,8 @@ The stage's count block is its lines folded per code; the counts no row
 states (pairs, groups, systems, the status byte's tallies and the no-record
 companions') are `multiplicity-derived`. It founds
 no record, so it writes no identity rows, and every code's effect is `none`.
-`MULTIPLICITY_LINEAGE_BUDGET` pins 10.2 MB and 18 s: 1,052,165 rows came to
-9,733,700 bytes gzipped, written in 2.4 s with no diff on the M6 (2027-01-02).
+`MULTIPLICITY_LINEAGE_BUDGET` pins 10.2 MB and 18 s: 1,065,763 rows came to
+9,967,596 bytes gzipped, written in 3.1 s with no diff on the M6 (2027-01-02).
 
 ## System distance coherence
 
