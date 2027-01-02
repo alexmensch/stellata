@@ -4,6 +4,9 @@ Scripts that `.github/workflows/` runs.
 
 - `saved-build.ts` — prints, NUL-separated, the files `test.yml` saves as
   its data build ([The data build cache](#the-data-build-cache)).
+- `restore-build.ts` (+ test, which also pins `test.yml`'s restore steps) —
+  picks between two saved builds and extracts one; `stale-count.ts` is the
+  count it picks by.
 - `python_tests.py` (+ test) — the Python suites' runner, below; locally
   `pnpm run test:py`.
 - `vitest-no-skip.ts`, `vitest-skips-pure.ts` (+ test) — the whole vitest
@@ -61,20 +64,29 @@ the stage's median was 554 s on a runner, `build:catalog`'s 346 s of it
 A pull request restores one saved build, and the runner rebuilds exactly the
 steps whose stamp no longer matches. Main saves under `<prefix>main-` and a
 pull request under `<prefix>pr-<main SHA>-`, the SHA being its merge
-commit's first parent (the main it was built on). The restore takes, in
-order:
+commit's first parent (the main it was built on). It starts from:
 
-1. **Its own build on the same main** — main's build plus this PR's changes,
-   so only the PR's own new edits rebuild.
-2. **Main's newest build.** Once main has moved, the PR's own entry predates
-   the landing, and every step whose code the landing touched would rebuild
-   from it; main's build has them already, so only the PR's own changes do.
-3. **Its own older build**, in a second restore step, only when main has no
-   build under the prefix — typically a PR that changes `pnpm-lock.yaml`.
+1. **Its own build on the same main**, when it has one: main's build plus this
+   PR's changes, so only the PR's own new edits rebuild.
+2. **Once main has moved, its own newest build or main's newest, whichever
+   leaves fewer build steps stale**; a tie goes to its own. Either can be the
+   better start. Main's holds what landed and lacks the PR's changes; the PR's
+   own holds its changes and lacks what landed, unless the PR had already
+   merged the landed branch, as a coordinated run's PRs do before landing.
+3. **The only one there is**, uncounted: main's on a PR's first run, its own
+   when main has no build under the prefix (typically a PR that changes
+   `pnpm-lock.yaml`). With neither, a cold build.
+
+`restore-build.ts` extracts each candidate in turn, counts, removes what it
+extracted, then extracts the one it picks; the log gives both counts and the
+chosen entry's key. The count is the runner's own freshness test
+(`buildFreshness`) over every build step, before anything rebuilds: a step that
+goes stale only because one upstream rebuilt to different bytes is not in it,
+and every step counts the same however long it takes.
 
 The split prefixes are load-bearing: GitHub tries every restore key against
 the PR's own entries before any of main's, so one shared prefix would always
-return the PR's own newest entry, however stale.
+return the PR's own newest entry and main's would never be a candidate.
 
 A stamp hashes every file the step reads as data or code and every file it writes, so a
 step hits on whatever build last made it from the same inputs, whatever
@@ -116,14 +128,14 @@ track: each build step's declared outputs, family members and stamp
 declares (an output a renamed or deleted step left behind) is never saved,
 so a restore cannot bring it back for a reader of the old path to pass on.
 `public/`'s tracked icons and manifest are never cached, and the restore
-(`tar --skip-old-files`) never replaces a file the checkout has, so a path
-tracked since the build was saved keeps its committed content. A run that
+extracts only files the checkout lacks, so a path tracked since the build was
+saved keeps its committed content. A run that
 built saves even when a step failed: a crashed step's stamp is already
 cleared, and a step that failed
 verification recorded the outputs it built, so a committed copy that still
 differs stales it again on the next push.
 
-**Main keeps one entry.** A pull request restores only main's newest build,
+**Main keeps one entry.** Of main's builds a pull request restores only the newest,
 so after each push to `main` `test.yml`'s `prune-main-builds` job deletes
 every data build saved on `main` but the newest run's, whatever prefix the
 others carry. The run id and attempt in the key decide which is newest, not
