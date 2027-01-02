@@ -33,7 +33,8 @@ import {
 import {
   buildMscLookup, type MscComponentRow, type MscOrbitRow, type MscSystemRow,
 } from './msc-pure';
-import { MSC_COMPONENTS, MSC_ORBITS, MSC_SYSTEMS } from './msc-source';
+import { MSC_COMPONENTS, MSC_ORBITS } from './msc-source';
+import { MSC_SYSTEMS } from './msc-systems-source';
 import { joinSimbadWdsSpectra, parseSimbadWdsXids, typedWdsSources, type SimbadWdsXid, type TypedWdsObject } from './simbad-pure';
 import { SIMBAD_WDS_SPTYPE } from './simbad-wds-sptype-source';
 import {

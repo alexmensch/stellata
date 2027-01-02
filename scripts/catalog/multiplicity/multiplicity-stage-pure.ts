@@ -3,13 +3,14 @@
 import {
   MULTIPLICITY_RESOLVED, MULTIPLICITY_SINGLE, MULTIPLICITY_UNRESOLVED,
 } from '../../../src/catalog-format/record/catalog-pure';
+import type { EclipsingCounts } from '../companions/eclipsing-pair/eclipsing-pairs';
 import type { SystemMembershipCounts } from '../system-membership/system-membership-pure';
 import { codeCount } from '../lineage/reason-codes/reason-codes-pure';
 import type { Sorted } from '../record/record-phase';
 import { MULTIPLICITY_CODES, type MultiplicityCounts } from './multiplicity-lineage-pure';
 
-/** The multiplicity counts no row of the stage states — pairs, groups, systems, the status byte's tallies and the no-record companions' — filed beside its folded codes; system membership's share is ../system-membership/README.md#counts. */
-export type MultiplicityDerivedCounts = MultiplicityPassCounts & SystemMembershipCounts;
+/** The multiplicity counts no row of the stage states — pairs, groups, systems, the status byte's tallies, the no-record companions' and the eclipsing companions' — filed beside its folded codes; system membership's share is ../system-membership/README.md#counts. */
+export type MultiplicityDerivedCounts = MultiplicityPassCounts & EclipsingCounts & SystemMembershipCounts;
 
 /** The flag, CCDM and status passes' share of the block. */
 export type MultiplicityPassCounts = {
@@ -55,7 +56,7 @@ export function multiplicityStatuses(
   return { status, counts: { multiplicityResolved: resolvedMembers.size, multiplicityUnresolved } };
 }
 
-export function multiplicitySummary(counts: MultiplicityCounts, derived: MultiplicityDerivedCounts): string {
+export function multiplicitySummary(counts: MultiplicityCounts, derived: MultiplicityPassCounts & SystemMembershipCounts): string {
   const n = codeCount(MULTIPLICITY_CODES, counts);
   const d = derived;
   const systemRecords = n('system.wds') + n('system.ccdm') + n('system.geometric');

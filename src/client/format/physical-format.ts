@@ -4,7 +4,7 @@
 import { DAYS_PER_JULIAN_YEAR } from '../../astro-core/astronomy-constants';
 import { RELIEF_BODIES } from '../../astro-core/baker-constants';
 import { apparentMagnitude } from '../../astro-core/perceptual-magnitude';
-import { VAR_TYPE_ECLIPSING, VAR_TYPE_ELLIPSOIDAL } from '../../catalog-format/record/catalog-pure';
+import { VAR_TYPE_ECLIPSING, VAR_TYPE_ELLIPSOIDAL, hasMeasuredVariability } from '../../catalog-format/record/catalog-pure';
 import { fmtDist } from '../ui/distance-util';
 
 const EARTH_RADIUS_KM = RELIEF_BODIES.earth.radiusKm;
@@ -99,19 +99,22 @@ export function formatPeriod(periodDays: number): string {
   throw new Error(`no unit for a period of ${periodDays} d`);
 }
 
-/** Value reads "Period 332 d · Δmag 7.60"; null when the record carries no
+/** Value reads "Period 332 d · Δmag 7.60", then " · with Algol Aa2" where the
+ *  eclipsing companion is known; null when the record carries no
  *  period/amplitude (not variable). */
 export function formatVariability(
   varType: number,
   periodDays: number,
   amplitudeMag: number,
+  eclipsingCompanion: string | null,
 ): { label: string; value: string } | null {
-  if (!(periodDays > 0) || !(amplitudeMag > 0)) return null;
+  if (!hasMeasuredVariability({ periodDays, amplitudeMag })) return null;
   const fine = amplitudeMag.toFixed(3);
   const swing = Number(fine) < 0.01 ? fine : amplitudeMag.toFixed(2);
   return {
     label: PAIR_VARIABLE_LABELS[varType] ?? 'Variable',
-    value: `Period ${formatPeriod(periodDays)} · Δmag ${swing}`,
+    value: `Period ${formatPeriod(periodDays)} · Δmag ${swing}`
+      + (eclipsingCompanion === null ? '' : ` · with ${eclipsingCompanion}`),
   };
 }
 

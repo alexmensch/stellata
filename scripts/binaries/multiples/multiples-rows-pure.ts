@@ -233,6 +233,7 @@ export function pairRows(
     systemId: pairSystemId(p.pair),
     regime: ORBIT_VIA_PROPERTIES[orbit.orbitVia].regime,
     orbitVia: orbit.orbitVia,
+    gaiaSolution: orbit.orbitVia === 'gaia_nss' ? orbit.gaiaSolution : null,
     ...fields,
     ...geometryFields(p, mags),
   };
@@ -263,7 +264,7 @@ export function standaloneRow(
     ...hipFields(ids.hip),
     ...gaiaFields(ids.gaia),
     ...positionFields(position), absmag: null, ci: null, spect, regime: 0,
-    astrometryVia, orbitVia: 'none', spectVia, photometryVia: 'none', orbitRole: 'standalone',
+    astrometryVia, orbitVia: 'none', gaiaSolution: null, spectVia, photometryVia: 'none', orbitRole: 'standalone',
     ...NO_ORBIT_FIELDS,
     sepArcsec: null, paDeg: null, sepPaEpochJd: null, dmag: null, magPri: null, magSec: null,
     ...anchorFields(xid.wdsId, xid.component, anchors),

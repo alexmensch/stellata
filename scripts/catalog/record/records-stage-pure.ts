@@ -1,6 +1,6 @@
 // The records stage's count block over the sorted records, and the variability fields each record writes. See README.md.
 
-import { encodeAmpUnits, isPairVariable, VAR_TYPE_NAMES, VAR_TYPES, type VarTypeName } from '../../../src/catalog-format/record/catalog-pure';
+import { encodeAmpUnits, hasMeasuredVariability, isPairVariable, VAR_TYPE_NAMES, VAR_TYPES, type VarTypeName } from '../../../src/catalog-format/record/catalog-pure';
 import { emptyTallyPartition, percentOf } from '../../util/counts/tally-pure';
 import type { Sorted } from './record-phase';
 
@@ -53,7 +53,7 @@ interface ApsisTeff {
 
 /** A record's amplitude and period as written; both zero unless GCVS gave it a period and an amplitude. */
 export function wireVariability(r: Pick<RecordsStageRecord, 'periodDays' | 'amplitudeMag'>): { ampUnits: number; periodDays: number } {
-  if (!(r.periodDays > 0 && r.amplitudeMag > 0)) return { ampUnits: 0, periodDays: 0 };
+  if (!hasMeasuredVariability(r)) return { ampUnits: 0, periodDays: 0 };
   return { ampUnits: encodeAmpUnits(r.amplitudeMag), periodDays: Math.fround(r.periodDays) };
 }
 
