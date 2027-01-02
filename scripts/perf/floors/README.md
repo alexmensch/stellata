@@ -159,8 +159,9 @@ between those two runs, where the whole stream's moves by 0.539.
 **The dear mode is the samples at or above `DEAR_MODE_FROM_P90` (0.7) of the
 dwell's own 90th percentile** (`dearModeMedian`, `../dwell/dwell-pure.ts`).
 The p90 sits in the dear mode while the cheap share is under 90 %, and the cut
-lands in the empty stretch between the modes, where anything from 0.65 to 0.75
-gives the same three floors. It scales with the dwell so that a cost every
+lands in the thin stretch between the modes or on the dear mode's lower edge:
+at most 4.5 % of a dwell's samples sit between 0.7 ms and the cut, and any share from
+0.65 to 0.75 gives the same three floors. It scales with the dwell so that a cost every
 sample pays moves both modes and the cut together: against a cut fixed in
 milliseconds the cheap mode crosses it at +0.3 and the row reads cheaper. Past
 about +0.9 ms the cheap mode does reach the scaled cut, and the row then reads
