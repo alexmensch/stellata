@@ -20,10 +20,12 @@ what keys on a record's `gaia_source_id` and position: the distance stack
 bounded-scope cutoff), the direction cascade, Apsis parameters and space-motion
 propagation.
 
-**Passages that measure AT-HYG are dated research records.** AT-HYG v3.3, David
-Nash's merge of Tycho-2, Hipparcos, Gaia DR3 and Gliese, was the catalogue this
-build first read. They say why each cascade replaced its columns: no build input
-derives from it.
+**Three passages measure AT-HYG, and are dated research records**: the override's
+DR3 ceiling, the cross-match completeness artefact, and
+[Driver astrometry](#driver-astrometry--at-hyg-precision-findings-and-the-direct-sourcing-decision).
+AT-HYG v3.3, David Nash's merge of Tycho-2, Hipparcos, Gaia DR3 and Gliese, was
+the catalogue this build first read. They say why each cascade replaced its
+columns: no build input derives from it.
 
 **What we keep at build time.** A
 manifest row leaves without a record in one of two ways
@@ -190,11 +192,9 @@ PM of μ_α* = 1.910 ± 0.020, μ_δ = 0.229 ± 0.047 mas/yr, well inside
 the tolerance) has its `dist` snapped to the LMC's eclipsing-binary distance
 (49.59 kpc, [Pietrzyński 2019](/data/papers/index.md#pietrzynski2019), shipped as 49.594; CDS
 J/other/Natur/567.200), with
-`absmag` recomputed from the new distance. ~54 rows are
-flagged at LMC depth each build — close to the ~60 estimated from the
-AT-HYG/Gaia source data. SMC, Sgr dSph, and other Magellanic-system
-populations are too faint for AT-HYG's brightness cut today; the same
-approach will extend when DR4 lands or AT-HYG goes deeper.
+`absmag` recomputed from the new distance. SMC, Sgr dSph, and other Magellanic-system
+populations are mostly too faint for the catalogue's magnitude floor; the same
+approach extends to them if the floor deepens.
 
 <a id="astrophysical-parameters-from-gaia-dr3-apsis"></a>**Astrophysical parameters from Gaia DR3 Apsis.** Apsis is Gaia DR3's
 astrophysical-parameters pipeline
@@ -215,9 +215,9 @@ a value the paper's tag list does not include.
 Stellata pulls all seven Apsis floats plus the ESP-ELS spectral-type
 enum per Gaia DR3 source_id into `data/gaia/gaia_dr3_apsis.tsv` and
 writes them per record into the binary at offsets 52–79 (see
-[Binary catalog format](/src/catalog-format/record/README.md#binary-catalog-format-publiccatalogbini--manifest)). Coverage: ~99.6% of
-AT-HYG rows that resolve to a Gaia DR3 source_id match an Apsis row;
-~85% have a non-null T_eff in at least one of gspphot or gspspec. That
+[Binary catalog format](/src/catalog-format/record/README.md#binary-catalog-format-publiccatalogbini--manifest)). Coverage, as of 2026-07 over the
+records of the day bound to a Gaia DR3 source_id: ~99.6% matched an Apsis row
+and ~85% had a non-null T_eff in at least one of gspphot or gspspec. That
 last number is the population the renderer's colour LUT path can re-
 key from the [Ballesteros 2012](/data/papers/index.md#ballesteros2012) B-V relation to Apsis-direct T_eff;
 the ~15% gap (typically faint Tycho-only stars without high-S/N BP/RP
@@ -435,42 +435,21 @@ focus on — the high-PM nearby neighbours (drift table:
 Barnard's Star at ~1.8 arcmin from the J2016.0 base).
 
 **Position baseline.** Post-direction-cascade ([Driver astrometry](#driver-astrometry--at-hyg-precision-findings-and-the-direct-sourcing-decision)
-above), every record's position is J2016.0 *by construction* — Gaia
-DR3 5p at its native J2016.0 (no propagation), HIP2 propagated
-J1991.25 → J2016.0, or AT-HYG printed ra/dec as-is for the 30
-residual rows (including Sol). The old "AT-HYG says J2000 but HIP
-rows are empirically J1991.25" ambiguity is resolved upstream of
-this design; propagation starts from a clean epoch. This runtime
-advance therefore starts from J2016.0, not J2000.0.
+above), every record's position is J2016.0 *by construction*: each tier's
+position is carried from its own epoch to J2016.0 as the build reads it
+([Direction resolution](/scripts/catalog/distance/README.md#direction-resolution)).
+This runtime advance therefore starts from J2016.0, not J2000.0.
 
-**Velocity sources.** Route per row through the same trust cascade
-the direction resolution uses, so position and velocity always come
-from the same solution:
-
-1. **Gaia DR3 5p PM** (`pmra` = μ_α*, `pmdec`, mas/yr) — on 311,129
-   of the 315,050 pulled source_ids (98.8%);
-   `data/gaia/gaia_dr3_astrometry.tsv` already carries the
-   columns.
-2. **HIP2 PM** for the rows the cascade routes to HIP2 (2,509
-   without usable Gaia parallax + 138 PM-discrepant) —
-   `data/hipparcos/` [van Leeuwen 2007](/data/papers/index.md#vanleeuwen2007) columns already committed.
-3. **AT-HYG `pm_ra`/`pm_dec`** (mas/yr, 98.9% coverage,
-   merge-artifact provenance) for rows with neither, else **zero**.
-   Rows with no PM from any source stay at J2016.0 — that residual
-   is a few hundred faint distant stars whose drift is
-   sub-arcsecond per century, plus Sol, which carries no PM row and
-   so correctly stays fixed at the origin; exact per-tier counts
-   get pinned in `build-counts` at implementation time.
-
-**Radial velocity requires no new pull.** AT-HYG's `rv` column
-(km/s) is non-zero on 267,093 rows (84.2%), and its `rv_src` is
-`G_R3` on 258,297 of those — it already *is* Gaia DR3 RVS data,
-with small HYG-legacy (7,995) and other (~800) tails. Use it
-directly where present, zero otherwise. Adding `radial_velocity`
-to the astrometry-catalog refresh schema is a DR4-transition
-upgrade, not a prerequisite. RV barely moves the needle visually
-(Barnard's −110 km/s changes its distance ~0.6% per century) but
-costs nothing to include, and matters at scrubber timescales.
+**Velocity sources.** Position and proper motion come from the same solution,
+the tier the direction cascade selected; where that tier states no motion, a
+rescue cascade keyed on the record's own designations supplies one
+([Space-motion velocity](/scripts/catalog/distance/README.md#space-motion-velocity),
+[The proper-motion rescue cascade](/scripts/catalog/distance/pm-rescue/README.md)).
+The radial term is Gaia's, else a cited SIMBAD value, else zero
+([The cascade](/scripts/catalog/distance/radial-velocity/README.md#the-cascade)).
+It barely moves the needle visually (Barnard's −110 km/s changes its distance
+~0.6% per century) but matters at scrubber timescales. Sol carries no motion and
+stays at the origin.
 
 **Propagation math.** Linear space motion in the equatorial
 Cartesian frame `catalog.bin` uses:
