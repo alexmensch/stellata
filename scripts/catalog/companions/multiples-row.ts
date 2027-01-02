@@ -3,11 +3,11 @@
 import { canonicalCompLetter, isComponentToken, rowSyntheticId } from '../../binaries/component-tokens-pure';
 import { ownStarGaia, ownStarHip, rowIdentifierStars, type IdentifierStars } from '../../binaries/identifier-stars/identifier-stars-pure';
 import { MULTIPLES_TSV } from '../../binaries/multiples-tsv';
-import type { GaiaFields, HipFields, MultiplesRecord, MultiplesRecordFields } from '../../binaries/multiples-record-pure';
+import type { GaiaFields, HipFields, MultiplesRecord, MultiplesRecordFields, RoleFields } from '../../binaries/multiples-record-pure';
 import { readArtifact } from '../../util/sources/source';
 import { parseStage6Offset, type Stage6Offset } from './placement/anchor-offset-pure';
 
-export type MultiplesTsvRow = Omit<MultiplesRecordFields, 'anchorSepArcsec' | 'anchorPaDeg'> & GaiaFields & HipFields & {
+export type MultiplesTsvRow = Omit<MultiplesRecordFields, 'anchorSepArcsec' | 'anchorPaDeg'> & RoleFields & GaiaFields & HipFields & {
   anchorOffset: Stage6Offset;
   /** Whose star its Gaia source and HIP name. */
   stars: IdentifierStars;

@@ -4,19 +4,24 @@
 import type { MultiplesTsvRow } from './multiples-row';
 import { parseStage6Offset } from './placement/anchor-offset-pure';
 import { rowIdentifierStars, type IdentifiedRow } from '../../binaries/identifier-stars/identifier-stars-pure';
-import { OWN, gaiaFields, hipFields, type GaiaVia, type IdOrigin } from '../../binaries/multiples-record-pure';
+import { OWN, gaiaFields, hipFields, type GaiaVia, type IdOrigin, type RoleFields } from '../../binaries/multiples-record-pure';
 
 type IdentifierKeys = 'gaiaSourceId' | 'gaiaOrigin' | 'resolveVia' | 'hip' | 'hipOrigin';
 
+type StandaloneRole = Extract<RoleFields, { orbitRole: 'standalone' }>;
+type RoleOverrides =
+  | Partial<Exclude<RoleFields, StandaloneRole>>
+  | (Pick<StandaloneRole, 'orbitRole'> & Partial<StandaloneRole>);
+
 /** A row's fields, its identifiers given bare; each binds under its `*Origin`, else as the row's own,
- *  a Gaia source under `resolveVia`, else `simbad_xid`. */
-export type MultiplesRowOverrides = Partial<Omit<MultiplesTsvRow, IdentifierKeys | 'stars'>> & {
+ *  a Gaia source under `resolveVia`, else `simbad_xid`. A pair's row is WDS's unless it says otherwise. */
+export type MultiplesRowOverrides = Partial<Omit<MultiplesTsvRow, IdentifierKeys | keyof RoleFields | 'stars'>> & {
   gaiaSourceId?: string | null;
   gaiaOrigin?: IdOrigin | null;
   resolveVia?: GaiaVia;
   hip?: number | null;
   hipOrigin?: IdOrigin | null;
-};
+} & RoleOverrides;
 
 /** The rows, and for each system naming none an identifier-less primary A. */
 function withPrimaries(rows: readonly IdentifiedRow[]): IdentifiedRow[] {
@@ -25,6 +30,12 @@ function withPrimaries(rows: readonly IdentifiedRow[]): IdentifiedRow[] {
   return [...rows, ...[...headless].map((systemId): IdentifiedRow => (
     { systemId, comp: 'A', orbitRole: 'primary', ...gaiaFields(null), ...hipFields(null) }
   ))];
+}
+
+function roleFields(over: RoleOverrides): RoleFields {
+  return over.orbitRole === 'standalone'
+    ? { orbitRole: 'standalone', pairSource: null }
+    : { orbitRole: over.orbitRole ?? 'secondary', pairSource: over.pairSource ?? 'wds' };
 }
 
 /** Traced alone, so a copy's donor is unseen: `tracedTogether` for rows of one file. `anchorOffset` defaults to what the parse boundary gives the row's own
@@ -47,7 +58,6 @@ export function multiplesRow(overrides: MultiplesRowOverrides = {}): MultiplesTs
     photometryVia: 'printed_hip',
     aVia: 'none',
     qVia: 'none',
-    orbitRole: 'secondary',
     distPc: 100,
     pDays: null,
     tJd: null,
@@ -66,6 +76,7 @@ export function multiplesRow(overrides: MultiplesRowOverrides = {}): MultiplesTs
     magPri: null,
     magSec: null,
     ...rest,
+    ...roleFields(overrides),
     ...gaiaFields(gaiaSourceId == null ? null : { value: gaiaSourceId, origin: gaiaOrigin ?? OWN, via: resolveVia ?? 'simbad_xid' }),
     ...hipFields(hip == null ? null : { value: hip, origin: hipOrigin ?? OWN }),
   } satisfies Omit<MultiplesTsvRow, 'stars'>;

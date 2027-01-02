@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
+import { PAIR_SOURCES } from '../../src/catalogue-interface/declarations';
 import { REPO_ROOT, lfsContentReadable } from '../util/paths';
 import { MULTIPLES_HEADER, multiplesLine } from './multiples-tsv-fixture';
 import { describeCommittedRoundTrip } from '../util/tsv/committed-round-trip';
@@ -41,6 +42,16 @@ describe('multiples.tsv codec', () => {
     expect(parse('orb6', '')).toBeNull();
     for (const [route, solution] of [['gaia_nss', ''], ['gaia_nss', 'SB3'], ['orb6', 'SB1']]) {
       expect(() => parse(route, solution)).toThrow(/gaia_solution/);
+    }
+  });
+
+  it('names the catalogue that first listed a pair on its rows alone, and rejects one missing, unknown or on a standalone row', () => {
+    const parse = (orbit_role: string, pair_source: string) =>
+      MULTIPLES_TSV.parse([MULTIPLES_HEADER, multiplesLine({ orbit_role, pair_source }), ''].join('\n'))[0].pairSource;
+    expect(PAIR_SOURCES.map((s) => parse('secondary', s))).toEqual(PAIR_SOURCES);
+    expect(parse('standalone', '')).toBeNull();
+    for (const [role, source] of [['primary', ''], ['secondary', 'ccdm'], ['secondary', 'geometric'], ['standalone', 'wds']]) {
+      expect(() => parse(role, source)).toThrow(/pair_source/);
     }
   });
 
