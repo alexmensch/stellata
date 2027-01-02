@@ -30,7 +30,7 @@ export interface CodeDeclaration<St extends CodeStatus = CodeStatus, OnRows exte
   readonly status: St;
   /** False for an admission code, which no line carries. */
   readonly onRows: OnRows;
-  /** The params every line carrying the code writes, checked and ordered by `stageRow`; absent until the stage declares them. */
+  /** The params every line carrying the code writes, checked and ordered by `stageRow`; absent on a retired code, or until the stage declares them. */
   readonly params?: ParamDeclarations;
 }
 
