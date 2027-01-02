@@ -112,6 +112,34 @@ describe('multiplicityLineageRows', () => {
     expect(of(11)).toEqual([['system.wds-identity', { wds_id: '18000+1000' }, [OTHER_PAIR]], ['primary.none', {}, []], ['system.none', {}, []]]);
   });
 
+  it('writes the rows no fixture record above carries: a drawn-pair claim, a lent pair, an ambiguous WDS id', () => {
+    const only = (over: Partial<MultiplicityDecisions>) =>
+      [...multiplicityLineageRows({ claims: [], systems: [], routes: new Map(), refusals: [], ...over }, records)]
+        .filter((row) => !/not-applicable|none$/.test(row.code)).map((row) => [row.key, row.code, paramsOf(row), row.evidence]);
+    expect(only({
+      claims: [{ kind: 'claimed', claimant: 'renderable-companion', record: 1, group: wds }],
+      refusals: [
+        { kind: 'geometric-lent', record: 3, partner: 4 },
+        { kind: 'wds-ambiguous', record: 5, wdsId: '18000+1000', pairs: [OTHER_PAIR] },
+        { kind: 'wds-token-conflict', record: 6, wdsId: '18000+1000', component: 'C', pairs: [OTHER_PAIR] },
+      ],
+    })).toEqual([
+      ['i259:1', 'multiplicity.primary.renderable-companion', { wds_id: '07346+3153' }, ['i259:0', 'i259:2']],
+      ['i259:3', 'multiplicity.system.geometric-lent', {}, ['i259:4']],
+      ['i259:5', 'multiplicity.system.wds-ambiguous', { wds_id: '18000+1000' }, [OTHER_PAIR]],
+      ['i259:6', 'multiplicity.system.wds-token-conflict', { wds_id: '18000+1000', component: 'C' }, [OTHER_PAIR]],
+    ]);
+  });
+
+  it('throws on a pair variable with no GCVS name, a CCDM member with no HIP and a drawn group with no WDS id', () => {
+    const without = enterPhase('sorted', records.map((rec) => ({ ...rec, hip: null, gcvsName: null })));
+    const claim = (claimant: ClaimVerdict['claimant'], group: RecordGroup) => () =>
+      [...multiplicityLineageRows({ claims: [{ kind: 'claimed', claimant, record: 0, group }], systems: [], routes: new Map(), refusals: [] }, without)];
+    expect(claim('pair-variable', { id: null, members: [0] })).toThrow(/i259:0 has no GCVS name/);
+    expect(claim('ccdm', castor)).toThrow(/i259:0 has no HIP/);
+    expect(claim('renderable-companion', { id: null, members: [0, 1] })).toThrow(/i259:0 has no WDS id/);
+  });
+
   it('gives every record one primary and one system outcome, or not-applicable alone', () => {
     expect(of(10)).toEqual([['not-applicable', {}, []]]);
     for (let i = 0; i < records.length; i++) {
