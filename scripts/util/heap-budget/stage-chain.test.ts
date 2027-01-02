@@ -23,11 +23,11 @@ describe('stageChain', () => {
     expect(await stageChain(load, sum, text)).toBe('total 6');
   });
 
-  it('refuses, in the types, a hand-off with a field the next stage does not read, and one missing a field it does', () => {
+  it('refuses, in the types, a hand-off with a field the next stage does not declare, and one missing a field it does', () => {
     const load = () => ({ rows: [1], table: new Map<string, number>() });
     const rowsOnly = ({ rows }: { rows: number[] }) => rows.length;
     const needsMore = ({ rows, counts }: { rows: number[]; table: Map<string, number>; counts: number }) => rows.length + counts;
-    // @ts-expect-error `table` is held but never read
+    // @ts-expect-error `table` is held but not declared by its reader
     void (() => stageChain(load, rowsOnly));
     // @ts-expect-error `counts` is not handed on
     void (() => stageChain(load, needsMore));

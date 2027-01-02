@@ -1,4 +1,6 @@
-// What each build:catalog stage hands the next, field by field; build each as a literal, never off a rest or spread. See README.md#heap.
+// What each build:catalog stage hands the next. List a field only if a later
+// stage reads it, which nothing checks, and build each hand-off as a literal.
+// See README.md#heap.
 
 import type { IauConstellationLookup } from '../../../src/astro-core/iau-geometry/iau-boundaries-pure';
 import type { FileHashes } from '../../util/build-stamp';

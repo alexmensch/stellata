@@ -9,7 +9,7 @@ type Reads<S> = S extends (handOff: infer I) => unknown ? I : never;
 type Follows<Prev, Next> = [HandOff<Prev>] extends [Reads<Next>]
   ? [Exclude<keyof HandOff<Prev>, keyof Reads<Next>>] extends [never]
     ? Next
-    : { readonly heldButNeverRead: Exclude<keyof HandOff<Prev>, keyof Reads<Next>> }
+    : { readonly heldButNotDeclared: Exclude<keyof HandOff<Prev>, keyof Reads<Next>> }
   : { readonly notHandedOn: Reads<Next> };
 
 type Chained<S extends readonly unknown[]> = S extends readonly [infer A, infer B, ...infer Rest]
