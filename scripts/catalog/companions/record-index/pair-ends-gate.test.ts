@@ -9,7 +9,7 @@ import { ownStarGaia, ownStarHip } from '../../../binaries/identifier-stars/iden
 import { readMultiplesTsv } from '../multiples-row';
 import { CATALOG_PAIR_ENDS } from './catalog-pair-ends-source';
 import { CATALOG_ROW_INDEX_MAP } from './catalog-row-index-map-source';
-import { distinctEnds } from './pair-resolution-pure';
+import { distinctEnds } from './pair-ends-pure';
 
 const skip = !existsSync(BUILD_FILES.catalogPairEnds) || !existsSync(BUILD_FILES.catalogRowIndexMap);
 
