@@ -9,7 +9,7 @@ scripts/catalog/lineage/identity/
                                  constructor, and its file; refuses two
                                  records on one key. RECORD_KEY_COLUMNS,
                                  the five-cell tuple every ledger keyed on
-                                 a record (parked, additions, label drops)
+                                 a record (parked, component, binding review)
                                  spells its columns from, and its typed
                                  form RecordIdentifiers with the cell
                                  codec those ledgers share and recordKey,
@@ -33,9 +33,11 @@ exists, so its rows are keyed on the catalogue row stating each designation
 
 | Record founded by | Origin key |
 |---|---|
-| a roster line ([Seeding](../../membership/seeding/README.md)) | its seed's Tycho-2 row, else its I/239 HIP, else its CNS5 row, else its V/70A row ([The origin of a seed](../../membership/seeding/README.md#the-origin-of-a-seed)) |
+| a primaries star ([Seeding](../../membership/seeding/README.md)) | its Tycho-2 row, else its I/239 HIP, else CNS5's row for its GJ ([The origin of a seed](../../membership/seeding/README.md#the-origin-of-a-seed)) |
 | the Sun | CNS5's row for it, `cns5:0` |
-| an addition group | the group anchor's source row — its IV/25 star, else its I/239 HIP, else its CNS5 row; the other members are evidence |
+| a star of the V/70A cohort | CNS5's row for its GJ, else its V/70A row |
+| (no record) a V/70A row on `data/membership/v70a-listed.tsv` | its V/70A row |
+| (no record) a primary's row on `data/membership/component-ledger.tsv` | its Tycho-2 or CNS5 row |
 | a magnitude-term row | its Gaia DR3 `source_id` |
 | a promoted companion | its `multiples.tsv` `(system_id, comp)` |
 | (no record) a `multiples.tsv` component's binding | its row, the same `(system_id, comp)` |
@@ -45,8 +47,8 @@ exists, so its rows are keyed on the catalogue row stating each designation
 
 ## Re-founding
 
-A baseline built while a roster record's key was its spine line
-(`spine:<line>`) holds the same records under other keys. The diff reads such a
+A baseline built while a record's key was its spine line (`spine:<line>`) or its
+IV/25 row (`iv25:<tyc>`) holds the same records under other keys. The diff reads such a
 baseline through the old → new map (`baselineKeys`), in `key`,
 `params` and `evidence` alike, so a record shows only what else changed and
 never as one deleted and another added. The map is derived, not committed, from
@@ -58,10 +60,8 @@ another, keeps its old key, and
 diffs as removed and added. A cited row that the new key names leaves `evidence`,
 where a row never cites its own origin ([Row contract](../README.md#row-contract)).
 
-`decideMembership` gives every spine line its new key, the folded line's own
-included, and refuses two lines on one. `membership-manifest-gate.test.ts` holds
-the committed manifest to it: each line but the folded one is re-founded by
-exactly one record. `refoundingOf` matches the two builds' identity files, and
+`decideMembership` keys every record on the row that founds it and refuses two
+on one. `refoundingOf` matches the two builds' identity files, and
 the build prints how many of the baseline's old keys it matched.
 
 ## The identity row
@@ -76,11 +76,11 @@ apparent-V sort) arrives when the sort stage gains lineage, the SID with
 allocation's. A later stage writes its columns to a file of its
 own (`allocation.sids.tsv.gz`: key → SID), rotated with that stage and
 never by rewriting membership's; the identity row is the join of those files
-on the origin key. A record membership does not admit — a folded spine row, a
-component group — still gets one, keyed on the cells it arrived with, so
+on the origin key. A record membership does not admit — a listed V/70A row, a
+component's row — still gets one, keyed on the cells it arrived with, so
 trace finds it. The ledger views and trace take their key columns from
 this row, never re-deriving them — except where the deciding stage's input
-cells ARE the ledger's key: `binding-review.tsv` keys on the spine cells
+cells ARE the ledger's key: `binding-review.tsv` keys on the seeded cells
 the derivation weighed, which its curated dispositions join on, so those
 ride membership's `membership.binding.*` row's `params`. A parked or dropped record never gets an
 index or a SID: it has no `allocation.sids` row, and a SID it once held

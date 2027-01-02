@@ -149,6 +149,22 @@ Europhysics Letters 97, 34008 · [doi:10.1209/0295-5075/97/34008](https://doi.or
 | B-V -> Teff relation | Teff = 4600 (1/(0.92(B-V)+1.7) + 1/(0.92(B-V)+0.62)) K | verified | p. 4, eq. 14 | “it can be use to estimate the temperature from the widely used color index B − V … After this fine tuning, the final result is:” |
 | B-V -> Teff relation derived from black-body colour temperatures (eq. 14: eq. 12 with γ fine-tuned), reported comparable to published stellar relations; no validity range stated | Teff = 4600 (1/(0.92(B-V)+1.7) + 1/(0.92(B-V)+0.62)) | verified | p. 4, eq. (14) | “After this fine tuning, the final result is: … comparable to other results in the literature (for a com- … parison, see [8] where B − V vs. T data for different stars … are represented together with several fittings)” |
 
+<a id="barten1999"></a>
+### Barten 1999 — Contrast Sensitivity of the Human Eye and Its Effects on Image Quality
+
+SPIE Press (1999) · [doi:10.1117/3.353254](https://doi.org/10.1117/3.353254)
+
+- **Copy:** web page, retrieved 2027-01-01 — the book is not held; `barten1999.page.txt` is the `colour.contrast.barten1999` module of the colour-science package, which implements its model
+- **Identification:** book
+
+| Claim | Value | Status | Page | Passage |
+|---|---|---|---|---|
+| contrast sensitivity as a function of spatial frequency, luminance and the object's angular size |  | verified | module docstring | “Define the *Barten (1999)* contrast sensitivity function model for predicting human visual contrast perception thresholds.” |
+| constants for an assumed display viewer | k 3.0, T 0.1 s, X_max 12°, N_max 15, n 0.03, φ0 3e-8, u0 7 | verified | `contrast_sensitivity_function_Barten1999`, `settings_BT2246` | “"k": 3.0, "T": 0.1, "X_max": 12, "N_max": 15, "n": 0.03,” |
+| eye blur at zero pupil, and its growth with pupil diameter | 0.5 arcmin, 0.08 arcmin/mm | verified | `sigma_Barten1999`, defaults | “sigma_0: ArrayLike = 0.5 / 60, C_ab: ArrayLike = 0.08 / 60,” |
+| photon conversion factor | 1.2274e6 | verified | `contrast_sensitivity_function_Barten1999`, defaults | “p: ArrayLike = 1.2274 * 10**6,” |
+| the implementation's own worked example: minimum detectable contrast of a 60° field at 100 cd/m² | 0.0021814 | verified | `contrast_sensitivity_function_Barten1999`, Examples | “0.0026627..., 0.0023674..., 0.0021814...])” |
+
 <a id="benedict1999"></a>
 ### Benedict 1999 — Interferometric Astrometry of Proxima Centauri and Barnard's Star Using Hubble Space Telescope Fine Guidance Sensor 3: Detection Limits for Substellar Companions
 
@@ -1676,6 +1692,22 @@ Muterspaugh M. W., Hartkopf W. I., Lane B. F. et al.; AJ 140, 1623-1630 (2010) �
 | eta CrB AB (HD 137107) orbit period | P = 15204.9 d | verified | p. 9, Table 6 | “137107 15204.9 42612.9 0.86226 0.27907 58.084 39.885 202.827” |
 | eta CrB AB semimajor axis | a = 0.86226″ | verified | p. 9, Table 6 | “137107 15204.9 42612.9 0.86226 0.27907” |
 | eta CrB AB eccentricity | e = 0.27907 | verified | p. 9, Table 6 | “137107 15204.9 42612.9 0.86226 0.27907” |
+
+<a id="nema2024"></a>
+### NEMA 2024 — DICOM PS3.14 2024c: Grayscale Standard Display Function
+
+National Electrical Manufacturers Association (2024) · [dicom.nema.org/medical/dicom/2024c/output/html/part14.html](https://dicom.nema.org/medical/dicom/2024c/output/html/part14.html)
+
+- **Copy:** web page, retrieved 2027-01-01 (text copy; locators are sections and tables)
+
+| Claim | Value | Status | Page | Passage |
+|---|---|---|---|---|
+| the target a just-noticeable luminance step is defined for | 2° square grating, 4 cycles per degree | verified | Sect. 3, Standard Target | “A 2-deg x 2-deg square filled with a horizontal or vertical grating with sinusoidal modulation of 4 cycles per degree.” |
+| luminance at successive just-noticeable steps near 50 cd/m² | 50.2363, 50.6475 | verified | Table B-1, JND 388–389 | “50.2363 389 50.6475” |
+| luminance at successive just-noticeable steps near 100 cd/m² | 100.4646, 101.2181 | verified | Table B-1, JND 477–478 | “100.4646 478 101.2181” |
+| luminance at successive just-noticeable steps near 200 cd/m² | 199.8134, 201.2242 | verified | Table B-1, JND 572–573 | “199.8134 573 201.2242” |
+| luminance at successive just-noticeable steps near 400 cd/m² | 397.9068, 400.6069 | verified | Table B-1, JND 672–673 | “397.9068 673 400.6069” |
+| the standard's function derives from Barten's model |  | verified | Annex B | “The Grayscale Standard Display Function based on the Barten model was introduced in Section 7” |
 
 <a id="newburn1973"></a>
 ### Newburn 1973 — A survey of the outer planets Jupiter, Saturn, Uranus, Neptune, Pluto, and their satellites

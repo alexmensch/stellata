@@ -297,8 +297,8 @@ describe('the brightness skip — share-bound rules 1 and 2', () => {
       expect(refusalBandMag(50)).toBeCloseTo(0.0074, 4);
     });
 
-    it('is 1.5904 mag at 120°, where Ω_px approaches Ω_sum', () => {
-      expect(refusalBandMag(120)).toBeCloseTo(1.5904, 4);
+    it('is 1.5015 mag at 120°, where Ω_px approaches Ω_sum', () => {
+      expect(refusalBandMag(120)).toBeCloseTo(1.5015, 4);
     });
 
     it('collapses to 0.0003 mag at 10°, where the pixel is tiny', () => {

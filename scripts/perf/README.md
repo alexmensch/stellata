@@ -156,7 +156,7 @@ pnpm run perf -- [--scenario mw120,sol,earth,mw50,lg | all] [--backend webgpu]
                  [--roundtrip <pass>|idle] [--scales 0.5,1,1.5,2]
                  [--headed] [--width 1280] [--height 800] [--dpr 2] [--quiet-ms 5000]
                  [--json <path>.json.gz] [--baseline <path>] [--cooldown-ms 0]
-                 [--pin <path> [--accept <scenario>|<backend>[|compute]:<bead>]...] [--against-pin <path>]
+                 [--pin <path> [--accept <scenario>|<backend>[|compute|cpu]:<bead>]...] [--against-pin <path>]
                  [--url http://localhost:5173] [--chrome-arg=<switch>]... [--hash <fragment>]
 ```
 

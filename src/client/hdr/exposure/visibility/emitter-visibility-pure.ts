@@ -8,7 +8,7 @@ import {
 } from '../../../../astro-core/emission/emission-pure';
 import { displayLevel } from '../../../../astro-core/tonemap/tonemap-pure';
 import { SOFT_TAPER_MARGIN_MAG } from '../../../../astro-core/perceptual-magnitude';
-import { CADENCE_JND_MAG } from '../../../render-gate/cadence/clock-cadence-pure';
+import { VISIBLE_STEP_FLOOR_MAG } from '../../../visible-step/visible-step-pure';
 import {
   adaptationBranches,
   type AdaptationTuning,
@@ -154,7 +154,7 @@ export interface BrightnessSkipArgs {
  *
  * The two rules that close the exposure feedback loop: a drawn emitter
  * skips only if it is invisible at the exposure that will obtain WITHOUT
- * it, and only if that shift is under `CADENCE_JND_MAG` — so the skip is
+ * it, and only if that shift is under `VISIBLE_STEP_FLOOR_MAG` — so the skip is
  * imperceptible on everything else in frame.
  */
 export function brightnessSkip(a: BrightnessSkipArgs): 'brightness' | null {
@@ -177,7 +177,7 @@ export function brightnessSkip(a: BrightnessSkipArgs): 'brightness' | null {
     { ...statistic, meanL: Math.max(statistic.meanL - share, 0) }, tuning).dm;
   // Removing light can only EASE the cut, so this is ≥ 0 up to rounding.
   const easing = withoutE - withE;
-  if (easing > CADENCE_JND_MAG) return null;
+  if (easing > VISIBLE_STEP_FLOOR_MAG) return null;
 
   const easedExposure = a.exposure.exposure * 10 ** (0.4 * easing);
   return extendedEmitterPutsInkOnScreen(

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { phaseQueries, phaseTemplate } from '../pull/pull';
-import { SIMBAD } from '../pull/tap-pure';
+import { SIMBAD } from '../pull/tap/tap-pure';
 import { fakeAsk } from './simbad-fake-pure';
 import {
   IDENT_LOOKUP_BATCH_SIZE, fetchBasic, fetchFlux, fetchIdentSets, fetchIdents, parseLedger, phaseRecord, resolveOids, simbadPhases,

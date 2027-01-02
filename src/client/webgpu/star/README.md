@@ -177,8 +177,8 @@ resolved star index — `tables.stat(self, field)` for the static record,
 ones, `av.element(self)` for extinction. The mirror reads the same tables
 at its `iSourceIdx`. Two kinds of table:
 
-- **The static record table** — the nine load-time scalars, the two
-  pulsation components and `iNoLight`, interleaved once at construction
+- **The static record table** — the nine load-time scalars, the variability
+  code, the pulsation phase step and `iNoLight`, interleaved once at construction
   into one float table of `STAR_STATIC_STRIDE` (12) floats per star,
   roster order. The roster's twelve fields fill the stride exactly — whole
   vec4s, not for alignment, since scalar reads out of a float table need

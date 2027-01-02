@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { EmissionRefused, declareOutputs } from '../../util/emit-artifacts';
 import { runPull } from '../pull/pull';
 import { QUIET_DEPS } from '../pull/recorded-reply';
-import { SIMBAD, textReply, type TapClientDeps } from '../pull/tap-pure';
+import { SIMBAD, textReply, type TapClientDeps } from '../pull/tap/tap-pure';
 import { wdsSptypeTable } from './simbad-wds-sptype-pure';
 
 describe('the pull', () => {

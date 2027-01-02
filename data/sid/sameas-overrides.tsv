@@ -52,9 +52,31 @@ gl:Gl_226.1	gl:GJ_9197	CNS5 renumbers this Gliese-supplement entry into the GJ 9
 gl:Gl_231.3	gl:GJ_9211	CNS5 renumbers this Gliese-supplement entry into the GJ 9xxx block; both designations name the same star, and gl: is its only canonical key
 gl:GJ_3196A	gl:GJ_3196B	CNS5 letters LP 711-43 component B of the pair it shares with GJ 3197 (= WDS J03037-1251A) where AT-HYG letters it A; both designations name the one star, whose sibling carries its own GJ number, and gl: is its only canonical key
 gl:GJ_4378A	gl:GJ_4378B	CNS5 letters LP 704-15 component B of the pair it shares with GJ 4379 where AT-HYG and WDS letter it A; both designations name the one star, whose sibling carries its own GJ number, and gl: is its only canonical key
+gl:GJ_579	gl:Gl_579	V/70A prints this number under Gl, which the record now shows where CNS5's row had it under GJ; both designations name the same star, and gl: is its only canonical key
+gl:GJ_461A	gl:Gl_461A	V/70A prints this number under Gl, which the record now shows where CNS5's row had it under GJ; both designations name the same star, and gl: is its only canonical key
+gl:GJ_714	gl:Gl_714	V/70A prints this number under Gl, which the record now shows where CNS5's row had it under GJ; both designations name the same star, and gl: is its only canonical key
+gl:GJ_537A	gl:Gl_537A	V/70A prints this number under Gl, which the record now shows where CNS5's row had it under GJ; both designations name the same star, and gl: is its only canonical key
+gl:GJ_438	gl:Gl_438	V/70A prints this number under Gl, which the record now shows where CNS5's row had it under GJ; both designations name the same star, and gl: is its only canonical key
+gl:GJ_26	gl:Gl_26	V/70A prints this number under Gl, which the record now shows where CNS5's row had it under GJ; both designations name the same star, and gl: is its only canonical key
+gl:GJ_47	gl:Gl_47	V/70A prints this number under Gl, which the record now shows where CNS5's row had it under GJ; both designations name the same star, and gl: is its only canonical key
+gl:GJ_513	gl:Gl_513	V/70A prints this number under Gl, which the record now shows where CNS5's row had it under GJ; both designations name the same star, and gl: is its only canonical key
+gl:GJ_388	gl:Gl_388	V/70A prints this number under Gl, which the record now shows where CNS5's row had it under GJ; both designations name the same star, and gl: is its only canonical key
+gl:GJ_452.1	gl:Gl_452.1	V/70A prints this number under Gl, which the record now shows where CNS5's row had it under GJ; both designations name the same star, and gl: is its only canonical key
+gl:GJ_165B	gl:Gl_165B	V/70A prints this number under Gl, which the record now shows where CNS5's row had it under GJ; both designations name the same star, and gl: is its only canonical key
+gl:GJ_3997A	gl:GJ_3997	CNS5 and V/70A letter this star differently and the record now shows V/70A's form; both designations name the one star, and gl: is its only canonical key
+gl:GJ_3212A	gl:GJ_3212	CNS5 and V/70A letter this star differently and the record now shows V/70A's form; both designations name the one star, and gl: is its only canonical key
+gl:GJ_3344A	gl:GJ_3344	CNS5 and V/70A letter this star differently and the record now shows V/70A's form; both designations name the one star, and gl: is its only canonical key
+gl:GJ_4358AB	gl:GJ_4358	CNS5 and V/70A letter this star differently and the record now shows V/70A's form; both designations name the one star, and gl: is its only canonical key
+gl:GJ_3786AB	gl:GJ_3786	CNS5 and V/70A letter this star differently and the record now shows V/70A's form; both designations name the one star, and gl: is its only canonical key
+gl:GJ_3741	gl:GJ_3741A	CNS5 and V/70A letter this star differently and the record now shows V/70A's form; both designations name the one star, and gl: is its only canonical key
+gl:GJ_3417	gl:GJ_3417A	V/70A prints one entry for the system and CNS5 numbers its stars; a pair's number stands on its primary, CNS5's 3417A, and gl: is its only canonical key
+gl:GJ_4055	gl:GJ_4055A	V/70A prints one entry for the system and CNS5 numbers its stars; a pair's number stands on its primary, CNS5's 4055A, and gl: is its only canonical key
+gl:GJ_4201	gl:GJ_4201A	V/70A prints one entry for the system and CNS5 numbers its stars; a pair's number stands on its primary, CNS5's 4201A, and gl: is its only canonical key
 synth:17564+1820-A	hip:87823	component A of 17564+1820 is the HIP 87823 record; the synth A twin was minted off the BA row while B had no anchor offset (same physical star)
 gaia_dr3:604918213470564992	synth:08516+1152-H	M67 (WDS 08516+1152) component H: SIMBAD names this Gaia source as H, which shipped on it until the xid re-pull left the H rows id-less and promotion minted the synthetic key for the same star
 synth:18176+0333-Ab	synth:18176+0333-Bb	component re-lettered: SIMBAD's A and B are swapped against WDS's positions, so the Gaia NSS companion of 4278228193544238848 is B's (same physical star)
 synth:01243+5858-Cb	synth:01243+5858-Ab	component re-lettered: SIMBAD's C is WDS's A (HIP 6562, G 7.1, 47 arcsec from B), so the Gaia NSS companion of 413958332503162496 is A's (same physical star)
 synth:04331+2410-b1	synth:04331+2410-Ab1	WDS writes the pair as Aa,b1, short for Ab1 (its own Ab1,2 row and the MSC's Ab1,Ab2); the letter is now read whole (same physical star)
 synth:04331+2410-b2	synth:04331+2410-Ab2	WDS writes the pair as Aa,b2, short for Ab2 (its own Ab1,2 row and the MSC's Ab1,Ab2); the letter is now read whole (same physical star)
+synth:15232+3017-B	hd:137108	η CrB B: the record (Gliese's B, IV/25's own Tycho-2 entry) is the WDS component promotion mints with no Gaia source or HIP of its own; the star is drawn once, from its pair
+synth:13100+1732-B	hd:114379	α Com B: the record (Gliese's B, IV/25's own Tycho-2 entry) is the WDS component promotion mints with no Gaia source or HIP of its own; the star is drawn once, from its pair

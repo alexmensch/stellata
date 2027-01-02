@@ -6,7 +6,7 @@ import type { DeclaredOutputs } from '../../util/emit-artifacts';
 import { cellReader, type Row, type SortKey } from '../pull/columns-pure';
 import { near, type RowBand, type SpotRow } from '../pull/gates-pure';
 import type { Phase, PhasedPull, PullRequest, WrittenTable } from '../pull/pull';
-import { VIZIER } from '../pull/tap-pure';
+import { VIZIER } from '../pull/tap/tap-pure';
 import { DOUBLE, FLOAT, vizierColumn, vizierQuery, vizierRelease, type VizierColumn } from '../vizier/vizier-pure';
 
 export type Tyc = readonly [number, number, number];

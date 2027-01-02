@@ -50,15 +50,15 @@ pin starts to weigh — and [Wake](#wake) below is what bounds how long either t
 to be seen.
 
 **Every measurement the park reads omits a share that moves the cut by
-under the JND.** A parked frame runs no reduction and lands nothing, and a
+under one visible step.** A parked frame runs no reduction and lands nothing, and a
 probe opens the writes for its own frame *before* the chain runs, so no
 landing is partial for the park's own reasons. What can be missing is a
 diffuse emitter the brightness skip took out of the frame
 ([§ 3.5](/docs/science-hdr-pipeline.md#35-skipping-a-diffuse-emitter-the-display-cannot-show--the-share-bound)) — and that skip is admissible only
-where the share it removes shifts `dm` by less than `CADENCE_JND_MAG`,
+where the share it removes shifts `dm` by less than `VISIBLE_STEP_FLOOR_MAG`,
 which is what keeps this argument short. A partial `L̄` still at or above
 `Lw` proves the floor governs exactly as a full one does; a partial `L̄` a
-hair under `Lw` flips to the eye branch by ≤ JND and unparks, which costs
+hair under `Lw` flips to the eye branch by at most one visible step and unparks, which costs
 a repaint and a measurement rather than a wrong picture.
 
 The lower-bound argument that makes that safe — glow additive-blended,

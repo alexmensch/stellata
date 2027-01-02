@@ -61,7 +61,7 @@ rides ([Hierarchical walk](/src/client/binaries/README.md#hierarchical-walk)).
 Castor Ba carries A's blended source, so its own resolve lands on A's record;
 AB already resolved B. Where a component carries no identifier of its own
 AND its parent does, the re-home is the only thing that resolves the pair at
-all: WDS 02536-6420's Ba resolves to nothing while B (HD 18341, an addition)
+all: WDS 02536-6420's Ba resolves to nothing while B (HD 18341)
 and synth Bb both ship, and `binaries.bin` renders the pair through B. A
 parent slot that resolves to nothing leaves the primary on its own resolve. A
 primary with a record of its own stands for no parent and keeps it (θ¹ Ori Bb),
@@ -127,6 +127,14 @@ designations stay the manifest's.
 The writer's relation-winner dedup stays the writer's: it changes only which
 of several rows wins one relation, never whether two distinct records face
 each other.
+
+### The lettered twins
+
+`record-index.test.ts` holds the built catalogue to one record per lettered
+Gliese star: none is drawn beside the companion of its letter. One is, by name:
+Gl 894.2B (94 Aqr B), whose HIP 115125 binds no Gaia source while the pair's
+companion is drawn from one. HIP 115125 is an `unconfirmed` row of the binding
+review; once a disposition binds it, the name leaves the test.
 
 ## Renderable-companion wings
 

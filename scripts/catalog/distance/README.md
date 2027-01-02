@@ -113,14 +113,14 @@ one trust cascade, which the binaries' Stage 3 calls too
 
 | Route | Gate | Rows |
 | --- | --- | --- |
-| `gaia_5p` | Default: the row resolves to a source_id with a 5p row (`data/gaia/gaia_dr3_astrometry.tsv`, J2016.0) and non-null parallax. | ~<!-- count:build-catalog/placement.direction.gaia-5p k4 -->930.3k<!-- /count --> |
-| `gaia_2p` | The fall-through for a 2p position-only Gaia row with no HIP2 cover: the Gaia position, no proper motion of its own. | <!-- count:build-catalog/placement.direction.gaia-2p -->367<!-- /count --> |
+| `gaia_5p` | Default: the row resolves to a source_id with a 5p row (`data/gaia/gaia_dr3_astrometry.tsv`, J2016.0) and non-null parallax. | ~<!-- count:build-catalog/placement.direction.gaia-5p k4 -->930.4k<!-- /count --> |
+| `gaia_2p` | The fall-through for a 2p position-only Gaia row with no HIP2 cover: the Gaia position, no proper motion of its own. | <!-- count:build-catalog/placement.direction.gaia-2p -->373<!-- /count --> |
 | `gaia_nss_systemic` | Source has an NSS two-body orbit AND the 5p fit is flagged unreliable (RUWE / ipd). Same Gaia row values — DR3 refits `gaia_source` to the centre of mass for NSS sources — the tag carries provenance parity with Stage 3. | ~<!-- count:build-catalog/placement.direction.gaia-nss-systemic k3 -->32.1k<!-- /count --> |
 | `hip2_saturated` | No usable Gaia parallax (no source_id, no 5p row, or parallax NULL) and HIP2 covers the HIP. The Gaia-saturated bright set: Sirius, Vega, α Cen, Capella, … (J1991.25). | ~<!-- count:build-catalog/placement.direction.hip2-saturated k2 -->2k<!-- /count --> |
 | `hip2_pm_discrepant` | Gaia 5p present, a companion within 5″ ([the close-companion gate](#the-close-companion-gate)), and the Gaia and HIP2 PMs disagree by > 50 mas/yr on either axis — orbit-corrupted 5p PM; HIP2's long baseline is closer to systemic. | ~<!-- count:build-catalog/placement.direction.hip2-pm-discrepant -->42<!-- /count --> |
 | `tycho2` | No Gaia astrometry row AND no HIP2 row, but the record carries a TYC. Tycho-2's **mean** position (`ra_mdeg`/`de_mdeg`), which the catalogue states at J2000. | <!-- count:build-catalog/placement.direction.tycho2.mean -->68<!-- /count --> mean, <!-- count:build-catalog/placement.direction.tycho2.photocentre -->4<!-- /count --> photocentre, <!-- count:build-catalog/placement.direction.tycho2.observed -->8<!-- /count --> observed |
-| `cns5` | The above, with no TYC but a `gl` CNS5 carries. CNS5's own coordinates, advanced from the row's own `pos_epoch`. | <!-- count:build-catalog/placement.direction.cns5 -->2<!-- /count --> |
-| `simbad` | The bottom tier: SIMBAD's bibcoded J2000 coordinates advanced 16 yr on its own bibcoded PM. Gl 863.1A is the corpus exemplar, and the tier's worst mover at 1372 mas/yr. | <!-- count:build-catalog/placement.direction.simbad -->94<!-- /count --> |
+| `cns5` | The above, with no TYC but a `gl` CNS5 carries. CNS5's own coordinates, advanced from the row's own `pos_epoch`. | <!-- count:build-catalog/placement.direction.cns5 -->3<!-- /count --> |
+| `simbad` | The bottom tier: SIMBAD's bibcoded J2000 coordinates advanced 16 yr on its own bibcoded PM. Gl 863.1A is the corpus exemplar, and the tier's worst mover at 1372 mas/yr. | <!-- count:build-catalog/placement.direction.simbad -->75<!-- /count --> |
 | `curated` | Sol alone — it carries no identifier any tier above can key on, so its curated record ([Curated records](../record/README.md#curated-records)) supplies the solution. The vector is arbitrary and unobservable: Sol's distance is zero, so the walk multiplies it to the origin whatever it points at. | <!-- count:build-catalog/placement.direction.curated -->1<!-- /count --> |
 
 Epoch propagation advances the measured unit vector to the
@@ -215,7 +215,7 @@ bites where a SIMBAD tier and a SIMBAD-based validator meet the same
 field, and no validator reads a position: `simbad_sample.tsv` carries
 `ra` / `dec` / `pmra` / `pmdec` columns, but `validate-simbad-sample.ts`
 compares distance alone and the build-time regression check compares a
-parallax-derived distance. So the <!-- count:build-catalog/placement.direction.simbad -->94<!-- /count --> simbad-tier rows verify themselves
+parallax-derived distance. So the <!-- count:build-catalog/placement.direction.simbad -->75<!-- /count --> simbad-tier rows verify themselves
 against nothing. That changes when the distance cascade takes its own
 SIMBAD tier, under validators that do check distance.
 
@@ -369,7 +369,8 @@ ran, in walk order, up to the park that stopped it or the record it shipped.
 - every step writes its outcome code and its refused candidates, the
   candidate's tier in `params`; a refusal code names the rule, never the tier;
 - parallax always, then `deferred.binary-component` for a row deferred to the
-  companion carrying its Gaia source as its own
+  companion carrying its Gaia source as its own, or `deferred.bridged-component`
+  alone for one a same-as edge names as a companion
   ([Per-row pipeline](../parse/README.md#per-row-pipeline)), effect `none`;
 - otherwise direction too, then the park for a parked row; a placed
   row adds the PM rescue where it ran, Bailer-Jones where it fired, the LMC

@@ -491,7 +491,7 @@ export class BinaryOrbitField {
         ));
       }
     }
-    return { screenPxPerSimS, fluxFracPerSimS: 0, observedPx, observedFluxFrac: 0 };
+    return { screenPxPerSimS, brightnessStepsPerSimS: 0, observedPx, observedBrightnessSteps: 0 };
   }
 
   dispose(): void {

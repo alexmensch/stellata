@@ -40,7 +40,7 @@ function buildCatalog(stars: readonly Star[]): ArrayBuffer {
       absmag: s.absmag ?? 4, ci: 0.65, physRadius: 1,
       companionIdx: s.companionIdx ?? NO_COMPANION,
       nameOffset: 0, spectClass: 4, lumClass: 2, conIndex: 7, flags: 0,
-      ampUnits: 0, periodUnits: 0, varType: 0,
+      ampUnits: 0, periodDays: 0, varType: 0,
       hip: s.hip ?? 0, gaiaSourceId: s.gaiaSourceId ?? 0n,
       apsis, sid: s.sid, multiplicityStatus: MULTIPLICITY_SINGLE,
     });

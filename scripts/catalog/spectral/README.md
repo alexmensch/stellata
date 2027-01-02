@@ -122,8 +122,8 @@ none.
 
 AT-HYG's contaminated `spect` cell is no longer consulted for
 classification (the brightness-colour count block over the walked records:
-SIMBAD by Gaia id **<!-- count:build-catalog/brightness-colour.spectral.simbad.source-id -->457,609<!-- /count -->**, the rest of SIMBAD under its other three
-namespace codes, ESP-ELS **<!-- count:build-catalog/brightness-colour.spectral.gspspec -->494,392<!-- /count -->** / `none` **<!-- count:build-catalog/brightness-colour.spectral.none -->6,063<!-- /count -->**); it is still used as a
+SIMBAD by Gaia id **<!-- count:build-catalog/brightness-colour.spectral.simbad.source-id -->457,615<!-- /count -->**, the rest of SIMBAD under its other three
+namespace codes, ESP-ELS **<!-- count:build-catalog/brightness-colour.spectral.gspspec -->494,410<!-- /count -->** / `none` **<!-- count:build-catalog/brightness-colour.spectral.none -->6,071<!-- /count -->**); it is still used as a
 last-resort hover-display fallback when both upstream sources are blank.
 
 The class it resolves feeds the radius chain:

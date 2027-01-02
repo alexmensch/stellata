@@ -41,7 +41,7 @@ star.
 
 A HIP on its entry takes the entry's own HD, HR, position, V and proper motion.
 The pair's other entry is a record of its own where IV/25 gives it an HD
-([The additions](../../additions/README.md)). Where Gaia placed the HIP, the
+([Seeding](../../seeding/README.md)). Where Gaia placed the HIP, the
 entry must also bind the source that placed it: if the binding gates refuse it,
 Gaia's cross-match and Gaia's brightness contradict each other and the pair is
 queued as `gate_refused`
@@ -63,8 +63,7 @@ failure on another HIP is a misplaced record to review, never a name to add.
 one row per HIP the pair rule names no owner for: `entries`, every Tycho-2
 entry naming the HIP, and `reason` — `unwitnessed` (no HIP source and no one
 entry by position), `no_entry_matches` or `several_match` (the entries whose
-Gaia source is the HIP's), or `gate_refused` (above). It is a view of the `seed.hip.queued.*` lineage rows
-over the roster's records.
+Gaia source is the HIP's), or `gate_refused` (above). It is a view of the `seed.hip.queued.*` lineage rows.
 
 ## Disposing a queued pair
 
@@ -108,11 +107,8 @@ photometry to decide. Where the two agree the disposition takes
 favour, it takes `hip2_position` — HIP 3885, whose `VT` offsets favour
 the other entry by 0.009 mag against a Hipparcos V that blends both.
 
-**A disposition onto a star with its own HD moves only the HIP.** Where IV/25
-gives both entries HDs, none shared, the inherited roster's line stays with the
-other entry's star, which keeps its labels, and the HIP's record is an addition
-([Which seed a line takes](../../seeding/README.md#which-seed-a-line-takes)). The
-addition then carries the HIP's SID key, so the SID follows the HIP
+**A disposition onto a star with its own HD moves only the HIP.** Each entry keeps
+its own labels, and the SID follows the HIP
 ([§ 4.3](/docs/sid.md#43-ledger--datasidledgertsv)). HIP 3885 (65 Psc), 83608
 (μ Dra), 84405 (36 Oph) and 110778 (53 Aqr) are the four: 36 Oph A keeps
 Gl 663A and Guniibuu, and B takes the HIP.

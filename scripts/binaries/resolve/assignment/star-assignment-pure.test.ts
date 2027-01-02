@@ -180,6 +180,35 @@ describe('where Gaia splits a pair', () => {
   });
 });
 
+describe('where only the published orbit seats a close pair', () => {
+  /** A quarter turn from Gaia's epoch to WDS's 2024 measure: 1.5″ at 270° in 2016, at 0° in 2024. */
+  const orbit = orb6Entry({
+    wdsId: WDS, components: 'AB', pVal: 32, pUnit: 'y', aVal: 1.5, aUnit: 'a', e: 0, iDeg: 0,
+    nodeDeg: 0, periastronDeg: 0, t0Val: 2024, t0Unit: 'y', grade: 2,
+  });
+  const seats = (theta: number, a: readonly [number, number], b: readonly [number, number], hipToManifestGaia: ReadonlyMap<number, string> = new Map()) => {
+    const known = assignment({
+      pairs: [row('AB', 1.5, theta, { dateLast: 2024 })], orb6: [orbit],
+      idx: { srcToAstrometry: astrometryMap([biAstro('1', ...a), biAstro('2', ...b)]), hipToManifestGaia },
+    });
+    return ['A', 'B'].map((l) => known.starOf(WDS, l)?.source ?? null);
+  };
+
+  it('gives each letter its star at Gaia\'s epoch, whichever star is nearer the coordinate (Wolf 424)', () => {
+    expect(seats(0, [0, 0], [-1.5, 0])).toEqual(['1', '2']);
+    expect(seats(0, [-1.5, 0], [0, 0])).toEqual(['2', '1']);
+  });
+
+  it('reaches a partner past the coordinate\'s own radius (Gl 65 A)', () => {
+    expect(seats(0, [2.6, 0], [1.1, 0])).toEqual(['1', '2']);
+  });
+
+  it('distrusts an orbit that runs against WDS\'s last measure, and leaves a star a HIP identifies alone', () => {
+    expect(seats(180, [0, 0], [-1.5, 0])).toEqual([null, null]);
+    expect(seats(0, [0, 0], [-1.5, 0], new Map([[7, '2']]))).toEqual([null, null]);
+  });
+});
+
 describe('hipOwner', () => {
   it('confirms Hipparcos\'s reference letter where its tight cross-match lands on that letter', () => {
     const a = assignment({

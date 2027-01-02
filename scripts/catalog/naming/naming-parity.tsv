@@ -928,7 +928,7 @@ gaia:4166958033425936896	HIP 84883	2 G. Ser Cau	yes
 gaia:4167759955359819520	HIP 85474	144 G. Oph	yes
 gaia:4168881422863453568	HIP 86768	167 G. Oph	yes
 gaia:4170156100434293120	HIP 85922	153 G. Oph	yes
-gaia:4170583776109015808	Tau Oph B	τ Oph B	yes
+gaia:4170583776109015808	Tau Oph B	τ¹ Oph	yes
 gaia:4171536124976091648	HIP 87533 B	NSV 09806 B	no
 gaia:4173946529333731328	HIP 88684	20 G. Ser Cau	yes
 gaia:4174463196718011904	HIP 89512	27 G. Ser Cau	yes
@@ -2912,7 +2912,7 @@ synth:synth-12221-6731-Ab	Zet-2 Mus Ab	ζ² Mus Ab	no
 synth:synth-12266-6306-Cb	256 Cru Cb	Acrux Cb	no
 synth:synth-12290+0826-B	HIP 60910 B	NSV 05647 B	no
 synth:synth-12306+0943-B	HIP 61035 B		absent
-synth:synth-12310-5312-Cb	HIP 61063 Cb	HD 108900 Cb	no
+synth:synth-12310-5312-Cb	HIP 61063 Cb	HIP 61062 Cb	no
 synth:synth-12313+5507-B	HIP 61100 B	NO UMa B	no
 synth:synth-12329+5448-Ab	HIP 61237 Ab	II UMa Ab	no
 synth:synth-12335+6947-B	Kap Dra B		absent
@@ -3393,7 +3393,7 @@ synth:synth-19046+2320-D	HIP 93680 D	NSV 24679 D	no
 synth:synth-19062+3026-Ab	HIP 93798 Ab	NSV 11742 Ab	no
 synth:synth-19064+0814-B	HIP 93820 B		absent
 synth:synth-19064+0814-C	HIP 93820 C		absent
-synth:synth-19064-3704-B	Gam CrA B	γ¹ CrA B	yes
+synth:synth-19064-3704-B	Gam CrA B		absent
 synth:synth-19073+3606-B	Iot Lyr B	ι Lyr B	yes
 synth:synth-19078+3856-C	HIP 93954 C	V875 Lyr C	no
 synth:synth-19098-1948-B	HIP 94144 B	148 G. Sgr B	no

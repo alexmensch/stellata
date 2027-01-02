@@ -1,99 +1,128 @@
-// The spine side's rows, one per roster line, seeded from the primaries. See README.md.
+// Every primaries record, seeded from the primaries' own links: the places, the V/70A cohort, the CNS5 census and the Sun. See README.md.
 
-import { normaliseGjKey } from '../../simbad/simbad-namespace-ladder-pure';
 import type { ClosePairWitnesses } from '../../simbad/close-pair-hd-pure';
 import type { PrimaryIndex, PrimaryTables } from '../../spine/primaries-audit-pure';
-import type { SpineRow } from '../../spine/inherited-spine-pure';
+import { pushTo } from '../../../util/map-buckets-pure';
 import { nullableCell } from '../../../util/tsv/artifact-pure';
 import type { CellDisposition } from '../merge-derivation/cell-dispositions-pure';
 import type { PairQueued, PairWitness } from '../merge-derivation/pair-rule/pair-rule-pure';
 import type { KeyedOutcome } from '../membership-lineage-pure';
 import type { WitnessSeparation } from '../positional-witness/positional-witness-pure';
 import type { PairDisposition } from '../pair-review-dispositions-pure';
-import { entryOf, placeHips, type BindsUnderGates, type HipPlacement } from './hip-placement-pure';
+import type { RowDeriver } from '../binding/binding-outcomes-pure';
+import type { BindingDispositionRow } from '../binding/binding-review-dispositions-pure';
+import { joinBySource, placeHips, type HipPlacement } from './hip-placement-pure';
 import {
-  hdHolders, rosterSeeds, seedGls, seedHds, seedPlaces, seedRulings, type SeededGl, type SeededHd, type SeedLinks, type SeedRulings,
+  hdHolders, placeCells, seedGls, seedHds, seedPlaces, seedRulings, splitComponents,
+  type EntryRank, type SeedAdmitter, type SeededGl, type SeededHd, type SeedLinks, type SeedPlace, type SeedRulings,
 } from './seed-records-pure';
-import { requireRulingsHold, type SeedLabels } from './ruling-checks-pure';
-import type { SpineRoster } from './spine-roster-pure';
+import { requireRulingsHold } from './ruling-checks-pure';
+import { cns5Census, type CensusOnRecord } from './cns5-census-pure';
+import { placesOf, v70aCohort, type V70aCohort } from './v70a-cohort-pure';
 
 /** A record's cells before its binding and the label merge. */
-export type SeedRow = Pick<SpineRow, 'tyc' | 'hip' | 'hd' | 'hr' | 'gl'> & { readonly sun: boolean };
+export type SeedRow = Readonly<Record<'tyc' | 'hip' | 'hd' | 'hr' | 'gl', string>> & { readonly by: SeedAdmitter };
 
 export interface SeededRow {
-  readonly line: number;
   readonly row: SeedRow;
   readonly placement: HipPlacement | null;
   readonly gl: SeededGl | null;
   readonly hdReasons: readonly SeededHd[];
 }
 
+/** A primary's row whose star is on a record under other numbers: a Tycho-2 entry, or a CNS5 row. */
+export type SeededComponent =
+  | { readonly kind: 'entry'; readonly tyc: string; readonly hds: readonly number[]; readonly of: string }
+  | ({ readonly kind: 'cns5' } & CensusOnRecord);
+
 export interface SeededRows {
+  /** The places', then the V/70A cohort's, then the CNS5 census's, then the Sun's. */
   readonly rows: readonly SeededRow[];
-  /** Lines whose one GJ another line's record carries, to that record's line. */
-  readonly folds: ReadonlyMap<number, number>;
-  /** The HIPs whose record is no roster line's. */
-  readonly hipsElsewhere: ReadonlySet<number>;
+  readonly cohort: V70aCohort;
+  readonly components: readonly SeededComponent[];
 }
 
-const EMPTY: SeedRow = { tyc: '', hip: '', hd: '', hr: '', gl: '', sun: false };
+const EMPTY = { tyc: '', hip: '', hd: '', hr: '', gl: '' };
+const ofGl = (rung: 'v70a-cohort' | 'cns5-census', by: SeedAdmitter) => (gl: string): SeededRow => (
+  { placement: null, hdReasons: [], gl: { gl, by: rung }, row: { ...EMPTY, gl, by } });
 
-export function seedRows(input: {
+/** The Tycho-2 entry each HIP sits on: README.md#placing-a-hip */
+function placedHips(
+  { tables, idx, links, derive, pairDispositions }: Pick<SeedInput, 'tables' | 'idx' | 'links' | 'derive' | 'pairDispositions'>, blends: SeedRulings['blends'],
+): ReadonlyMap<number, HipPlacement> {
+  const sourceOf = (place: SeedPlace): string | null => derive(placeCells(place)).derived.sourceId;
+  const entriesOf = new Map<string, string[]>();
+  for (const tyc of idx.tycToHds.keys()) {
+    const sourceId = tables.tycToSource.get(tyc);
+    if (sourceId !== undefined) pushTo(entriesOf, sourceId, tyc);
+  }
+  for (const [sourceId, { tyc }] of tables.simbadBySourceId) if (tyc !== null && idx.tycToHds.has(tyc)) pushTo(entriesOf, sourceId, tyc);
+  return joinBySource(
+    placeHips(tables.hipI239, links, pairDispositions, blends, (tyc, hip, sourceId) => sourceOf({ tyc, hip }) === sourceId),
+    (sourceId) => entriesOf.get(sourceId) ?? [],
+    { hip: (hip) => sourceOf({ tyc: null, hip }), entry: (tyc) => sourceOf({ tyc, hip: null }) },
+  );
+}
+
+interface SeedInput {
   tables: PrimaryTables;
-  idx: Pick<PrimaryIndex, 'tycToHds' | 'hdToTycs'>;
+  idx: Pick<PrimaryIndex, 'tycToHds' | 'hdToTycs' | 'cns5ByOwnKey'>;
   links: SeedLinks;
-  roster: SpineRoster;
   pairDispositions: ReadonlyMap<number, PairDisposition>;
   cellDispositions: Iterable<CellDisposition>;
   simbadTycHd: ClosePairWitnesses['simbadTycHd'];
-  binds: BindsUnderGates;
-}): SeededRows {
-  const { tables, idx, links, roster } = input;
+  derive: RowDeriver;
+  dispositions: ReadonlyMap<string, BindingDispositionRow>;
+  /** Whether the pulled astrometry gives this source a parallax: README.md#an-entry-that-is-a-component */
+  publishesGaiaParallax: (sourceId: string) => boolean;
+}
+
+export function seedRows(input: SeedInput): SeededRows {
+  const { tables, idx, links, derive } = input;
   const dispositions = [...input.cellDispositions];
   const rulings = seedRulings(dispositions);
-  const placed = placeHips(tables.hipI239, links, input.pairDispositions, rulings.blends, input.binds);
-  const places = rosterSeeds(seedPlaces(idx.tycToHds.keys(), placed), roster, placed, links.links.tycHd);
-  const holderOf = hdHolders(places.values(), links, input, idx);
-  const labelled = ({ hd, gl }: Pick<SeedRulings, 'hd' | 'gl'>): Map<number, SeedLabels & { readonly reasons: readonly SeededHd[] }> => {
-    const withHds = new Map([...places].map(([line, place]) => [line, { place, ...seedHds(place, links, input, holderOf, hd) }]));
-    const gls = seedGls(withHds, tables, links, gl);
-    return new Map([...withHds].map(([line, seed]) => [line, { ...seed, gl: gls.get(line) ?? null }]));
+  const placements = placedHips(input, rulings.blends);
+  const places = seedPlaces(idx.tycToHds.keys(), placements);
+  const holderOf = hdHolders(places, links, input);
+  const rankOf: EntryRank = (tyc) => {
+    const { sourceId } = derive(placeCells({ tyc, hip: null })).derived;
+    return sourceId === null ? 2 : input.publishesGaiaParallax(sourceId) ? 0 : 1;
   };
-  const seeds = labelled(rulings);
-  requireRulingsHold(dispositions, { placed, links: links.links, ruled: seeds.values(), unruled: labelled(seedRulings([])).values() });
+  const labelled = ({ hd, gl }: Pick<SeedRulings, 'hd' | 'gl'>) => {
+    const { seeds, components } = splitComponents(places.map((place) => ({ place, ...seedHds(place, links, input, holderOf, hd) })), rankOf);
+    const gls = seedGls(new Map(seeds.map((seed, i) => [i, seed])), tables, links, gl);
+    return { seeds: seeds.map((seed, i) => ({ ...seed, gl: gls.get(i) ?? null })), components };
+  };
+  const { seeds, components } = labelled(rulings);
+  requireRulingsHold(dispositions, { placed: placements, links: links.links, ruled: seeds, unruled: labelled(seedRulings([])).seeds });
 
-  const rows: SeededRow[] = [...seeds].map(([line, { place, hds, gl, reasons }]) => {
+  const rows: SeededRow[] = seeds.map(({ place, hds, gl, reasons }) => {
     const hr = hds.flatMap((hd) => links.hdHr.get(hd) ?? [])[0] ?? null;
     return {
-      line, gl, hdReasons: reasons, placement: place.hip === null ? null : placed.get(place.hip)!,
+      gl, hdReasons: reasons, placement: place.hip === null ? null : placements.get(place.hip)!,
       row: {
-        ...EMPTY, tyc: place.tyc ?? '', hip: nullableCell(place.hip), hd: nullableCell(hds[0] ?? null), hr: nullableCell(hr),
+        by: place.tyc === null ? 'i239' : 'tycho2', tyc: place.tyc ?? '', hip: nullableCell(place.hip), hd: nullableCell(hds[0] ?? null), hr: nullableCell(hr),
         gl: gl?.gl ?? '',
       },
     };
   });
-  const lineOfGl = new Map([...seeds].flatMap(([line, { gl }]) => (gl === null ? [] : [[normaliseGjKey(gl.gl)!, line] as const])));
-  const folds = new Map<number, number>();
-  for (const [gl, line] of roster.gls) {
-    if (seeds.has(line)) continue;
-    const holder = lineOfGl.get(normaliseGjKey(gl)!);
-    if (holder !== undefined) folds.set(line, holder);
-    else rows.push({ line, placement: null, hdReasons: [], gl: { gl, by: 'v70a-row' }, row: { ...EMPTY, gl } });
-  }
-  rows.push({ line: roster.sun, placement: null, hdReasons: [], gl: null, row: { ...EMPTY, sun: true } });
-  requireEveryLine(rows, folds, roster);
-  const carried = new Set([...places.values()].map(({ hip }) => hip));
+  const placeGls = rows.flatMap(({ gl }) => gl?.gl ?? []);
+  const founding = placesOf(seeds, idx, tables);
+  const cohort = v70aCohort({ tables, idx, placeGls, places: founding, derive, dispositions: input.dispositions });
+  const census = cns5Census({
+    tables, idx, placeGls, systemGls: rows.flatMap(({ row, gl }) => (row.tyc === '' ? [] : gl?.gl ?? [])), cohort, places: founding, derive,
+  });
+  rows.push(
+    ...cohort.gls.map(ofGl('v70a-cohort', 'v70a-cohort')), ...census.gls.map(ofGl('cns5-census', 'cns5')),
+    { placement: null, hdReasons: [], gl: null, row: { ...EMPTY, by: 'sun' } },
+  );
   return {
-    rows: rows.sort((a, b) => a.line - b.line), folds,
-    hipsElsewhere: new Set([...placed].flatMap(([hip, p]) => (entryOf(p) !== null && !carried.has(hip) ? [hip] : []))),
+    rows, cohort,
+    components: [
+      ...components.map(({ place, hds }) => ({ kind: 'entry' as const, tyc: place.tyc!, hds, of: `hd:${hds[0]}` })),
+      ...census.onRecord.map((c) => ({ kind: 'cns5' as const, ...c })),
+    ],
   };
-}
-
-/** No line may drop out unsaid: /docs/catalog-driver.md#61-record-parity. */
-function requireEveryLine(rows: readonly SeededRow[], folds: ReadonlyMap<number, number>, roster: SpineRoster): void {
-  const seen = new Set([...rows.map(({ line }) => line), ...folds.keys()]);
-  const missing = Array.from({ length: roster.lines }, (_, line) => line).filter((line) => !seen.has(line));
-  if (missing.length > 0) throw new Error(`seeding: ${missing.length} spine lines reach no primary: ${missing.slice(0, 20).join(', ')}`);
 }
 
 const witnessEvidence = (w: PairWitness): string => (w.by === 'gaia' ? w.sourceId : separations(w.separations));
@@ -106,7 +135,7 @@ function queuedEvidence(q: PairQueued): string {
 
 /** What Tycho-2 alone does not say of a seeded row: how its HIP reached its entry, and its HD and GJ the record. */
 export function seedOutcomes({ placement, gl, hdReasons }: SeededRow, key: string): KeyedOutcome[] {
-  const hip = (by: 'position' | 'gaia' | 'disposed' | 'ruled', entry: string, evidence: string): KeyedOutcome =>
+  const hip = (by: 'position' | 'gaia' | 'disposed' | 'ruled' | 'same-source', entry: string, evidence: string): KeyedOutcome =>
     ({ key, outcome: { kind: 'seed-hip', by, entry, evidence } });
   const out: KeyedOutcome[] = hdReasons.map((r) => ({ key, outcome: { kind: 'seed-hd', ...r } }));
   if (gl !== null) out.push({ key, outcome: { kind: 'seed-gl', ...gl } });
@@ -114,6 +143,7 @@ export function seedOutcomes({ placement, gl, hdReasons }: SeededRow, key: strin
     case 'witnessed': return [hip(placement.witness.by, placement.entry, witnessEvidence(placement.witness)), ...out];
     case 'disposed': return [hip('disposed', placement.entry, placement.disposition.basis), ...out];
     case 'ruled': return [hip('ruled', placement.entry, 'cell-dispositions.tsv'), ...out];
+    case 'same-source': return [hip('same-source', placement.entry, placement.sourceId), ...out];
     case 'queued': return [{ key, outcome: {
       kind: 'seed-hip-queued', reason: placement.queued.reason, entries: placement.entries, evidence: queuedEvidence(placement.queued),
     } }, ...out];

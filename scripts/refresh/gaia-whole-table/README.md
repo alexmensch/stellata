@@ -33,7 +33,7 @@ the same names the catalogue's sources read.
 Every table is asked in `sliced` scope on `source_id`
 ([Sliced scope](../pull/README.md#sliced-scope)) so that ESA, whose hard
 output limit is 50,000 rows, can serve it when ARI is down. At
-`GAIA_SLICE_ROWS` (24,000, the Gaia archive's in `../pull/tap-pure.ts`,
+`GAIA_SLICE_ROWS` (24,000, the Gaia archive's in `../pull/tap/tap-pure.ts`,
 shared with the magnitude-sliced pulls) each slice asks 48,001 rows: HIP is 5 slices,
 TYC 105, NSS 19. One TYC slice took 75 s on ESA (2026-11-06).
 

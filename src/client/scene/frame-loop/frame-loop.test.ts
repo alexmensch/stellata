@@ -5,6 +5,7 @@ import { DEFAULT_FILTER, starPxSizes } from '../../filters/filter-state';
 import { buildSharedUniforms, NO_INSTANCE } from '../../frame/shared-uniforms';
 import { ExposureController } from '../../hdr/exposure/exposure-controller';
 import { makeHdrEmitterUniforms } from '../../hdr/hdr-emitter-uniforms';
+import { clockModelDays } from '../../star-pipeline/pulsation/pulsation-phase-pure';
 import { tToJdUt, VirtualClock } from '../../solar-system/time/time';
 import { buildSharedUniformNodes } from '../../webgpu/tsl/shared-uniform-nodes';
 import { J2000_JD } from '../../../astro-core/astronomy-constants';
@@ -46,8 +47,7 @@ function harness(
   const uniforms = {
     uCameraPos: { value: new THREE.Vector3() },
     uPinFocusToCenter: { value: 99 },
-    uModelDays: { value: 0 },
-    uModelDaysPerRealSec: { value: 0 },
+    uPulsationClock: { value: new THREE.Vector4() },
     uPixelRatio: { value: 2 },
   };
   const gateInputs: { continuous: boolean; cadenceDue: boolean }[] = [];
@@ -199,8 +199,8 @@ describe('FrameLoop tick', () => {
     const { loop, uniforms } = harness({ pinnedStar: 7 });
     loop.start();
     expect(uniforms.uPinFocusToCenter.value).toBe(7);
-    expect(uniforms.uModelDays.value).toBeCloseTo(0, 6);
-    expect(uniforms.uModelDaysPerRealSec.value).toBe(1);
+    expect(clockModelDays(uniforms.uPulsationClock.value)).toBeCloseTo(0, 6);
+    expect(uniforms.uPulsationClock.value.z).toBe(4);
   });
 
   it('writes the disabled pin sentinel when the pin is not engaged', () => {
@@ -235,13 +235,13 @@ describe('FrameLoop — one sim instant per tick', () => {
     return clock;
   }
 
-  it('the epoch step, FrameCtx.t, uModelDays and every reader in the tick agree', () => {
+  it('the epoch step, FrameCtx.t, the pulsation clock and every reader in the tick agree', () => {
     const clock = steppingClock();
     const { loop, ctxs, uniforms, reads } = harness({}, clock);
     loop.start();
     const t = ctxs[0].t;
     expect(reads).toEqual({ epoch: t, layer: t, frameEvent: t });
-    expect(uniforms.uModelDays.value).toBe(tToJdUt(t) - J2000_JD);
+    expect(clockModelDays(uniforms.uPulsationClock.value)).toBe(tToJdUt(t) - J2000_JD);
   });
 
   it('releases the clock after a rendered tick and after a refused one', () => {

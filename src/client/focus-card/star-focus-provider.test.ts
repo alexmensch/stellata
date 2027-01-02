@@ -115,7 +115,7 @@ describe('createStarFocusProvider', () => {
     config.catalog.periodDays[0] = 332;
     config.catalog.amplitudeMag[0] = 7.6;
     expect(rowValue(createStarFocusProvider(config).format(0).rows, 'Variable')).toBe(
-      'Period 332d · Δmag 7.6',
+      'Period 332 d · Δmag 7.60',
     );
   });
 
@@ -125,7 +125,7 @@ describe('createStarFocusProvider', () => {
     config.catalog.periodDays[0] = 2.867;
     config.catalog.amplitudeMag[0] = 1.3;
     const { rows } = createStarFocusProvider(config).format(0);
-    expect(rowValue(rows, 'Eclipsing binary')).toBe('Period 2.87d · Δmag 1.3');
+    expect(rowValue(rows, 'Eclipsing binary')).toBe('Period 2.87 d · Δmag 1.30');
     expect(rowValue(rows, 'Variable')).toBeUndefined();
   });
 

@@ -61,6 +61,6 @@ and named rows alone for two codes
 Overlap's (`OVERLAP_INVARIANTS`): named pairs alone, by key and params
 ([Overlap lineage](../../overlap/README.md#overlap-lineage)).
 Membership's (`MEMBERSHIP_INVARIANTS`): no `admit.magnitude.withheld` row
-([The additions](../../membership/additions/README.md#grouping-and-admission)), and no
+([A primaries row's unshipped candidate](../../membership/magnitude-term/README.md#a-primaries-rows-unshipped-candidate)), and no
 `binding.unweighed-no-pulled-row` row
 ([The candidates have to be in the astrometry pull](../../membership/binding/README.md#the-candidates-have-to-be-in-the-astrometry-pull)).

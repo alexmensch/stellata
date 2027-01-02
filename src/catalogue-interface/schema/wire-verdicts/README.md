@@ -38,16 +38,15 @@ here are the published schema's
 | 35 bit 4 | is_binary_primary | wire — the union of the `pair` relations' `a_sid` |
 | 35 bit 5 | binary_companion_synthetic | wire — derived: a `synth` identifier and no other |
 | 35 bit 6 | no_light | data — `light` |
-| 36 | variability amplitude (0.05 mag) | data — `variability_amplitude_mag`; quantisation and `0` are wire |
+| 36 | multiplicity_status | data — `multiplicity` |
 | 37 | variability type | data — `variability_type`; `0` is wire |
-| 38–39 | variability period (0.1 d) | data — `variability_period_d`; quantisation and `0` are wire |
+| 38–39 | variability amplitude (0.001 mag) | data — `variability_amplitude_mag`; quantisation and `0` are wire |
 | 40–43 | HIP | data — `hip` identifier; `0` is wire |
 | 44–51 | Gaia DR3 source_id | data — `gaia_dr3` identifier; `0` is wire |
 | 52–79 | seven Apsis parameters | data — the `*_gspphot` / `*_gspspec` columns; `NaN` is wire |
 | 80–83 | sid | data — `sid`; `NO_SID` is wire |
 | 84–95 | vx, vy, vz | data — `vt_sol_j2016_*` and `rv_sol_km_s`, a star with a `star_shared_velocity` row by its `rule` over the parts it names; the sum along the J2016.0 line of sight, a `0` for an absent part, the blend over those zeros, float32 and `(0, 0, 0)` are wire |
-| 96 | multiplicity_status | data — `multiplicity` |
-| 97–99 | reserved | wire |
+| 96–99 | variability period (float32 d) | data — `variability_period_d`; float32 and `0` are wire |
 
 Fields on the record no byte carries: `hdAlt` / `hrAlt`, `tyc`,
 `syntheticId`, `gcvsName` and the naming fields are identifiers;

@@ -1,7 +1,7 @@
 // Binary-companion card lines shared by the star hover formatter and the
 // star focus-card provider. See ./README.md.
 
-import { DAYS_PER_JULIAN_YEAR } from '../../astro-core/astronomy-constants';
+import { formatPeriod } from './physical-format';
 import { julianYearOfJd } from '../../astro-core/precession';
 import type { LateState } from '../util/late/late';
 import {
@@ -216,19 +216,11 @@ function orbitCompanionOfLines(
 ): string[] {
   const { tier, elements } = kepler;
   const sepAU = evaluateOrbitSeparationAU(elements, ctx.nowJd);
-  const orbit = `P = ${formatOrbitalPeriod(elements.P)} · e = ${elements.e.toFixed(2)}`;
+  const orbit = `P = ${formatPeriod(elements.P)} · e = ${elements.e.toFixed(2)}`;
   return [
     `Orbits ${resolveStarName(ctx, rel.primaryIdx)} · ρ = ${sepAU.toFixed(1)} AU`,
     tier === 2 ? `${orbit} (unknown orbital plane)` : orbit,
   ];
-}
-
-// Orbital period in days below one year, years above — spectroscopic
-// pairs (days) and visual pairs (decades-plus) both read naturally.
-function formatOrbitalPeriod(pDays: number): string {
-  return pDays < DAYS_PER_JULIAN_YEAR
-    ? `${pDays.toFixed(2)} d`
-    : `${(pDays / DAYS_PER_JULIAN_YEAR).toFixed(2)} yr`;
 }
 
 // Julian-year epoch of the stored sep + PA. The catalog separation is

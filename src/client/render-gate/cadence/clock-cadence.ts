@@ -1,6 +1,7 @@
 // The clock cadence's per-frame state. See README.md#the-controller.
 
 import * as THREE from 'three';
+import { FrameFrustum } from '../../scene/contribution/frame-frustum';
 import type { CadenceCtx } from '../../scene/scene-layer';
 import type { Mutable } from '../../util/mutable';
 import {
@@ -24,6 +25,7 @@ export interface ClockCadenceDeps {
 export interface CadenceFrame {
   /** Sim time this frame drew. */
   readonly t: number;
+  readonly frustum: FrameFrustum;
   readonly pxPerRadian: number;
   readonly pixelRatio: number;
   /** `RenderGate.lastFrameWasCadenceScheduled` — whether the audit applies. */
@@ -39,7 +41,6 @@ export interface ClockCadenceDebugState {
    *  the comparison that units mismatch makes meaningless. */
   readonly observedSimDtS: number;
   readonly lastRenderedSimS: number;
-  readonly pulsationBudgetS: number;
   readonly trust: CadenceTrustState;
 }
 
@@ -48,7 +49,6 @@ export class ClockCadence {
   private lastRenderedSimS = Number.NaN;
   private lastReport: CadenceReport = CADENCE_REPORT_STILL;
   private trust: CadenceTrustState = CADENCE_TRUST_INITIAL;
-  private pulsationBudgetS = Number.POSITIVE_INFINITY;
   private readonly rideAccum = new THREE.Vector3();
   private readonly cameraVel = new THREE.Vector3();
   private readonly ctx: Mutable<CadenceCtx>;
@@ -56,6 +56,7 @@ export class ClockCadence {
   constructor(private readonly deps: ClockCadenceDeps) {
     this.ctx = {
       camera: deps.camera,
+      frustum: new FrameFrustum(),
       frameId: 0,
       pxPerRadian: 0,
       simDtS: Number.NaN,
@@ -71,16 +72,13 @@ export class ClockCadence {
     this.rideAccum.add(delta);
   }
 
-  tightenPulsationBound(budgetS: number): void {
-    this.pulsationBudgetS = Math.min(this.pulsationBudgetS, budgetS);
-  }
-
   /** Once per rendered frame, after every ride and layer update. */
   refresh(frame: CadenceFrame): void {
     const simDtS = frame.t - this.lastRenderedSimS;
     this.lastRenderedSimS = frame.t;
     const ctx = this.ctx;
     ctx.frameId++;
+    ctx.frustum = frame.frustum;
     ctx.pxPerRadian = frame.pxPerRadian;
     ctx.simDtS = simDtS;
     if (Number.isFinite(simDtS) && simDtS !== 0) {
@@ -94,12 +92,10 @@ export class ClockCadence {
     this.trust = auditCadenceFrame(this.trust, {
       cadenceScheduled: frame.cadenceScheduled,
       observedPx: report.observedPx,
-      observedFluxFrac: report.observedFluxFrac,
+      observedBrightnessSteps: report.observedBrightnessSteps,
       pixelRatio: frame.pixelRatio,
     });
-    this.budgetSimS = cadenceSimBudgetS(
-      report, this.pulsationBudgetS, frame.pixelRatio, this.trust.trust,
-    );
+    this.budgetSimS = cadenceSimBudgetS(report, frame.pixelRatio, this.trust.trust);
   }
 
   get debugState(): ClockCadenceDebugState {
@@ -108,7 +104,6 @@ export class ClockCadence {
       report: this.lastReport,
       observedSimDtS: this.ctx.simDtS,
       lastRenderedSimS: this.lastRenderedSimS,
-      pulsationBudgetS: this.pulsationBudgetS,
       trust: this.trust,
     };
   }
@@ -118,7 +113,6 @@ export class ClockCadence {
     this.lastRenderedSimS = Number.NaN;
     this.lastReport = CADENCE_REPORT_STILL;
     this.trust = CADENCE_TRUST_INITIAL;
-    this.pulsationBudgetS = Number.POSITIVE_INFINITY;
     this.rideAccum.set(0, 0, 0);
     this.ctx.frameId = 0;
     this.ctx.simDtS = Number.NaN;
