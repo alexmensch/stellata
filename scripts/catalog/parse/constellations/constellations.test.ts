@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { unitVectorFromRaDec } from '../../../../src/astro-core/equatorial-basis';
 import {
-  assertFigureVerticesInFirstChunk, CONSTELLATIONS, createConstellationAssignment, figuresCounts, figuresSummary, iauEdgeRecords,
+  assertFigureVerticesInFirstChunk, buildFigureLines, CONSTELLATIONS, createConstellationAssignment, figureHips, figuresCounts, figuresSummary, iauEdgeRecords,
 } from './constellations';
 import { STELLARIUM } from './stellarium-source';
 
@@ -71,6 +71,18 @@ describe('assertFigureVerticesInFirstChunk', () => {
     const lines = new Map([[ori, [[0, 10]]], [uma, [[3, 4], [4, 12]]]]);
     expect(() => assertFigureVerticesInFirstChunk(lines, 10))
       .toThrow(/\(10 records\): Ori\/record 10, UMa\/record 12\./);
+  });
+});
+
+describe('figureHips', () => {
+  it('holds each star once, and nothing for a constellation with no figure', () => {
+    expect(figureHips({ constellations: [{ id: 'CON modern Ori', lines: [[1, 2], [2, 3]] }, { id: 'CON modern UMa' }] })).toEqual(new Set([1, 2, 3]));
+  });
+
+  it('holds every star the committed figures draw', () => {
+    const hips = [...figureHips(STELLARIUM.read())];
+    const drawn = buildFigureLines(STELLARIUM.read(), new Map(hips.map((hip) => [hip, hip])));
+    expect(new Set([...drawn.values()].flat(2))).toEqual(new Set(hips));
   });
 });
 
