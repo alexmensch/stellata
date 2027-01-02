@@ -158,7 +158,7 @@ jobs:
         env:
           OWN_KEY: ${{ steps.own-build.outputs.cache-matched-key }}
           MAIN_KEY: ${{ steps.main-build.outputs.cache-matched-key }}
-        run: pnpm exec tsx scripts/util/launch.ts scripts/ci/restore-build.ts "$RUNNER_TEMP/own-build.tar" "$RUNNER_TEMP/data-build.tar"
+        run: pnpm exec tsx scripts/util/launch.ts scripts/ci/restore-build.ts "$OWN_KEY" "$RUNNER_TEMP/own-build.tar" "$MAIN_KEY" "$RUNNER_TEMP/data-build.tar"
       - id: built
         run: pnpm run build:data --verify-committed ${{ github.event_name == 'push' && '--force' || '' }}
       # A tracked file must never come from a cache: only untracked files are

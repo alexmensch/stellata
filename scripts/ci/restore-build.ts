@@ -72,15 +72,15 @@ async function countStaleOnDisk(): Promise<number> {
 }
 
 /** An empty key is a cache that held no such build. */
-const savedBuild = (key: string | undefined, tar: string): SavedBuild | null => (key ? { key, tar } : null);
+const savedBuild = (key: string, tar: string): SavedBuild | null => (key === '' ? null : { key, tar });
 
 export async function main(): Promise<void> {
-  const [ownTar, mainTar] = process.argv.slice(2);
-  if (mainTar === undefined) throw new Error('usage: OWN_KEY=… MAIN_KEY=… restore-build.ts <own tar> <main tar>');
+  const [ownKey, ownTar, mainKey, mainTar] = process.argv.slice(2);
+  if (mainTar === undefined) throw new Error('usage: restore-build.ts <own key> <own tar> <main key> <main tar>');
   await restoreBuild({
     root: REPO_ROOT,
-    own: savedBuild(process.env.OWN_KEY, ownTar),
-    main: savedBuild(process.env.MAIN_KEY, mainTar),
+    own: savedBuild(ownKey, ownTar),
+    main: savedBuild(mainKey, mainTar),
     countStale: countStaleOnDisk,
     log: (line) => console.log(line),
   });

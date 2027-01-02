@@ -103,4 +103,11 @@ describe("test.yml's data build restore", () => {
     const order = [own, moved, main, restore, build].map((step) => steps.indexOf(step));
     expect(order).toEqual([...order].sort(ascending));
   });
+
+  it('hands each build over as its own key and tar', () => {
+    expect(['OWN_KEY', 'MAIN_KEY'].map((key) => field(restore, key)))
+      .toEqual([own, main].map((step) => `\${{ steps.${field(step, 'id')}.outputs.cache-matched-key }}`));
+    expect(field(moved, 'run')).toBe('mv "$RUNNER_TEMP/data-build.tar" "$RUNNER_TEMP/own-build.tar"');
+    expect(field(restore, 'run')).toMatch(/restore-build\.ts "\$OWN_KEY" "\$RUNNER_TEMP\/own-build\.tar" "\$MAIN_KEY" "\$RUNNER_TEMP\/data-build\.tar"$/);
+  });
 });
