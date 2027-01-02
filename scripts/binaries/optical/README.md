@@ -154,7 +154,7 @@ so a pair cannot be kept on
 two parallaxes the placement then finds 10σ apart. A side with none is held to
 the distance lent to it, where that or the other side's is unsound. Checked on the pairs an orbit, a listing
 or motion decides: at 3–10σ it would split 348 real pairs to catch 19 chance
-ones, and at 10σ up 32 to catch 318 (`build-binaries.test.ts` pins both).
+ones, and at 10σ up 32 to catch 319 (`build-binaries.test.ts` pins both).
 
 ### Comparing two Gaia rows
 

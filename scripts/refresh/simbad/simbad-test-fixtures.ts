@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import type { ManifestRecord } from '../../catalog/membership/membership-manifest-tsv';
 import { runPhasedPull, type PhasedPull } from '../pull/pull';
 import { QUIET_DEPS } from '../pull/recorded-reply';
-import { SIMBAD } from '../pull/tap-pure';
+import { SIMBAD } from '../pull/tap/tap-pure';
 import { fakeTransport, type FakeSimbad } from './simbad-fake-pure';
 
 export function record(cells: Partial<ManifestRecord> = {}): ManifestRecord {

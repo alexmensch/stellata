@@ -47,7 +47,7 @@ model directly at **[stellata.xyz/app](https://stellata.xyz/app)**.
   silhouettes traced directly from the [Edenhofer 2024](/data/papers/index.md#edenhofer2024) field, and dim the
   diffuse background behind them.
 
-- **Variable stars pulsate.** ~2,800 stars cross-matched with GCVS
+- **Variable stars pulsate.** ~<!-- count:build-catalog/pulsatingCount sig2 -->3,000<!-- /count --> stars cross-matched with GCVS
   pulse at their true catalogue period on the model clock — brightness,
   disc radius, and colour all swing together. Open the time scrubber
   (`T`) to accelerate time and watch a Cepheid or Mira run through a
@@ -265,8 +265,8 @@ navigation (orbit, zoom, pan) works the same everywhere.
 
 ## Known limitations
 
-- **Only ~2,800 variables pulse** — the pulsating types among the
-  ~<!-- count:build-catalog/variableCount sig3 -->4,350<!-- /count --> cross-matched against GCVS (via Gaia, HIP or HD) with a
+- **Only ~<!-- count:build-catalog/pulsatingCount sig2 -->3,000<!-- /count --> variables pulse** — the pulsating types among the
+  ~<!-- count:build-catalog/variableCount sig3 -->4,560<!-- /count --> cross-matched against GCVS (via Gaia, HIP or HD) with a
   parseable period and amplitude. Eclipsing and ellipsoidal binaries
   carry a period but do not pulse. Variables without a cross-reference, or whose GCVS
   entry lacks a parseable period, render as non-variable.
@@ -294,6 +294,27 @@ rationale and how to write a useful bug report or feature request.
 The code in this repository is licensed under AGPL-3.0-only. See
 [`LICENSE`](./LICENSE).
 
+### The built catalogue files
+
+Every file the build makes from the star catalogues: `catalog.bin`,
+`search-index.json`, `binaries.bin` and `system-membership.json`, and the built
+tables committed under `data/`, such as the membership manifest and
+`multiples.tsv`.
+
+- **Our own work in them** is licensed under
+  [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
+- **The source data in them keep their own terms**, listed by source
+  [below](#the-source-data). Gaia, Hipparcos and Tycho-2 are ESA's, under
+  [CC BY-NC 3.0 IGO](https://creativecommons.org/licenses/by-nc/3.0/igo/):
+  credit "ESA/Gaia/DPAC" for Gaia and "ESA" for the other two.
+- **Four sources are not ours to license**, being under their publishers'
+  copyright: the new Hipparcos reduction (`I/311`), the Tycho-2 `HD`
+  identifications (`IV/25`), the Multiple Star Catalog and the Flamsteed numbers
+  of Wagman 1987. Sharing or adapting
+  their data needs the publisher's permission.
+
+### Citing Stellata
+
 To cite Stellata, use the metadata in
 [`CITATION.cff`](./CITATION.cff) — GitHub's *Cite this repository*
 sidebar renders it as APA or BibTeX. Every release since v3.44.2 is
@@ -301,17 +322,12 @@ archived on Zenodo with its own DOI; quote the concept DOI
 [10.5281/zenodo.22392528](https://doi.org/10.5281/zenodo.22392528),
 which resolves to the latest.
 
-Data sources retain their own licences. Tables pulled through VizieR are under
+### The source data
+
+Each source keeps its own licence. Tables pulled through VizieR are under
 the terms of their origin, set out in
 [Licences of catalogue tables](/data/README.md#licences-of-catalogue-tables):
 
-- **AT-HYG v3.3** — David Nash,
-  [Codeberg](https://codeberg.org/astronexus/athyg), CC-BY-SA-4.0.
-  No longer a source of any shipped value: which stars are the same
-  object, and which Gaia source each is bound to, are the merge
-  decisions it still contributes, and every field is now sourced from
-  the first-order catalogues below. The generated `catalog.bin` and
-  `search-index.json` remain derivatives and carry the same licence.
 - **Gaia DR3** (astrometry, broadband and synthetic photometry,
   astrophysical parameters, NSS orbits) —
   ESA / Gaia / DPAC, [Gaia archive](https://gea.esac.esa.int/archive/),
@@ -339,8 +355,12 @@ the terms of their origin, set out in
   carries. `IV/25` is *A&A* copyright; the origins of `IV/27A` and `V/50` state
   no licence.
 - **IAU Working Group on Star Names** (approved proper names) —
-  [IAU WGSN](https://www.pas.rochester.edu/~emamajek/WGSN/),
+  [IAU WGSN](https://www.pas.rochester.edu/~emamajek/WGSN/), CC BY 4.0;
   the naming authority for every star that displays a proper name.
+- [**Wagman 1987**](/data/papers/index.md#wagman1987) (which star each
+  number of Flamsteed's 1725 catalogue names) — transcribed by hand from the
+  paper, *Journal for the History of Astronomy*; publisher's copyright, no open
+  licence. Cite the paper.
 - [**Riello 2021**](/data/papers/index.md#riello2021) (Gaia EDR3 photometric relations —
   the `G` → Johnson `V` transform every star's brightness is derived
   through) — cite the paper.

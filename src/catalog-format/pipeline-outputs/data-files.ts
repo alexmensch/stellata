@@ -2,10 +2,14 @@
 
 export const DATA_FILES = {
   membershipManifest: 'data/membership/membership-manifest.tsv',
-  additionsLedger: 'data/membership/additions-ledger.tsv',
+  componentLedger: 'data/membership/component-ledger.tsv',
   bindingReview: 'data/membership/binding-review.tsv',
-  mergeDivergence: 'data/membership/merge-divergence.tsv',
+  releaseManifest: 'data/membership/release-manifest.tsv',
+  releaseManifestHead: 'data/membership/release-manifest-head.json',
+  releaseChanges: 'data/membership/release-changes.tsv',
+  releaseRekeys: 'data/membership/release-rekeys.tsv',
   pairReview: 'data/membership/pair-review.tsv',
+  v70aListed: 'data/membership/v70a-listed.tsv',
   parkedLedger: 'data/membership/parked-ledger.tsv',
   labelFlips: 'data/classic-ids/label_flips.tsv',
   classicIdOverlay: 'data/classic-ids/classic_id_overlay.tsv',

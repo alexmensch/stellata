@@ -398,8 +398,8 @@ term floored at the vantage's own constant plus half a clock step, on a `|cpu`
 row ([The CPU floor](scripts/perf/floors/README.md#the-cpu-floor)) — or when it
 crosses the
 ceiling — 33.4 ms at any canon vantage, two 60 Hz intervals of hardware
-time — whatever the band says and whether or not the vantage is gated. mw50's throughput mean at 13.308 is the
-nearest row today, 20.09 ms under. `✓` is cheaper, `~` is not resolved — not "no
+time — whatever the band says and whether or not the vantage is gated. mw50 is the nearest
+row; the pin holds its value. `✓` is cheaper, `~` is not resolved — not "no
 change". The `floor` column beside `delta` — how far the 10th-percentile
 frame moved — never marks; it says whether a `✗` lifted every frame or
 only the slow half ([Reading](scripts/perf/pins/README.md#reading---against-pin) `--against-pin`).
@@ -472,9 +472,8 @@ the membership term's own committed record and cannot move without a
 deliberate `UPDATE_SNAPSHOTS` refresh. A membership change lands in
 `scripts/` and `public/`, so no path rule above reaches it, yet it moves
 how many instanced quads every star pass draws. Under 1 % the trigger
-stands down, because 1 % is ~3,900 records against a measured 0.39–0.59 ms
-for 54,458 — pro rata ~0.03–0.04 ms, an order of magnitude under the
-smallest delta a row can be marked for. That bound is
+stands down: the step is under what a row can be marked for
+([The refusals](scripts/perf/pins/README.md#record-count)). That bound is
 `RECORD_COUNT_TOLERANCE`, shared with the refusal, and the two have to
 agree: a change under the trigger ships with no fresh pin, so a stricter
 refusal would leave that pin refusing every row of the next render-path PR.
@@ -502,7 +501,7 @@ change that costs nothing says why, or shows a table of `~`.
 
 **The character is the mark, wherever it sits on the line.** The guard
 takes every row key a marked line names — `<scenario>|<backend>`, an
-optional `|compute`, emphasis and punctuation stripped — and demands an
+optional `|compute` or `|cpu`, emphasis and punctuation stripped — and demands an
 `accepted:` line for each, so reporting one inline (`all ~ except
 **lg|webgpu|compute +0.44 ✗** (compaction, not refill)`) is as binding as a
 pasted table row. A marked line naming no key fails on its own text: there
@@ -591,8 +590,7 @@ External catalogues (Gaia DR3 cross-walks + 5p astrometry +
 NSS + Apsis, [Bailer-Jones 2021](/data/papers/index.md#bailerjones2021) DR3,
 Hipparcos-2 [van Leeuwen 2007](/data/papers/index.md#vanleeuwen2007), SIMBAD pulls)
 are refreshed by manual `pnpm run refresh:*` invocations, **not** by
-`pnpm run build` or the deploy workflow; AT-HYG is a dropped-in file with no
-refresh script. The build reads the committed
+`pnpm run build` or the deploy workflow. The build reads the committed
 files under `data/<source>/` and never hits the network — see
 [Frozen external data](data/README.md#frozen-external-data) for the rationale.
 
@@ -600,15 +598,10 @@ files under `data/<source>/` and never hits the network — see
 upstream catalogue release:
 
 - **Gaia DR transition** (DR3 → DR4 expected late 2026) — the largest
-  refresh. Follow [Refreshing data when DR4 / new AT-HYG lands](scripts/refresh/README.md#refreshing-data-when-dr4--new-at-hyg-lands),
+  refresh. Follow [Refreshing data when DR4 lands](scripts/refresh/README.md#refreshing-data-when-dr4-lands),
   the one statement of which `refresh:*` and `build:*` targets run and in
   what order. Tier-A `known-stars.tsv` rows may need
   per-row source_id updates against the DR3↔DR4 cross-walk.
-- **AT-HYG point release** — drop the new
-  `data/athyg/athyg_3X_classic_ids.csv` in, re-point its filename pin
-  (`ATHYG_CLASSIC_IDS` in `scripts/catalog/spine/athyg-classic-ids-source.ts`).
-  No build reads it ([Consumed by](data/athyg/README.md#consumed-by) lists
-  every reader).
 - **Bailer-Jones republication** — re-run `pnpm run refresh:bailer-jones`
   against the republished ESA table (`BAILER_JONES_TABLE.from` in
   `scripts/refresh/magnitude/deep-population-tables-pure.ts`),
@@ -619,7 +612,7 @@ upstream catalogue release:
   catalogues and a sample-time anchor is fine for the validation tier.
 
 The full refresh recipe + ordering constraints + post-refresh
-validation steps are in [Refreshing data when DR4 / new AT-HYG lands](scripts/refresh/README.md#refreshing-data-when-dr4--new-at-hyg-lands).
+validation steps are in [Refreshing data when DR4 lands](scripts/refresh/README.md#refreshing-data-when-dr4-lands).
 
 **Release level on catalogue refresh.** A catalogue refresh PR that
 changes the user-visible scene (e.g. star count, per-star distance

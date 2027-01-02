@@ -110,7 +110,7 @@ stored-edges.ts           loadStoredEdges: overrides plus bridges, the
                           registry file.
 catalog-designations.ts   Designation set per BUILT catalog record, from
                           catalog.bin + the two public/ sidecars (README.md#designation-extraction--where-each-namespace-comes-from). Shared by trace and
-                          the inherited spine's parity gate.
+                          the membership parity gate.
 registry-partitions-pure.ts  partitionOf / inPartition (a namespace's
                           owner, and the scope its allocation runs
                           under) and registryHint. The partitions
@@ -283,7 +283,7 @@ one-time migration of the legacy retirement files
 ([Committed ledgers become views](/scripts/catalog/lineage/README.md#committed-ledgers-become-views)) — `sid`, date, event
 (`mint`|`retire`|`reinstate`|`merge`), code, params (`{"key": <origin>}`,
 the decision's or the admitted record's, as keyed on that date: `spine:<line>`
-is a line of `data/athyg/inherited-spine.tsv`), successor, and a
+is a [line of a retired file](#a-spine-key)), successor, and a
 build version only older rows state — append-only and guarded like the
 ledger. Events follow from the declared effect of the upstream code:
 
@@ -313,6 +313,17 @@ sibling allocation stages, measured 2026-11-05: 96 cloud rows in 1,455 bytes
 and 123 Local Group rows in 1,720 bytes gzipped, identity files included,
 each in about 0.1 s; `SIBLING_LINEAGE_BUDGET` (`sibling-allocation.ts`) pins
 1,900 bytes and 5 s for either.
+
+### A `spine:` key
+
+511 events carry `spine:<line>`, a line number of
+`data/athyg/inherited-spine.tsv`, the frozen list of AT-HYG's records: one per
+line after the header, so the header is line 1. Release tag `v7.5.20` holds the
+file, in Git LFS:
+
+```bash
+git show v7.5.20:data/athyg/inherited-spine.tsv | git lfs smudge | sed -n '1p;<line>p'
+```
 
 ## Designation extraction — where each namespace comes from
 

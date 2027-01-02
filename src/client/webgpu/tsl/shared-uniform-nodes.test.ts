@@ -52,7 +52,7 @@ describe('buildSharedUniformNodes', () => {
     const { shared, registry } = build();
     const nodes = registry.nodes as unknown as Record<string, { value: unknown }>;
     const vectorKeys = objectSlotKeys(shared);
-    expect(vectorKeys).toEqual(['uCameraPos', 'uViewport', 'uWorldOffset']);
+    expect(vectorKeys).toEqual(['uCameraPos', 'uViewport', 'uPulsationClock', 'uWorldOffset']);
     for (const k of vectorKeys) {
       expect(nodes[k].value, k).toBe(valueOf(shared, k));
     }

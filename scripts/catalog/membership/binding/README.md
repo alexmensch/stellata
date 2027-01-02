@@ -1,8 +1,7 @@
 # The binding derivation
 
-A spine row's `gaia_source_id`, derived from committed evidence alone. The
-manifest that consumes it is `../README.md`; the retirement this derivation
-completes is [§ 3.2](/docs/catalog-driver.md#32-retiring-the-spines-consumers--per-column-per-consumer-in-order).
+A primaries record's `gaia_source_id`, derived from committed evidence alone. The
+manifest that consumes it is `../README.md`.
 
 ## Files in this area
 
@@ -41,19 +40,17 @@ scripts/catalog/membership/binding/
                                 position witnesses, and the candidate set the
                                 astrometry request has to cover. Pure, and
                                 imports nothing from the manifest —
-                                `../../spine/` and
-                                `../../astrometry-request/` read it too.
+                                `../../astrometry-request/` reads it too.
   binding-outcomes-pure.ts      What every primaries row's derivation
-                                records, spine and addition alike:
-                                rowDeriver, the refused, runner-up and
+                                records: rowDeriver, the refused, runner-up and
                                 unweighed candidates' outcomes, the identity
                                 witness's, a review-queue row's cells, and the
                                 unshipped candidates ownCandidates folds,
                                 first row first, for the magnitude term.
                                 Pure.
-  spine-settle-pure.ts          settleSpineBindings: each spine row's
-                                derivation, the collision rule, its queue
-                                cells and the dispositions settling it,
+  settle-pure.ts (+ test)       settleBindings: each record's derivation,
+                                which record holds a source two reach, its
+                                queue cells and the disposition settling it,
                                 with the value it ships. Pure.
   binding-review-dispositions-  The dispositions' columns, closed bases and
     pure.ts                     reader, on the same terms.
@@ -64,7 +61,7 @@ scripts/catalog/membership/binding/
 
 ## The four sources, in precedence order
 
-`deriveBinding` (`binding-derivation-pure.ts`) answers each spine row from four
+`deriveBinding` (`binding-derivation-pure.ts`) answers each record from four
 committed sources, in precedence order:
 
 1. **TYC** — `data/gaia/gaia_dr3_tyc_xmatch.tsv` on the record's own TYC.
@@ -95,7 +92,7 @@ above. The source the HIP's own position names outranks them all
 ## The star a HIP's position names
 
 **A HIP means the star Hipparcos measured, so where its own position names one
-Gaia source, that source binds** ([§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it),
+Gaia source, that source binds** ([§ 9](/docs/catalog-driver.md#9-settling-a-disputed-fact-and-testing-a-rule-before-building-it),
 ranks 1 and 2), whatever the four sources above propose and whether or not one
 of them proposes it. `placedSources` says which it names
 ([The star a HIP names](../positional-witness/README.md#the-star-a-hip-names)):
@@ -151,10 +148,9 @@ The Tycho-2 arm is what reaches
 the HD-only rows: a best-neighbour walk landing on a faint neighbour of a
 Tycho star has no HIP to be caught by, and 32 fills sat more than a magnitude
 below their own star's Tycho-2 V — 14 of them by two to nine magnitudes. The
-gates refuse <!-- count:membership-manifest/membership.binding.gate-mag -->206<!-- /count --> candidates on G − V and <!-- count:membership-manifest/membership.binding.gate-sibling -->20<!-- /count --> on sibling-letter attribution
-(`binding.gate-mag`, `binding.gate-sibling`; an addition's refusals are
-`addition-binding.*`); falling off the end is a derived refusal.
-`binding.ungateable` (<!-- count:membership-manifest/membership.binding.ungateable -->7<!-- /count -->) is the rows that reached a candidate with no printed V
+gates refuse <!-- count:membership-manifest/membership.binding.gate-mag -->377<!-- /count --> candidates on G − V and <!-- count:membership-manifest/membership.binding.gate-sibling -->23<!-- /count --> on sibling-letter attribution
+(`binding.gate-mag`, `binding.gate-sibling`); falling off the end is a derived refusal.
+`binding.ungateable` (<!-- count:membership-manifest/membership.binding.ungateable -->2,781<!-- /count -->) is the rows that reached a candidate with no printed V
 under any tier, so only the sibling arm weighs its candidates — the same
 `unweighable: 'no_printed_v'` the overlay gate reaches.
 
@@ -167,7 +163,7 @@ indexes the row's own TYC under — and no other source under it
 binds after all: Tycho-2 resolved the pair, so the row is that component
 carrying the pair's shared HIP. 53 Aqr B (HD 212697 · TYC 6385-683-1 on
 HIP 110778) and μ Dra B (HD 154905 · GJ 9584B on HIP 83608) are the shape —
-AT-HYG merged B's cells onto the system's HIP, and the refusal left B's own
+the refusal left B's own
 source to come back through the magnitude term as an unnamed twin. VV Crv
 (HIP 61910) is the third.
 
@@ -192,7 +188,7 @@ names over every other ([above](#the-star-a-hips-position-names)), else a tight
 cross-match. SIMBAD's component letters,
 whether they file the HIP on the system or on another component, are a
 curated listing, and they decide only where measurement is silent
-([§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it)).
+([§ 9](/docs/catalog-driver.md#9-settling-a-disputed-fact-and-testing-a-rule-before-building-it)).
 Where Gaia's HIP cross-match lands within the Hipparcos tolerance (0.4″) of
 the HIP's own position
 ([A source against its HIP](../positional-witness/README.md#a-source-against-its-hip)),
@@ -229,8 +225,7 @@ gate: SIMBAD's **one** object for the row's HIP carries the source (two
 objects on the HIP name nothing, as on the SIMBAD route), and Gaia's position
 lands on HIP2's within the Hipparcos tolerance
 ([A source against its HIP](../positional-witness/README.md#a-source-against-its-hip)).
-The binding ships `binding.identified.<lead>`; `binding.identity-witness`
-(`addition-binding.*` on an addition) records the source, the separation, and
+The binding ships `binding.identified.<lead>`; `binding.identity-witness` records the source, the separation, and
 the source's G beside the row's printed V that the magnitude gate refused on,
 either way. Like the component witness it applies only once every candidate
 has refused, so it never outranks a candidate that passes on its own.
@@ -263,7 +258,7 @@ light, so SIMBAD's objects carry no Gaia id, Gaia's HIP cross-match has no row
 for it, and the derivation reached nothing. Its Gaia source, G 4.41 against
 V 4.53, came back through the magnitude term as a second, unnamed record of
 the same star. 211 HIPs sat within 1″ of a floor source while binding none;
-<!-- count:membership-manifest/membership.binding.position-nearest -->26<!-- /count --> spine rows and <!-- count:membership-manifest/membership.addition-binding.position-nearest -->2<!-- /count --> additions now bind by position, <!-- count:membership-manifest/membership.binding.position-disputed -->1<!-- /count --> more
+<!-- count:membership-manifest/membership.binding.position-nearest -->28<!-- /count --> records bind by position, <!-- count:membership-manifest/membership.binding.position-disputed -->1<!-- /count --> more
 queued as disputed, and the rest bind the one their position names
 ([above](#the-star-a-hips-position-names)). Where every candidate has
 refused, or there was none, and neither witness above binds — nor has the
@@ -275,8 +270,7 @@ position is held against the floor's kept sources (`magnitude-term/`'s
 one within 1″ binds ([A HIP against the floor's sources](../positional-witness/README.md#a-hip-against-the-floors-sources)).
 The class is `position_witnessed`, the code `binding.position-nearest`, and
 `binding.position-nearest-witness` records the source, its separation, its G beside
-the printed V and how many other floor sources sat as close
-(`addition-binding.*` on an addition). A refused candidate the position names
+the printed V and how many other floor sources sat as close. A refused candidate the position names
 comes off the refusals and keeps its `via`; otherwise `via` is empty.
 
 **Of several within 1″ the one the HIP's position names binds, else the
@@ -292,8 +286,9 @@ a floor source SIMBAD letters as another component than the HIP's is the
 companion, already its own record, so binding it would draw the companion
 twice. The star the HIP measured passes that arm here too: HIP 84102's lands
 0.021″ from HIP2's position, SIMBAD letters it C, and only the blend's V refuses it. Like the other witnesses it applies only once nothing passes on its
-own, and a source it binds that another row or group also reaches **fails the
-build** (`requireNoPositionCollision`, which holds a placed source to the same) rather than letting the collision rule
+own, and a source it binds that stays another record's too
+([A source two records reach](#a-source-two-records-reach)) **fails the
+build** (`requireNoPositionCollision`, which holds a placed source to the same) rather than
 withhold the stronger binding beside it — none today. It does not weigh the magnitude arm: the position is the witness, and G
 against a blend's V is exactly what refused the rows whose Gaia HIP
 cross-match already named the source.
@@ -303,15 +298,34 @@ witness's source and queues** as `contested`
 (`binding.position-disputed`), its refused cross-match source among the
 queue row's candidates.
 
+## A source two records reach
+
+Gaia often fits one source across a pair Tycho-2 resolves, and a companion's only
+cross-match can be its neighbour's source. **The record whose HIP names the source
+holds it**: a HIP means the star Hipparcos measured
+([§ 9](/docs/catalog-driver.md#9-settling-a-disputed-fact-and-testing-a-rule-before-building-it)).
+Of two HIPs, the one that names it by the stronger evidence does — HIP2's own
+position, then Gaia's HIP cross-match, then SIMBAD's object for the HIP. The other
+record is derived again without the source (`RowDeriver`'s `declined`), so it takes
+the next one its links name: μ¹ Cyg B's and γ Vir B's GJ is on CNS5's one row for
+the pair, whose source is A's, and each ends on its own through SIMBAD. It writes
+`binding.yielded`, citing the record that ended up with the source.
+
+A review disposition is read first: a record whose disposition ships another value
+claims nothing, and one whose disposition keeps the source holds it over any HIP.
+
+Where no HIP names it, or two name it equally well, nothing ranks the records:
+both are withheld and queued as a `collision` (`binding.no-owner`), since a Gaia
+source on two records keys neither
+([§ 4.1](/docs/sid.md#41-same-as-equivalence-graph)) and a tiebreak would settle an
+identity on walk order.
+
 ## What the derivation cannot settle alone
 
 Four outcomes are queued into `data/membership/binding-review.tsv`: the two
 below, an `unconfirmed` identity witness
 ([Identity outranks a blended magnitude](#identity-outranks-a-blended-magnitude)),
 and a disputed position ([The position witness](#the-position-witness)).
-An addition group queues on the same terms when it is contested or
-unconfirmed; it cannot collide, since admission leaves a shared source on
-neither group.
 
 A **contested** row is one whose winner has a runner-up the gates also passed:
 the precedence order chose, not the evidence, and the HIP's position names
@@ -323,11 +337,8 @@ than the derivation has. A disposition may still name a different value —
 psi Vel (Gl 351 A) is the shape: the walks bind Gaia's A, while the HIP names the
 pair Hipparcos measured as one light, so its disposition ships no source.
 
-A **collision** is one source two spine rows derive: a Gaia source on two
-records keys neither ([§ 4.1](/docs/sid.md#41-same-as-equivalence-graph)), so **both** are withheld and
-queued. Nothing in the derivation ranks one row over the other, so there is no
-tiebreak to inherit, and inventing one would settle an identity question on
-walk order.
+A **collision** is [a source two records reach](#a-source-two-records-reach) that no
+HIP gives to either.
 
 ## A disposition is the authority wherever one keys a row
 
@@ -382,9 +393,8 @@ the gate, so `derivationCandidateSourceIds` feeds every source any row could be
 bound to into `../../astrometry-request/`, and a candidate weighed with no
 pulled row — the request under-covering the derivation — fails the build: each
 derivation hands its `unweighedNoPulledRow` to membership lineage as a
-`binding.unweighed-no-pulled-row` row, one per record and source, citing the
-addition items whose own derivation weighed it, and `MEMBERSHIP_INVARIANTS`
-forbids the code ([Invariants](../../lineage/invariants/README.md)). `binding.weighed-null-g` (<!-- count:membership-manifest/membership.binding.weighed-null-g -->77<!-- /count -->) is a candidate on a row Gaia
+`binding.unweighed-no-pulled-row` row, one per record and source, and `MEMBERSHIP_INVARIANTS`
+forbids the code ([Invariants](../../lineage/invariants/README.md)). `binding.weighed-null-g` (<!-- count:membership-manifest/membership.binding.weighed-null-g -->112<!-- /count -->) is a candidate on a row Gaia
 publishes no G for, which no request can supply.
 
 ## A Gaia id for a bright star is an identity statement, not a data source

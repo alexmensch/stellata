@@ -16,9 +16,6 @@ import {
 } from './baseline/lineage-header-pure';
 import { readStageHeader, stageEmission, stageProvenance, streamLineage } from './lineage-io';
 import { invariantCheck, invariantViolations, type LineageInvariant } from './invariants/lineage-invariant-pure';
-import type { IdentityRow } from './identity/identity-pure';
-import { baselineKeys } from './identity/refounding';
-import { refoundedLines } from './identity/refounding-pure';
 import { phaseClock } from './storage/phase-clock-pure';
 import { LINEAGE_LAYOUT } from './storage/lineage-layout-pure';
 import { foldStageLines, sortLineageLines, stageLineageText, type LineageLine } from './lineage-row-pure';
@@ -26,8 +23,6 @@ import type { StageCodes, StageCounts } from './reason-codes/reason-codes-pure';
 import {
   stageFile, stageFileName, type LineageLayout, type StageLineageSpec, type StageOutputKey,
 } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
-
-const README = '/scripts/catalog/lineage/identity/README.md#re-founding';
 
 /** The stage's measured cost, pinned so lineage cannot quietly grow. See storage/README.md#format-and-budgets. */
 export interface LineageBudget {
@@ -50,8 +45,6 @@ export interface StageLineageRun<F extends string, S extends string> {
   readonly render: (sorted: readonly LineageLine[]) => Readonly<Record<F, string | Uint8Array>>;
   /** Built only when a diff runs, from the baseline directory it reads. */
   readonly joins: (baselineDir: string) => readonly DiffJoin[];
-  /** This build's membership identity rows, in a stage keyed on its records: identity/README.md#re-founding. */
-  readonly membershipIdentity?: () => Iterable<IdentityRow>;
   readonly budget: LineageBudget;
   /** Checked over `lines`; a violation fails the emission. */
   readonly invariants: readonly LineageInvariant[];
@@ -182,7 +175,6 @@ export type NamedStage<F extends string, S extends F, C extends StageCodes<strin
   readonly invariants: readonly LineageInvariant[];
   readonly inputs: FileHashes;
   readonly upstream?: UpstreamLineage;
-  readonly membershipIdentity?: () => Iterable<IdentityRow>;
 } & ([Exclude<F, S>] extends [never]
   ? { readonly siblings?: never }
   : { readonly siblings: () => Readonly<Record<Exclude<F, S>, string | Uint8Array>> });
@@ -190,7 +182,7 @@ export type NamedStage<F extends string, S extends F, C extends StageCodes<strin
 export function namedStageRun<F extends string, S extends F, C extends StageCodes<string, S>>(
   stage: NamedStage<F, S, C>,
 ): StageLineageRun<F, S> {
-  const { spec, codes, siblings, upstream, membershipIdentity } = stage;
+  const { spec, codes, siblings, upstream } = stage;
   return {
     layout: LINEAGE_LAYOUT,
     spec,
@@ -203,7 +195,6 @@ export function namedStageRun<F extends string, S extends F, C extends StageCode
     invariants: stage.invariants,
     argv: process.argv.slice(2),
     ...(upstream === undefined ? {} : { upstream }),
-    ...(membershipIdentity === undefined ? {} : { membershipIdentity }),
   };
 }
 
@@ -211,10 +202,10 @@ export function stageLineage<F extends string, S extends string>(
   run: StageLineageRun<F, S>,
 ): StageLineageEmission<F, S> {
   const clock = phaseClock(() => performance.now());
-  const { source, previous, plan } = clock.lap('baseline', () => {
+  const { source, plan } = clock.lap('baseline', () => {
     const source = baselineSource(run);
     const previous = readStageHeader(run.layout.previous, run.spec);
-    return { source, previous, plan: planBaseline(previous, source, baselineContext(run), run.argv.includes(ACCEPT_ANY_BASELINE_FLAG)) };
+    return { source, plan: planBaseline(previous, source, baselineContext(run), run.argv.includes(ACCEPT_ANY_BASELINE_FLAG)) };
   });
   const lines = clock.lap('lines', run.lines);
   const sorted = clock.lap('sort', () => sortLineageLines(lines));
@@ -223,21 +214,9 @@ export function stageLineage<F extends string, S extends string>(
   if (plan.kind === 'diff') {
     const dir = source.kind === 'against' ? source.dir : run.layout[plan.from === 'previous' ? 'previous' : 'current'];
     const file = stageFile(dir, run.diffed);
-    const baseline = () => streamLineage(file);
-    const { membershipIdentity } = run;
-    const keyed = membershipIdentity === undefined ? { kind: 'current' } as const : clock.lap('re-founding', () => baselineKeys({
-      baseline: file,
-      header: source.kind === 'checkout' ? (plan.from === 'previous' ? previous : source.header) : readStageHeader(dir, run.spec),
-      dirs: [dir, run.layout.previous],
-      current: membershipIdentity,
-    }));
-    if (keyed.kind === 'lost') {
-      console.log(`lineage diff refused: the ${run.spec.stage} baseline is keyed on spine lines, and the identity file it was built beside is gone (${README})`);
-    } else {
-      const found = clock.lap('diff', () => diffLineage(keyed.kind === 'current' ? baseline() : refoundedLines(baseline, keyed.keys), sorted));
-      changes = tallyKeyChanges(found);
-      diff = clock.lap('joins and diff text', () => stageDiffText(found, run.joins(dir)));
-    }
+    const found = clock.lap('diff', () => diffLineage(streamLineage(file), sorted));
+    changes = tallyKeyChanges(found);
+    diff = clock.lap('joins and diff text', () => stageDiffText(found, run.joins(dir)));
   } else if (plan.kind === 'refused') {
     console.log(plan.message);
   } else {

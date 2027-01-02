@@ -1,8 +1,8 @@
 ---
 name: stellata-beads
 description: >
-  How beads works in stellata specifically — Dolt persistence and when a manual
-  `bd dolt push` is required, the concurrent-session ownership rule, recovering
+  How beads works in stellata specifically — Dolt persistence and how
+  state reaches the remote, the concurrent-session ownership rule, recovering
   a field a bad write wiped, the P0–P4 prioritisation framework, the two
   things every `bd create` must carry (parent epic, priority), and the search
   for an already-filed class before filing a defect (by the object's every
@@ -24,11 +24,10 @@ carries what is true about *this* repo.
   code — success means persisted to the local Dolt database
   (`.beads/embeddeddolt`, the source of truth).
 - **bd state is not in git.** It syncs to the Dolt remote over `refs/dolt/*`
-  automatically: the pre-push git hook runs `bd dolt push` on every
-  `git push`. No manual sync at session close, no separate bd-sync PR.
-- **Run `bd dolt push` by hand only when you change bd state with no `git
-  push` following it** — closing beads after the final push of a session is
-  the usual case.
+  once per landing: `build:seed`, the post-landing step, pushes it
+  ([Seeding builds](/scripts/README.md#seeding-builds--buildseed)). A write
+  made after a landing goes with the next one. No sync at session close, no
+  separate bd-sync PR.
 - JSONL export is disabled. `.beads/issues.jsonl` is normally absent and
   gitignored — never stage, commit, or revert it. For an on-disk copy:
   `bd export -o .beads/issues.jsonl`, then delete it.

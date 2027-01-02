@@ -16,7 +16,7 @@ into its own workspace package unchanged.
 
 Each has its own README.
 
-- `record/` — the v10 `catalog.bin` layout and both directions of its codec,
+- `record/` — the v11 `catalog.bin` layout and both directions of its codec,
   the record order, the transport chunk plan, the `search-index.json` wire
   entry.
 - `naming/` — the display-name composer, the Greek spellings it reads, and

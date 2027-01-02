@@ -185,12 +185,10 @@ export function mountRenderWatch(stellata: Stellata, opts: RenderWatchOpts = {})
       '',
       `hold budget  ${fixed(cadence.budgetSimS)} sim-s`,
       '  the most model time that may pass before a redraw',
-      `  set by     ${bindingSourceLabel(
-        r, cadence.pulsationBudgetS, cadence.pixelRatio)}`,
+      `  set by     ${bindingSourceLabel(r, cadence.pixelRatio)}`,
       `  reported   ${r.screenPxPerSimS.toPrecision(3)} css-px/s`
-        + ` · ${r.fluxFracPerSimS.toPrecision(3)} flux/s`,
-      `  pulsation  ${fixed(cadence.pulsationBudgetS, 1)}   cap ${CADENCE_CAP_SIM_S}`
-        + `   trust ${fixed(cadence.trust.trust, 3)}`
+        + ` · ${r.brightnessStepsPerSimS.toPrecision(3)} steps/s`,
+      `  cap        ${CADENCE_CAP_SIM_S}   trust ${fixed(cadence.trust.trust, 3)}`
         // Only after a violation: it is the answer to "is the net
         // recovering or still catching one", which trust alone cannot give
         // — a held-down trust and a climbing one read identically.
@@ -199,7 +197,7 @@ export function mountRenderWatch(stellata: Stellata, opts: RenderWatchOpts = {})
       `  expect     ${fixed(verdict.expectedGapMs / 1000)}s between frames`,
       '',
       `observed     ${rate(observedAsRate(r.observedPx, cadence.observedSimDtS))} css-px/s`
-        + ` · ${rate(observedAsRate(r.observedFluxFrac, cadence.observedSimDtS))} flux/s`
+        + ` · ${rate(observedAsRate(r.observedBrightnessSteps, cadence.observedSimDtS))} steps/s`
         + `   over ${fixed(Math.abs(cadence.observedSimDtS), 3)} sim-s`,
       `rAF ticks    ${tickHz.toFixed(1)}/s now   ${ticks} total`,
       `rendered     ${frames} total   skip ratio ${skipRatio.toFixed(4)}`,

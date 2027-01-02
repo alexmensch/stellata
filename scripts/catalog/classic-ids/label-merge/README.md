@@ -45,8 +45,8 @@ the cell is seeded empty       -> the overlay's is added
 the two disagree               -> the overlay wins (/docs/catalog-driver.md#4-how-hd-reaches-gaia precedence)
 ```
 
-**Bayer STRINGS are not merged.** IV/27A spells Bayer letters `alf` where the
-spine spells them `Alp`; choosing between the conventions is the naming
+**Bayer STRINGS are not merged.** IV/27A spells a Bayer letter `alf` where the
+IAU list prints the glyph; choosing between the conventions is the naming
 ladder's gate ([§ 4](/docs/star-naming.md#4-canonical-designation-forms)). A record's
 Flamsteed number is [one rule's](../../flamsteed/README.md#the-rule), keyed on
 its HD and HIP. The constellation of a Bayer letter reaches the build through the
@@ -60,7 +60,7 @@ Which of them displays is the composer's rule
 record answers to every one of them: they become extra keys on the search
 index's `hdMap` / `hrMap` ([Star search](/src/client/typeahead/README.md#star-search)) and
 extra `hd:` / `hr:` designations in its same-as class ([§ 4.1](/docs/sid.md#41-same-as-equivalence-graph)).
-The overlay asserts 130 such values today (129 hd + 1 hr); **<!-- count:membership-manifest/membership.label.extra-alias.hd -->95<!-- /count --> are carried**,
+Of those the overlay asserts, **<!-- count:membership-manifest/membership.label.extra-alias.hd -->101<!-- /count --> are carried**,
 and which ones is the next section's rule.
 
 **HD and HR are the only fields with an alias list**, and that follows from the
@@ -82,13 +82,13 @@ without saying which component is which. Three outcomes:
 
 | Disposition | Values | When |
 |---|---|---|
-| `extra-alias` | 95 | the pair is unresolved — one record, both components' light |
-| `extra-sibling-rendered` | 35 | the secondary is a record of its own, so the number is its |
+| `extra-alias` | <!-- count:membership-manifest/membership.label.extra-alias.hd -->101<!-- /count --> | the pair is unresolved — one record, both components' light |
+| `extra-sibling-rendered` | <!-- count:membership-manifest/membership.label.extra-sibling-rendered.hd -->35<!-- /count --> hd + <!-- count:membership-manifest/membership.label.extra-sibling-rendered.hr -->1<!-- /count --> hr | the secondary is a record of its own, so the number is its |
 | `extra-dropped` | 0 | the field has no alias list, or the guard withheld the value |
 
 Where the pair is unresolved the single record **is** the granularity the
 catalogue has, and answering to both numbers is accurate rather than sloppy:
-**93 of the 95 have no `multiples.tsv` row at all**, so no separation,
+**99 of the 101 have no `multiples.tsv` row at all**, so no separation,
 position angle or component magnitude exists to split them with, and the two HD
 numbers are the entire trace of duplicity; the other two carry a standalone row
 and no pair (below).
@@ -114,8 +114,7 @@ asks about. It reads no `multiples.tsv`: `build:binaries` reads the manifest
 this merge writes, so the step table refuses that read as a cycle
 ([Loops through committed files](/scripts/pipeline/README.md#loops-through-committed-files)).
 Promotion can still decline to render a member row, so the set is a
-deliberate **superset** of what ships — 35 withheld
-(<!-- count:membership-manifest/membership.label.extra-sibling-rendered.hd -->34<!-- /count --> hd + the <!-- count:membership-manifest/membership.label.extra-sibling-rendered.hr -->1<!-- /count --> hr) across the records whose system names a sibling. HD 13729 (on HIP 10382) and
+deliberate **superset** of what ships (<!-- count:membership-manifest/membership.label.extra-sibling-rendered.hd -->35<!-- /count --> hd + the <!-- count:membership-manifest/membership.label.extra-sibling-rendered.hr -->1<!-- /count --> hr) across the records whose system names a sibling. HD 13729 (on HIP 10382) and
 HD 122939 (on HIP 68964) ship as aliases: SIMBAD names a sibling binaries
 keeps no pair for, so their one record holds both components' light. SIMBAD
 files HD 122939 on the A object itself, beside HD 122938.
@@ -124,10 +123,10 @@ An alias also clears [The collision guard](#the-collision-guard)'s rule, which t
 cannot apply — aliases are not the `hd` / `hr` cell, so its tally never sees them.
 Those are withheld to `extra-dropped`; 0 fire today, measured and guarded.
 
-The **<!-- count:membership-manifest/sharedDesignations -->67<!-- /count -->** ambiguous designations SID allocation drops are spine-side component
-pairs, unrelated to this list ([Ambiguous designations](../../../sid/README.md#ambiguous-designations-are-dropped-not-assigned)).
+The **<!-- count:membership-manifest/sharedDesignations -->72<!-- /count -->** ambiguous designations SID allocation drops are one HD, and its HR, on the two HIPs
+of a pair, unrelated to this list ([Ambiguous designations](../../../sid/README.md#ambiguous-designations-are-dropped-not-assigned)).
 No carried alias is among them, and none keys a ledger row, so
-the additions cannot fuse two same-as classes or move a canonical key.
+they cannot fuse two same-as classes or move a canonical key.
 
 A promoted companion inherits neither list. The overlay names no component, so
 handing the anchor's alternative HD to the companion would invent the very
@@ -153,10 +152,10 @@ and each figure refutes a cheaper rule that looks available:
   number to** — TYC 2013-959-2, 103-2864-2, 1065-3144-2, 4522-1564-2 and
   8707-1990-2. Every one of those five, plus TYC 1655-484-2, is **already a
   manifest row carrying the withheld HD as its `hd` cell**
-  ([The additions](../../membership/additions/README.md#grouping-and-admission)). Handing the number to a
+  ([Seeding](../../membership/seeding/README.md#the-hd-of-a-seed)). Handing the number to a
   promoted companion as well would put two claimants on a designation an
-  existing row keys, which is what admission's collision guard and
-  [§ 4.1](/docs/sid.md#41-same-as-equivalence-graph) refuse.
+  existing row keys, which is what
+  [§ 4.1](/docs/sid.md#41-same-as-equivalence-graph) refuses.
 - **The four left have no committed route at all**: HD 19135, 91173, 171397 and
   174639 are distinct SIMBAD objects that no second Tycho entry names.
 
@@ -167,24 +166,18 @@ that is a distance problem rather than a label one: all six park
 
 ## The collision guard
 
-**The merge may not turn an unambiguous spine designation into an ambiguous
+**The merge may not turn an unambiguous seeded designation into an ambiguous
 one** — the rule, and why attaching a designation another record holds costs
 both records their SID key rather than buying one, is
-[§ 4](/docs/catalog-driver.md#4-how-hd-reaches-gaia). It fires on 29 cells; p Eridani is the case, the
-overlay attaching HIP 7751 to the HD 10361 component. A record whose only
-claim is a duplicate's is corrected as a merge decision
-(`../../membership/README.md`).
+[§ 4](/docs/catalog-driver.md#4-how-hd-reaches-gaia). It fires on <!-- count:membership-manifest/membership.label.suppressed-collision.hip -->1<!-- /count --> HIP and <!-- count:membership-manifest/membership.label.suppressed-collision.hd -->4<!-- /count --> HD cells. 36 Oph A is the case: its source's CNS5 row names HIP 84405, which is B's.
 
 Scored against the POST-merge assignment, on the designation a value would key
 — `gl` keeps its component letter — so the four HD mutual swaps stay legal,
 neither value gaining an owner. A fixpoint, not one pass: withholding one
 proposal can re-expose a value its partner had proposed to vacate.
 
-**A HIP on a record outside the merge counts as held** (`hipsHeldElsewhere`):
-admission hands it to its addition after this merge runs
-([Which seed a line takes](../../membership/seeding/README.md#which-seed-a-line-takes)).
-Without it the overlay re-adds the HIP to the pair's other star: 36 Oph A, whose
-source's CNS5 row names HIP 84405.
+**Every primaries record is in the merge**, so each HIP I/239 lists is one some
+record holds and the overlay can put none on a second.
 
 ## The close-pair rule
 
@@ -211,6 +204,9 @@ about the HD each record would ship, the overlay's proposal included, and on a
   decision and moves no designation.
 - **A record that would ship no HD is not asked**; that cell is
   [the seed's](../../membership/seeding/README.md#the-hd-of-a-seed).
+- **An entry SIMBAD was never asked about throws** (`unasked`) where the record
+  would ship an HD IV/25 does not print for it: the rule cannot judge it until
+  `refresh:simbad-tyc-hd` runs.
 - **Witnesses that share several HDs move nothing** (`ambiguous`): the record
   keeps its HD, and the test below pins that none is in that state.
 - **A curated `hd` row outranks it**: an empty value is a hold.
@@ -224,7 +220,7 @@ V/50, and pins the move held.
 `data/classic-ids/classic_id_overrides.tsv` pins one record's one identifier —
 an explicit value, or empty for "keep the seeded value". It is for the case
 [§ 4](/docs/catalog-driver.md#4-how-hd-reaches-gaia) names: review finding the CDS join wrong. It holds
-**1 row**. The count is the `membership.label.override-spine.*` and
+**1 row**. The count is the `membership.label.seed-kept.*` and
 `membership.label.override-value.*` codes summed in
 `../../membership/membership-manifest-expected.json`.
 
@@ -232,7 +228,7 @@ an explicit value, or empty for "keep the seeded value". It is for the case
 seeded HD, and the HR with it. Its HR 3386 is the pair's in V/50
 ([Hoffleit 1991](/data/papers/index.md#hoffleit1991); the file states the
 evidence), and a blend's number stays on the brighter star
-([§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it)),
+([§ 9](/docs/catalog-driver.md#9-settling-a-disputed-fact-and-testing-a-rule-before-building-it)),
 so it cannot follow the HD. The test pinning the hold fails one the rule would
 no longer move.
 
@@ -259,7 +255,7 @@ consumer reads it ([One designation, two HD numbers](../README.md#one-designatio
 **Correcting a crossed cell frees the neighbour's number, and the freed number
 is not guaranteed a record.** It reaches whatever the primaries admit for it,
 and admission is not a promise of a record
-([Admission is not a promise of a record](../../membership/additions/README.md#admission-is-not-a-promise-of-a-record)). Seven
+([Admission is not a promise of a record](../../membership/README.md#the-primaries-rows)). Seven
 of the ten freed an HD the primaries then admitted as a row of its own, and six
 of those ship, one as its pair's drawn companion. Where a number ships nowhere, before the correction it shipped on the WRONG
 star:
@@ -289,11 +285,10 @@ resolving to the wrong star is worse than one resolving to nothing. No second
 Tycho entry names HD 330122 — the case [A withheld number attaches to no record](#a-withheld-number-attaches-to-no-record-and-that-is-the-answer) already
 describes for the withheld set.
 
-The split is a ratchet, not a note: the *HD numbers the close-pair rule frees* case in
-`../parity-ledger.test.ts` pins which six ship and which two do not, so a ninth freed
-number, or one of these eight changing side, fails rather than ageing this
-table. It keys on the `close-pair` disposition where the withheld ratchet
-keys on `extra-sibling-rendered`, which is why they are two suites and not one.
+`../parity-ledger.test.ts` fails once a record ships HD 330122. Any other number
+a record shipped at the last release and none does now is a `designation-gone`
+row and a moved count, which `build:membership` refuses until it is accepted
+([The summary](../../membership/release-baseline/README.md#the-summary)).
 
 ## What the merge compares values on
 
@@ -317,13 +312,13 @@ entry's letters COMBINED (Gl 423 is one entry reading `ABCD`) and a bare number
 names the system too, so strict comparison would read a hundred-odd such pairs
 as disagreements and swap a component for a system spelling.
 
-`membership.label.overlay-wins.gl` reaches **13 records**, 8 as four mutual A↔B swaps (Gl 66,
-Gl 150.1, Gl 421, Gl 563.2), each on CNS5's own Gaia-keyed row rather than a
-walk. Two key `gl:` and nothing else, so the relabel renames the canonical key
-and identity rides a `data/sid/sameas-overrides.tsv` bridge as the Gliese
-renumberings do: `GJ 3196A`→`B`, `GJ 4378A`→`B`, each a star whose pair sibling
-holds its own GJ number (`GJ 3197`, `GJ 4379`), so no second record can claim
-the retired spelling — `../parity-ledger.test.ts` pins that bridged set. On
+`membership.label.replaced.gl` reaches **<!-- count:membership-manifest/membership.label.replaced.gl -->9<!-- /count --> records**, each on
+CNS5's own Gaia-keyed row rather than a walk: Gliese renumberings (`Gl 157.1` →
+`GJ 9140`) and the component letters of two pairs, `GJ 3196A`→`B` beside
+`GJ 3197B`→`A`, and `GJ 4378A`→`B` beside `GJ 4379B`→`A`. All key `gl:` and nothing
+else, so the relabel renames the canonical key, and where the retired spelling keyed a SID
+a `data/sid/sameas-overrides.tsv` bridge carries it; each star of the two pairs holds a GJ number
+of its own, so no second record can claim the retired spelling. On
 GJ 4378 the letter is contested (SIMBAD and `multiples.tsv` both root the star
 as WDS J23573-1259**A**); precedence takes CNS5's B, and `stellata-3bsf.47`
 adjudicates.

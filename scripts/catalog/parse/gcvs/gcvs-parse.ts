@@ -57,19 +57,15 @@ const PULSATOR_PREFIXES: readonly (readonly [string, number])[] = [
   ['PVTEL', VAR_TYPE_DSCT], ['ACYG', VAR_TYPE_DSCT], ['ROAP', VAR_TYPE_DSCT],
   ['WVIR', VAR_TYPE_CEPHEID], ['CW', VAR_TYPE_CEPHEID],
   ['RR', VAR_TYPE_RR_LYRAE], ['RV', VAR_TYPE_PULSATING],
-  ['SPB', VAR_TYPE_DSCT],
+  ['SPB', VAR_TYPE_DSCT], ['LPB', VAR_TYPE_DSCT],
   ['SR', VAR_TYPE_SEMIREGULAR],
   ['ZZ', VAR_TYPE_DSCT],
   ['M', VAR_TYPE_MIRA], ['L', VAR_TYPE_SEMIREGULAR],
 ];
 
-/** A GCVS type component's pulsator family, or null. A letter after the prefix is a subtype ("DCEPS"). */
+/** A GCVS type component's pulsator family, or null. */
 function pulsatorFamily(component: string): number | null {
-  for (const [prefix, family] of PULSATOR_PREFIXES) {
-    const tail = component.slice(prefix.length);
-    if (component.startsWith(prefix) && (tail === '' || /^[A-Z0-9()/.]/.test(tail))) return family;
-  }
-  return null;
+  return PULSATOR_PREFIXES.find(([prefix]) => component.startsWith(prefix))?.[1] ?? null;
 }
 
 // EP (eclipsed by a planet) must not match: a transiting planet's host is
@@ -94,10 +90,9 @@ export function classifyGcvsVarType(rawType: string | null | undefined): number 
   const parts = t.split(/[+/|]/).map((p) => p.trim()).filter(Boolean);
   const leading = pulsatorFamily(parts[0]);
   if (leading !== null) return leading;
-  if (!SPOTTED_ROTATOR.test(parts[0])) {
-    if (ECLIPSING_COMPONENT.test(t)) return VAR_TYPE_ECLIPSING;
-    if (ELLIPSOIDAL_COMPONENT.test(t)) return VAR_TYPE_ELLIPSOIDAL;
-  }
+  if (SPOTTED_ROTATOR.test(parts[0])) return VAR_TYPE_OTHER;
+  if (ECLIPSING_COMPONENT.test(t)) return VAR_TYPE_ECLIPSING;
+  if (ELLIPSOIDAL_COMPONENT.test(t)) return VAR_TYPE_ELLIPSOIDAL;
   for (const part of parts) {
     const family = pulsatorFamily(part);
     if (family !== null) return family;
@@ -187,7 +182,7 @@ export function parseGcvsCrossref(text: string): VarStarXref {
   const byHd = new Map<number, string>();
   for (const fields of splitPipeDelimited(text)) {
     // Each line: "<CATALOG> <NUM>          | = <GCVS_NAME>  | | |"
-    // We only care about Hip and HD since those are what AT-HYG carries.
+    // We only care about Hip and HD, the keys the cross-match below reads.
     const leftRaw = fields[GCVS_CROSSID_COL_LEFT] ?? '';
     const rightRaw = fields[GCVS_CROSSID_COL_RIGHT] ?? '';
     if (!leftRaw || !rightRaw) continue;
@@ -287,7 +282,7 @@ export function gcvsSummary(c: GcvsCounts): string {
 
 // Cross-match each star against GCVS via gaia_source_id (first; bridged
 // from the HIP↔Gaia DR3 cross-walk), HIP (second), or HD (third). The
-// gaia-first priority lets AT-HYG rows that carry a gaia_source_id
+// gaia-first priority lets rows that carry a gaia_source_id
 // but have an empty HIP cell still resolve through xref.byGaia, where
 // the HIP-only path would miss them.
 //

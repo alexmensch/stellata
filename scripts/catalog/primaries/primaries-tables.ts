@@ -1,0 +1,56 @@
+// Loads the frozen primary tables the membership build reads. See README.md.
+
+import { WGSN_DESIGNATIONS } from '../naming/wgsn-designations-tsv';
+import { GAIA_HIP_XMATCH } from '../parse/gaia-hip-xmatch-source';
+import { GAIA_TYC_XMATCH } from '../parse/gaia-tyc-xmatch-source';
+import { BSC5 } from '../classic-ids/bsc5-source';
+import { TYC2_HD } from '../classic-ids/tyc2-hd-source';
+import { CNS5 } from '../classic-ids/cns5-source';
+import { CROSS_INDEX } from '../classic-ids/cross-index-source';
+import { GLIESE } from '../gliese-source';
+import { SIMBAD_SPTYPE } from '../spectral/simbad-sptype-source';
+import { flamsteedIndex } from '../flamsteed/flamsteed-pure';
+import { flamsteedCatalogue } from '../flamsteed/wagman-pure';
+import { WAGMAN_COUNTS, WAGMAN_STARS } from '../flamsteed/wagman-source';
+import { SIMBAD_IDENTS } from '../simbad/simbad-idents-source';
+import { HIP2 } from '../sources/hip2-source';
+import { HIP_PHOTOMETRY } from '../photometry/hip-photometry-source';
+import { artifactRows } from '../../util/sources/source';
+import { TYCHO2 } from '../tycho2-source';
+import { loadStoredEdges } from '../../sid/stored-edges';
+import { glAliasesFromEdges, type PrimaryTables } from './primaries-index-pure';
+
+/** The 2.5 M-row TYC cross-walk is narrowed to the ids a caller can look up: IV/25's and every entry of the Tycho-2 pull. */
+export async function loadPrimaryTables(): Promise<PrimaryTables> {
+  const iv25 = TYC2_HD.read();
+  const tycho2 = TYCHO2.read();
+  const keep = new Set<string>(iv25.map((r) => r.tyc));
+  for (const tyc of tycho2.keys()) keep.add(tyc);
+  const i239 = HIP_PHOTOMETRY.read();
+  const sptype = SIMBAD_SPTYPE.read();
+  const iv27a = CROSS_INDEX.read();
+  const v50 = BSC5.read();
+  return {
+    cns5: CNS5.read(),
+    glAliases: glAliasesFromEdges(loadStoredEdges()),
+    tycToSource: await GAIA_TYC_XMATCH.read(keep),
+    hipToSource: GAIA_HIP_XMATCH.read().sources,
+    simbadBySourceId: sptype.xids,
+    simbadSourceless: sptype.sourcelessXids,
+    iv25,
+    v50,
+    iv27a,
+    gliese: GLIESE.read(),
+    hipI239: i239.hips,
+    hdI239: i239.hds,
+    i239HipHd: i239.hdByHip,
+    hip2: HIP2.read(),
+    tycho2,
+    flamsteed: flamsteedIndex({
+      catalogue: flamsteedCatalogue(WAGMAN_STARS.read(), WAGMAN_COUNTS.read(), v50),
+      wgsn: artifactRows(WGSN_DESIGNATIONS),
+      iv27a,
+      simbad: SIMBAD_IDENTS.read(),
+    }),
+  };
+}

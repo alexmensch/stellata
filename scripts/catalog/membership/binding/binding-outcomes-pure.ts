@@ -1,4 +1,4 @@
-// What a primaries row's binding derivation records — spine and addition alike: the one deriver, the candidates it weighed and did not take, and the unshipped candidates the magnitude term reads. See README.md.
+// What a primaries row's binding derivation records: the one deriver, the candidates it weighed and did not take, and the unshipped candidates the magnitude term reads. See README.md.
 
 import {
   bindingCandidates,
@@ -17,20 +17,23 @@ import type { SimbadXids } from '../../spectral/spectral-resolve';
 import { intCell } from '../../../util/tsv/table-pure';
 import { joinManifestValues } from '../membership-manifest-tsv';
 import { milliCell } from '../../../util/tsv/artifact-pure';
-import type { PrimaryIndex, PrimaryTables } from '../../spine/primaries-audit-pure';
+import type { PrimaryIndex, PrimaryTables } from '../../primaries/primaries-index-pure';
 import type { OwnCandidate, OwnCandidateReason } from '../ledger-rows-pure';
-import type { BindingReviewCells, KeyedOutcome, RefusalSubject } from '../membership-lineage-pure';
+import type { BindingReviewCells, KeyedOutcome } from '../membership-lineage-pure';
 
-export type RowDeriver = (row: BindingCells) => { derived: DerivedBinding; gate: RowGateEvidence };
+/** `declined`: the sources the row may not take, left out of its candidates. */
+export type RowDeriver = (row: BindingCells, declined?: ReadonlySet<string>) => { derived: DerivedBinding; gate: RowGateEvidence };
 
-/** The one derivation every primaries row — spine or addition — binds through. */
+/** The one derivation every primaries row binds through. */
 export function rowDeriver(
   tables: PrimaryTables, idx: PrimaryIndex, evidence: BindingEvidence, positions: PositionEvidence,
 ): RowDeriver {
   const simbad = indexSimbadSources(tables.simbadBySourceId, tables.simbadSourceless);
-  return (row) => {
-    const gate = rowGateEvidence(row, evidence, simbad, positions);
-    return { derived: deriveBinding(bindingCandidates(row, tables, idx.cns5ByOwnKey, simbad), gate), gate };
+  return (row, declined) => {
+    const gate = rowGateEvidence(row, evidence, simbad, positions, declined);
+    const candidates = bindingCandidates(row, tables, idx.cns5ByOwnKey, simbad);
+    const open = Object.fromEntries(Object.entries(candidates).map(([by, id]) => [by, id !== null && declined?.has(id) ? null : id])) as typeof candidates;
+    return { derived: deriveBinding(open, gate), gate };
   };
 }
 
@@ -52,7 +55,6 @@ export function contestedBy(d: DerivedBinding): 'position' | 'runner-up' | null 
  *  term admits its source (README.md#identity-outranks-a-blended-magnitude). */
 export interface IdentityQueueCandidate {
   key: string;
-  subject: RefusalSubject;
   sourceId: string;
   review: BindingReviewCells;
   sourceLetters: string;
@@ -60,11 +62,11 @@ export interface IdentityQueueCandidate {
 }
 
 export function identityQueueCandidate(
-  key: string, subject: RefusalSubject, cells: ReviewKeyCells, d: DerivedBinding, gate: RowGateEvidence, tables: PrimaryTables,
+  key: string, cells: ReviewKeyCells, d: DerivedBinding, gate: RowGateEvidence, tables: PrimaryTables,
 ): IdentityQueueCandidate[] {
   if (!isUnconfirmed(d)) return [];
   return [{
-    key, subject, sourceId: d.identity.sourceId,
+    key, sourceId: d.identity.sourceId,
     review: bindingReviewCells(cells, d, gate, tables),
     ...reviewLetters(d.identity.sourceId, cells.hip, gate.evidence.wdsXids),
   }];
@@ -76,35 +78,35 @@ export function queuedIdentities(
 ): KeyedOutcome[] {
   return candidates.filter((c) => admitted.has(c.sourceId)).map((c) => ({
     key: c.key,
-    outcome: { kind: 'identity-queued', subject: c.subject, review: c.review, sourceLetters: c.sourceLetters, hipLetters: c.hipLetters },
+    outcome: { kind: 'identity-queued', review: c.review, sourceLetters: c.sourceLetters, hipLetters: c.hipLetters },
   }));
 }
 
 /** The identity witness's evidence, wherever it named a refused candidate. */
-function identityWitnessed(key: string, subject: RefusalSubject, d: DerivedBinding): KeyedOutcome[] {
+function identityWitnessed(key: string, d: DerivedBinding): KeyedOutcome[] {
   if (d.identity === null) return [];
-  return [{ key, outcome: { kind: 'identity-witness', subject, ...d.identity } }];
+  return [{ key, outcome: { kind: 'identity-witness', ...d.identity } }];
 }
 
 /** README.md#a-hip-on-neither-component-is-the-systems: the winner the sibling arm would have refused. */
-function siblingOverruled(key: string, subject: RefusalSubject, d: DerivedBinding): KeyedOutcome[] {
+function siblingOverruled(key: string, d: DerivedBinding): KeyedOutcome[] {
   if (d.siblingOverruled === null) return [];
-  return [{ key, outcome: { kind: 'sibling-overruled', subject, sourceId: d.siblingOverruled } }];
+  return [{ key, outcome: { kind: 'sibling-overruled', sourceId: d.siblingOverruled } }];
 }
 
 /** README.md#the-star-a-hips-position-names: wherever the position names another source than precedence bound or reached. */
-function placedOutcomes(key: string, subject: RefusalSubject, d: DerivedBinding): KeyedOutcome[] {
+function placedOutcomes(key: string, d: DerivedBinding): KeyedOutcome[] {
   const p = d.placement;
   if (p === null || (d.boundBy !== 'placement' && p.sourceId === d.sourceId)) return [];
-  return [{ key, outcome: { kind: 'placement', subject, ...p } }];
+  return [{ key, outcome: { kind: 'placement', ...p } }];
 }
 
 /** The position witness's evidence, wherever it bound the row. */
-function positionWitnessed(key: string, subject: RefusalSubject, d: DerivedBinding): KeyedOutcome[] {
+function positionWitnessed(key: string, d: DerivedBinding): KeyedOutcome[] {
   if (d.position === null) return [];
   const { witness, disputedBy } = d.position;
   return [{ key, outcome: {
-    kind: 'position-witness', subject, sourceId: witness.sourceId, separationArcsec: witness.separationArcsec,
+    kind: 'position-witness', sourceId: witness.sourceId, separationArcsec: witness.separationArcsec,
     gMag: witness.gMag, vMag: witness.vMag, others: witness.others, disputedBy,
   } }];
 }
@@ -122,11 +124,11 @@ export function requireNoPositionCollision(
   }
 }
 
-/** The sources more than one row or group reaches. */
-export function heldMoreThanOnce(sourceIds: Iterable<string | null>): Set<string> {
+/** The values held more than once. */
+export function heldMoreThanOnce(values: Iterable<string | null>): Set<string> {
   const seen = new Set<string>();
   const repeated = new Set<string>();
-  for (const id of sourceIds) {
+  for (const id of values) {
     if (id === null) continue;
     if (seen.has(id)) repeated.add(id);
     else seen.add(id);
@@ -175,34 +177,21 @@ export function ownCandidates(unshipped: readonly UnshippedCandidate[]): Map<str
 
 /** The candidates a derivation weighed and did not take: each gate refusal,
  *  and each runner-up that passed. */
-function refusedCandidates(key: string, subject: RefusalSubject, d: DerivedBinding): KeyedOutcome[] {
+function refusedCandidates(key: string, d: DerivedBinding): KeyedOutcome[] {
   const refused = d.rejected.map((r): KeyedOutcome => ({
     key,
-    outcome: { kind: 'candidate-refused', subject, refusal: r.reason, sourceId: r.sourceId, via: r.via.join('+') },
+    outcome: { kind: 'candidate-refused', refusal: r.reason, sourceId: r.sourceId, via: r.via.join('+') },
   }));
   const runnersUp = passingRunnersUp(d).map((c): KeyedOutcome => ({
     key,
-    outcome: { kind: 'candidate-refused', subject, refusal: 'runner-up', sourceId: c.sourceId, via: c.via.join('+') },
+    outcome: { kind: 'candidate-refused', refusal: 'runner-up', sourceId: c.sourceId, via: c.via.join('+') },
   }));
   return [...refused, ...runnersUp];
 }
 
-/** One row per source a record's derivations weighed with no pulled row, citing
- *  the non-anchor addition items whose own derivation weighed it. */
-export function unweighedCandidates(
-  key: string, weighedBy: readonly { d: DerivedBinding; cites: readonly string[] }[],
-): KeyedOutcome[] {
-  const bySource = new Map<string, { via: string; items: Set<string> }>();
-  for (const { d, cites } of weighedBy) {
-    for (const c of d.unweighedNoPulledRow) {
-      const entry = bySource.get(c.sourceId) ?? { via: c.via.join('+'), items: new Set<string>() };
-      for (const at of cites) entry.items.add(at);
-      bySource.set(c.sourceId, entry);
-    }
-  }
-  return [...bySource].map(([sourceId, { via, items }]): KeyedOutcome => ({
-    key, outcome: { kind: 'candidate-unweighed', sourceId, via, items: [...items].sort() },
-  }));
+/** One row per source a record's derivation weighed with no pulled row. */
+export function unweighedCandidates(key: string, d: DerivedBinding): KeyedOutcome[] {
+  return d.unweighedNoPulledRow.map((c) => ({ key, outcome: { kind: 'candidate-unweighed', sourceId: c.sourceId, via: c.via.join('+') } }));
 }
 
 function xidsCell(xids: SimbadXids | undefined): string {
@@ -254,12 +243,12 @@ export function reviewLetters(
   };
 }
 
-export function derivationOutcomes(key: string, subject: RefusalSubject, d: DerivedBinding): KeyedOutcome[] {
+export function derivationOutcomes(key: string, d: DerivedBinding): KeyedOutcome[] {
   return [
-    ...refusedCandidates(key, subject, d),
-    ...identityWitnessed(key, subject, d),
-    ...siblingOverruled(key, subject, d),
-    ...placedOutcomes(key, subject, d),
-    ...positionWitnessed(key, subject, d),
+    ...refusedCandidates(key, d),
+    ...identityWitnessed(key, d),
+    ...siblingOverruled(key, d),
+    ...placedOutcomes(key, d),
+    ...positionWitnessed(key, d),
   ];
 }

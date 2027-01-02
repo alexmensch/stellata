@@ -146,16 +146,18 @@ worktree has no `.venv` ([Python environment](../dust/README.md#python-environme
 ### An owed re-pull
 
 While a pull's service is down, one the step table marks `owable` can be **owed**:
-its request has moved, and the build goes on from its last answers. Three are.
+its request has moved, and the build goes on from its last answers. Four are.
 `refresh:tycho2`: `build:membership` fails on a shipped entry with no Tycho-2
 row (`tycho2Cover`), so none is read as an entry Tycho-2 lacks.
 `refresh:simbad-sptype` and `refresh:simbad-values`: a key they never asked
 reaches no row, and the reader goes on to its next source or witness, or
 queues the record. What `simbad_sptype.tsv` can then miss is a second object
-holding a key one object already claims, which only the re-pull shows. Every
+holding a key one object already claims, which only the re-pull shows.
+`refresh:simbad-tyc-hd`: its table has a row for every key asked, so a reader
+tells an unasked one apart; a seed's HD it could decide is marked
+(`seed.hd.unasked`) and the close-pair rule throws. Every
 other SIMBAD pull has a reader that takes absence as SIMBAD's answer, so an
-unasked key would pass its check unasked: no HD for a Tycho entry lets a pair
-move stand (`refresh:simbad-tyc-hd`), no component letter lets a source past
+unasked key would pass its check unasked: no component letter lets a source past
 the sibling gate (`refresh:simbad-wds-xids`), no object for a HIP keeps the
 label (`refresh:simbad-idents`). Marking one takes a reader that tells
 unasked from unanswered first.
@@ -200,8 +202,11 @@ which writes every manual step's committed stamp; the body of a Python step is
 outside it. A step times itself with
 `../util/stopwatch.ts`; a pull reads the wait a service asks for through
 `../util/retry-after.ts`, which hands out a duration and never a date, so the
-guard passes its clock read by name. Its `EXCEPTIONS` are three: a perf record, which
-describes a run made on that version, that day; a SID event's date; and the
+guard passes its clock read by name. Its `EXCEPTIONS` are four: a perf record, which
+describes a run made on that version, that day; the membership gate's baseline,
+which is a named release's manifest
+([The baseline](../catalog/membership/release-baseline/README.md#the-baseline));
+a SID event's date; and the
 day a pull took its outside data (`source.retrievedUtc`, both `fetch:*`).
 
 ## The runner — `run.ts`
@@ -215,7 +220,7 @@ A target is a step name, or `data` for every build step on the table.
    - A `build` step whose inputs include the output of a stale manual step or
      a failed step (transitively) is skipped. A step fails when it crashes,
      a check refuses its emission, its post-run declaration check fails, or
-     its lock holder died (`locks.ts` in [Files](#files)).
+     its lock holder died ([Step locks](locks/README.md#the-rules)).
    - Any other `build` step: take its lock, then check its stamp, then run or
      skip, then release. Taking the lock before the check is what lets a run
      that waited see the fresh stamp and skip.
@@ -224,17 +229,8 @@ A target is a step name, or `data` for every build step on the table.
 3. Exit non-zero if any manual step was stale or any step failed, naming each
    stale step's command and each failure.
 
-- **Lock**: one per step, an operating-system file lock (`flock`) on
-  `build/locks/<step>`, so the kernel releases it when the holding process
-  exits, crashed or not; the file left behind is never itself the lock. A
-  running step holds its own lock exclusive and a shared lock on each step
-  that writes its inputs, so two runs of one step serialise, and a reader in
-  one run never sees a half-replaced set (the catalogue's chunks renamed one
-  by one) from a writer in another. A manual step's check holds the same
-  shared locks, so a pull is never judged against a request mid-replace.
-  `build-seed.sh` keeps only its
-  newest-run-wins rule and relies on the locks for the rest, so a plain build
-  or `dev` beside a seed run can no longer interleave with it.
+- **Lock**: a running step holds its own lock exclusive and its input writers'
+  shared ([Step locks](locks/README.md)).
 - **`--force`** reaches every `build` step the run selects, uniformly. It
   never runs a manual step.
 - **`--update-snapshots`** is the one way a count snapshot is rewritten: it
@@ -258,10 +254,8 @@ A target is a step name, or `data` for every build step on the table.
 
 `record.ts <step> [--force | --reask-empty | --owe <bead>] [args…]` is every pull's and bake's
 `package.json` target, so a hand re-run is what keeps its record fresh. It
-takes the step's lock, and the shared locks on the steps writing its inputs,
-as the runner does, plus those on the writers of the files its describe
-names (`requestFrom`; `locks.ts`'s `sharedLocks`), which a step with no
-record yet has no graph edge from; skips a step whose record is fresh unless `--force`;
+takes the step's locks ([Step locks](locks/README.md#the-rules)); skips a step
+whose record is fresh unless `--force`;
 describes it; runs it (a Python step under `build_stamp.record_run`, a
 TypeScript one through `tsx`, its inputs derived and hashed before the run, as a TypeScript build's
 are); then writes `data/stamps/<step>.json` with `writeManualRecord`. Extra
@@ -316,7 +310,7 @@ Hand-kept lists become derivations over the table:
 - `tests/artifact-freshness.test.ts` iterates every stamp in `build/stamps/`
   and `data/stamps/`.
 - `.worktreeinclude` is gitignored and generated (`pnpm run
-  worktree:include`, which `build:seed` runs first) from the steps
+  worktree:include`, which `build:seed` runs before building) from the steps
   `build:data` selects in the loaded table: each one's declared files under
   `public/` or `build/` (`build/lineage/` among them), its stamped families
   there and its stamp, sorted. No copy is committed, so a step added to the
@@ -344,22 +338,11 @@ Hand-kept lists become derivations over the table:
 
 ## Files
 
-The table's own files are in [step-table/](step-table/README.md#files).
+The table's own files are in [step-table/](step-table/README.md#files), the
+locks' in [locks/](locks/README.md#files).
 
 - `run_python_step.py` — a Python pull's or bake's command line under the
   recorder.
-- `locks.ts` (+ test) / `lock_holder.py` — `holdLocks` starts a
-  `lock_holder.py` child that takes each `flock` (Node has none) in
-  step-name order and holds them until its stdin closes, so the locks go
-  when the run exits however it exits. A holder that dies while its step
-  runs has lost the locks with it, so the runner and `record.ts` each ask it
-  (`stillHeld`) between hashing the outputs and writing the step's stamp or
-  record, and again before a verdict stands, and fail the step when it does
-  not answer. `lockSpecs`
-  is that order; `holdStepLocks` takes a step's locks within a loaded table,
-  for the runner and `record.ts` alike. A lock
-  file is `build/locks/<step>`, `:` written `-` (`util/stamp-path-pure.ts`'s
-  `stepFileName`, which names the step's stamp too).
 - `freshness.ts` (+ test) — the one stamp test per kind: a build's inputs
   derived now, a manual step's committed record (its inputs, and a Python
   step's listings and probes, re-hashed) plus, for a step that
@@ -406,6 +389,10 @@ The table's own files are in [step-table/](step-table/README.md#files).
   step](#recording-a-manual-step--recordts): `recordStep` and the
   `RecordOutcome` union (`fresh`, `settled`, `recorded`, `partial`, `failed`);
   `owePull` and its `OweOutcome` (`owed`, `refused`).
+- `stales.ts` / `stale-steps.ts` (+ test) — `pnpm run stales [<ref>…]`: the
+  build steps whose inputs or outputs this branch changed, and the build steps
+  downstream of them. The branch's own changes are its differences from one
+  merge of its merge-bases with main and every `<ref>` (`withoutBranch`).
 - `manual-step-fixture.ts` — test support: `tsManualFixture` writes a
   TypeScript pull or bake and its outputs module under a fixture root and
   hands back its `record()` and `freshness()`, for every suite that records

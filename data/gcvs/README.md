@@ -1,8 +1,9 @@
 # GCVS 5.1 — General Catalogue of Variable Stars
 
-Periodic-variable amplitudes + periods + cross-IDs. Drives the
-~<!-- count:build-catalog/variableCount k2 -->4.4k<!-- /count --> variable stars that pulsate in the renderer (sinusoidal
-magnitude modulation + matching disc-radius factor).
+Periodic-variable amplitudes + periods + cross-IDs. Gives the
+catalogue its ~<!-- count:build-catalog/variableCount k2 -->4.6k<!-- /count --> variable stars. The renderer pulses
+~<!-- count:build-catalog/pulsatingCount sig2 -->3,000<!-- /count --> of them (sinusoidal magnitude modulation + matching
+disc-radius factor); the rest are eclipsing or ellipsoidal pairs.
 
 ```
 gcvs5.txt      ~14 MB, LFS. Main catalogue (pipe-delimited fixed-width).
@@ -27,7 +28,7 @@ crossid.txt    ~12 MB, LFS. Hip/HD/Tyc/etc. → GCVS name mappings.
 - `parseGcvsMain` extracts GCVS designation, period (days), and
   magnitude amplitude (max-mag → min-mag-I) per row.
 - `parseGcvsCrossref` reads `crossid.txt`; only `Hip` and `HD`
-  prefixes are extracted since AT-HYG carries those.
+  prefixes are extracted, the two the join keys on.
 - `applyVariability` walks the post-sort catalog and looks up each
   star by HIP first, HD fallback.
 - Rows without a parseable period, or with zero amplitude, are

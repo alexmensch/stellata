@@ -59,7 +59,7 @@ export type UnlinkedDisposition = {
   | { readonly cell: 'gl'; readonly basis: 'issuer_record' | 'cns5_position' | 'blend' } & (
     | { readonly tyc: string; readonly hip: null }
     | { readonly tyc: null; readonly hip: number })
-  /** `onto` is the Tycho-2 entry of the record the number names, null where no spine record is that star. */
+  /** `onto` is the Tycho-2 entry of the record the number names, null where no Tycho-2 entry's record is that star. */
   | { readonly cell: 'gl'; readonly tyc: string; readonly basis: 'other_star'; readonly onto: string | null });
 
 export type CellDisposition = DiffersDisposition | DerivedOnlyDisposition | UnlinkedDisposition;

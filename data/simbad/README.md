@@ -5,8 +5,8 @@ top-priority spectral classifier, the bibcoded bottom tier of the
 per-field value cascades, and the principled WDS-component
 cross-identification path. SIMBAD's strength is curated per-source
 identifier and classification metadata across the literature —
-exactly the gap AT-HYG (system-level spectra) and Gaia DR3
-(saturation-prone bright primaries) leave open.
+exactly the gap Gaia DR3
+(saturation-prone bright primaries) leaves open.
 
 ```
 simbad_sample.tsv          ~5.7 MB, LFS. Stratified random 50k stars.
@@ -26,7 +26,7 @@ simbad_wds_xids.tsv        ~1.2 MB, LFS. Per-WDS-component (Gaia DR3,
 simbad_wds_sptype.tsv      ~0.25 MB, LFS. 23,604 rows. sp_type per WDS
                            component oid, the rows build:binaries reads —
                            see README.md#the-wds-keyed-sp_type-pull.
-simbad_tyc_hd.tsv          ~11 MB, LFS. 336,354 rows. SIMBAD's own HD
+simbad_tyc_hd.tsv          ~12 MB, LFS. 378,120 rows. SIMBAD's own HD
                            attribution per Tycho-2 entry, keyed on TYC —
                            see README.md#the-tyc--hd-pull. Read through
                            SIMBAD_TYC_HD, with data/classic-ids/
@@ -134,11 +134,12 @@ than one. They are ordered by HD number, then by the suffix itself, so a bare
 number precedes its lettered forms and the 28 rows whose two numbers differ in
 digit width still read low-to-high; the order ranks nothing.
 
-A Tycho entry SIMBAD holds no HD for is **absent from the file**, so
-`has(tyc) === false` reads as "SIMBAD attributes no HD here" and never as "not
-asked": the request covers every TYC IV/25 or the manifest mentions, and
-every entry of a Tycho-2 pair. The 2026-12-31 pull asked 378,120, resolved
-378,107 and wrote 336,354 rows, 2,896 carrying more than one HD.
+A Tycho entry SIMBAD gives no HD is a row with its **key alone**, and an entry
+**absent from the file was never asked about** (`SimbadTycHdAnswer`). The request
+covers every TYC IV/25 or the manifest mentions, and every entry of a Tycho-2
+pair, so only a build on an [owed](/scripts/pipeline/README.md#an-owed-re-pull)
+request meets one. The 2026-12-31 pull asked 378,120 and resolved 378,107;
+336,354 carry an HD, 2,896 of them more than one.
 
 Measured at the 2026-09-09 pull (8.6 min):
 
@@ -147,9 +148,9 @@ Measured at the 2026-09-09 pull (8.6 min):
 | requested — IV/25's 353,330 ∪ the manifest's 372,147 | 372,618 |
 | resolved to a SIMBAD oid | 372,604 (99.996%) |
 | …whose object carries an HD ident | 332,318 (89.2%) |
-| rows written | 332,320 |
+| rows carrying an HD | 332,320 |
 
-Rows exceed resolved-with-an-HD by 2 because the key is the TYC, not the
+Those rows exceed the objects by 2 because the key is the TYC, not the
 object: two Tycho entries SIMBAD folds onto one oid each ship their own row.
 
 ### What it adjudicates
@@ -187,9 +188,9 @@ Pull and gates: [scripts/refresh/simbad-idents/](/scripts/refresh/simbad-idents/
 
 - **Citation**: [Wenger 2000](/data/papers/index.md#wenger2000). SIMBAD is
   maintained by CDS Strasbourg.
-- **TAP endpoint**: the main service, then each mirror in order: the pulls'
-  `SIMBAD` archive in `scripts/refresh/pull/tap-pure.ts`
-  ([The TAP backend](/scripts/refresh/pull/README.md#the-tap-backend)).
+- **TAP endpoint**: the main service, then each mirror a pull may ask, in
+  order: `pullArchive(SIMBAD)` in `scripts/refresh/pull/tap/tap-pure.ts`
+  ([The TAP backend](/scripts/refresh/pull/tap/README.md#the-tap-backend)).
 - **Licence**: SIMBAD content is publicly accessible per CDS policy
   (academic / non-commercial); cite the
   [Wenger 2000](/data/papers/index.md#wenger2000) paper.
@@ -246,12 +247,12 @@ which is exactly what `tests/artifact-freshness.test.ts` fails on.
   spectral classifier + the `otype = '**'` unresolved-multiplicity
   flag, [Multiplicity status](/scripts/catalog/multiplicity/README.md#multiplicity-status)) +
   `build:membership` and `build:astrometry-request`, whose binding
-  derivation reads its cross-IDs (`scripts/catalog/spine/primaries-tables.ts`).
+  derivation reads its cross-IDs (`scripts/catalog/primaries/primaries-tables.ts`).
 - `simbad_tyc_hd.tsv` → `build:membership`, one of the witnesses for the HD a
   record ships ([The HD of a seed](/scripts/catalog/membership/seeding/README.md#the-hd-of-a-seed)),
   and `scripts/catalog/simbad/simbad-tyc-hd-parse.test.ts`'s adjudication.
 - `simbad_wds_sptype.tsv` → `scripts/binaries/build-binaries.ts` Stage 6
-  (per-component sp_type, beats AT-HYG's system-inherited string).
+  (per-component sp_type).
 - `sptype_overrides.tsv` → `scripts/catalog/spectral/sptype-overrides-source.ts`,
   the spectral resolver's curated tier.
 - `simbad_wds_xids.tsv` → `scripts/binaries/build-binaries.ts`
@@ -276,14 +277,14 @@ which is exactly what `tests/artifact-freshness.test.ts` fails on.
   adds a field per bead.
 
   **The `pm_bibcode` is a gate, not a label.** The PM rescue cascade
-  (`scripts/catalog/distance/pm-rescue/README.md`) reaches **<!-- count:build-catalog/placement.pm-rescue.simbad -->121<!-- /count -->** rows the
+  (`scripts/catalog/distance/pm-rescue/README.md`) reaches **<!-- count:build-catalog/placement.pm-rescue.simbad -->120<!-- /count -->** rows the
   direction cascade states no motion for, and refuses the pull's PM on
   **<!-- count:build-catalog/placement.pm-rescue.none.gaia-release-refused -->52<!-- /count -->** more because that bibcode names a Gaia release: on a row whose own
   Gaia solution is 2p, serving Gaia's earlier fit back through this index
   would return the motion DR3 declined to state. Same rule the rv tier
   applies to `rvz_bibcode`, same predicate.
 
-  Direction is the pull's **bottom tier, on <!-- count:build-catalog/placement.direction.simbad -->94<!-- /count --> rows**, and its coordinates
+  Direction is the pull's **bottom tier, on <!-- count:build-catalog/placement.direction.simbad -->75<!-- /count --> rows**, and its coordinates
   are J2000.0 — measured rather than assumed, since the pull carries no
   epoch column: over the 673 catalogue rows holding both a SIMBAD position
   and a Gaia PM above 500 mas/yr, SIMBAD's position matches the Gaia one

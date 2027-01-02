@@ -53,9 +53,9 @@ rewrite-doc-figures.ts     pnpm run docs:figures. Rewrites stale figures in
 <!-- count:<stem>/<json.path>[ sigN|kN|dN] -->FIGURE<!-- /count -->
 ```
 
-In prose the marker is invisible: "<!-- count:membership-manifest/membership.component -->351<!-- /count -->
-groups resolve onto an existing record" reads as a plain sentence, its figure
-owned by `membership-manifest/membership.component`.
+In prose the marker is invisible: "<!-- count:membership-manifest/membership.on-record.every-hd -->336<!-- /count -->
+entries found no record" reads as a plain sentence, its figure
+owned by `membership-manifest/membership.on-record.every-hd`.
 
 - **Key** — the snapshot's stem (`membership-manifest` for
   `scripts/catalog/membership/membership-manifest-expected.json`), a `/`,
@@ -95,7 +95,7 @@ with the snapshot, so it is the shipped catalogue's size. Three surfaces:
 
 `scanCatalogueSize` enforces all three. It reads every tracked text file
 (test fixtures, `research/` and the paper index excluded) for an unmarked
-figure in the catalogue's size range — `inherited-spine/rows` less 5% up to
+figure in the catalogue's size range — `SIZE_FLOOR` less 5% up to
 `recordCount` plus 5%, the smallest and largest the catalogue has been — on a
 line about stars, records, instances, positions or the catalogue. Markdown code
 is masked as for markers. A hit is an offender unless

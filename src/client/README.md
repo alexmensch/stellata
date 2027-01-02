@@ -59,6 +59,9 @@ themselves.
   draw (and the `'frame'` emit) on ticks where nothing invalidated the
   frame. Its README owns the invalidation-source inventory and the
   hold contract.
+- `visible-step/` — the smallest brightness change a viewer can see on a
+  display, by drawn width: the one threshold every render decision about
+  visible brightness takes.
 - `chrome-lines/` — the renderer-neutral seam the line overlays take
   their strokes from (orbit rings, binary orbit paths, probe trails, the
   constellation figure, the IAU boundary arcs, the galactic disc, both

@@ -11,7 +11,7 @@ import { stampedInputMap } from '../util/step-input-hashes';
 import { rerunCommand } from '../util/step-command-pure';
 import { buildFreshness, describeChange, manualDescription, manualFreshness, stampedOutputs, type Change } from './freshness';
 import type { LoadedTable } from './step-table/load-table';
-import { holdStepLocks, LOCKS_LOST, type HeldLocks } from './locks';
+import { holdStepLocks, LOCKS_LOST, type HeldLocks } from './locks/locks';
 import { pipelineTree, type PipelineTree } from './pipeline-tree';
 import { runTs } from './processes';
 import {

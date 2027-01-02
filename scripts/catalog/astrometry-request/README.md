@@ -101,10 +101,10 @@ make the four sum to the total above.
 **The derivation's contribution is the gate's shape again, on the record
 side**: the manifest generator weighs candidates before it writes a binding,
 so the candidates cannot be read off the manifest column — the column is the
-outcome — nor off its identifier cells, since which addition items admission
-turns into rows is an output of the build this request feeds.
+outcome — nor off its identifier cells, since which rows found a record
+is an output of the build this request feeds.
 `primariesCells` reads them off the primaries, one cell per identifier, whether
-or not admission makes a row of it. Requesting them all, whatever a row ends up bound to, is what lets
+or not a record comes of it. Requesting them all, whatever a row ends up bound to, is what lets
 the generator fail on any candidate it weighs with no pulled row, as the
 overlay's `classic-ids.unweighed-no-pulled-row` invariant does. A disposition can keep an id no
 candidate walk reaches, so the kept ids are requested on their own.
@@ -186,10 +186,9 @@ and the derivation through membership lineage's
 source ([Invariants](../lineage/invariants/README.md)). Neither fires today: every
 requested id has a row in the pull.
 HD 2094 B's source, on a Tycho-2 entry that seeds no record, is not requested and has no row here: it ships as a
-magnitude-term row on the magnitude pull's own astrometry, which is why the
-spine guard reads both pulls ([Six source_ids DR3 does not publish](../spine/README.md#six-source_ids-dr3-does-not-publish)).
+magnitude-term row on the magnitude pull's own astrometry.
 What no request can fix is `gateSkippedNullGMag` (<!-- count:classic-id-overlay/gateSkippedNullGMag -->112<!-- /count -->) and
-`derivedWeighedNullGMag` (<!-- count:membership-manifest/membership.binding.weighed-null-g -->77<!-- /count -->): sources Gaia has a row for and publishes no
+`derivedWeighedNullGMag` (<!-- count:membership-manifest/membership.binding.weighed-null-g -->112<!-- /count -->): sources Gaia has a row for and publishes no
 `phot_g_mean_mag` for, which stay unvettable at any request size.
 
 ## What the pulled set feeds

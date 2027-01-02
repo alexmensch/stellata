@@ -12,7 +12,7 @@ import {
 } from './simbad-namespace-ladder-pure';
 
 describe('simbad-namespace-ladder-pure / normaliseGjKey', () => {
-  // The spine spells the catalogue word both ways and SIMBAD stores its own
+  // Records spell the catalogue word both ways and SIMBAD stores its own
   // spacing; one folded key is what lets the two meet.
   it('folds both catalogue words and SIMBAD spacing onto one key', () => {
     expect(normaliseGjKey('Gl 165A')).toBe('165A');

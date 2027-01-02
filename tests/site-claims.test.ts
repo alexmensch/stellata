@@ -143,7 +143,7 @@ describe('every still offers the widths it names', () => {
 
 describe('the derivations behind those figures', () => {
   it('counts the sources the application credits', () => {
-    expect(creditedSourceCount()).toBe(34);
+    expect(creditedSourceCount()).toBe(38);
   });
 
   // The subsystem table splits that same total, so a source added to the app
@@ -157,7 +157,7 @@ describe('the derivations behind those figures', () => {
   });
 
   it('counts the works the citation index records', () => {
-    expect(citedReferenceCount()).toBe(208);
+    expect(citedReferenceCount()).toBe(210);
   });
 });
 

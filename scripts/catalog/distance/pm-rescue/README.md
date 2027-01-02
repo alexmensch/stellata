@@ -36,7 +36,7 @@ rows in two shapes:
 it.** A 2p fit states neither a parallax nor a proper motion, so the same defect
 that would bring a row here also leaves it with no owned parallax — and a row no
 parallax tier reaches builds no record at all ([Multi-layer distance refinement](../refinement/README.md#multi-layer-distance-refinement)).
-Of the spine's **1,537** 2p rows: **1,219** route
+Of AT-HYG's **1,537** 2p rows: **1,219** route
 `hip2_saturated`, take HIP2's motion and were never static; **282** are parked
 (272 of the 283 `distRefusedNoOwnedParallax` rows are 2p); **36** reach this
 cascade. The cascade did not narrow — the catalogue stopped building the records.
@@ -49,12 +49,12 @@ candidate is a refusal on the result, not a tier: `pmRescueOutcome` splits the
 
 | Route | Key | Rows |
 |---|---|---|
-| `tycho2` | the record's own TYC | **<!-- count:build-catalog/placement.pm-rescue.tycho2 -->99<!-- /count -->** |
+| `tycho2` | the record's own TYC | **<!-- count:build-catalog/placement.pm-rescue.tycho2 -->101<!-- /count -->** |
 | `cns5` | its own GJ, non-Gaia citation only | **<!-- count:build-catalog/placement.pm-rescue.cns5 -->22<!-- /count -->** |
-| `gliese` | the V/70A row measuring its own star (`lookupGlieseOwnRow`), rotated to J2000 (`glieseProperMotion`) | **<!-- count:build-catalog/placement.pm-rescue.gliese -->28<!-- /count -->** |
-| `simbad` | bibcoded `pmra`/`pmdec`, non-Gaia citation only | **<!-- count:build-catalog/placement.pm-rescue.simbad -->121<!-- /count -->** |
+| `gliese` | the V/70A row measuring its own star (`lookupGlieseOwnRow`), rotated to J2000 (`glieseProperMotion`) | **<!-- count:build-catalog/placement.pm-rescue.gliese -->33<!-- /count -->** |
+| `simbad` | bibcoded `pmra`/`pmdec`, non-Gaia citation only | **<!-- count:build-catalog/placement.pm-rescue.simbad -->120<!-- /count -->** |
 | `gaia_bibcode_skipped` | — | **<!-- count:build-catalog/placement.pm-rescue.none.gaia-release-refused -->52<!-- /count -->** |
-| `none` | — | **<!-- count:build-catalog/placement.pm-rescue.none.unreached -->54<!-- /count -->** |
+| `none` | — | **<!-- count:build-catalog/placement.pm-rescue.none.unreached -->53<!-- /count -->** |
 
 The order is the direction cascade's own designation-joined order, with V/70A
 above SIMBAD, so a first-order catalogue always outranks the second-order
@@ -64,10 +64,10 @@ Both pipelines call this one function.
 
 **`velocityVia` credits the catalogue, not the route to it.** A row's PM came
 from Tycho-2 whether the direction tier or this cascade found it, so
-`velocityTycho2Pm` (**<!-- count:build-catalog/velocityTycho2Pm -->171<!-- /count -->**) counts the direction tier's own Tycho-2 motions
+`velocityTycho2Pm` (**<!-- count:build-catalog/velocityTycho2Pm -->173<!-- /count -->**) counts the direction tier's own Tycho-2 motions
 plus this cascade's `tycho2` row above, against a `tycho2` direction tier of
 **<!-- count:build-catalog/placement.direction.tycho2.mean -->68<!-- /count -->** mean, **<!-- count:build-catalog/placement.direction.tycho2.photocentre -->4<!-- /count -->** photocentre and **<!-- count:build-catalog/placement.direction.tycho2.observed -->8<!-- /count -->** observed positions, and the two counts answer different questions. `velocityZero`
-(**<!-- count:build-catalog/velocityZero -->108<!-- /count -->**) is Sol, the **<!-- count:build-catalog/placement.velocity.clamped -->1<!-- /count -->** rows the sanity ceiling clamped, and the
+(**<!-- count:build-catalog/velocityZero -->107<!-- /count -->**) is Sol, the **<!-- count:build-catalog/placement.velocity.clamped -->1<!-- /count -->** rows the sanity ceiling clamped, and the
 rows this cascade leaves without a motion.
 
 **Neither join widens, and that is measured rather than argued.** A 2p row is
@@ -77,7 +77,7 @@ which for a close pair is the system rather than the component. It does not
 bite here, on either side:
 
 - all **5** Tycho-2 routes key on the full three-part TYC, and no TYC is
-  carried by a second spine row anywhere in the catalogue, so no rescued motion
+  carried by a second primaries row anywhere in the catalogue, so no rescued motion
   is shared across records by the join itself (ξ UMa A and B share a motion
   because Tycho-2 publishes the same photocentre solution under both component
   ids — `2520-2634-1` and `-2` state an identical `ra_mdeg` of 169.54548201 and
@@ -87,8 +87,8 @@ bite here, on either side:
   widening veto has nothing to adjudicate for this cascade.
 
 Both hold today and neither is structural — a re-pull that widens more, or a
-spine that splits a Tycho entry into components, moves them. Re-derive against
-the spine before leaning on either.
+record seeded on one component of a Tycho entry, moves them. Re-derive against
+the manifest before leaning on either.
 
 ## Why an owned PM on a blended row is admissible at all
 
@@ -177,7 +177,7 @@ Tycho-2 and V/70A need no such check — both were complete before Gaia flew.
 there is no Gaia fit at all there is no blend to distrust and a Gaia bibcode is
 an ordinary citation; all 3 Tycho-2-shaped rows route `simbad` on an
 EDR3-cited PM for exactly that reason. This mirrors the rv cascade, which
-keeps **<!-- count:build-catalog/placement.rv.simbad.gaia-release -->14,531<!-- /count -->** ordinary Gaia citations while skipping **<!-- count:build-catalog/placement.rv.refused.gaia-release -->440<!-- /count -->** on blended rows.
+keeps **<!-- count:build-catalog/placement.rv.simbad.gaia-release -->14,526<!-- /count -->** ordinary Gaia citations while skipping **<!-- count:build-catalog/placement.rv.refused.gaia-release -->440<!-- /count -->** on blended rows.
 
 **The cost is the rows nothing else reaches, which stay static unless their system lends
 them a motion** ([System motion](../../companions/post-passes/README.md#system-motion)). V/70A keeps

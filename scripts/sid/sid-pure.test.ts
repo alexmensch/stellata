@@ -10,6 +10,7 @@ import {
   hipDesignation,
   hipOfDesignation,
   sha256OfDataLines,
+  hdSyntheticBridges,
   syntheticGaiaBridges,
   sameAsClasses,
   isValidDesignation,
@@ -330,6 +331,16 @@ describe('starDesignations', () => {
         gaiaSourceId: null, syntheticId: '01234+5678-Ab',
       }),
     ).toThrow(/synth-/);
+  });
+});
+
+describe('hdSyntheticBridges', () => {
+  it('maps an HD to its synthetic key in either edge direction, and nothing else', () => {
+    const bridges = hdSyntheticBridges([
+      { a: 'synth:15232+3017-B', b: 'hd:137108' }, { a: 'hd:114379', b: 'synth:13100+1732-B' },
+      { a: 'synth:20450+1244-B', b: 'gaia_dr3:1755189379660877312' }, { a: 'hd:1', b: 'hd:2' },
+    ]);
+    expect([...bridges]).toEqual([[137108, 'synth-15232+3017-B'], [114379, 'synth-13100+1732-B']]);
   });
 });
 

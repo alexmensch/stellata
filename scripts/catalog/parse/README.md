@@ -96,7 +96,7 @@ Two deliberate departures:
   an empty file still fails as having no header row.
 - A file this repo writes is read through its `defineArtifact` codec
   (`../../util/tsv/README.md#artifact-codecs`) — the manifest's
-  `MEMBERSHIP_MANIFEST`, the spine's `INHERITED_SPINE` and the rest — which
+  `MEMBERSHIP_MANIFEST` and the rest — which
   demands the header be its column list **byte for byte, in order** and every
   row carry exactly that many cells, where `readTable` resolves columns by
   name in any order. A header that merely parses is a file nobody meant to
@@ -171,7 +171,13 @@ mint (`companionOwnGaiaSources`) — **defers** under
 companion promotion mints that component carrying the source and the row's
 identifier cells (`DeferredIdentity`, the walk's `deferred` map), so the record
 ships as the companion and keeps its SID. A deferred row promotion does not
-mint leaves its SID with no decision, and allocation fails naming it. The
+mint leaves its SID with no decision, and allocation fails naming it. A row
+with no Gaia source or HIP that a same-as edge (`data/sid/sameas-overrides.tsv`,
+`synth:` ↔ `hd:`) names as a component with no identifier of its own in
+`multiples.tsv` defers the same way, whatever parallax reaches it
+(`placement.deferred.bridged-component`, `bridgedCompanions`): promotion mints that
+component on its synthetic key, so the star is drawn once (η CrB B, α Com B). An
+edge whose key promotion mints for no such component stops the build. The
 companion is placed from its pair, never by a parallax step 0 refused: the
 walk's `refused` list hands promotion those of every row left unplaced, parked
 or deferred ([Refused-parallax refusal](../companions/identity/README.md#refused-parallax-refusal)). A
@@ -198,7 +204,7 @@ never a membership decision — so the walk throws, naming the row.
    Every solution propagates rather than shipping its source's own
    epoch, so a row no tier reaches resolves to `none` and **parks** as
    `no_position`: a distance with no direction has nothing to multiply. **One
-   row**, HIP 88759 — a HIP-only addition a bound sibling's parallax placed and
+   row**, HIP 88759 — a HIP on no Tycho-2 entry, which a bound sibling's parallax placed and
    printed HIP photometry lit, for which SIMBAD resolves no object at all, so
    the coordinate tier has nothing to serve it either. Every other row of that
    shape reaches SIMBAD coordinates ([The values pull](/data/simbad/README.md#the-values-pull)).
@@ -266,10 +272,8 @@ each into what [placement lineage](../distance/README.md#placement-lineage),
 [brightness-colour lineage](../photometry/README.md#brightness-colour-lineage)
 and [size lineage](../spectral/README.md#size-lineage) write.
 
-The manifest carries no `x0/y0/z0`, and AT-HYG's was never consumed: it is a
-mixed-epoch merge artifact, tabulated at ~3 dp (a 206 AU grid) and internally
-inconsistent with the same row's printed ra/dec by up to tens of arcsec on
-high-PM stars ([Driver astrometry](/docs/science-catalog-ingestion.md#driver-astrometry--at-hyg-precision-findings-and-the-direct-sourcing-decision)).
+The manifest carries no position: each record's is resolved here
+([Driver astrometry](/docs/science-catalog-ingestion.md#driver-astrometry--at-hyg-precision-findings-and-the-direct-sourcing-decision)).
 
 **Sol walks the same steps as every row.** Its curated record
 ([Curated records](../record/README.md#curated-records)) supplies the

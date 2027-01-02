@@ -1,21 +1,17 @@
 // Which multiples.tsv rows name components of one system. See README.md#system-members.
 
 import { reached } from '../../../binaries/placement/system-groups-pure';
-import { rowSyntheticId, wdsRootOf } from '../../../binaries/component-tokens-pure';
+import { wdsRootOf } from '../../../binaries/component-tokens-pure';
 import { addTo } from '../../../util/map-buckets-pure';
-import type { MultiplesTsvRow } from '../multiples-row';
+import { keyedRows, type KeyedRow, type MultiplesTsvRow } from '../multiples-row';
 
-export interface SystemRow {
-  readonly row: MultiplesTsvRow;
-  /** The component's synthetic key, which its record carries where it has no identifier of its own. */
-  readonly synthKey: string;
+export interface SystemRow extends KeyedRow {
   readonly system: number;
 }
 
 /** Over the whole file's rows. */
 export function systemRows(rows: readonly MultiplesTsvRow[]): SystemRow[] {
-  const primaryOf = new Map(rows.flatMap((r) => (r.orbitRole === 'primary' ? [[r.systemId, r.comp] as const] : [])));
-  const keyed = rows.map((row) => ({ row, synthKey: rowSyntheticId(row, primaryOf.get(row.systemId) ?? null) }));
+  const keyed = keyedRows(rows);
   const links = new Map<string, Set<string>>();
   const link = (component: string, sharing: string): void => {
     addTo(links, component, sharing);

@@ -6,7 +6,7 @@ import { columnTable } from '../../../util/tsv/table-pure';
 
 import { bindingEvidence, parseSimbadWdsXidsTsv } from './binding-gate-pure';
 import { cns5Row } from '../../classic-ids/cns5-fixture';
-import { indexCns5, type BindingTables } from '../../spine/primaries-audit-pure';
+import { indexCns5, type BindingTables } from '../../primaries/primaries-index-pure';
 import type { SimbadXids } from '../../spectral/spectral-resolve';
 import {
   bindingCandidates,
@@ -55,7 +55,7 @@ const tables: BindingTables = {
   simbadBySourceId,
   simbadSourceless,
 };
-const { cns5ByKey, cns5ByOwnKey } = indexCns5(tables.cns5);
+const { cns5Keys, cns5ByOwnKey } = indexCns5(tables.cns5);
 
 function candidates(over: Partial<BindingCandidates>): BindingCandidates {
   return { tyc: null, hip: null, cns5: null, simbad: null, ...over };
@@ -117,10 +117,10 @@ describe('bindingCandidates', () => {
   });
 
   // GJ 1001 is the shape: the primary's bare cell, CNS5 listing the L-dwarf
-  // companion C first. The audit's fold answers "does CNS5 number this star"
+  // companion C first. cns5Keys answers "does CNS5 number this star"
   // and may take any row; a binding takes one component's source and may not.
   it('never folds a bare cell onto a component row\'s source', () => {
-    expect(cns5ByKey.get('1001')?.gaiaSourceId).toBe('1001');
+    expect(cns5Keys.has('1001')).toBe(true);
     expect(bindingCandidates({ tyc: '', hip: '', gl: 'GJ 1001' }, tables, cns5ByOwnKey, simbad).cns5)
       .toBeNull();
     expect(bindingCandidates({ tyc: '', hip: '', gl: 'GJ 1001A' }, tables, cns5ByOwnKey, simbad).cns5)
@@ -342,10 +342,10 @@ describe('deriveBinding', () => {
       it('records the winner it let through, and only the winner', () => {
         const at0 = at(83.815945223, -5.387314083, '900');
         const won = deriveBinding(candidates({ hip: '900' }), rowGateEvidence({ tyc: '', hip: '90', gl: '' }, system, none, at0));
-        expect(derivationOutcomes('k', 'spine', won).filter((o) => o.outcome.kind === 'sibling-overruled'))
-          .toEqual([{ key: 'k', outcome: { kind: 'sibling-overruled', subject: 'spine', sourceId: '900' } }]);
+        expect(derivationOutcomes('k', won).filter((o) => o.outcome.kind === 'sibling-overruled'))
+          .toEqual([{ key: 'k', outcome: { kind: 'sibling-overruled', sourceId: '900' } }]);
         const lost = deriveBinding(candidates({ tyc: '800', hip: '900' }), rowGateEvidence({ tyc: '', hip: '90', gl: '' }, system, none, at0));
-        expect(derivationOutcomes('k', 'spine', lost).filter((o) => o.outcome.kind === 'sibling-overruled')).toEqual([]);
+        expect(derivationOutcomes('k', lost).filter((o) => o.outcome.kind === 'sibling-overruled')).toEqual([]);
         expect(contestedBy(lost)).toBe('runner-up');
       });
 
@@ -487,14 +487,23 @@ describe('the star the HIP\'s position names', () => {
   const derive = (c: Partial<BindingCandidates>, positions: PositionEvidence, evidence = evidenceAt(7.008)) => deriveBinding(
     candidates(c), rowGateEvidence({ tyc: '', hip: '23695', gl: '' }, evidence, simbad, positions),
   );
-  const placementOf = (d: ReturnType<typeof derive>) => derivationOutcomes('k', 'spine', d).filter((o) => o.outcome.kind === 'placement');
+  const placementOf = (d: ReturnType<typeof derive>) => derivationOutcomes('k', d).filter((o) => o.outcome.kind === 'placement');
+
+  it('no witness names a source the record declined', () => {
+    const everyWitness = { ...at(NEAR), keptNearHip: new Map([[23695, [{ sourceId: NEAR, separationArcsec: 0.02, gMag: 7.008 }]]]) };
+    const gate = (declined?: ReadonlySet<string>) => rowGateEvidence({ tyc: '', hip: '23695', gl: '' }, evidenceAt(7.008), simbad, everyWitness, declined);
+    expect(deriveBinding(candidates({}), gate()).sourceId).toBe(NEAR);
+    expect(gate().position?.sourceId).toBe(NEAR);
+    expect(gate(new Set([NEAR]))).toMatchObject({ placed: null, position: null });
+    expect(deriveBinding(candidates({}), gate(new Set([NEAR]))).sourceId).toBeNull();
+  });
 
   it('binds over a source two catalogue links agree on, and nothing contests it', () => {
     const d = derive({ tyc: COMPANION, hip: COMPANION }, at(NEAR));
     expect(d).toMatchObject({ sourceId: NEAR, via: [], binding: 'position_witnessed', boundBy: 'placement' });
     expect(contestedBy(d)).toBeNull();
     expect(placementOf(d)).toEqual([{ key: 'k', outcome: {
-      kind: 'placement', subject: 'spine', sourceId: NEAR, separationArcsec: 0.02, gMag: 7.008, vMag: 6.48, over: COMPANION, refused: null,
+      kind: 'placement', sourceId: NEAR, separationArcsec: 0.02, gMag: 7.008, vMag: 6.48, over: COMPANION, refused: null,
     } }]);
   });
 

@@ -2,7 +2,6 @@
 
 import { sourceRowRef, sourceRowRefText } from '../../util/sources/row-ref-pure';
 import { CNS5 } from '../classic-ids/cns5-source';
-import { tyc2HdRowKey } from '../classic-ids/tyc2-hd-row-key';
 import { GLIESE } from '../gliese-source';
 import { HIP_PHOTOMETRY } from '../photometry/hip-photometry-source';
 import { TYCHO2 } from '../tycho2-source';
@@ -11,7 +10,6 @@ import type { OriginKeys } from './membership-lineage-pure';
 
 export const ORIGIN_KEYS: OriginKeys = {
   tycho2: (tyc) => sourceRowRefText(sourceRowRef(TYCHO2, tyc)),
-  tyc2Hd: tyc2HdRowKey,
   i239: (hip) => sourceRowRefText(sourceRowRef(HIP_PHOTOMETRY, hip)),
   cns5: (id) => sourceRowRefText(sourceRowRef(CNS5, id)),
   v70a: (key) => sourceRowRefText(sourceRowRef(GLIESE, key)),

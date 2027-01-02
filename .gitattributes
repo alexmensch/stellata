@@ -2,9 +2,6 @@ data/wds/*.txt filter=lfs diff=lfs merge=lfs -text
 data/gaia/*.tsv filter=lfs diff=lfs merge=lfs -text
 data/hipparcos/*.tsv filter=lfs diff=lfs merge=lfs -text
 data/gcvs/*.txt filter=lfs diff=lfs merge=lfs -text
-data/athyg/*.csv filter=lfs diff=lfs merge=lfs -text
-data/athyg/*.tsv filter=lfs diff=lfs merge=lfs -text
-data/athyg/stale_gaia_source_ids.tsv !filter !diff !merge text=auto
 data/bailer-jones/*.tsv filter=lfs diff=lfs merge=lfs -text
 data/simbad/*.tsv filter=lfs diff=lfs merge=lfs -text
 data/simbad/wds_xids_overrides.tsv !filter !diff !merge text=auto
@@ -37,6 +34,7 @@ data/classic-ids/label_flips.tsv !filter !diff !merge text=auto
 data/gliese/*.tsv filter=lfs diff=lfs merge=lfs -text
 data/wide-binaries/*.tsv filter=lfs diff=lfs merge=lfs -text
 data/membership/membership-manifest.tsv filter=lfs diff=lfs merge=lfs -text
-data/membership/additions-ledger.tsv filter=lfs diff=lfs merge=lfs -text
+data/membership/release-manifest.tsv filter=lfs diff=lfs merge=lfs -text
+data/membership/release-rekeys.tsv filter=lfs diff=lfs merge=lfs -text
 public/site/*.mp4 filter=lfs diff=lfs merge=lfs -text
 scripts/refresh/*/*.cfa.fits binary

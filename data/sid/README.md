@@ -47,7 +47,10 @@ sameas-overrides.tsv    Curated same-as edges (a → b → note):
                         Gl 157.1 into the GJ 9xxx block, or lettering
                         GJ 3196 as its pair's component B) — the shape
                         where a record's canonical key is renamed rather
-                        than the object changing. Regular git, hand-edited.
+                        than the object changing; and a companion's synth key
+                        to the HD of the record it is, which promotion then
+                        mints once (/scripts/catalog/parse/README.md#per-row-pipeline).
+                        Regular git, hand-edited.
 sol-objects.tsv         The sol: namespace mint list (key → kind):
                         sun + eight majors + Pluto + the 18 major moons
                         (moons reuse kind=planet) + the five deep-space
@@ -70,7 +73,7 @@ Tooling (allocation, risk-set export, DR reconciliation) lives in
 ambiguous-designation drop policy that decides which designations may
 key a ledger row.
 
-Derived-edge inputs (gaia↔hip cross-walks, AT-HYG co-designations,
+Derived-edge inputs (gaia↔hip cross-walks, manifest co-designations,
 `multiples.tsv` synth keys, `simbad_wds_xids.tsv`) live in their own
 source folders and are recomputed each allocation run, never stored
 here — [§ 4.1](/docs/sid.md#41-same-as-equivalence-graph) carries the recompute-vs-store boundary.

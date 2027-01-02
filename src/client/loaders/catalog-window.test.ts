@@ -13,6 +13,7 @@ import {
   PULSATION_PARAMS_BY_TYPE,
   PULSATION_PARAMS_DEFAULT,
 } from '../star-pipeline/pulsation/pulsation-params-pure';
+import { phasePerBlock } from '../star-pipeline/pulsation/pulsation-phase-pure';
 import { baseStar, buildCatalog, nameTableOffsets } from './catalog-fixture';
 import {
   CATALOG_WINDOW_COLUMNS,
@@ -74,7 +75,8 @@ describe('decodeCatalogWindow', () => {
   it('derives the pulsation params off the window\'s own varType', () => {
     const w = decode(1, 3);
     expect(w.columns.pulsRho[0]).toBeCloseTo(PULSATION_PARAMS_BY_TYPE[VAR_TYPE_MIRA].rho, 5);
-    expect(w.columns.pulsColorSwing[1]).toBeCloseTo(PULSATION_PARAMS_DEFAULT.colorSwing, 5);
+    expect(w.columns.pulsRho[1]).toBeCloseTo(PULSATION_PARAMS_DEFAULT.rho, 5);
+    expect([...w.columns.phasePerBlock]).toEqual([...w.columns.periodDays].map((p) => Math.fround(phasePerBlock(p))));
   });
 
   it('decodes an empty window without reading a record', () => {

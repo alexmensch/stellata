@@ -97,11 +97,9 @@ core; that folder's own README carries the roster.
 
 ### Request sets are membership-derived
 
-**No refresh script reads `data/athyg/`** — neither AT-HYG's own CSV
-(`athyg_33_classic_ids.csv`) nor the inherited spine.
 Every catalog-scoped request set
 traces to the membership term
-([§ 3.1](/docs/catalog-driver.md#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries)) by one of two routes: directly off
+([§ 3.1](/docs/catalog-driver.md#31-the-membership-rule)) by one of two routes: directly off
 `data/membership/membership-manifest.tsv`, through its codec
 `MEMBERSHIP_MANIFEST` (the SIMBAD and Tycho-2 pulls), or off the committed inputs `build:membership` derives the
 manifest from, through the request file `export-astrometry-request.ts`
@@ -168,7 +166,7 @@ stays a pinned count:
 | Shortfall | Gate | What a move means |
 |---|---|---|
 | `placement.distance.bailer-jones-absent` rows | **none**: a lineage invariant fails the build naming each one ([Invariants](/scripts/catalog/lineage/invariants/README.md)) | an eligible row has its own DR3 parallax, so [Bailer-Jones 2021](/data/papers/index.md#bailerjones2021) publishes a posterior for it; an absence is only ever this request set drifting |
-| `apsisSourcesUnpulled` | reviewed residual | **<!-- count:build-catalog/apsisSourcesUnpulled -->549<!-- /count -->**, down from 5,126 when the request was manifest-keyed and 5,076 of it was promoted companions — RECORDS but not manifest rows, so unrequestable at any magnitude. The union reaches all but <!-- count:build-catalog/apsisSourcesUnpulled -->549<!-- /count --> of them; that remainder plus genuine upstream absence is what the pin now holds |
+| `apsisSourcesUnpulled` | reviewed residual | **<!-- count:build-catalog/apsisSourcesUnpulled -->551<!-- /count -->**, down from 5,126 when the request was manifest-keyed and 5,076 of it was promoted companions — RECORDS but not manifest rows, so unrequestable at any magnitude. The union reaches all but <!-- count:build-catalog/apsisSourcesUnpulled -->551<!-- /count --> of them; that remainder plus genuine upstream absence is what the pin now holds |
 | `gspcSourcesUnpulled` | reviewed residual | Gaia genuinely lacks parameters for part of the catalogue; its request is the exported union, which does cover pair members |
 | `classic-ids.unweighed-no-pulled-row` · `membership.binding.unweighed-no-pulled-row` rows | **none**, a lineage invariant each | the original instance of this rule, on the two binding gates ([The request is a union](/scripts/catalog/astrometry-request/README.md#the-request-is-a-union-and-why-that-is-not-a-compromise)) |
 
@@ -247,16 +245,16 @@ replies.
 ### SIMBAD
 
 The services a SIMBAD pull asks, the status page to check first, and when
-SIMBAD counts as down: [The TAP backend](pull/README.md#the-tap-backend).
+SIMBAD counts as down: [The TAP backend](pull/tap/README.md#the-tap-backend).
 
 ### Gaia TAP: synchronous endpoints only
 
 Every `gaiadr3.*` pull asks a `/sync` endpoint — ESA primary, ARI Heidelberg
 fallback, whose table names differ from ESA's
-([The TAP backend](pull/README.md#the-tap-backend)). The ESA archive's
+([The TAP backend](pull/tap/README.md#the-tap-backend)). The ESA archive's
 ASYNC path intermittently 500s on result retrieval while its sync endpoint
 stays healthy, so nothing reaches Gaia any other way. The pulls do
-it through `pull/`'s backend ([The TAP backend](pull/README.md#the-tap-backend)),
+it through `pull/`'s backend ([The TAP backend](pull/tap/README.md#the-tap-backend)),
 and every one is TypeScript.
 
 Check ESA's
@@ -266,12 +264,12 @@ both, and `refresh:bailer-jones` takes a Gaia archive's copy rather than
 VizieR's because only the Gaia archives join it to a magnitude
 ([Why the pull is Gaia-side](/data/bailer-jones/README.md#why-the-pull-is-gaia-side));
 ARI is sent it under its own table name
-([The TAP backend](pull/README.md#the-tap-backend)).
+([The TAP backend](pull/tap/README.md#the-tap-backend)).
 
 **MAXREC is load-bearing.** A truncated CSV sync reply is HTTP 200 with
 exactly MAXREC rows and no status at all, so the backend asks for one row more
 than it will accept and refuses by row count
-([The TAP backend](pull/README.md#the-tap-backend)), reading each mirror's
+([The TAP backend](pull/tap/README.md#the-tap-backend)), reading each mirror's
 hard output limit from its `/capabilities` and routing around it; the
 whole-table and magnitude-bounded pulls are sliced to fit ESA's 50,000
 ([gaia-whole-table/](gaia-whole-table/README.md), [magnitude/](magnitude/README.md)).
@@ -315,12 +313,11 @@ See [Catalogue refresh policy](/RELEASING.md#catalogue-refresh-policy) for the c
 (event-driven, not scheduled) and the version-bump policy for a
 catalogue-refresh PR.
 
-## Refreshing data when DR4 / new AT-HYG lands
+## Refreshing data when DR4 lands
 
 The full Gaia data-release transition takes coordinated refreshes
 because the source_id space changes; partial refreshes leave the
-catalogue inconsistent. A new AT-HYG CSV takes no part in it
-([Catalogue refresh policy](/RELEASING.md#catalogue-refresh-policy)). Order matters:
+catalogue inconsistent. Order matters:
 
 1. **Refresh the Gaia DR4-keyed side-files** — `refresh:gaia-hip`,
    `refresh:gaia-tyc`, `refresh:gaia-nss`, `refresh:gaia-magnitude`,

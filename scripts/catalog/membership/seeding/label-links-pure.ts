@@ -3,9 +3,9 @@
 import { pushTo } from '../../../util/map-buckets-pure';
 import { formatGlieseDisplay } from '../../classic-ids/label-merge/label-merge-pure';
 import type { GlieseRow } from '../../gliese-parse-pure';
-import type { LinkTables } from '../../spine/association-audit-pure';
-import type { PrimaryTables } from '../../spine/primaries-audit-pure';
-import { cns5Gl } from '../additions/addition-items-pure';
+import type { LinkTables } from '../../primaries/link-tables-pure';
+import type { PrimaryTables } from '../../primaries/primaries-index-pure';
+import { cns5Gl } from '../../classic-ids/classic-ids-parse';
 
 /** One CNS5 row's GJ, in the record's form, and the Gaia source the row carries. */
 export interface Cns5Named { readonly gl: string; readonly sourceId: string | null }
@@ -25,7 +25,7 @@ export function labelLinksFrom(tables: PrimaryTables, { hrHd }: Pick<LinkTables,
   const cns5ByHip = new Map<number, Cns5Named[]>();
   const cns5BySource = new Map<string, string[]>();
   for (const r of tables.cns5) {
-    const star = { gl: cns5Gl(r)!, sourceId: r.gaiaSourceId };
+    const star = { gl: cns5Gl(r), sourceId: r.gaiaSourceId };
     if (r.hip !== null) pushTo(cns5ByHip, r.hip, star);
     if (r.gaiaSourceId !== null) pushTo(cns5BySource, r.gaiaSourceId, star.gl);
   }

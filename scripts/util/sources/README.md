@@ -68,7 +68,8 @@ mirrors' data folders. Its presence check is that the folder exists; its
 members are the listing (`include` over `dir` and each `subDirs` folder),
 each presence-checked, and `files()` is that listing alone — no README or
 other anchor file joins the input set, and a file added to the folder
-changes it.
+changes it. `takesIn(file)` is the same rule asked of one path, present or
+deleted.
 
 `source.read(...)` and `readArtifact(artifact)` / `artifactRows(artifact)`
 (a generator) / `streamArtifact(artifact, onRecord)` are the reads;
@@ -121,7 +122,7 @@ its step's check (`build:clouds` and `build:local-group` hand theirs to
 `../../site/site-metrics.ts`. Its `use` is `read` wherever the closure's
 other modules name the constant: the leaf exports nothing else, so naming it
 is the only reason to import it. A snapshot only a test reads
-(`inherited-spine-expected.json`) is no
+(`/tests/integration/milkyway-sightlines-expected.json`) is no
 step's input and needs no declaration.
 
 ## Reached means read
@@ -186,11 +187,11 @@ MSC orbits and Gaia NSS. Every declaration also carries a type-only brand
 (`Declaration`) that no object literal can, so a hand-written
 `{file, rowKey}` stand-in does not compile either
 (`row-ref-pure.test.ts`). Keyed today: `multiples.tsv` (`multiples:<system_id>/<comp>`), the magnitude pull
-(`gaia-dr3:<source_id>`), the tables a roster record or an addition group is
+(`gaia-dr3:<source_id>`), the tables a primaries record is
 founded on ([The origin key](../../catalog/lineage/identity/README.md#the-origin-key))
-— Tycho-2 (`i259:<tyc>`), IV/25 (`iv25:<tyc>`), I/239 (`i239:<hip>`), CNS5
+— Tycho-2 (`i259:<tyc>`), I/239 (`i239:<hip>`), CNS5
 (`cns5:<cns5 id>`) and V/70A (`v70a:<number+comp>`) — the tables classic-ID lineage keys a designation on,
-V/50 (`v50:<hr>`), IV/27A (`iv27a:<hd>`) and Gaia's HIP cross-match
+IV/25 (`iv25:<tyc>`), V/50 (`v50:<hr>`), IV/27A (`iv27a:<hd>`) and Gaia's HIP cross-match
 (`gaia-dr3-hip:<hip>`), and the tables placement cites: the Gaia DR3
 astrometry catalogue (`gaia-dr3-astrometry:<source_id>`) and NSS two-body
 table (`gaia-dr3-nss:<source_id>`), HIP2 (`i311:<hip>`), SIMBAD's values pull

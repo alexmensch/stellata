@@ -15,8 +15,8 @@ attribute writers here.
   `buildSharedUniforms`).
 - `extinction/` — the per-star camera→star A_V raymarch and its prepass
   cache, plus the build-time de-extinction cancellation invariant.
-- `pulsation/` — the per-type variable-star {ρ, ΔB−V} tables and the
-  pair-variable suppress mask.
+- `pulsation/` — the per-type variable-star {ρ, ΔB−V} tables, the
+  pair-variable suppress mask and the pulsators' redraw rate.
 - `local-pass/` — `StarLocalCluster` + the `StarMirror` contract: which
   stars join the local depth pass each frame and the mirror draw that
   re-renders them inside its bracket. `MIRROR_CAPACITY` and the
@@ -120,7 +120,9 @@ that is not a star position: the four source attributes, the layer
 (`pulsation/README.md`), `StarLocalCluster` (`local-pass/README.md`) and
 the core-mask gate, plus the CPU mirrors every size and pick question is
 answered from — `renderedSizePx`, `peakDiscSizePx`, `chartDiscPxFor`,
-`pickPrefilterSizePx`, `resolveStarPick`, `passRoutingFor`.
+`pickPrefilterSizePx`, `resolveStarPick`, `drawnWidthPx`, `passRoutingFor`.
+`drawnWidthPx` is the one answer to how wide a star is drawn this frame, in
+either mode; both brightness rates, the pulse's and the eclipse's, take it.
 
 **It does not own `StarFrame`, and cannot.** `BinariesAttachment` needs the
 frame's position arrays at construction and the pipeline needs the
@@ -134,8 +136,8 @@ frame → binaries → extinction → pipeline, and hands the pipeline the frame
 **Each landing chunk is absorbed here, in dependency order**: the suppress
 mask extends in place from where the last chunk stopped (the attribute
 wraps the array, so it is never reallocated), then the star frame, then the
-layer's static table, then the extinction positions, then the cadence's
-pulsation bound tightens over the new window, and the render gate wakes —
+layer's static table, then the extinction positions, then the new window's
+fast pulsators join the [redraw rate](pulsation/README.md#the-redraw-rate), and the render gate wakes —
 a settled camera otherwise draws no frame and the stars wait for the user
 to move.
 
@@ -251,7 +253,7 @@ halo is where the kernel stops reading as the photosphere.
 
 Runtime colour is **two-tier** — `iTeffApsis > 0 ? Ballesteros(iTeffApsis)
 : iCi` ([Ballesteros 2012](/data/papers/index.md#ballesteros2012)) in `../webgpu/star/star-vertex-tsl.ts` — where `iCi` is the build-time-baked
-intrinsic B–V (observed AT-HYG cell, or the spectral-class colour
+intrinsic B–V (the ci cascade's value, or the spectral-class colour
 `spectralClassCi` bakes in
 `src/catalog-format/spectral/physical-radius.ts`).
 `bestApsisTeff` decides which Apsis Teff feeds `iTeffApsis`.

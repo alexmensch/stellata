@@ -42,10 +42,13 @@ export function inHeadHistory(commit: string): boolean {
   }
 }
 
+/** Throws for a ref git cannot find, or one that shares no history. */
+export const mergeBase = (ref: string, commit = 'HEAD'): string => git('merge-base', commit, ref);
+
 /** Null where there is none to find: no `origin/main`, or a shallow clone. */
 export function mergeBaseWithMain(commit = 'HEAD'): string | null {
   try {
-    return git('merge-base', commit, MAIN_REF);
+    return mergeBase(MAIN_REF, commit);
   } catch {
     return null;
   }

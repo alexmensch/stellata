@@ -29,12 +29,16 @@ physical-format.ts        Radii (stars "X R☉" — catalog physicalRadius
                           signed magnitude, variability label + value
                           ("Eclipsing binary" / "Ellipsoidal variable"
                           for the two pair classes, by the type byte
-                          alone; else "Variable"), coarse
+                          alone; else "Variable"; the swing to two
+                          decimals, three under 0.01), formatPeriod
+                          (minutes under an hour, hours under a day,
+                          days under a year, then years — every star
+                          card period, pulse or orbit), coarse
                           provenance ("Gaia DR3 · Hipparcos · HD ·
                           Gliese" from populated id fields; a synthetic
                           promoted companion reads "WDS" — its record
                           was minted from a WDS measurement; a row with
-                          no ids at all reads "Tycho-2"), formatKm.
+                          no ids at all claims none), formatKm.
 velocity-format.ts        spaceVelocity(vx, vy, vz) → { kms, lDeg,
                           bDeg }: km/s magnitude of the catalog's
                           pc/yr heliocentric space motion + galactic
