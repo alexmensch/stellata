@@ -25,6 +25,9 @@ scripts/catalog/spectral/
                                   the close-pair rule's fourth witness
                                   (../simbad/README.md#which-witness-decides-a-close-pairs-hd);
                                   a repeated source_id fails it.
+  ladder-order.test.ts            How many records the GJ-before-TYC order
+                                  decides, pinned in ladder-order-expected.json
+                                  (#the-ladder-is-ordered-by-what-an-identifier-names).
   sptype-overrides-source.ts      SPTYPE_OVERRIDES, the curated tier's MK
                                   types by HIP, declared; each classified
                                   at the read.
@@ -162,45 +165,13 @@ identifier naming the component (tier 3) over the one naming the system (tier
 about which value is right. Both joins share this walk, so the spectral
 resolver and the values cascade move together — the point, not a side effect.
 
-**This order is load-bearing on 5 records, and only became so with the
-union.** Re-measured 2026-12-31 against the committed `simbad_sptype.tsv`:
-**1,586** records reach a typed row under BOTH their GJ and their TYC, and on
-**5** of them the two strings differ. Before the union the same measurement
-read 5 reachable and 0 differing — every one of the 5 resolved to the
-*identical* row under both keys, so the order decided nothing and was kept as
-policy rather than for effect. The union asks every namespace a record
-reaches, so both rows now genuinely exist for a large population, and on the
-5 the component-naming identifier is what stops a system blend displacing a
-component type.
-
-Re-derive it with:
-
-```bash
-python3 - <<'EOF'
-import csv, re
-def gj(c):
-    t = (c or '').strip()
-    if not t: return None
-    p = t.split(' ')
-    s = ' '.join(p[1:]) if re.fullmatch(r'(gj|gl)', p[0], re.I) else t
-    k = re.sub(r'\s+', '', s).upper()
-    return (k[:-2] if k.endswith('.0') else k) or None
-byGj, byTyc = {}, {}
-with open('data/simbad/simbad_sptype.tsv', newline='') as f:
-    for r in csv.DictReader(f, delimiter='\t'):
-        sp = (r['sp_type'] or '').strip()
-        if gj(r['gj']): byGj[gj(r['gj'])] = sp
-        if r['tyc'].strip(): byTyc[r['tyc'].strip()] = sp
-both = differ = 0
-with open('data/membership/membership-manifest.tsv', newline='') as f:
-    for r in csv.DictReader(f, delimiter='\t'):
-        a, b = byGj.get(gj(r['gl'])), byTyc.get(r['tyc'].strip())
-        if a and b:
-            both += 1
-            differ += a != b
-print(both, 'reach both;', differ, 'differ')
-EOF
-```
+**This order is load-bearing on <!-- count:ladder-order/differ -->6<!-- /count --> records.** <!-- count:ladder-order/both -->1,598<!-- /count --> records reach a
+typed SIMBAD row under BOTH their GJ and their TYC, and on <!-- count:ladder-order/differ -->6<!-- /count --> of them the two
+types differ: there the component-naming identifier is what stops a system
+blend displacing a component type. Both rows exist because the pull's union
+asks every namespace a record reaches
+([The union](/scripts/refresh/simbad/README.md#the-union-asks-every-namespace-a-record-reaches)).
+`ladder-order.test.ts` measures both counts.
 
 **The pull's own order still decides something else: which rung spends the
 request.** `membershipKeys` (`scripts/refresh/simbad/membership-keys-pure.ts`) is a
