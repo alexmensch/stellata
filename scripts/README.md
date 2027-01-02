@@ -205,12 +205,13 @@ and the process-group stop are `run-queue.sh`'s, sourced by `heavy.sh` and
 
 ## Seeding builds — `build:seed`
 
-`pnpm run build:seed` (`build-seed.sh`) runs `bd dolt push`, writes `.worktreeinclude`, then runs `build:data` through
+`pnpm run build:seed` (`build-seed.sh`) runs `bd dolt push`, writes `.worktreeinclude`, then runs `build:data --verify-committed` through
 [`heavy.sh`](#heavy-commands--heavysh) — every step [the runner runs](pipeline/README.md#the-runner--runts), whose untracked
 outputs seed a new worktree
 ([Building in a worktree](#building-in-a-worktree)) — with one build per
 checkout. `build:membership` is among them, which keeps the main checkout holding the
-lineage baseline a worktree diffs against.
+lineage baseline a worktree diffs against. Under the flag a stale bake record or a moved
+committed output fails the seed naming the step, rather than rewriting a tracked file on main.
 
 The push is here because every landing runs `build:seed`, and it is what
 carries beads state to the remote (`refs/dolt/data`): bd's git hooks push

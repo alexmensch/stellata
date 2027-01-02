@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { logLines, OUTLASTS_ANY_STOP_S, queueEntries, signalSelf, until } from './run-queue-fixture';
 
 const STUB = `echo $$ >> pids
+echo "$*" > args
 for pid in $(cat pids); do
   [ "$pid" != $$ ] && kill -0 "$pid" 2>/dev/null && echo overlap >> log
 done
@@ -83,6 +84,11 @@ describe('build-seed.sh', () => {
     expect((await seed(0, 0, 4)).code).toBe(4);
     expect(readdirSync(dir)).not.toContain('log');
     expect(entries()).toEqual([]);
+  });
+
+  it('only checks committed files, so a seed never rewrites one on main', async () => {
+    await seed(0);
+    expect(readFileSync(join(dir, 'args'), 'utf8')).toBe('--verify-committed\n');
   });
 
   it("stops an older run's build before starting its own", async () => {

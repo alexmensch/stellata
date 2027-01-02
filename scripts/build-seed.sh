@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Stops every older build:seed in this checkout, pushes the beads database, then runs `worktree:include` and `build:data`, the latter through heavy.sh's gate.
+# Stops every older build:seed in this checkout, pushes the beads database, then runs `worktree:include` and `build:data --verify-committed`, the latter through heavy.sh's gate.
 set -euo pipefail
 # Job control gives each job its own process group, which stop_group needs to signal it without signalling this script.
 set -m
@@ -45,7 +45,7 @@ timeout -k 10 "$SYNC_TIMEOUT_S" bd dolt push &
 synced=0
 wait $! || synced=$?
 
-{ pnpm run worktree:include && bash scripts/heavy.sh pnpm run build:data; } &
+{ pnpm run worktree:include && bash scripts/heavy.sh pnpm run build:data --verify-committed; } &
 status=0
 wait $! || status=$?
 rm -f "$me"
