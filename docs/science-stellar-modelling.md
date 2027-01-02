@@ -335,7 +335,7 @@ code (byte 37); `buildPulsationParams`
 | Semiregular (5)          | 1.2  | 0.2  | SR, L |
 | Cepheid (6)              | 1.15 | 0.3  | DCEP, CEP, CW, WVIR |
 | RR Lyrae (7)             | 1.1  | 0.25 | RR |
-| DSCT-class low-amp (8)   | 1.02 | 0.05 | DSCT, GDOR, SXPHE, ROAP, SPB, PVTEL, ACYG, BCEP, ZZ |
+| DSCT-class low-amp (8)   | 1.02 | 0.05 | DSCT, GDOR, SXPHE, ROAP, SPB, LPB, PVTEL, ACYG, BCEP, ZZ |
 | generic / other (1, 3)   | 1.1  | 0.1  | RV, OTHER-with-period |
 
 Values are physically motivated to the archetype and tuned at smoke;
