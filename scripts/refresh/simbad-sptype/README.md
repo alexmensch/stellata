@@ -44,11 +44,11 @@ change.
 ## The request set
 
 Every SIMBAD pull keys on the membership
-term — **no refresh script reads the AT-HYG CSV** ([Consumed by](/data/athyg/README.md#consumed-by)).
-The spine's `gaia_source_id` is the resolved, gate-passed
+term ([Request sets are membership-derived](../README.md#request-sets-are-membership-derived)).
+The manifest's `gaia_source_id` is the resolved, gate-passed
 binding rather than a raw cell, so request and record build name the same
 sources by construction; rebasing the sp_type set dropped 3,172 source_ids
-the CSV walk over-pulled and gained 193 (measured 2026-08-15). Realised on
+a walk of AT-HYG's CSV over-pulled and gained 193 (measured 2026-08-15). Realised on
 the 2026-08-25 re-pull: the committed file's `source_id`-keyed rows fell
 325,479 → 323,228, and `simbadSptypeEntries` in build-counts with them.
 
@@ -81,9 +81,9 @@ at most the 8 vetoed. Mechanism and why only DR3 can contradict:
 corroboration rule.
 
 Reading a differing DR3 id as a different star is what used to lose the
-six rows of `data/athyg/stale_gaia_source_ids.tsv`, whose spine cell is a
-**Gaia DR2 id sitting in the DR3 column** — a release disagreement, not a
-star disagreement. All six now reach the pull. The ladder also moved 67
+six records whose cell held a
+**Gaia DR2 id in the DR3 column** — a release disagreement, not a
+star disagreement. All six reached the pull. The ladder also moved 67
 rows off `HD nnnnnA`-style WDS-component entries onto the star's own
 entry, every one gaining a parallax, and cost no row the row it had.
 
@@ -113,7 +113,7 @@ columns are inert without them ([The resolver](/scripts/catalog/spectral/README.
 Those 34 records had lost a spectral type to a vanished HIP key: the object
 that owned the HIP in the AT-HYG-derived request carried **no
 `source_id`** (`HD 1209`, `[R78b] 16`, `HD 6194`, …), while the
-spine-derived request asks under the record's own resolved `source_id` and
+membership-derived request asks under the record's own resolved `source_id` and
 gets SIMBAD's Gaia-keyed object for the same star, which carries no
 `sp_type`. The widening ladder falls through on *resolution* and here it
 resolved, so no rung ever fired.
@@ -121,7 +121,7 @@ resolved, so no rung ever fired.
 The pull now asks every namespace a record reaches wherever the object it
 bound answers with nothing ([The union asks every namespace a record reaches](/scripts/refresh/simbad/README.md#the-union-asks-every-namespace-a-record-reaches)),
 and the reach is far wider than
-those 34: measured on the spine-scoped pull that introduced it, 280,676 of
+those 34: measured on the pull that introduced it, 280,676 of
 313,257 rows were answered by a bound object and asked nothing at all,
 32,581 were not, and **3,267 of those were recovered** on 3,188 added
 objects. That ratio is what the union is for; the rebase onto the manifest

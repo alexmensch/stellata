@@ -34,7 +34,7 @@ scripts/catalog/distance/dust/
 
 ## Why the build subtracts
 
-AT-HYG `absmag` is `mag − 5·log₁₀(d/10)` with no de-extinction, so it
+An observed `absmag` is `mag − 5·log₁₀(d/10)` with no de-extinction, so it
 embeds the real Sol→star extinction A_V; the ~15% of stars without an
 Apsis Teff carry the observed (reddened) B−V in `ci` too. The runtime
 shader then raymarches the camera→star A_V and adds it on top — so with
@@ -49,7 +49,7 @@ through the [Edenhofer 2024](/data/papers/index.md#edenhofer2024) voxel grid. Be
 the runtime re-adds, at camera=Sol the build subtraction and the runtime
 addition cancel identically for every star — map calibration, cube
 truncation at 1.25 kpc, and the `avPerDensityPerPc` conversion all cancel
-by construction — so rendered `appMag` reproduces the AT-HYG observed
+by construction — so rendered `appMag` reproduces the observed
 magnitude. The only at-Sol residual is the shader's tap-rule quadrature
 against this converged integral
 ([The march](/src/client/star-pipeline/extinction/README.md#the-march);

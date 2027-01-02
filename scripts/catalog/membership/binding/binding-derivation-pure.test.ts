@@ -6,7 +6,7 @@ import { columnTable } from '../../../util/tsv/table-pure';
 
 import { bindingEvidence, parseSimbadWdsXidsTsv } from './binding-gate-pure';
 import { cns5Row } from '../../classic-ids/cns5-fixture';
-import { indexCns5, type BindingTables } from '../../spine/primaries-audit-pure';
+import { indexCns5, type BindingTables } from '../../primaries/primaries-index-pure';
 import type { SimbadXids } from '../../spectral/spectral-resolve';
 import {
   bindingCandidates,
@@ -55,7 +55,7 @@ const tables: BindingTables = {
   simbadBySourceId,
   simbadSourceless,
 };
-const { cns5ByKey, cns5ByOwnKey } = indexCns5(tables.cns5);
+const { cns5Keys, cns5ByOwnKey } = indexCns5(tables.cns5);
 
 function candidates(over: Partial<BindingCandidates>): BindingCandidates {
   return { tyc: null, hip: null, cns5: null, simbad: null, ...over };
@@ -117,10 +117,10 @@ describe('bindingCandidates', () => {
   });
 
   // GJ 1001 is the shape: the primary's bare cell, CNS5 listing the L-dwarf
-  // companion C first. The audit's fold answers "does CNS5 number this star"
+  // companion C first. cns5Keys answers "does CNS5 number this star"
   // and may take any row; a binding takes one component's source and may not.
   it('never folds a bare cell onto a component row\'s source', () => {
-    expect(cns5ByKey.get('1001')?.gaiaSourceId).toBe('1001');
+    expect(cns5Keys.has('1001')).toBe(true);
     expect(bindingCandidates({ tyc: '', hip: '', gl: 'GJ 1001' }, tables, cns5ByOwnKey, simbad).cns5)
       .toBeNull();
     expect(bindingCandidates({ tyc: '', hip: '', gl: 'GJ 1001A' }, tables, cns5ByOwnKey, simbad).cns5)

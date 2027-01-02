@@ -7,10 +7,8 @@ primary catalogue names, seeded from the primaries' own links
 count snapshot holds each part as its admission codes
 ([Membership lineage](#membership-lineage)). **`readStars` walks it, and
 membership is exactly these rows less the [§ 6.1](/docs/catalog-driver.md#61-record-parity) parks**
-([Per-row pipeline](../parse/README.md#per-row-pipeline)). It replaces
-`data/athyg/inherited-spine.tsv` as the build's membership; the contract is
-[§ 3.1](/docs/catalog-driver.md#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries), the measurement behind it
-[The primaries audit](../spine/README.md#the-primaries-audit).
+([Per-row pipeline](../parse/README.md#per-row-pipeline)). The contract is
+[§ 3.1](/docs/catalog-driver.md#31-the-membership-rule).
 
 The manifest is a **pure function of committed inputs**, so it takes the
 ordinary regenerate-and-diff gate: CI runs `pnpm run build:membership`
@@ -152,8 +150,8 @@ scripts/catalog/membership/
                                   own links. Own README.
 ```
 
-The primaries load through `../spine/primaries-tables.ts`, shared with the
-audit, so the two instruments read one table set.
+The primaries load through `../primaries/primaries-tables.ts`, which
+`build:astrometry-request` reads too.
 
 ## Columns
 
@@ -183,8 +181,8 @@ gaia_source_id  binding  routes  term  origin_key
   `magnitude-term/README.md` owns the magnitude side, its floor and its dedupe
   against the bindings derived below.
 - `routes` names the primary attesting each classical cell
-  (`hd:iv25|hip:i239|gl:cns5|tyc:tycho2`), computed by the audit's
-  `attestIdentifiers` over the merged cells. A cell absent from the list is one
+  (`hd:iv25|hip:i239|gl:cns5|tyc:tycho2`), computed by
+  `attestIdentifiers` ([label-attestation/](label-attestation/README.md)) over the merged cells. A cell absent from the list is one
   no primary publishes; an unattested HD cell fails the build.
 - `flam` is the whole designation, number and constellation (`37 Psc`): the
   number's constellation is not always the one the star's Bayer letter is named

@@ -45,8 +45,8 @@ the cell is seeded empty       -> the overlay's is added
 the two disagree               -> the overlay wins (/docs/catalog-driver.md#4-how-hd-reaches-gaia precedence)
 ```
 
-**Bayer STRINGS are not merged.** IV/27A spells Bayer letters `alf` where the
-spine spells them `Alp`; choosing between the conventions is the naming
+**Bayer STRINGS are not merged.** IV/27A spells a Bayer letter `alf` where the
+IAU list prints the glyph; choosing between the conventions is the naming
 ladder's gate ([§ 4](/docs/star-naming.md#4-canonical-designation-forms)). A record's
 Flamsteed number is [one rule's](../../flamsteed/README.md#the-rule), keyed on
 its HD and HIP. The constellation of a Bayer letter reaches the build through the

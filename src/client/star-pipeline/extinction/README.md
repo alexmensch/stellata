@@ -136,7 +136,7 @@ Each star is dimmed by the V-band extinction A_V integrated through
 the [Edenhofer 2024](/data/papers/index.md#edenhofer2024) 3D dust texture along the camera→star sightline, and
 reddened by E(B−V) = A_V/3.1 on the intrinsic LUT-input B–V. That input
 is the shader's two-tier routing: `Ballesteros(iTeffApsis)` ([Ballesteros 2012](/data/papers/index.md#ballesteros2012)) when an
-Apsis Teff is present, else the baked intrinsic `iCi` (observed AT-HYG
+Apsis Teff is present, else the baked intrinsic `iCi` (the ci cascade's
 B–V or the spectral-class colour baked at build — see [Colour routing](../README.md#colour-routing)).
 Looking through dust dims and reddens stars behind
 it, which is what you'd actually see.
@@ -237,7 +237,7 @@ build against the same voxel grid — see
 [Build-time de-extinction](/scripts/catalog/distance/dust/README.md#build-time-de-extinction)), so this
 runtime extinction *restores* the observer-relative extinction rather
 than double-applying it: at camera=Sol the build subtraction and this
-addition cancel, so a dusty-sightline star renders at its AT-HYG
+addition cancel, so a dusty-sightline star renders at its
 observed magnitude. **Invariant:** any change to this runtime stack
 (map, slab) must ship with the mirrored build-side integral + catalog
 rebuild, or the cancellation breaks.

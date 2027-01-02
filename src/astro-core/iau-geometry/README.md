@@ -24,9 +24,8 @@ src/astro-core/iau-geometry/
 
 Its tests run the geometry over the real IAU edge set, which the pipeline
 parses from the Stellarium sky culture, so they sit beside that parser in
-`/scripts/catalog/parse/constellations/`: `iau-boundaries-pure.test.ts`
-(every pin below) and `iau-athyg-agreement.test.ts`
-([Agreement with AT-HYG](#agreement-with-at-hyg)).
+`/scripts/catalog/parse/constellations/iau-boundaries-pure.test.ts`, which holds
+every pin below.
 
 **Use `createIauConstellationLookup(records)`, not the pieces.** It parses,
 decomposes, and binds the B1875 rotation, so its `edgeCodeAt` / `keyAt` /
@@ -123,13 +122,12 @@ Two ways to get this wrong, both of which still produce a
 plausible-looking sky:
 
 - **θ negated.** Every position lands 2θ ≈ 1.4° off in declination.
-  Agreement with AT-HYG collapses to 92.8%.
 - **The epoch off by months.** Six months late (1875 Jun 2 instead of
-  1874 Dec 31) shifts RA by ~17″ and triples the disagreement count
-  from 61 to 149 while every named-star spot check still passes.
+  1874 Dec 31) shifts RA by ~17″, and a spot check that reads only
+  which constellation a star is in still passes.
 
-The epoch is therefore pinned by the disagreement count, not by spot
-checks. See [Agreement](#agreement-with-at-hyg) and [ρ Aquilae](#ρ-aquilae).
+The epoch is therefore pinned by a margin, not by membership: ρ Aql's distance
+past its wall to 0.001″ ([ρ Aquilae](#ρ-aquilae)).
 
 ## Cell decomposition — the self-validating invariant
 
@@ -198,56 +196,6 @@ HD/HIP — a designation is fixed by nomenclature and never migrates with the
 star, so nothing positional may supply it
 ([The designation constellation](/scripts/catalog/classic-ids/designation-constellation/README.md#the-designation-constellation)). See
 [Search index](/src/catalog-format/record/README.md#search-index-publicsearch-indexjson) for the wire split.
-
-## Agreement with AT-HYG
-
-`iau-athyg-agreement.test.ts` walks all **317,174** AT-HYG rows that
-carry a `con` cell (Sol is the one row that does not) and compares the
-computed assignment against that editorial column:
-
-| | |
-| --- | --- |
-| Agreement | 99.98% |
-| Disagreements | **61**, pinned exactly |
-| Of those, carrying a Bayer / Flamsteed designation | 1 — ρ Aql |
-
-Almost all of the other 60 are anonymous rows sitting within an arcsecond
-or so of a wall, where an editorial cell has no nomenclature to answer
-to. Two carry **GCVS** designations, and they are different cases:
-
-- **CM Ind** is a genuine mover — named for Indus, positionally in
-  **Pavo**, the same shape as ρ Aql.
-- **LT Vul** is not. It is named for Vulpecula and it *sits* in
-  Vulpecula; AT-HYG's cell says **Sagitta** and is simply wrong. The
-  designation and the boundaries agree with each other against the
-  catalogue column, which is why the designation — not the column — is
-  the authority for the record's designation constellation (`desigCon`)
-  ([Positional constellation membership](/scripts/catalog/parse/constellations/README.md#positional-constellation-membership)).
-
-The CSV has no GCVS column — that cross-match happens later in the build
-— so this suite sees neither; `designationConMismatch` in build-counts is
-where the designated movers are pinned.
-
-The count is pinned as an exact number rather than a rate because it is
-the sharpest signal available on the precession epoch ([B1875](#b1875)).
-
-**This suite is now the only place the comparison is made.** The build used
-to run its own copy over the resolved position — `conPositionalDisagreement`,
-63 rather than 61, because the direction cascade moves six anonymous
-sub-arcsecond-from-a-wall rows, four across into disagreement and two back
-out. That count retired with the `con` cell when the record build moved onto
-the inherited spine (`scripts/catalog/spine/README.md`). This suite is
-unaffected: it reads the CSV directly, on AT-HYG's printed ra/dec, which is
-what isolates the epoch and the decomposition from the cascade.
-
-The CSV rides LFS, so the suite self-skips in the bare CI `test` job and
-runs smudged in `build-catalog`'s full vitest ([`test.yml`](/.github/workflows/README.md#testyml)).
-
-AT-HYG shares no input with the edge set, so this is external
-validation of both the epoch and the decomposition. It is also why the
-positional assignment can replace the editorial column outright:
-AT-HYG's `con` covers only its own rows, while this covers every
-position, including the uncatalogued fill tier.
 
 ## Nearest-edge distance
 

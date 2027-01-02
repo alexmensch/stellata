@@ -17,7 +17,7 @@ import type { SimbadXids } from '../../spectral/spectral-resolve';
 import { intCell } from '../../../util/tsv/table-pure';
 import { joinManifestValues } from '../membership-manifest-tsv';
 import { milliCell } from '../../../util/tsv/artifact-pure';
-import type { PrimaryIndex, PrimaryTables } from '../../spine/primaries-audit-pure';
+import type { PrimaryIndex, PrimaryTables } from '../../primaries/primaries-index-pure';
 import type { OwnCandidate, OwnCandidateReason } from '../ledger-rows-pure';
 import type { BindingReviewCells, KeyedOutcome } from '../membership-lineage-pure';
 

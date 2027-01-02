@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { LinkTables } from '../../../spine/association-audit-pure';
+import type { LinkTables } from '../../../primaries/link-tables-pure';
 import type { WitnessVerdict } from '../../positional-witness/positional-witness-pure';
 import { A, B, links, noPosition, ON_B, SEPARATIONS } from '../merge-links-fixture';
 import { pairOwner, pairRuleTycs } from './pair-rule-pure';

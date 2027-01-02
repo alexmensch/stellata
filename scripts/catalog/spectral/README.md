@@ -18,7 +18,7 @@ scripts/catalog/spectral/
                                   its otype is `**`, the one flag
                                   build-catalog reads off one) and each source_id's
                                   hip / tyc / gj cross-IDs, which the binding
-                                  derivation and the spine audits read, plus
+                                  derivation reads, plus
                                   the cross-IDs of the objects carrying no
                                   source_id, which contest the derivation's
                                   keys; each carries the object's SIMBAD oid,
@@ -120,11 +120,9 @@ and refusal cite their row: a SIMBAD row by its `simbad_oid`, an override by
 its HIP, an ESP-ELS type by its Apsis row; a curated record's own type cites
 none.
 
-AT-HYG's contaminated `spect` cell is no longer consulted for
-classification (the brightness-colour count block over the walked records:
+Each tier's share (the brightness-colour count block over the walked records:
 SIMBAD by Gaia id **<!-- count:build-catalog/brightness-colour.spectral.simbad.source-id -->457,615<!-- /count -->**, the rest of SIMBAD under its other three
-namespace codes, ESP-ELS **<!-- count:build-catalog/brightness-colour.spectral.gspspec -->494,410<!-- /count -->** / `none` **<!-- count:build-catalog/brightness-colour.spectral.none -->6,071<!-- /count -->**); it is still used as a
-last-resort hover-display fallback when both upstream sources are blank.
+namespace codes, ESP-ELS **<!-- count:build-catalog/brightness-colour.spectral.gspspec -->494,410<!-- /count -->** / `none` **<!-- count:build-catalog/brightness-colour.spectral.none -->6,071<!-- /count -->**).
 
 The class it resolves feeds the radius chain:
 [The radius chain](/src/catalog-format/spectral/README.md#the-radius-chain).
