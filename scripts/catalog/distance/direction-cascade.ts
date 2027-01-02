@@ -41,6 +41,9 @@ export interface DirectionSources {
   cns5: Map<string, Cns5Astrometry>;
 }
 
+export const emptyDirectionSources = (): DirectionSources =>
+  ({ gaiaAstrometry: new Map(), hip2: new Map(), nss: new Map(), tycho2: new Map(), cns5: new Map() });
+
 /** What `resolveDirection` reads of the sources: lookups only. */
 export type DirectionLookups = {
   readonly [K in keyof DirectionSources]: DirectionSources[K] extends Map<infer Key, infer V> ? ReadonlyMap<Key, V> : DirectionSources[K];

@@ -61,6 +61,7 @@ import { SIMBAD_VALUES } from '../../catalog/simbad/simbad-values-source';
 import { emptySimbadValueIndex, type SimbadValueIndex } from '../../catalog/simbad/simbad-values-parse';
 import type { Tycho2Row } from '../../catalog/tycho2-parse';
 import { artifactRows } from '../../util/sources/source';
+import type { DirectionLookups } from '../../catalog/distance/direction-cascade';
 import type { StarSources } from '../../catalog/distance/space-motion';
 import { matchedEntries, separatedEntries } from '../../catalog/photometry/gaia-photometry/star-colour-pure';
 import { WITHHELD_MANIFEST, buildManifestIndex, type ManifestStar } from './manifest-stars-pure';
@@ -80,7 +81,9 @@ export const ROW_BANDS = {
 export type ManifestInput =
   | {
     readonly kind: 'read'; readonly records: Iterable<ManifestRecord>; readonly tycho2: ReadonlyMap<string, Tycho2Row>;
-    readonly gliese: GlieseIndex; readonly cns5: ReadonlyMap<string, Cns5Astrometry>; readonly simbadValues: SimbadValueIndex; readonly gcvs: GcvsIndex;
+    readonly gliese: GlieseIndex; readonly cns5: ReadonlyMap<string, Cns5Astrometry>; readonly simbadValues: SimbadValueIndex; 
+    /** GCVS matched to the stars `directions` places. */
+    readonly gcvs: (directions: DirectionLookups) => GcvsIndex;
   }
   | { readonly kind: 'withheld' };
 
@@ -194,7 +197,7 @@ export function assembleReferenceCatalogs(inputs: Stage1Inputs): ReferenceCatalo
     hipToManifestGaia: manifest.hipToGaia,
     manifestHds: manifest.hds,
     manifestDesignations: manifest.designations,
-    dustDimmed: inputs.manifest.kind === 'withheld' ? dustDimmedStars([], NO_GCVS) : dustDimmedStars(inputs.manifest.records, inputs.manifest.gcvs),
+    dustDimmed: inputs.manifest.kind === 'withheld' ? dustDimmedStars([], NO_GCVS) : dustDimmedStars(inputs.manifest.records, inputs.manifest.gcvs(values.directions)),
     manifestMotions: manifest.motionless,
     manifestHips: manifest.hips,
     values,
@@ -272,7 +275,7 @@ export async function loadReferenceCatalogs(manifest: ManifestInput['kind']): Pr
     componentSptypeOverrides: COMPONENT_SPTYPE_OVERRIDES.read(),
     msc: { systems: MSC_SYSTEMS.read(), orbits: MSC_ORBITS.read(), components: MSC_COMPONENTS.read() },
     manifest: manifest === 'read'
-      ? { kind: 'read', records, tycho2: TYCHO2.read(), gliese: GLIESE.read(), cns5: cns5AstrometryByGj(CNS5.read()), simbadValues: SIMBAD_VALUES.read(), gcvs: readGcvsIndex(hipMatch.sources) }
+      ? { kind: 'read', records, tycho2: TYCHO2.read(), gliese: GLIESE.read(), cns5: cns5AstrometryByGj(CNS5.read()), simbadValues: SIMBAD_VALUES.read(), gcvs: (directions) => readGcvsIndex(hipMatch.sources, directions) }
       : { kind: 'withheld' },
   });
 }

@@ -24,7 +24,8 @@ scripts/catalog/parse/gcvs/
                            GcvsCounts, the snapshot's gcvs count block
                            (gcvsSummary is its log line).
   gcvs-index.ts            gcvsIndex, the one match of a star to its entry
-                           (Gaia source, then HIP, then HD), and
+                           (Gaia source, then HIP, then HD; refused where
+                           GCVS puts the variable elsewhere), and
                            readGcvsIndex, which builds it from both files.
                            GcvsIndex.dustDimmed / dustDimmedStars: what the
                            V, B−V and distance cascades read of a dust-dimmed
@@ -40,7 +41,8 @@ scripts/catalog/parse/gcvs/
   period (days), magnitude amplitude (from max-mag / min-mag-I), the
   maximum where the row's band is V (a `p` or `B` maximum is no V), and the
   epoch (`M0`, as the Julian Date `gcvsEpochJd`, null where the cell is blank;
-  [Pulsation anchors](../pulsation-anchor/README.md) reads it).
+  [Pulsation anchors](../pulsation-anchor/README.md) reads it), and the
+  position with its own epoch (`parseGcvsPlace`).
   A row without a parseable period, or with zero amplitude, keeps its entry
   and states no variability (constant stars, supernovae, irregular variables
   we can't render periodically).
@@ -48,8 +50,30 @@ scripts/catalog/parse/gcvs/
   to GCVS designations. Only `Hip` and `HD` are extracted, the two the
   join keys on.
 
+## The position check
+
+A star an identifier gives a variable's name is that variable only if it
+stands where GCVS puts it: within 30″ where a HIP named it, directly or through
+its Gaia source, and within 13″ where its HD did (`GCVS_MATCH_MAX_ARCSEC`).
+Further off it takes nothing from the entry, name, period and V alike. The star
+is placed by the catalogue's own [direction cascade](../../distance/README.md#direction-resolution),
+carried to the epoch GCVS's position states. Where either side states no
+position the identifier stands.
+
+The HD is the weak link: no record states it itself, IV/25 pairs it with a
+Tycho-2 entry, and a Mira faint when Tycho-2 observed it is often missing
+there, so its HD sits on a brighter neighbour. Of
+<!-- count:build-catalog/gcvsRefusedByPlace -->75<!-- /count --> stars refused, 73 were named by HD, 14″ to 190″ off but for
+EQ Vul, 14° off. Measured 2027-01-02 on the manifest: the furthest right HD match is
+ξ UMa B at 11.7″, the closest wrong one 14.3″ (V732 Sgr, a nova), and GCVS's own GSC number
+names another star than the record's TYC on every HD match refused that has
+one, except AM Pic B, which GCVS's position tells from A. HIP matches are right to 19″, where GCVS's position is coarse or
+its motion poor, and wrong at 51″ and 61″.
+
+## What a matched star takes
+
 `applyVariability` then walks the post-sort catalog and for each star
-resolves a GCVS name (gaia_source_id first, then HIP, then HD), then
+resolves a GCVS name (`GcvsIndex.match`), then
 looks up the period+amp. Two independent gates:
 
 - **Naming** (search) — the resolved designation is attached as

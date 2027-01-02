@@ -2,6 +2,8 @@ import { describe, it, expect, vi } from 'vitest';
 
 import { sourceRowRef, sourceRowRefText } from '../../../util/sources/row-ref-pure';
 import { DUST_DIMMED_PUBLISHED, parsePublishedValues } from './dust-dimmed-source';
+import { emptyDirectionSources } from '../../distance/direction-cascade';
+import { calibratedGaiaRow } from '../../sources/gaia-astrometry-fixture';
 import { dustDimmedStars, gcvsIndex } from './gcvs-index';
 import { GCVS as GCVS_TABLE } from './gcvs-source';
 import {
@@ -15,6 +17,7 @@ import {
   normalizeGcvsName,
   parseGcvsMain,
   parseGcvsNumber,
+  parseGcvsPlace,
   splitPipeDelimited,
   type GcvsEntry,
   type GcvsMain,
@@ -39,10 +42,12 @@ import { makeStar } from '../star-fixture';
 import { NO_DESIGNATION_CON } from '../../classic-ids/designation-constellation/designation-constellation-pure';
 import { enterPhase } from '../../record/record-phase';
 
+const NOWHERE = emptyDirectionSources();
+
 const conIndexOf = (code: string): number =>
   CONSTELLATIONS.findIndex((c) => c.code.toLowerCase() === code);
 
-const periodic = (variability: VarStarData): GcvsEntry => ({ variability, closePair: false, maxV: null, dustDimmed: false });
+const periodic = (variability: VarStarData): GcvsEntry => ({ variability, closePair: false, maxV: null, dustDimmed: false, place: null });
 const GCVS: GcvsMain = new Map([
   ['R And', periodic({ periodDays: 409.2, amplitudeMag: 9.4, varType: 1, epochJd: null })],
   ['S Aql', periodic({ periodDays: 146.5, amplitudeMag: 3.6, varType: 1, epochJd: null })],
@@ -108,8 +113,8 @@ describe('gcvs-parse / dust-dimmed stars', () => {
   });
 
   it('are listed by what a component is bound to', () => {
-    const index = gcvsIndex(main, { byHip: new Map([[1, 'R CrB'], [2, 'FG Sge'], [3, 'S Dor']]), byHd: new Map(), byGaia: new Map() }, new Map());
-    const at = (gaiaSourceId: string | null, hip: number) => ({ gaiaSourceId, hip, hd: null });
+    const index = gcvsIndex(main, { byHip: new Map([[1, 'R CrB'], [2, 'FG Sge'], [3, 'S Dor']]), byHd: new Map(), byGaia: new Map() }, new Map(), NOWHERE);
+    const at = (gaiaSourceId: string | null, hip: number) => ({ gaiaSourceId, hip, hd: null, tyc: null, gl: null });
     const stars = dustDimmedStars([at('11', 1), at(null, 2), at('33', 3)], index);
     expect(stars.bySource).toEqual(new Map([['11', { maxV: { value: 5.71, ref: sourceRowRef(GCVS_TABLE, 'R CrB') }, published: {} }]]));
     expect(stars.bySourcelessHip).toEqual(new Map([[2, { maxV: null, published: {} }]]));
@@ -117,15 +122,15 @@ describe('gcvs-parse / dust-dimmed stars', () => {
 
   it('carry their published values, each citing its row', () => {
     const published = parsePublishedValues('gcvs_name\tquantity\tvalue\tsource\nR CrB\tteff_k\t6750\tA\nR CrB\tv_mag\t5.8\tB\n', DUST_DIMMED_PUBLISHED);
-    const index = gcvsIndex(main, { byHip: new Map([[1, 'R CrB']]), byHd: new Map(), byGaia: new Map() }, published);
-    const values = index.dustDimmed({ gaiaSourceId: null, hip: 1, hd: null })?.published;
+    const index = gcvsIndex(main, { byHip: new Map([[1, 'R CrB']]), byHd: new Map(), byGaia: new Map() }, published, NOWHERE);
+    const values = index.dustDimmed({ gaiaSourceId: null, hip: 1, hd: null, tyc: null, gl: null })?.published;
     expect([values?.teff_k?.value, values?.v_mag?.value, values?.dist_pc]).toEqual([6750, 5.8, undefined]);
     expect(sourceRowRefText(values!.v_mag!.ref)).toBe('dust-dimmed:R CrB/v_mag');
   });
 
   it('refuse a published value for any other star, one stated twice, and one that is no number', () => {
     const table = (...rows: string[]) => parsePublishedValues(['gcvs_name\tquantity\tvalue\tsource', ...rows, ''].join('\n'), DUST_DIMMED_PUBLISHED);
-    expect(() => gcvsIndex(main, { byHip: new Map(), byHd: new Map(), byGaia: new Map() }, table('S Dor\tteff_k\t9000\tA'))).toThrow('S Dor is no dust-dimmed');
+    expect(() => gcvsIndex(main, { byHip: new Map(), byHd: new Map(), byGaia: new Map() }, table('S Dor\tteff_k\t9000\tA'), NOWHERE)).toThrow('S Dor is no dust-dimmed');
     expect(() => table('R CrB\tv_mag\t5.8\tA', 'R CrB\tv_mag\t5.9\tA')).toThrow('stated twice');
     expect(() => table('R CrB\tv_mag\t\tA')).toThrow('no positive value');
   });
@@ -211,7 +216,7 @@ describe('gcvs-parse / applyVariability priority', () => {
       byHd: new Map([[99, 'S Aql']]),
       byGaia: new Map([['11111111', 'R And']]),
     };
-    const r = applyVariability(enterPhase('sorted', [star]), gcvsIndex(GCVS, xref, new Map())).counts;
+    const r = applyVariability(enterPhase('sorted', [star]), gcvsIndex(GCVS, xref, new Map(), NOWHERE)).counts;
     expect(r.gcvsMatched).toBe(1);
     expect(r.gcvsMatchedByGaia).toBe(1);
     expect(r.gcvsMatchedByHip).toBe(0);
@@ -230,7 +235,7 @@ describe('gcvs-parse / applyVariability priority', () => {
       byHd: new Map([[88, 'T Vul']]),
       byGaia: new Map([['11111111', 'R And']]),
     };
-    const r = applyVariability(enterPhase('sorted', [star]), gcvsIndex(GCVS, xref, new Map())).counts;
+    const r = applyVariability(enterPhase('sorted', [star]), gcvsIndex(GCVS, xref, new Map(), NOWHERE)).counts;
     expect(r.gcvsMatchedByGaia).toBe(1);
     expect(r.gcvsMatchedByHip).toBe(0);
     expect(r.gcvsMatchedByHd).toBe(0);
@@ -246,7 +251,7 @@ describe('gcvs-parse / applyVariability priority', () => {
       byHd: new Map([[88, 'R And']]),
       byGaia: new Map(),
     };
-    const r = applyVariability(enterPhase('sorted', [star]), gcvsIndex(GCVS, xref, new Map())).counts;
+    const r = applyVariability(enterPhase('sorted', [star]), gcvsIndex(GCVS, xref, new Map(), NOWHERE)).counts;
     expect(r.gcvsMatchedByGaia).toBe(0);
     expect(r.gcvsMatchedByHip).toBe(1);
     expect(r.gcvsMatchedByHd).toBe(0);
@@ -260,7 +265,7 @@ describe('gcvs-parse / applyVariability priority', () => {
       byHd: new Map([[88, 'T Vul']]),
       byGaia: new Map(),
     };
-    const r = applyVariability(enterPhase('sorted', [star]), gcvsIndex(GCVS, xref, new Map())).counts;
+    const r = applyVariability(enterPhase('sorted', [star]), gcvsIndex(GCVS, xref, new Map(), NOWHERE)).counts;
     expect(r.gcvsMatchedByGaia).toBe(0);
     expect(r.gcvsMatchedByHip).toBe(0);
     expect(r.gcvsMatchedByHd).toBe(1);
@@ -276,7 +281,7 @@ describe('gcvs-parse / applyVariability priority', () => {
       byHd: new Map(),
       byGaia: new Map([['7777', 'S Aql']]),
     };
-    const r = applyVariability(enterPhase('sorted', [star]), gcvsIndex(GCVS, xref, new Map())).counts;
+    const r = applyVariability(enterPhase('sorted', [star]), gcvsIndex(GCVS, xref, new Map(), NOWHERE)).counts;
     expect(r.gcvsMatchedByGaia).toBe(0);
     expect(r.gcvsMatchedByHip).toBe(1);
     expect(star.periodDays).toBe(409.2);
@@ -289,7 +294,7 @@ describe('gcvs-parse / applyVariability priority', () => {
       byHd: new Map(),
       byGaia: new Map(),
     };
-    const r = applyVariability(enterPhase('sorted', [star]), gcvsIndex(GCVS, xref, new Map())).counts;
+    const r = applyVariability(enterPhase('sorted', [star]), gcvsIndex(GCVS, xref, new Map(), NOWHERE)).counts;
     expect(r.gcvsMatched).toBe(0);
     expect(star.periodDays).toBe(0);
     expect(star.amplitudeMag).toBe(0);
@@ -303,7 +308,7 @@ describe('gcvs-parse / applyVariability priority', () => {
       byHd: new Map(),
       byGaia: new Map(),
     };
-    applyVariability(enterPhase('sorted', [matched, unmatched]), gcvsIndex(GCVS, xref, new Map()));
+    applyVariability(enterPhase('sorted', [matched, unmatched]), gcvsIndex(GCVS, xref, new Map(), NOWHERE));
     expect(matched.gcvsName).toBe('R And');
     // No cross-match → the field stays null so nothing is emitted for it.
     expect(unmatched.gcvsName).toBeNull();
@@ -318,7 +323,7 @@ describe('gcvs-parse / applyVariability priority', () => {
       byHd: new Map(),
       byGaia: new Map(),
     };
-    const r = applyVariability(enterPhase('sorted', [aperiodic]), gcvsIndex(GCVS, xref, new Map())).counts;
+    const r = applyVariability(enterPhase('sorted', [aperiodic]), gcvsIndex(GCVS, xref, new Map(), NOWHERE)).counts;
     expect(aperiodic.gcvsName).toBe('V0645 Cen');
     expect(aperiodic.periodDays).toBe(0);
     expect(aperiodic.varType).toBe(0);
@@ -338,11 +343,42 @@ describe('gcvs-parse / applyVariability priority', () => {
       byHd: new Map([[60, 'T Vul']]),
       byGaia: new Map([['11111111', 'R And']]),
     };
-    const r = applyVariability(enterPhase('sorted', stars), gcvsIndex(GCVS, xref, new Map())).counts;
+    const r = applyVariability(enterPhase('sorted', stars), gcvsIndex(GCVS, xref, new Map(), NOWHERE)).counts;
     expect(r.gcvsMatchedByGaia).toBe(1);
     expect(r.gcvsMatchedByHip).toBe(1);
     expect(r.gcvsMatchedByHd).toBe(1);
     expect(r.gcvsMatched).toBe(3);
+  });
+});
+
+describe('a star GCVS puts elsewhere', () => {
+  const V1291_AQL = ['051291', 'V1291 Aql  ', '195318.74 -030652.1 ', 'ACV', '5.61', '5.67', '', 'V', '', '', '224.5', '', 'A6p', '', '', '+0.022 +0.014', '2000.0  '].join('|');
+  const main = parseGcvsMain(gcvsMain([V1291_AQL]));
+  const xref: VarStarXref = { byHip: new Map([[97871, 'V1291 Aql']]), byHd: new Map([[188042, 'V1291 Aql']]), byGaia: new Map() };
+  const starAt = (arcsecNorth: number, ids: { hip: number } | { hd: number }) => {
+    const { raDeg, decDeg } = main.get('V1291 Aql')!.place!;
+    const directions = { ...emptyDirectionSources(), gaiaAstrometry: new Map([['1', calibratedGaiaRow({ raDeg, decDeg: decDeg + arcsecNorth / 3600 })]]) };
+    const star = makeStar({ gaiaSourceId: '1', ...ids });
+    const { counts } = applyVariability(enterPhase('sorted', [star]), gcvsIndex(main, xref, new Map(), directions));
+    return { name: star.gcvsName, periodDays: star.periodDays, named: counts.gcvsNamed, refused: counts.gcvsRefusedByPlace };
+  };
+  const OWN = { name: 'V1291 Aql', periodDays: 224.5, named: 1, refused: 0 };
+  const REFUSED = { name: null, periodDays: 0, named: 0, refused: 1 };
+
+  it('takes neither its name nor its variability, as HD 188042 does 161 arcsec from V1291 Aql', () => {
+    expect(starAt(161, { hd: 188042 })).toEqual(REFUSED);
+  });
+
+  it('is judged closer where its HD named it than where its HIP did', () => {
+    expect([starAt(12, { hd: 188042 }), starAt(14, { hd: 188042 })]).toEqual([OWN, REFUSED]);
+    expect([starAt(20, { hip: 97871 }), starAt(31, { hip: 97871 })]).toEqual([OWN, REFUSED]);
+  });
+
+  it('reads the place at the epoch GCVS states, and none from a blank cell', () => {
+    const place = parseGcvsPlace('195318.74 -030652.1', '1980.896')!;
+    expect([place.raDeg, place.decDeg, place.epoch]).toEqual([expect.closeTo(298.32808, 5), expect.closeTo(-3.11447, 5), { ra: 1980.896, dec: 1980.896 }]);
+    expect(parseGcvsPlace('101112.   +010203. :', '2000.0')).toMatchObject({ raDeg: expect.closeTo(152.8, 9) });
+    expect([parseGcvsPlace('', '2000.0'), parseGcvsPlace('195318.74 -030652.1', '')]).toEqual([null, null]);
   });
 });
 
@@ -373,7 +409,7 @@ describe('gcvs-parse / the designation as its own constellation authority', () =
       byHip: new Map([[93603, 'LT Vul'], [71, 'RY Cen']]),
       byHd: new Map(),
       byGaia: new Map(),
-    }, new Map()));
+    }, new Map(), NOWHERE));
     expect(ltVul.desigCon).toEqual({ via: 'gcvs', index: conIndexOf('vul') });
     expect(ryCen.desigCon).toEqual({ via: 'gcvs', index: conIndexOf('cen') });
   });
@@ -388,7 +424,7 @@ describe('gcvs-parse / the designation as its own constellation authority', () =
     const tyCrv = makeStar({ hip: 58587, desigCon: { via: 'iv27a', index: conIndexOf('crt') } });
     applyVariability(enterPhase('sorted', [tyCrv]), gcvsIndex(NO_GCVS, {
       byHip: new Map([[58587, 'TY Crv']]), byHd: new Map(), byGaia: new Map(),
-    }, new Map()));
+    }, new Map(), NOWHERE));
     expect(tyCrv.desigCon).toEqual({ via: 'iv27a', index: conIndexOf('crt') });
   });
 
@@ -398,7 +434,7 @@ describe('gcvs-parse / the designation as its own constellation authority', () =
     const orphan = makeStar({ hip: 74, desigCon: NO_DESIGNATION_CON });
     applyVariability(enterPhase('sorted', [orphan]), gcvsIndex(NO_GCVS, {
       byHip: new Map([[74, 'DX Aqr']]), byHd: new Map(), byGaia: new Map(),
-    }, new Map()));
+    }, new Map(), NOWHERE));
     expect(orphan.desigCon).toEqual({ via: 'gcvs', index: conIndexOf('aqr') });
   });
 
@@ -410,7 +446,7 @@ describe('gcvs-parse / the designation as its own constellation authority', () =
       byHip: new Map([[72, 'R And'], [73, 'LMC V0471']]),
       byHd: new Map(),
       byGaia: new Map(),
-    }, new Map()));
+    }, new Map(), NOWHERE));
     expect(agreeing.desigCon).toEqual({ via: 'iv27a', index: conIndexOf('and') });
     expect(silent.desigCon).toEqual({ via: 'iv27a', index: conIndexOf('dor') });
   });
@@ -527,12 +563,12 @@ describe('gcvs-parse / classifyGcvsVarType', () => {
   it('records a close pair whose entry has no period, and attaches it to the star', () => {
     const row = ['020002', 'alf   Tri  ', '', 'ELL        ', '3.52', '3.53', '', 'V', '', '', '', '', 'F6IV'].join('|');
     const main = parseGcvsMain(gcvsMain([row]));
-    expect(main.get('alf Tri')).toEqual({ variability: null, closePair: true, maxV: 3.52, dustDimmed: false });
+    expect(main.get('alf Tri')).toEqual({ variability: null, closePair: true, maxV: 3.52, dustDimmed: false, place: null });
 
     const star = makeStar({ hip: 8796 });
     const { records } = applyVariability(enterPhase('sorted', [star]), gcvsIndex(main, {
       byHip: new Map([[8796, 'alf Tri']]), byHd: new Map(), byGaia: new Map(),
-    }, new Map()));
+    }, new Map(), NOWHERE));
     expect(records[0]).toMatchObject({ pairComponent: true, varType: 0, periodDays: 0 });
   });
 
@@ -659,10 +695,10 @@ describe('applyVariability count block', () => {
       byHd: new Map([[88, 'T Vul']]),
       byGaia: new Map(),
     };
-    const r = applyVariability(enterPhase('sorted', []), gcvsIndex(GCVS, xref, new Map())).counts;
+    const r = applyVariability(enterPhase('sorted', []), gcvsIndex(GCVS, xref, new Map(), NOWHERE)).counts;
     expect([r.gcvsEntries, r.gcvsHipXrefs, r.gcvsHdXrefs, r.gcvsGaiaXrefs]).toEqual([GCVS.size, 2, 1, 0]);
     expect(gcvsSummary(r)).toBe(
-      `${GCVS.size} GCVS entries, 2 Hip + 1 HD + 0 Gaia xrefs, 0 named for search (0 with a renderable period: gaia=0, hip=0, hd=0)`,
+      `${GCVS.size} GCVS entries, 2 Hip + 1 HD + 0 Gaia xrefs, 0 named for search (0 with a renderable period: gaia=0, hip=0, hd=0), 0 refused by GCVS's position`,
     );
   });
 });

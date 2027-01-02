@@ -13,15 +13,16 @@ import {
   VAR_TYPE_SEMIREGULAR,
   VAR_TYPE_UNKNOWN,
 } from '../../../../src/catalog-format/record/catalog-pure';
-import { TRUNCATED_JD_TO_JD_OFFSET } from '../../../../src/astro-core/astronomy-constants';
+import { RA_HOURS_TO_DEG, TRUNCATED_JD_TO_JD_OFFSET } from '../../../../src/astro-core/astronomy-constants';
 import { CON_INDEX } from '../constellations/constellations';
 import { ascending } from '../../../../src/astro-core/order-pure';
+import { sameEpoch, type MeasuredPosition } from '../../measured-position/measured-position-pure';
 import type { NamedStar, VariableFields } from '../stars-parse';
 import { attach, type Sorted } from '../../record/record-phase';
 import type { GcvsIndex, GcvsMatch } from './gcvs-index';
 
 /** The fields the GCVS cross-match reads. */
-export type VariabilitySource = Pick<NamedStar, 'gaiaSourceId' | 'hip' | 'hd' | 'desigCon'>;
+export type VariabilitySource = Pick<NamedStar, 'gaiaSourceId' | 'hip' | 'hd' | 'tyc' | 'gl' | 'desigCon'>;
 
 export function splitPipeDelimited(text: string): string[][] {
   const out: string[][] = [];
@@ -49,6 +50,20 @@ export function parseGcvsNumber(s: string): number | null {
   if (!t) return null;
   const v = parseFloat(t);
   return Number.isFinite(v) ? v : null;
+}
+
+const GCVS_PLACE = /^(\d{2})(\d{2})(\d{2}(?:\.\d*)?)\s+([+-])(\d{2})(\d{2})(\d{2}(?:\.\d*)?)/;
+
+/** Where GCVS puts the variable (`hhmmss.ss +ddmmss.s`, J2000 axes), at its own epoch; null where either cell is blank. */
+export function parseGcvsPlace(coordinates: string, epochCell: string): MeasuredPosition | null {
+  const m = GCVS_PLACE.exec(coordinates.trim());
+  const epoch = parseGcvsNumber(epochCell);
+  if (m === null || epoch === null) return null;
+  const sexagesimal = (whole: string, minutes: string, seconds: string): number => Number(whole) + Number(minutes) / 60 + Number(seconds) / 3600;
+  return {
+    raDeg: sexagesimal(m[1], m[2], m[3]) * RA_HOURS_TO_DEG, decDeg: (m[4] === '-' ? -1 : 1) * sexagesimal(m[5], m[6], m[7]),
+    epoch: sameEpoch(epoch), motion: null,
+  };
 }
 
 // Matched by startsWith: an entry that begins with another must come before it.
@@ -140,6 +155,7 @@ export interface GcvsEntry {
   /** Magnitude at maximum light, null where it is stated in another band. */
   readonly maxV: number | null;
   readonly dustDimmed: boolean;
+  readonly place: MeasuredPosition | null;
 }
 
 /** Every entry by designation, bare transiting-planet hosts aside. */
@@ -154,12 +170,14 @@ export interface VarStarXref {
 // gcvs5.txt column indices (pipe-delimited, ~22 fields).
 const GCVS_MAIN_MIN_FIELDS = 12;
 const GCVS_MAIN_COL_NAME = 1;
+const GCVS_MAIN_COL_COORDINATES = 2;
 const GCVS_MAIN_COL_TYPE = 3;
 const GCVS_MAIN_COL_MAX_MAG = 4;
 const GCVS_MAIN_COL_MIN_MAG = 5;
 const GCVS_MAIN_COL_BAND = 7;
 const GCVS_MAIN_COL_EPOCH = 8;
 const GCVS_MAIN_COL_PERIOD = 10;
+const GCVS_MAIN_COL_COORDINATE_EPOCH = 16;
 
 // crossid.txt column indices (pipe-delimited).
 const GCVS_CROSSID_COL_LEFT = 0;   // "<CATALOG> <NUM>"
@@ -179,6 +197,7 @@ export function parseGcvsMain(text: string): GcvsMain {
       closePair: hasPairComponent(fields[GCVS_MAIN_COL_TYPE]),
       maxV: fields[GCVS_MAIN_COL_BAND] === 'V' ? parseGcvsNumber(fields[GCVS_MAIN_COL_MAX_MAG]) : null,
       dustDimmed: isDustDimmed(name, fields[GCVS_MAIN_COL_TYPE]),
+      place: parseGcvsPlace(fields[GCVS_MAIN_COL_COORDINATES], fields[GCVS_MAIN_COL_COORDINATE_EPOCH] ?? ''),
     });
   }
   return entries;
@@ -302,12 +321,14 @@ export type GcvsCounts = {
    *  period (flare stars, RCB, irregular, novae — Proxima = V0645 Cen,
    *  R CrB, T Tau, V1500 Cyg) is searchable by name but has no pulsation. */
   gcvsNamed: number;
+  /** Stars a cross-reference gives a variable's name, standing away from where GCVS puts it. */
+  gcvsRefusedByPlace: number;
 };
 
 export function gcvsSummary(c: GcvsCounts): string {
   return `${c.gcvsEntries} GCVS entries, ${c.gcvsHipXrefs} Hip + ${c.gcvsHdXrefs} HD + ${c.gcvsGaiaXrefs} Gaia xrefs, `
     + `${c.gcvsNamed} named for search (${c.gcvsMatched} with a renderable period: `
-    + `gaia=${c.gcvsMatchedByGaia}, hip=${c.gcvsMatchedByHip}, hd=${c.gcvsMatchedByHd})`;
+    + `gaia=${c.gcvsMatchedByGaia}, hip=${c.gcvsMatchedByHip}, hd=${c.gcvsMatchedByHd}), ${c.gcvsRefusedByPlace} refused by GCVS's position`;
 }
 
 // The resolved designation is attached as `gcvsName` (search) whenever a
@@ -320,10 +341,15 @@ export function applyVariability<S extends VariabilitySource>(
 ): { records: Sorted<S & VariableFields>; counts: GcvsCounts } {
   const matched: Record<GcvsMatch['by'], number> = { gaia: 0, hip: 0, hd: 0 };
   let named = 0;
+  let refusedByPlace = 0;
   const records = attach(stars, (s): VariableFields => {
     const fields: VariableFields = { periodDays: 0, amplitudeMag: 0, varType: 0, gcvsEpochJd: null, pairComponent: false, gcvsName: null };
     const match = gcvs.match(s);
     if (match === null) return fields;
+    if (match.kind === 'elsewhere') {
+      refusedByPlace++;
+      return fields;
+    }
     fields.gcvsName = match.name;
     fields.pairComponent = match.entry?.closePair ?? false;
     named++;
@@ -356,5 +382,6 @@ export function applyVariability<S extends VariabilitySource>(
     gcvsMatchedByHip: matched.hip,
     gcvsMatchedByHd: matched.hd,
     gcvsNamed: named,
+    gcvsRefusedByPlace: refusedByPlace,
   } };
 }

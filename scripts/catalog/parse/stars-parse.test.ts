@@ -13,7 +13,7 @@ import type { ApsisRow } from '../../../src/catalog-format/record/catalog-pure';
 import { GAIA_APSIS } from '../record/gaia-apsis-source';
 import { avSolToStar, type DustGrid } from '../distance/dust/dust-deextinction-pure';
 import { R_V } from '../../../src/astro-core/extinction/dust-raymarch-pure';
-import { type DirectionSources } from '../distance/direction-cascade';
+import { emptyDirectionSources, type DirectionSources } from '../distance/direction-cascade';
 import { CATALOG_SCENE_EPOCH } from '../../../src/catalog-format/record/catalog-pure';
 import { type GaiaAstrometryRow } from '../sources/gaia-astrometry-source';
 import { calibratedGaiaRow } from '../sources/gaia-astrometry-fixture';
@@ -810,7 +810,7 @@ describe('the walk\'s V, colour and distance for a dust-dimmed star', () => {
   const shipped = (name: keyof typeof STARS, gcvsRows: string, published: typeof PUBLISHED = new Map()) => {
     const { source, hip, gMag, bpMag, rpMag, hipV, hipBv, posterior } = STARS[name];
     const records = manifestRows([{ gaia_source_id: source, hip: String(hip) }]);
-    const gcvs = gcvsIndex(parseGcvsMain(gcvsRows), { byHip: new Map([[hip, name]]), byHd: new Map(), byGaia: new Map() }, published);
+    const gcvs = gcvsIndex(parseGcvsMain(gcvsRows), { byHip: new Map([[hip, name]]), byHd: new Map(), byGaia: new Map() }, published, emptyDirectionSources());
     const outcome = rowResolver({
       ...BASE_OPTIONS, gcvs, hipVMag: printedHipTable([[hip, hipV]]), hipBv: printedHipTable([[hip, hipBv]]),
       bailerJones: parseBailerJonesTsv(

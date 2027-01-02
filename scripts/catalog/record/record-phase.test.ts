@@ -8,6 +8,7 @@ import { buildHipToIndex, inferBinaries } from '../multiplicity/binary-flags-pur
 import { applySystemCoherence, type CoherenceVerdict } from '../multiplicity/system-coherence';
 import { applyStarNames, type StarNamingInputs } from '../naming/apply-star-names';
 import { assignDisplayNames } from '../naming/display-names';
+import { emptyDirectionSources } from '../distance/direction-cascade';
 import { gcvsIndex } from '../parse/gcvs/gcvs-index';
 import { applyVariability } from '../parse/gcvs/gcvs-parse';
 import { makeStar } from '../parse/star-fixture';
@@ -28,7 +29,7 @@ describe('record phases', () => {
     const promoted = enterPhase('promoted', [makeStar()]);
     const sorted = enterPhase('sorted', [makeStar()]);
     const sids = allocatedSids([1]);
-    const gcvs = gcvsIndex(new Map(), { byHip: new Map(), byHd: new Map(), byGaia: new Map() }, new Map());
+    const gcvs = gcvsIndex(new Map(), { byHip: new Map(), byHd: new Map(), byGaia: new Map() }, new Map(), emptyDirectionSources());
     // Each refused call beside the same call in its own phase, which must
     // compile, so a refusal can only come from the tag.
     const refusedBesideInPlace = [

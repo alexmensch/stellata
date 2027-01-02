@@ -161,7 +161,7 @@ export async function loadReadStarsInputs(): Promise<ReadStarsInputs> {
   const gliese = timed('Parsing printed Gliese V/70A values', () => GLIESE.read(), (g) => `${g.rowCount} rows`);
 
   const gcvs = timed(
-    'Parsing GCVS variable-star catalogue', () => readGcvsIndex(GAIA_HIP_XMATCH.read().sources),
+    'Parsing GCVS variable-star catalogue', () => readGcvsIndex(GAIA_HIP_XMATCH.read().sources, directions),
     ({ sizes }) => `${sizes.gcvsEntries} entries with a period`,
   );
 

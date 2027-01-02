@@ -33,6 +33,7 @@ import {
   spectralClassColorIsDerivable,
 } from '../../../src/catalog-format/spectral/physical-radius';
 import {
+  emptyDirectionSources,
   resolveDirection,
   type DirectionSources,
 } from '../distance/direction-cascade';
@@ -356,13 +357,7 @@ export function rowResolver({
   simbadValues = emptySimbadValueIndex(),
   apsisMap = new Map(),
   gspcMap = new Map(),
-  directions = {
-    gaiaAstrometry: new Map(),
-    hip2: new Map(),
-    nss: new Map(),
-    tycho2: new Map(),
-    cns5: new Map(),
-  },
+  directions = emptyDirectionSources(),
   matchedTycs = new Map(),
   hipVMag = new Map(),
   hipBv = new Map(),
