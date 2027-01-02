@@ -266,7 +266,8 @@ steps and each `rerunAfter` bake.
 ## Recording a manual step — `record.ts`
 
 `record.ts <step> [--force | --reask-empty | --owe <bead>] [args…]` is every pull's and bake's
-`package.json` target, so a hand re-run is what keeps its record fresh. It
+`package.json` target, and its `recordStep` is what the runner calls for a
+stale `rerunAfter` bake. It
 takes the step's locks ([Step locks](locks/README.md#the-rules)); skips a step
 whose record is fresh unless `--force`;
 describes it; runs it (a Python step under `build_stamp.record_run`, a
@@ -439,6 +440,7 @@ locks' in [locks/](locks/README.md#files).
   `MANUAL_STEPS.filter((s) => s.kind === 'pull').length` (`'bake'` for the
   bakes).
   Step kinds exist because two runner behaviours (run it; check it and stop)
-  each hold several cases today.
+  each hold several cases today; `rerunAfter` marks the one bake quick enough
+  to check and then run.
 - **Q7, copies.** The two stamp helpers stay one per language with one JSON
   shape, and CI keys no input set of its own.
