@@ -17,8 +17,8 @@ scripts/catalog/parse/gcvs/
                            the errata register reads the second alone.
   gcvs-parse.ts (+ test)   parseGcvsMain / parseGcvsCrossref (the two
                            frozen-file readers) with their cell parsers,
-                           classifyGcvsVarType, isPlanetaryTransitOnly and
-                           isDustDimmed,
+                           classifyGcvsVarType, isPlanetaryTransitOnly,
+                           isDustDimmed and onlyErupts,
                            bridgeGcvsByGaia, and
                            applyVariability — the post-sort walk that
                            attaches names and pulsation, returning
@@ -49,9 +49,9 @@ scripts/catalog/parse/gcvs/
   epoch (`M0`, as the Julian Date `gcvsEpochJd`, null where the cell is blank;
   [Pulsation anchors](../pulsation-anchor/README.md) reads it), and the
   position with its own epoch (`parseGcvsPlace`).
-  A row without a parseable period, or with zero amplitude, keeps its entry
-  and states no variability (constant stars, supernovae, irregular variables
-  we can't render periodically).
+  A row without a parseable period, with zero amplitude, or of a star that
+  [only erupts](#outbursting-stars) keeps its entry and states no variability
+  (constant stars, supernovae, novae, irregular variables).
 - `crossid.txt` — maps foreign-catalogue IDs (`Hip nnnn`, `HD nnnn`, …)
   to GCVS designations. Only `Hip` and `HD` are extracted, the two the
   join keys on.
@@ -103,10 +103,10 @@ looks up the period+amp. Two independent gates:
   Bayer/Flamsteed label is COMPOSED from this field
   ([The designation constellation](../../classic-ids/designation-constellation/README.md#the-designation-constellation)).
 - **Rendering** (pulsation) — period / amplitude / varType apply only
-  when the GCVS main table gave that name a parseable period+amplitude
+  when the GCVS entry states variability
   (~<!-- count:build-catalog/gcvsMatched k2 -->4.5k<!-- /count -->, `gcvsMatched`). Aperiodic variables — flare stars
-  (Proxima = V0645 Cen), RCB (R CrB), irregular (T Tau), novae
-  (V1500 Cyg) — are named for search but never pulsate.
+  (Proxima = V0645 Cen), RCB (R CrB), irregular (T Tau) — and novae and dwarf
+  novae (V1500 Cyg, SS Cyg) are named for search but never pulsate.
 
 <a id="the-level-a-star-swings-about"></a>**A pulsating star's V comes from the same row as its amplitude.** The viewer
 swings a star half its amplitude either side of its shipped V, so the two must
@@ -168,11 +168,16 @@ it holds, its temperature, and R CrB's distance.
 None of the class states a period, so none pulsates and no fade is drawn.
 Dust-dimmed records on main at 2027-01-02: 15 `RCB` / `RCB:` and FG Sge.
 
-<a id="outbursting-stars"></a>**A nova or dwarf nova does not pulse** (`onlyErupts`: GCVS's `N`, `NA`, `NB`, `NC`,
-`NR` and `UG` types with no other kind beside them). It sits faint and erupts, so a smooth swing between its two
-magnitudes would be wrong nearly all the time. It keeps its name and states no
-variability, and its V is the ordinary cascade's. Two shipped stars with a GCVS
-period are of these types: T CrB and SS Cyg.
+<a id="outbursting-stars"></a>**A nova or dwarf nova is drawn steady** (`onlyErupts`). It sits faint and erupts,
+so a smooth swing between its two magnitudes would be wrong nearly all the
+time. The rule is a type naming a nova (`N`, `NA`, `NAB`, `NB`, `NC`, `NR`) or dwarf nova
+(`UG`, `UGSS`, `UGSU`, `UGZ`) first, since the period is the first kind's, and no close
+pair. It keeps its name, states no variability, and its V is the ordinary
+cascade's. Its entry says why (`steady: 'erupts'`), so that no other catalogue's period
+sets it pulsing (`heldSteady`). Two shipped stars with a GCVS period are of these
+types: T CrB and SS Cyg. Where a close pair is named too, the star keeps an
+orbital period; one GCVS brackets, as U Gem's `(105.2)`, is the time between
+outbursts and is dropped.
 
 A bare
 transiting-planet host (GCVS EP with no superimposed intrinsic

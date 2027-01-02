@@ -161,7 +161,7 @@ export async function loadReadStarsInputs(): Promise<ReadStarsInputs> {
 
   const gcvs = timed(
     'Parsing GCVS variable-star catalogue', () => readGcvsIndex(GAIA_HIP_XMATCH.read().sources, directions),
-    ({ sizes }) => `${sizes.gcvsEntries} entries with a period`,
+    ({ sizes }) => `${sizes.gcvsEntries} entries with a drawable variability`,
   );
 
   const bailerJones = timed(

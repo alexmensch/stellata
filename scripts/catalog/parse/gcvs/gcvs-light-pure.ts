@@ -6,8 +6,13 @@ import type { VRange } from './gcvs-parse';
 
 export type GcvsLight =
   | ({ readonly kind: 'dust-dimmed' } & DustDimmed)
+  /** A nova or dwarf nova, drawn steady; no cascade reads it. */
+  | { readonly kind: 'erupts' }
   /** A star the viewer pulses, with the V range it swings over. */
   | { readonly kind: 'pulsating'; readonly vRange: CitedValue<VRange> };
+
+/** Whether the star is drawn steady, so that no other catalogue's period may set it pulsing. */
+export const heldSteady = (light: GcvsLight | null): boolean => light !== null && light.kind !== 'pulsating';
 
 /** The star's published values; none for a star no paper is read for. */
 export const publishedOf = (light: GcvsLight | null): PublishedValues => (light?.kind === 'dust-dimmed' ? light.published : {});

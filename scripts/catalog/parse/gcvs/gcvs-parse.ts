@@ -130,11 +130,14 @@ export function isPlanetaryTransitOnly(rawType: string | null | undefined): bool
   return classifyGcvsVarType(rawType) === VAR_TYPE_OTHER;
 }
 
-const OUTBURST_COMPONENT = /^(N[ABCR]?|UG(SS|SU|Z)?):?$/;
+const OUTBURST_COMPONENT = /^(N(A|AB|B|C|R)?|UG(SS|SU|Z)?):?$/;
 
-/** Whether the star only erupts: a nova or dwarf nova with no other variability. See README.md#outbursting-stars. */
+/** Whether the first kind a GCVS type names, the one its period belongs to, is a nova or dwarf nova. */
+const leadsWithOutbursts = (rawType: string): boolean => OUTBURST_COMPONENT.test(rawType.trim().toUpperCase().split(/[+/|]/)[0].trim());
+
+/** README.md#outbursting-stars */
 export function onlyErupts(rawType: string): boolean {
-  return OUTBURST_COMPONENT.test(rawType.trim().toUpperCase().split(/[+/|]/)[0].trim()) && classifyGcvsVarType(rawType) === VAR_TYPE_OTHER;
+  return leadsWithOutbursts(rawType) && !hasPairComponent(rawType);
 }
 
 // GCVS gives FG Sge a type of its own, '*', yet its dust has hidden it since 1992: Arkhipova 2022 (/data/papers/index.md#arkhipova2022).
@@ -166,6 +169,12 @@ export interface VarStarData {
   epochJd: number | null;
 }
 
+/** Why a star is drawn steady whatever period any catalogue gives it. */
+export type SteadyReason = 'dust-dimmed' | 'erupts';
+
+const steadyReason = (name: string, rawType: string): SteadyReason | null =>
+  (isDustDimmed(name, rawType) ? 'dust-dimmed' : onlyErupts(rawType) ? 'erupts' : null);
+
 export interface GcvsEntry {
   /** Null where the entry states no usable period and amplitude. */
   readonly variability: VarStarData | null;
@@ -173,7 +182,7 @@ export interface GcvsEntry {
   readonly closePair: boolean;
   /** Magnitude at maximum light, null where it is stated in another band. */
   readonly maxV: number | null;
-  readonly dustDimmed: boolean;
+  readonly steady: SteadyReason | null;
   readonly place: MeasuredPosition | null;
 }
 
@@ -216,7 +225,7 @@ export function parseGcvsMain(text: string): GcvsMain {
       variability: variabilityOf(fields),
       closePair: hasPairComponent(fields[GCVS_MAIN_COL_TYPE]),
       maxV: fields[GCVS_MAIN_COL_BAND] === GCVS_V_BAND ? parseGcvsNumber(fields[GCVS_MAIN_COL_MAX_MAG]) : null,
-      dustDimmed: isDustDimmed(name, fields[GCVS_MAIN_COL_TYPE]),
+      steady: steadyReason(name, fields[GCVS_MAIN_COL_TYPE]),
       place: parseGcvsPlace(fields[GCVS_MAIN_COL_COORDINATES], fields[GCVS_MAIN_COL_COORDINATE_EPOCH] ?? ''),
     });
   }
@@ -235,8 +244,12 @@ function swingOf(fields: readonly string[]): Pick<VarStarData, 'amplitudeMag' | 
 }
 
 function variabilityOf(fields: readonly string[]): VarStarData | null {
-  const periodDays = parseGcvsNumber(fields[GCVS_MAIN_COL_PERIOD] ?? '');
-  if (periodDays === null || periodDays <= 0 || onlyErupts(fields[GCVS_MAIN_COL_TYPE])) return null;
+  const rawType = fields[GCVS_MAIN_COL_TYPE];
+  const periodCell = fields[GCVS_MAIN_COL_PERIOD] ?? '';
+  const periodDays = parseGcvsNumber(periodCell);
+  if (periodDays === null || periodDays <= 0 || onlyErupts(rawType)) return null;
+  // README.md#outbursting-stars: a bracketed period is the time between outbursts.
+  if (leadsWithOutbursts(rawType) && periodCell.trim().startsWith('(')) return null;
   const swing = swingOf(fields);
   if (swing === null || swing.amplitudeMag <= 0) return null;
   const epoch = parseGcvsNumber(fields[GCVS_MAIN_COL_EPOCH] ?? '');
@@ -322,7 +335,7 @@ export function gcvsDesignationConIndex(gcvsName: string): number {
 
 /** The gcvs stage's count block. */
 export type GcvsCounts = {
-  /** Entries in the GCVS main table at source. */
+  /** Entries stating a variability the viewer can draw. */
   gcvsEntries: number;
   /** GCVS cross-reference Hipparcos lookups. */
   gcvsHipXrefs: number;
@@ -347,7 +360,7 @@ export type GcvsCounts = {
 };
 
 export function gcvsSummary(c: GcvsCounts): string {
-  return `${c.gcvsEntries} GCVS entries, ${c.gcvsHipXrefs} Hip + ${c.gcvsHdXrefs} HD + ${c.gcvsGaiaXrefs} Gaia xrefs, `
+  return `${c.gcvsEntries} GCVS entries with a drawable variability, ${c.gcvsHipXrefs} Hip + ${c.gcvsHdXrefs} HD + ${c.gcvsGaiaXrefs} Gaia xrefs, `
     + `${c.gcvsNamed} named for search (${c.gcvsMatched} with a renderable period: `
     + `gaia=${c.gcvsMatchedByGaia}, hip=${c.gcvsMatchedByHip}, hd=${c.gcvsMatchedByHd}), ${c.gcvsRefusedByPlace} refused by GCVS's position`;
 }

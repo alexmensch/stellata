@@ -54,7 +54,7 @@ function separationFrom(place: MeasuredPosition | null, { gaiaSourceId, hip, tyc
 
 export function gcvsIndex(main: GcvsMain, xref: VarStarXref, published: ReadonlyMap<string, PublishedValues>, directions: DirectionLookups): GcvsIndex {
   for (const name of published.keys()) {
-    if (main.get(name)?.dustDimmed !== true) throw new Error(`${DUST_DIMMED_PUBLISHED.file}: ${name} is no dust-dimmed GCVS entry. ${DUST_DIMMED_PUBLISHED.hint}`);
+    if (main.get(name)?.steady !== 'dust-dimmed') throw new Error(`${DUST_DIMMED_PUBLISHED.file}: ${name} is no dust-dimmed GCVS entry. ${DUST_DIMMED_PUBLISHED.hint}`);
   }
   let gcvsEntries = 0;
   for (const { variability } of main.values()) if (variability !== null) gcvsEntries++;
@@ -80,9 +80,10 @@ export function gcvsIndex(main: GcvsMain, xref: VarStarXref, published: Readonly
     light: (star) => {
       const found = match(star);
       if (found?.kind !== 'matched' || found.entry === null) return null;
-      const { name, entry: { maxV, dustDimmed, variability } } = found;
+      const { name, entry: { maxV, steady, variability } } = found;
       const cited = <T>(value: T): CitedValue<T> => ({ value, ref: sourceRowRef(GCVS, name) });
-      if (dustDimmed) return { kind: 'dust-dimmed', maxV: maxV === null ? null : cited(maxV), published: published.get(name) ?? {} };
+      if (steady === 'erupts') return { kind: 'erupts' };
+      if (steady === 'dust-dimmed') return { kind: 'dust-dimmed', maxV: maxV === null ? null : cited(maxV), published: published.get(name) ?? {} };
       if (variability === null || variability.vRange === null || isPairVariable(variability.varType)) return null;
       return { kind: 'pulsating', vRange: cited(variability.vRange) };
     },

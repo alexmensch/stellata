@@ -5,7 +5,7 @@ import { DUST_DIMMED_PUBLISHED, parsePublishedValues } from './dust-dimmed-sourc
 import { emptyDirectionSources } from '../../distance/direction-cascade';
 import { calibratedGaiaRow } from '../../sources/gaia-astrometry-fixture';
 import { gcvsIndex, gcvsLights } from './gcvs-index';
-import { publishedOf } from './gcvs-light-pure';
+import { heldSteady, publishedOf } from './gcvs-light-pure';
 import { GCVS as GCVS_TABLE } from './gcvs-source';
 import {
   applyVariability,
@@ -50,7 +50,7 @@ const NOWHERE = emptyDirectionSources();
 const conIndexOf = (code: string): number =>
   CONSTELLATIONS.findIndex((c) => c.code.toLowerCase() === code);
 
-const periodic = (variability: VarStarData): GcvsEntry => ({ variability, closePair: false, maxV: null, dustDimmed: false, place: null });
+const periodic = (variability: VarStarData): GcvsEntry => ({ variability, closePair: false, maxV: null, steady: null, place: null });
 const GCVS: GcvsMain = new Map([
   ['R And', periodic({ periodDays: 409.2, amplitudeMag: 9.4, vRange: null, varType: 1, epochJd: null })],
   ['S Aql', periodic({ periodDays: 146.5, amplitudeMag: 3.6, vRange: null, varType: 1, epochJd: null })],
@@ -110,7 +110,7 @@ describe('gcvs-parse / dust-dimmed stars', () => {
   ]));
 
   it('are the RCB types, certain or not, and FG Sge by name', () => {
-    expect([...main].filter(([, e]) => e.dustDimmed).map(([name]) => name)).toEqual(['R CrB', 'XX Cam', 'FG Sge']);
+    expect([...main].filter(([, e]) => e.steady === 'dust-dimmed').map(([name]) => name)).toEqual(['R CrB', 'XX Cam', 'FG Sge']);
   });
 
   it('reads a maximum as V only where GCVS states it in V', () => {
@@ -380,15 +380,31 @@ describe('a pulsating star\'s V range', () => {
 });
 
 describe('a nova or dwarf nova', () => {
-  it('keeps its entry and states no variability, unless another kind is named beside it', () => {
-    const row = (name: string, type: string, period: string) => ['270003', `${name} *`, '', type, '2.0', '10.8', '', 'V', '', '', period, '', 'M3III'].join('|');
-    const main = parseGcvsMain(gcvsMain([row('T     CrB', 'NR', '(29000.           )'), row('SS    Cyg', 'UGSS', '(   49.5          )'), row('V     Ecl', 'NA+EA', '0.2')]));
-    expect(['T CrB', 'SS Cyg', 'V Ecl'].map((name) => main.get(name)?.variability?.periodDays ?? null)).toEqual([null, null, 0.2]);
+  const row = (name: string, type: string, period: string) => ['270003', `${name} *`, '', type, '2.0', '10.8', '', 'V', '', '', period, '', 'M3III'].join('|');
+  const main = parseGcvsMain(gcvsMain([
+    row('T     CrB', 'NR', '(29000.           )'), row('SS    Cyg', 'UGSS', '(   49.5          )'),
+    row('U     Gem', 'UGSS+E', '(  105.2          )'), row('HT    Cas', 'UGSU+EA', '0.0736472'),
+  ]));
+  const periodOf = (name: string) => main.get(name)?.variability?.periodDays ?? null;
+
+  it('keeps its entry and states no variability', () => {
+    expect(['T CrB', 'SS Cyg'].map((name) => [main.get(name)?.steady, periodOf(name)])).toEqual([['erupts', null], ['erupts', null]]);
   });
 
-  it('is GCVS\'s N and UG types alone, not the novalike or the symbiotic', () => {
-    expect(['N', 'NA', 'NB:', 'NC', 'NR', 'UG', 'UGSS', 'UGSU:', 'UGZ'].filter((t) => !onlyErupts(t))).toEqual([]);
-    expect(['NL', 'ZAND', 'UV', 'M', 'RS', 'UGZ+ZZ', 'UGSU+E'].filter(onlyErupts)).toEqual([]);
+  it('in an eclipsing pair states the orbit, never the time between outbursts', () => {
+    expect([periodOf('U Gem'), periodOf('HT Cas')]).toEqual([null, 0.0736472]);
+    expect([main.get('U Gem')?.steady, main.get('HT Cas')?.steady]).toEqual([null, null]);
+  });
+
+  it('is held steady against any other catalogue\'s period, as a dust-dimmed star is', () => {
+    const index = gcvsIndex(main, { byHip: new Map([[78322, 'T CrB'], [1, 'HT Cas']]), byHd: new Map(), byGaia: new Map() }, new Map(), NOWHERE);
+    const held = (hip: number) => heldSteady(index.light({ gaiaSourceId: null, hip, hd: null, tyc: null, gl: null }));
+    expect([held(78322), held(1)]).toEqual([true, false]);
+  });
+
+  it('is a type that names a nova or dwarf nova first and no close pair', () => {
+    expect(['N', 'NA', 'NAB', 'NB:', 'NC', 'NR', 'UG', 'UGSS', 'UGSU:', 'UGZ', 'UGZ+ZZ', 'NC+M', 'NA+XM:'].filter((t) => !onlyErupts(t))).toEqual([]);
+    expect(['NL', 'ZAND', 'UV', 'M', 'M+NB:', 'RS', 'NA+EA', 'UGSU+E'].filter(onlyErupts)).toEqual([]);
   });
 });
 
@@ -616,7 +632,7 @@ describe('gcvs-parse / classifyGcvsVarType', () => {
   it('records a close pair whose entry has no period, and attaches it to the star', () => {
     const row = ['020002', 'alf   Tri  ', '', 'ELL        ', '3.52', '3.53', '', 'V', '', '', '', '', 'F6IV'].join('|');
     const main = parseGcvsMain(gcvsMain([row]));
-    expect(main.get('alf Tri')).toEqual({ variability: null, closePair: true, maxV: 3.52, dustDimmed: false, place: null });
+    expect(main.get('alf Tri')).toEqual({ variability: null, closePair: true, maxV: 3.52, steady: null, place: null });
 
     const star = makeStar({ hip: 8796 });
     const { records } = applyVariability(enterPhase('sorted', [star]), gcvsIndex(main, {
@@ -751,7 +767,7 @@ describe('applyVariability count block', () => {
     const r = applyVariability(enterPhase('sorted', []), gcvsIndex(GCVS, xref, new Map(), NOWHERE)).counts;
     expect([r.gcvsEntries, r.gcvsHipXrefs, r.gcvsHdXrefs, r.gcvsGaiaXrefs]).toEqual([GCVS.size, 2, 1, 0]);
     expect(gcvsSummary(r)).toBe(
-      `${GCVS.size} GCVS entries, 2 Hip + 1 HD + 0 Gaia xrefs, 0 named for search (0 with a renderable period: gaia=0, hip=0, hd=0), 0 refused by GCVS's position`,
+      `${GCVS.size} GCVS entries with a drawable variability, 2 Hip + 1 HD + 0 Gaia xrefs, 0 named for search (0 with a renderable period: gaia=0, hip=0, hd=0), 0 refused by GCVS's position`,
     );
   });
 });
