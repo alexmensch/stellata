@@ -1,4 +1,4 @@
-// pnpm run stales [<ref>…]: the build steps landing this branch makes every other branch rerun. See README.md#files.
+// pnpm run stales [<ref>…]: the steps landing this branch makes every other branch rerun. See README.md#files.
 
 import { MAIN_REF, mergeBase } from '../util/git-provenance';
 import { REPO_ROOT } from '../util/paths';

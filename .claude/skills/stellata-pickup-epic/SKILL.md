@@ -128,7 +128,9 @@ for `READY_TO_LAND`, when a committed output that changed counts too. Send the
 line as printed. A step under the `if` counts as stale: whether an output git
 does not hold has changed is not something the command can see.
 
-The line names build steps only, since every sync reruns `pnpm test` anyway.
+The line names only steps `build:data` runs, since every sync reruns `pnpm test`
+anyway. `measure:band-resolved` on it means a local `build:data` re-records that
+bake on each other branch, which then commits the record.
 
 ## Versions are derived
 

@@ -152,10 +152,16 @@ describe('downstreamOf', () => {
   });
 });
 
-describe('downstreamOf through a bake the runner runs', () => {
-  it('reaches the build steps that read it, and names only those', () => {
-    const baked = loaded([step('w', [], 'w.out'), step('bake', ['w.out'], 't.ts', 'rerun-bake'), step('r', ['t.ts'], 'r.out')]);
-    expect(downstreamOf(baked, ['w'])).toEqual(['r']);
+describe('a bake the runner runs', () => {
+  const baked = (): Table => loaded([step('w', [], 'w.out'), step('bake', ['w.out', 'shared.ts'], 't.ts', 'rerun-bake'), step('r', ['t.ts'], 'r.out')]);
+
+  it('is named when a file it reads changed', async () => {
+    write('shared.ts', 'export const x = 2;\n');
+    expect(Object.fromEntries(await staleSteps(baked(), { base, root, folderReads: async () => () => false }))).toEqual({ bake: ['shared.ts'] });
+  });
+
+  it('is named downstream of a build step, with the steps that read it', () => {
+    expect(downstreamOf(baked(), ['w'])).toEqual(['bake', 'r']);
   });
 });
 

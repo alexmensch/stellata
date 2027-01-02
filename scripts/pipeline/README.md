@@ -404,7 +404,7 @@ locks' in [locks/](locks/README.md#files).
   `RecordOutcome` union (`fresh`, `settled`, `recorded`, `partial`, `failed`);
   `owePull` and its `OweOutcome` (`owed`, `refused`).
 - `stales.ts` / `stale-steps.ts` (+ test) — `pnpm run stales [<ref>…]`: the
-  build steps whose inputs or outputs this branch changed, and the build steps
+  steps the runner runs whose inputs or outputs this branch changed, and those
   downstream of them. The branch's own changes are its differences from one
   merge of its merge-bases with main and every `<ref>` (`withoutBranch`).
 - `manual-step-fixture.ts` — test support: `tsManualFixture` writes (through

@@ -1,4 +1,4 @@
-// Which build steps a branch's changed files stale, read off the step table. See README.md#files.
+// Which steps the runner runs a branch's changed files stale, read off the step table. See README.md#files.
 
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -10,7 +10,7 @@ import { CODE_FILE } from '../util/import-closure-pure';
 import { inputHashesAt } from '../util/input-hashes-at';
 import { pipelineTree } from './pipeline-tree';
 import type { LoadedTable } from './step-table/load-table';
-import { claims, isBuild, reaches, runnerRuns, type OutputClaims } from './step-table/step-table-pure';
+import { claims, reaches, runnerRuns, type OutputClaims } from './step-table/step-table-pure';
 
 export interface StaleOptions {
   /** The commit this branch's own changes are measured from: `withoutBranch`'s. */
@@ -40,7 +40,7 @@ function sameCode(paths: readonly string[], base: string, root: string): Set<str
   return new Set(paths.filter((p) => now[p] === then.hashes[p]));
 }
 
-/** Each stale build step with the changed files it reads or writes: a code file it reads counts by what it
+/** Each stale step the runner runs with the changed files it reads or writes: a code file it reads counts by what it
  *  computes, one it writes by its bytes, as its stamp does. */
 export async function staleSteps(
   { steps }: Pick<LoadedTable, 'steps'>, { base, root, folderReads }: StaleOptions,
@@ -48,24 +48,24 @@ export async function staleSteps(
   const { abs, rel } = pipelineTree(root);
   const changed = filesChangedSince(root, base);
   const deleted = changed.filter((p) => !existsSync(abs(p)));
-  const builds: { readonly name: string; readonly read: ReadonlySet<string>; readonly outputs: OutputClaims }[] = [];
+  const run: { readonly name: string; readonly read: ReadonlySet<string>; readonly outputs: OutputClaims }[] = [];
   for (const [name, { step, reads, outputs }] of steps) {
-    if (!isBuild(step)) continue;
+    if (!runnerRuns(step)) continue;
     const gone = deleted.length === 0 ? [] : deleted.filter(await folderReads(step.entry));
-    builds.push({ name, read: new Set([...reads.map(rel), ...gone]), outputs });
+    run.push({ name, read: new Set([...reads.map(rel), ...gone]), outputs });
   }
-  const unmoved = sameCode(changed.filter((p) => CODE_FILE.test(p) && builds.some(({ read }) => read.has(p))), base, root);
-  return new Map(builds
+  const unmoved = sameCode(changed.filter((p) => CODE_FILE.test(p) && run.some(({ read }) => read.has(p))), base, root);
+  return new Map(run
     .map(({ name, read, outputs }) => [name, changed.filter((p) => claims(outputs, abs(p)) || (read.has(p) && !unmoved.has(p)))] as const)
     .filter(([, files]) => files.length > 0));
 }
 
-/** The build steps that read, at any remove, what the named ones write; the named ones left out. Only through steps
- *  the runner runs: any other's outputs move only when it is run by hand. */
+/** The steps the runner runs that read, at any remove, what the named ones write; the named ones left out. Never
+ *  through any other: its outputs move only when it is run by hand. */
 export function downstreamOf({ steps, graph }: Pick<LoadedTable, 'steps' | 'graph'>, names: readonly string[]): string[] {
-  const builds = (name: string): boolean => isBuild(steps.get(name)!.step);
-  const edges = [...graph.edges, ...graph.registryEdges].filter((e) => runnerRuns(steps.get(e.to)!.step));
-  return graph.order.filter((n) => builds(n) && !names.includes(n) && names.some((from) => reaches(edges, from, n)));
+  const run = (name: string): boolean => runnerRuns(steps.get(name)!.step);
+  const edges = [...graph.edges, ...graph.registryEdges].filter((e) => run(e.to));
+  return graph.order.filter((n) => run(n) && !names.includes(n) && names.some((from) => reaches(edges, from, n)));
 }
 
 export function stalesLine(stale: ReadonlyMap<string, unknown>, downstream: readonly string[]): string {
