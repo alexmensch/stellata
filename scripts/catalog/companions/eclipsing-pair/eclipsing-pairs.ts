@@ -28,7 +28,7 @@ export function listedPairs(systems: readonly MscSystemRow[]): ReadonlyMap<strin
 
 /** Every pair drawn on an orbit, in input order. */
 export function drawnOrbits(
-  pairs: readonly ResolvedPair[],
+  pairs: readonly Pick<ResolvedPair, 'pair' | 'rendered'>[],
   rows: readonly Pick<MultiplesRecordFields, 'systemId' | 'gaiaSolution'>[],
 ): DrawnOrbit[] {
   const gaiaEclipsing = new Set(rows.flatMap((r) => (r.gaiaSolution !== null && isEclipsingSolution(r.gaiaSolution) ? [r.systemId] : [])));

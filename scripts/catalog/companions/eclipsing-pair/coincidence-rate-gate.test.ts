@@ -43,8 +43,9 @@ describe.skipIf(skip)('the coincidence rate on the built catalogue', () => {
     const rows = readMultiplesTsv();
     stars = eclipsingStars([...catalog.records()]);
     orbits = drawnOrbits(pairsFromRows(rows).map((pair) => {
-      const rendered = ends.get(pair.systemId)!;
-      return { pair, own: rendered, rendered };
+      const rendered = ends.get(pair.systemId);
+      if (rendered === undefined) throw new Error(`${pair.systemId} has no entry in ${BUILD_FILES.catalogPairEnds}`);
+      return { pair, rendered };
     }), rows);
   });
 
