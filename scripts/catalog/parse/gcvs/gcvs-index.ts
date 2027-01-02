@@ -1,6 +1,7 @@
 // One star's GCVS entry, by any identifier the star carries. See README.md.
 
 import { angularSeparationArcsec } from '../../../../src/astro-core/equatorial-basis';
+import { isPairVariable } from '../../../../src/catalog-format/record/catalog-pure';
 import { emptyDirectionSources, resolveDirection, type DirectionLookups } from '../../distance/direction-cascade';
 import { heldWhereMeasured, positionAt, type MeasuredPosition } from '../../measured-position/measured-position-pure';
 import { sourceRowRef } from '../../../util/sources/row-ref-pure';
@@ -74,9 +75,12 @@ export function gcvsIndex(main: GcvsMain, xref: VarStarXref, published: Readonly
     match,
     light: (star) => {
       const found = match(star);
-      if (found?.kind !== 'matched' || found.entry === null || !found.entry.dustDimmed) return null;
-      const { name, entry: { maxV } } = found;
-      return { kind: 'dust-dimmed', maxV: maxV === null ? null : { value: maxV, ref: sourceRowRef(GCVS, name) }, published: published.get(name) ?? {} };
+      if (found?.kind !== 'matched' || found.entry === null) return null;
+      const { name, entry: { maxV, dustDimmed, variability } } = found;
+      const cited = (value: number) => ({ value, ref: sourceRowRef(GCVS, name) });
+      if (dustDimmed) return { kind: 'dust-dimmed', maxV: maxV === null ? null : cited(maxV), published: published.get(name) ?? {} };
+      if (variability === null || variability.middleV === null || isPairVariable(variability.varType)) return null;
+      return { kind: 'pulsating', middleV: cited(variability.middleV) };
     },
     sizes: { gcvsEntries, gcvsHipXrefs: xref.byHip.size, gcvsHdXrefs: xref.byHd.size, gcvsGaiaXrefs: xref.byGaia.size },
   };

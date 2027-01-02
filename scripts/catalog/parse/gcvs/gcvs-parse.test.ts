@@ -50,9 +50,9 @@ const conIndexOf = (code: string): number =>
 
 const periodic = (variability: VarStarData): GcvsEntry => ({ variability, closePair: false, maxV: null, dustDimmed: false, place: null });
 const GCVS: GcvsMain = new Map([
-  ['R And', periodic({ periodDays: 409.2, amplitudeMag: 9.4, varType: 1, epochJd: null })],
-  ['S Aql', periodic({ periodDays: 146.5, amplitudeMag: 3.6, varType: 1, epochJd: null })],
-  ['T Vul', periodic({ periodDays: 4.4, amplitudeMag: 0.5, varType: 1, epochJd: null })],
+  ['R And', periodic({ periodDays: 409.2, amplitudeMag: 9.4, middleV: null, varType: 1, epochJd: null })],
+  ['S Aql', periodic({ periodDays: 146.5, amplitudeMag: 3.6, middleV: null, varType: 1, epochJd: null })],
+  ['T Vul', periodic({ periodDays: 4.4, amplitudeMag: 0.5, middleV: null, varType: 1, epochJd: null })],
 ]);
 const NO_GCVS: GcvsMain = new Map();
 
@@ -71,6 +71,7 @@ describe('gcvs-parse / parseGcvsMain amplitude notation', () => {
     expect(out.get('bet Cen')?.variability).toEqual({
       periodDays: 0.3,
       amplitudeMag: 0.045,
+      middleV: null,
       varType: VAR_TYPE_DSCT, // BCEP → low-amplitude p-mode bucket
       epochJd: null,
     });
@@ -84,6 +85,7 @@ describe('gcvs-parse / parseGcvsMain amplitude notation', () => {
     expect(out.get('R Vir')?.variability).toEqual({
       periodDays: 145.63,
       amplitudeMag: 6.0,
+      middleV: 9.1,
       varType: VAR_TYPE_MIRA, // M → Mira
       epochJd: 2_445_872,
     });
@@ -349,6 +351,29 @@ describe('gcvs-parse / applyVariability priority', () => {
     expect(r.gcvsMatchedByHip).toBe(1);
     expect(r.gcvsMatchedByHd).toBe(1);
     expect(r.gcvsMatched).toBe(3);
+  });
+});
+
+describe('a pulsating star\'s V', () => {
+  const row = (name: string, type: string, max: string, min: string, band: string, period = '309.95') =>
+    ['460001', `${name} *`, '', type, max, min, '', band, '44164.', '', period, '', 'M6e'].join('|');
+  const light = (type: string, max: string, min: string, band: string, period?: string) => {
+    const main = parseGcvsMain(gcvsMain([row('R     Leo', type, max, min, band, period)]));
+    const found = gcvsIndex(main, { byHip: new Map([[48036, 'R Leo']]), byHd: new Map(), byGaia: new Map() }, new Map(), NOWHERE)
+      .light({ gaiaSourceId: null, hip: 48036, hd: null, tyc: null, gl: null });
+    return found?.kind === 'pulsating' ? [found.middleV.value, sourceRowRefText(found.middleV.ref)] : found;
+  };
+
+  it('is the middle of its V range, a limit at minimum included', () => {
+    expect(light('M', '4.4', '11.3', 'V')).toEqual([expect.closeTo(7.85, 12), 'gcvs:R Leo']);
+    expect(light('M', '8.9', '< 12.4', 'V')).toEqual([expect.closeTo(10.65, 12), 'gcvs:R Leo']);
+  });
+
+  it('is nothing GCVS says of an amplitude alone, another band, a turning pair or a star with no period', () => {
+    expect(light('ACV', '4.62', '(  0.04    )', 'V')).toBeNull();
+    for (const band of ['p', 'Hp', 'B', '*']) expect(light('M', '4.4', '11.3', band), band).toBeNull();
+    for (const type of ['EA/SD', 'ELL']) expect(light(type, '4.4', '11.3', 'V'), type).toBeNull();
+    expect(light('LB', '4.4', '11.3', 'V', '')).toBeNull();
   });
 });
 

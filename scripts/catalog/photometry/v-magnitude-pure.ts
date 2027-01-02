@@ -50,7 +50,7 @@ export function isPrintedVVia(via: string | null): via is PrintedVVia {
   return (PRINTED_V_TIERS as readonly (string | null)[]).includes(via);
 }
 
-export const V_VIA_VALUES = ['gaia_riello', ...PRINTED_V_TIERS, 'gcvs_max', 'published', 'curated', 'none'] as const;
+export const V_VIA_VALUES = ['gaia_riello', ...PRINTED_V_TIERS, 'gcvs_max', 'gcvs_middle', 'published', 'curated', 'none'] as const;
 export type VVia = (typeof V_VIA_VALUES)[number];
 
 /** The Riello relation refusing the row's Gaia photometry, or a dust-dimmed star's fainter reading. */
@@ -251,10 +251,15 @@ export function clearerCatalogue({ photometry, tycho2Colour, printed, gcvsLight 
  *  printed V `printedV` resolved, else curated. Tier rationale — why the bright
  *  tier is a condition rather than a magnitude cut, and why there is no SIMBAD
  *  tier — in README.md#the-v-cascade. A dust-dimmed star takes its published
- *  level, else the brightest of its readings, first (README.md#dust-dimmed-stars). */
+ *  level, else the brightest of its readings, first (README.md#dust-dimmed-stars);
+ *  a pulsating one the middle of its GCVS range (README.md#pulsating-stars). */
 export function resolveVMagnitude(
   { photometry, tycho2Colour, printed, curatedV, gcvsLight }: VMagnitudeSources,
 ): VMagnitudeResolution {
+  if (gcvsLight?.kind === 'pulsating') {
+    const { value: vMag, ref } = gcvsLight.middleV;
+    return { via: 'gcvs_middle', value: { vMag }, evidence: [ref], refusals: [] };
+  }
   const refusals: VMagnitudeRefusal[] = [];
   const gaia = gaiaReading({ photometry, tycho2Colour });
   if (gaia?.kind === 'refused') refusals.push({ tier: 'gaia_riello', reason: gaia.reason, ref: gaia.ref });
@@ -295,5 +300,5 @@ export function resolveVMagnitude(
  *  Subtracting a companion's flux from a record double-counts unless gated on
  *  this — ../companions/post-passes/README.md#anchor-flux-conservation. */
 export function vTierIsSystemBlend(via: VVia | null): boolean {
-  return isPrintedVVia(via) || via === 'gcvs_max' || via === 'published';
+  return isPrintedVVia(via) || via === 'gcvs_max' || via === 'gcvs_middle' || via === 'published';
 }

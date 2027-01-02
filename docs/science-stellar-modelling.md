@@ -283,6 +283,10 @@ close to where they are in their cycle; every other class is at maximum on J2000
 - **Brightness.** `magMod = −(A_V / 2)·cos 2πφ` adjusts `appMag` — the
   full GCVS V-band amplitude, driving point-glow size at distance (a
   Mira still fades toward invisibility near minimum, as it should).
+  The level it swings about is the middle of GCVS's V range where GCVS prints
+  one, so the drawn extremes are GCVS's; a star with an amplitude alone, or a
+  range in another band, swings about its measured V
+  ([Pulsating stars](/scripts/catalog/photometry/README.md#pulsating-stars)).
 - **Radius.** `radiusFactor = ρ^(−0.5·cos 2πφ)` scales the resolved-disc
   radius, spanning `[ρ^−0.5, ρ^+0.5]` over a cycle. ρ is a **per-type
   peak-to-peak physical-radius ratio**, not derived from the V-band

@@ -202,7 +202,7 @@ describe('the brightness-colour count block', () => {
   it('logs the cascades from the block, the Tycho-2 and SIMBAD tiers summed over their codes', () => {
     const summaryLines = brightnessColourSummary(foldStageLines(BRIGHTNESS_COLOUR_CODES, lines)).split('\n');
     expect(summaryLines[0]).toContain('tycho2 2 (1 outside the counted BT−VT range)');
-    expect(summaryLines[0]).toContain('gliese 0, gcvs_max 0, published 0, curated 0, none 0');
+    expect(summaryLines[0]).toContain('gliese 0, gcvs_max 0, gcvs_middle 0, published 0, curated 0, none 0');
     expect(summaryLines[1]).toContain('gspc 1');
     expect(summaryLines[2]).toContain('SIMBAD 1 (100.0%; by source_id 0, HIP 0, TYC 1, GJ 0)');
   });

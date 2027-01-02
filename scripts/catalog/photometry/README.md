@@ -106,6 +106,9 @@ V = G − f(BP−RP)      Riello 2021 (/data/papers/index.md#riello2021), inside
   → curated            Sol alone
 ```
 
+Two kinds of variable leave this order: a star [its own dust dims](#dust-dimmed-stars)
+and a [pulsating one](#pulsating-stars) GCVS prints a V range for.
+
 Per-tier routing, the stage's count block over every row that reached the V step
 ([Brightness-colour lineage](#brightness-colour-lineage)): `gaia_riello` **<!-- count:build-catalog/brightness-colour.v.gaia-riello.gaia-colour -->956,593<!-- /count -->** at Gaia's own colour and
 **<!-- count:build-catalog/brightness-colour.v.gaia-riello.combined-colour -->7,240<!-- /count -->** combined with Tycho-2's ·
@@ -333,11 +336,30 @@ both ahead of the printed one where Gaia is the clearer; GCVS states no colour.
 The viewer draws the star from its published temperature, where there is one,
 as it draws any other from its Apsis one.
 
+## Pulsating stars
+
+A star the viewer pulses ships the middle of the V range GCVS prints for it
+(`gcvs_middle`), ahead of every tier above, so the drawn maximum and minimum are
+GCVS's: <!-- count:build-catalog/brightness-colour.v.gcvs-middle -->1,902<!-- /count --> records.
+Gaia's V is a mean over 2014–2017, and for a star that spends most of its
+cycle faint, or changed little in those years, a mean is not the middle. Measured 2027-01-02, half the amplitude either side of the ordinary
+cascade's V put the peak more than 1 mag from GCVS's on 111 of 268 Miras, 7 of
+621 semiregular stars and 1 of 302 Cepheids; R Leo peaked at V 6.90 against 4.4.
+
+It applies where GCVS gives a period, a class other than eclipsing or
+ellipsoidal, and both magnitudes in V
+([The level a star swings about](../parse/gcvs/README.md#the-level-a-star-swings-about)).
+Every other variable keeps the ordinary cascade: no fixed offset turns a `p`,
+`Hp` or `B` range into V. The colour order is untouched.
+
+Physical radius derives from absolute magnitude, so a star's drawn size follows its new
+level.
+
 ## Which tiers give a system blend — `vTierIsSystemBlend`
 
 A printed tier publishes one magnitude per catalogue entry, and a close pair is
 one entry, so `printed_hip`, `tycho2` and `gliese` V all sum every component
-the catalogue failed to split, and so do `gcvs_max` and `published`. A Gliese cell naming a component V/70A never
+the catalogue failed to split, and so do `gcvs_max`, `gcvs_middle` and `published`. A Gliese cell naming a component V/70A never
 resolved also falls back to the system entry (`Gl 165A` reads the `Gl 165 AB`
 row). `gaia_riello` does not: Gaia deblends a large part of
 the sub-arcsec population into per-component sources, and on 2,971 of the pairs

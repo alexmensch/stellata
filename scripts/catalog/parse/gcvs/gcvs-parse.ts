@@ -142,6 +142,8 @@ export function isDustDimmed(name: string, rawType: string): boolean {
 export interface VarStarData {
   periodDays: number;
   amplitudeMag: number;
+  /** The V half way between the two magnitudes `amplitudeMag` spans; null where GCVS prints no V for one of them. */
+  middleV: number | null;
   /** Encoded VAR_TYPE_* from `classifyGcvsVarType`. */
   varType: number;
   epochJd: number | null;
@@ -175,6 +177,7 @@ const GCVS_MAIN_COL_TYPE = 3;
 const GCVS_MAIN_COL_MAX_MAG = 4;
 const GCVS_MAIN_COL_MIN_MAG = 5;
 const GCVS_MAIN_COL_BAND = 7;
+const GCVS_V_BAND = 'V';
 const GCVS_MAIN_COL_EPOCH = 8;
 const GCVS_MAIN_COL_PERIOD = 10;
 const GCVS_MAIN_COL_COORDINATE_EPOCH = 16;
@@ -195,7 +198,7 @@ export function parseGcvsMain(text: string): GcvsMain {
     entries.set(name, {
       variability: variabilityOf(fields),
       closePair: hasPairComponent(fields[GCVS_MAIN_COL_TYPE]),
-      maxV: fields[GCVS_MAIN_COL_BAND] === 'V' ? parseGcvsNumber(fields[GCVS_MAIN_COL_MAX_MAG]) : null,
+      maxV: fields[GCVS_MAIN_COL_BAND] === GCVS_V_BAND ? parseGcvsNumber(fields[GCVS_MAIN_COL_MAX_MAG]) : null,
       dustDimmed: isDustDimmed(name, fields[GCVS_MAIN_COL_TYPE]),
       place: parseGcvsPlace(fields[GCVS_MAIN_COL_COORDINATES], fields[GCVS_MAIN_COL_COORDINATE_EPOCH] ?? ''),
     });
@@ -213,15 +216,14 @@ function variabilityOf(fields: readonly string[]): VarStarData | null {
   // bracketed value IS the full amplitude (minimum unknown), not a
   // minimum magnitude — subtracting max would go negative and drop
   // the row (β Cen: 0.045 − 0.61).
-  const amplitudeMag = minMagRaw.startsWith('(')
-    ? minMag
-    : maxMag !== null && minMag !== null
-      ? minMag - maxMag // min is dimmer (higher number) than max
-      : null;
+  const printsRange = !minMagRaw.startsWith('(') && maxMag !== null && minMag !== null;
+  const amplitudeMag = printsRange ? minMag - maxMag : minMagRaw.startsWith('(') ? minMag : null;
   if (amplitudeMag === null || amplitudeMag <= 0) return null;
   const epoch = parseGcvsNumber(fields[GCVS_MAIN_COL_EPOCH] ?? '');
   return {
-    periodDays, amplitudeMag, varType: classifyGcvsVarType(fields[GCVS_MAIN_COL_TYPE]),
+    periodDays, amplitudeMag,
+    middleV: printsRange && fields[GCVS_MAIN_COL_BAND] === GCVS_V_BAND ? (maxMag + minMag) / 2 : null,
+    varType: classifyGcvsVarType(fields[GCVS_MAIN_COL_TYPE]),
     epochJd: epoch === null ? null : TRUNCATED_JD_TO_JD_OFFSET + epoch,
   };
 }

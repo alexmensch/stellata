@@ -18,6 +18,7 @@ import {
   vTierIsSystemBlend,
   type CitedPhotometry,
   type PrintedV,
+  type VMagnitudeSources,
 } from './v-magnitude-pure';
 import { GAIA_PHOTOMETRY_SATURATION_G, RIELLO_BP_RP_MAX, RIELLO_BP_RP_MIN } from './gaia-photometry/gaia-photometry-pure';
 import { PHOTOMETRY_REF, photometry, printedHipTable, printedVOf } from './photometry-fixture';
@@ -208,6 +209,18 @@ describe('a dust-dimmed star', () => {
   });
 });
 
+describe('a pulsating star', () => {
+  it('takes the middle of its GCVS range over every reading of one date, and lends no dust-dimmed colour order', () => {
+    const ref = sourceRowRef(GCVS, 'R Leo');
+    const sources: VMagnitudeSources = {
+      photometry: photometry({ gMag: 6, bpMag: 9, rpMag: 4.5 }), tycho2Colour: null, curatedV: null,
+      printed: { vVia: 'printed_hip', vMag: 7.9, key: 1, ref: sourceRowRef(HIP_PHOTOMETRY, 1) }, gcvsLight: { kind: 'pulsating', middleV: { value: 7.85, ref } },
+    };
+    expect(resolveVMagnitude(sources)).toEqual({ via: 'gcvs_middle', value: { vMag: 7.85 }, evidence: [ref], refusals: [] });
+    expect(clearerCatalogue(sources)).toBeNull();
+  });
+});
+
 describe('tycho2VMagnitude', () => {
   // ESA 1997 (/data/papers/index.md#esa1997) SP-1200 Sect. 1.3:
   // V = VT − 0.090(BT−VT).
@@ -248,6 +261,7 @@ describe('vTierIsSystemBlend', () => {
     expect(vTierIsSystemBlend('tycho2')).toBe(true);
     expect(vTierIsSystemBlend('gliese')).toBe(true);
     expect(vTierIsSystemBlend('gcvs_max')).toBe(true);
+    expect(vTierIsSystemBlend('gcvs_middle')).toBe(true);
     expect(vTierIsSystemBlend('published')).toBe(true);
     expect(vTierIsSystemBlend('gaia_riello')).toBe(false);
     expect(vTierIsSystemBlend('none')).toBe(false);
@@ -267,7 +281,7 @@ describe('printedV', () => {
 
   it('states the cascade order once, between the Gaia tier and curated', () => {
     expect(PRINTED_V_TIERS).toEqual(['printed_hip', 'tycho2', 'gliese']);
-    expect(V_VIA_VALUES).toEqual(['gaia_riello', ...PRINTED_V_TIERS, 'gcvs_max', 'published', 'curated', 'none']);
+    expect(V_VIA_VALUES).toEqual(['gaia_riello', ...PRINTED_V_TIERS, 'gcvs_max', 'gcvs_middle', 'published', 'curated', 'none']);
   });
 
   it('answers from the highest tier that has a key with a value', () => {

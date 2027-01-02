@@ -4,7 +4,7 @@ Parsing `data/gcvs/` and cross-matching it onto catalog records: which
 stars are named as variables, and which of those carry a period the
 renderer can pulsate. `readGcvsIndex` is the one way to a star's entry;
 `../read-stars-inputs.ts` loads it before the walk, the binaries' Stage 1
-reads it for the dust-dimmed stars alone, and
+reads it for the same stars' light, and
 `../../stages/sorted-stage.ts` attaches the names and periods from the same
 index. The row walk that owns everything else about a record is `../README.md`.
 
@@ -97,6 +97,17 @@ looks up the period+amp. Two independent gates:
   (~<!-- count:build-catalog/gcvsMatched k2 -->4.6k<!-- /count -->, `gcvsMatched`). Aperiodic variables — flare stars
   (Proxima = V0645 Cen), RCB (R CrB), irregular (T Tau), novae
   (V1500 Cyg) — are named for search but never pulsate.
+
+<a id="the-level-a-star-swings-about"></a>**A pulsating star's V comes from the same row as its amplitude.** The viewer
+swings a star half its amplitude either side of its shipped V, so the two must
+come from one source or its peak lands where nobody saw it. `variabilityOf`
+forms both, `amplitudeMag` and `middleV`, from one pair of cells, and
+`GcvsIndex.light` hands the middle to the V cascade for every class the viewer
+pulses ([Pulsating stars](../../photometry/README.md#pulsating-stars)).
+`middleV` is null where the row states an amplitude alone (a bracketed minimum)
+or its magnitudes in another band. A minimum GCVS gives as a limit (`< 12.4`)
+counts as the minimum, as it does in the amplitude: the peak is then exact and
+the star may really fade further.
 
 Most catalog stars aren't variable, but the ones that are tend to be the
 astronomically interesting ones (Betelgeuse, Mira, Algol, Cepheids, etc.).

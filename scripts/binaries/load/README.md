@@ -84,7 +84,7 @@ Hipparcos main slice (`../../catalog/photometry/`: the printed V the
 magnitude gate weighs, and the reference letters), HIP2,
 the Gaia astrometry pull and the NSS table (`../../catalog/sources/`), the two Gaia best-neighbour walks
 (`../../catalog/parse/`), GCVS, for the stars their own dust dims
-(`indices.gcvsLights`, `../../catalog/parse/gcvs/`), SIMBAD's WDS cross-IDs
+and the pulsating ones (`indices.gcvsLights`, `../../catalog/parse/gcvs/`), SIMBAD's WDS cross-IDs
 (`../../catalog/membership/binding/`), the three the manifest's
 positions take: the membership manifest itself, the Gaia magnitude pull and
 Tycho-2, and the three behind `indices.values`: V/70A, CNS5 and the SIMBAD values pull

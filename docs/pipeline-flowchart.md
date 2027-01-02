@@ -341,7 +341,9 @@ spectral class. A star that dims behind its own dust (the R Coronae Borealis
 stars and FG Sge) instead takes the V a paper says it holds between fades,
 or its brightest reading where none does, GCVS's V at maximum light among them, and the colour of whichever of Gaia and Hipparcos saw it
 brighter; its temperature, and so its drawn colour and size, is a published one
-([published values](/data/dust-dimmed/README.md)). Intrinsic brightness is always *derived* from the
+([published values](/data/dust-dimmed/README.md)). A pulsating star GCVS prints a V
+range for takes the middle of it (<!-- count:build-catalog/brightness-colour.v.gcvs-middle -->1,902<!-- /count -->), so it is drawn between the
+extremes GCVS gives. Intrinsic brightness is always *derived* from the
 magnitude and the distance above, never read from a table, so a star
 cannot be placed at one distance and lit for another.
 

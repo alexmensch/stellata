@@ -34,7 +34,9 @@ crossid.txt    ~12 MB, LFS. Hip/HD/Tyc/etc. → GCVS name mappings.
 - `parseGcvsCrossref` reads `crossid.txt`; only `Hip` and `HD`
   prefixes are extracted, the two the join keys on.
 - `gcvsIndex` (`gcvs-index.ts`) finds a star's entry by Gaia source,
-  then HIP, then HD, and `applyVariability` attaches it to each record.
+  then HIP, then HD, refuses one GCVS puts elsewhere
+  ([The position check](/scripts/catalog/parse/gcvs/README.md#the-position-check)),
+  and `applyVariability` attaches it to each record.
 - Rows without a parseable period, or with zero amplitude, keep their
   entry and state no variability (constant stars, supernovae, irregular
   variables we can't render periodically).
@@ -43,7 +45,9 @@ crossid.txt    ~12 MB, LFS. Hip/HD/Tyc/etc. → GCVS name mappings.
 
 - `scripts/catalog/parse/read-stars-inputs.ts` loads the index before the
   record walk, which reads a dust-dimmed star's type and its V at maximum light
-  ([Dust-dimmed stars](/scripts/catalog/parse/gcvs/README.md#dust-dimmed-stars)).
+  ([Dust-dimmed stars](/scripts/catalog/parse/gcvs/README.md#dust-dimmed-stars)),
+  and a pulsating star's V range
+  ([Pulsating stars](/scripts/catalog/photometry/README.md#pulsating-stars)).
 - `scripts/binaries/load/reference-catalogs.ts`, for the same stars.
 - `scripts/catalog/stages/sorted-stage.ts` (`applyVariability` attaches
   period + amplitude to each record).

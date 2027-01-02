@@ -64,6 +64,12 @@ describe('componentPhotometry', () => {
     expect(componentPhotometry(side(plain, '1', 9), null, 10, plain).photometryVia).toBe('gaia_riello');
   });
 
+  it('takes the middle of a pulsating star\'s GCVS range, by its source or its sourceless HIP', () => {
+    const pulsating = { kind: 'pulsating' as const, middleV: { value: 7.85, ref: sourceRowRef(GCVS, 'R Leo') } };
+    const ix = indices({ srcToAstrometry: astrometryMap([gaia('1')]), hipVMag: printed(9, 6), gcvsLights: { bySource: new Map([['1', pulsating]]), bySourcelessHip: new Map([[9, pulsating]]) } });
+    for (const source of ['1', null]) expect(componentPhotometry(side(ix, source, 9), null, 10, ix)).toMatchObject({ absmag: 7.85, photometryVia: 'gcvs_middle' });
+  });
+
   it('is nothing without a distance or a tier', () => {
     const ix = indices({ srcToAstrometry: astrometryMap([gaia('1')]) });
     const none = { absmag: null, ci: null, photometryVia: 'none' };

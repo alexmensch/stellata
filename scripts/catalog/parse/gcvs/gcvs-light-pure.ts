@@ -1,8 +1,12 @@
 // What GCVS and the literature say of one star's light, for the V, colour and distance cascades. See README.md#what-a-matched-star-takes.
 
+import type { CitedValue } from '../../cascade-result';
 import type { DustDimmed, PublishedValues } from './dust-dimmed-source';
 
-export type GcvsLight = { readonly kind: 'dust-dimmed' } & DustDimmed;
+export type GcvsLight =
+  | ({ readonly kind: 'dust-dimmed' } & DustDimmed)
+  /** A star the viewer pulses, whose V is the middle of the range it swings over. */
+  | { readonly kind: 'pulsating'; readonly middleV: CitedValue<number> };
 
 /** The star's published values; none for a star no paper is read for. */
 export const publishedOf = (light: GcvsLight | null): PublishedValues => (light?.kind === 'dust-dimmed' ? light.published : {});
