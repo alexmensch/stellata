@@ -135,8 +135,9 @@ lg      0.539   0.113   0.045     dear-p50       0.028       0.05
 and its floor is 1.5× that statistic's repeat span rounded up to 0.05**
 ([The comparable population](#the-comparable-population)). `floors.test.ts`
 derives both, so a run added to the population can move a vantage from one
-statistic to another and the test names the move; it also bands every pair of
-runs of one tree and fails on a mark. Both
+statistic to another and the test names the move; it also reads every pair
+of runs of one tree through the gate's own `judgedMove`, so a gate that stopped
+banding on these constants fails there. Both
 tables key on every canon vantage and on nothing else: `assertPerfFile` and
 `assertPinFile` refuse a file naming any other scenario, so no lookup here
 meets one.

@@ -131,12 +131,12 @@ describe('the compute floor', () => {
     expect(Object.fromEntries(SCENARIO_NAMES.map((name) => [name, derived(name)]))).toEqual(COMPUTE_GATE);
   });
 
-  it('marks no pair of runs of one tree', () => {
+  it('is the floor the gate itself bands with: no pair of runs of one tree marks', () => {
     const marked = SCENARIO_NAMES.flatMap((name) => {
       const judgement = computeJudgement(name);
       return GROUPS.flatMap((group) => {
         const sides = group.filter((r) => r.name === name).map((r) => judgement.side(dwellComputeReading(r.dwell!)!));
-        return sides.flatMap((a) => sides.map((b) => [name, judgedMove(judgement, a, b, name).verdict]));
+        return sides.flatMap((a, i) => sides.slice(i + 1).map((b) => [name, judgedMove(judgement, a, b, name).verdict]));
       }).filter(([, verdict]) => verdict !== 'same');
     });
     expect(marked).toEqual([]);
