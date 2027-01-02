@@ -146,14 +146,13 @@ export function flamsteedErrata(refusals: readonly FlamsteedRefusalRow[], stated
   });
 }
 
-/** A companion WDS lists under two letters: its second entry is the error. */
 export function coincidentErrata(verdicts: readonly CuratedCoincidence[], statedIn: string): Erratum[] {
-  return verdicts.filter((c) => c.verdict === 'one-star').map(({ wdsId, first, second, reason }) => erratum(
-    { catalogue: 'wds', object: `${wdsId} ${second.components}`, column: 'pair' },
+  return verdicts.filter((c) => c.verdict === 'one-star').map(({ wdsId, first: { components: first }, second: { components: second }, magnitudesFrom, reason }) => erratum(
+    { catalogue: 'wds', object: `${wdsId} ${first} ${second}`, column: 'pair' },
     {
-      printed: [second.components],
-      corrected: [],
-      evidence: `${first.components} and ${second.components} list one star twice. ${reason}`,
+      printed: [first, second],
+      corrected: null,
+      evidence: `${first} and ${second} list one star twice; ${magnitudesFrom === 'first' ? first : second} has the magnitudes that fit it. ${reason}`,
       statedIn,
     },
   ));

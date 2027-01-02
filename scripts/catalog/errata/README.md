@@ -42,7 +42,7 @@ scripts/catalog/errata/
 | `crossIndexErrata` | the IV/27A corrections | every row |
 | `tyc2HdErrata` | the Tycho-2 HD corrections | every catalogue, IV/25 or SIMBAD, that prints another number on the entry |
 | `flamsteedErrata` | the refused Flamsteed numbers | an `another_star` row |
-| `coincidentErrata` | the companions WDS lists at one place | a `one-star` row: WDS's second entry for the star |
+| `coincidentErrata` | the companions WDS lists at one place | a `one-star` row, both entries: the verdict does not say which one WDS should drop |
 | `faultErrata` | every override, disposition and mixed corrections file | each cell its `fault` names |
 
 Some Tycho-2 HD rows name no error: `simbad`, since one catalogue disagreeing with

@@ -43,13 +43,13 @@ describe('mscErrata', () => {
 });
 
 describe('coincidentErrata', () => {
-  it('states the second entry of a star listed twice, and nothing for two stars or an undecided pair', () => {
+  it('states both entries of a star listed twice, blaming neither, and nothing for two stars or an undecided pair', () => {
     const pair = { wdsId: '1+1', first: companionEntry('AB')!, second: companionEntry('AC')!, reason: 'why' };
     const verdicts: CuratedCoincidence[] = [
-      { ...pair, verdict: 'one-star', magnitudesFrom: 'first' }, { ...pair, verdict: 'two-stars' }, { ...pair, verdict: 'undecided' },
+      { ...pair, verdict: 'one-star', magnitudesFrom: 'second' }, { ...pair, verdict: 'two-stars' }, { ...pair, verdict: 'undecided' },
     ];
     expect(coincidentErrata(verdicts, FROM.file).map((e) => [erratumId(e), e.printed, e.corrected, e.evidence]))
-      .toEqual([['wds/1+1 AC/pair', ['AC'], [], 'AB and AC list one star twice. why']]);
+      .toEqual([['wds/1+1 AB AC/pair', ['AB', 'AC'], null, 'AB and AC list one star twice; AC has the magnitudes that fit it. why']]);
   });
 });
 
