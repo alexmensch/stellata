@@ -46,7 +46,8 @@ import { CURATED_RECORDS } from '../record/curated-records';
 import { BAILER_JONES } from '../distance/refinement/bailer-jones-source';
 import { LMC_CENTRE_DEC_DEG, LMC_CENTRE_RA_HOURS } from '../distance/refinement/distance-overrides-pure';
 import { AV_PER_EZGR } from '../../../src/astro-core/baker-constants';
-import { printedHipTable } from '../photometry/photometry-fixture';
+import { PI_AQL, printedHipTable } from '../photometry/photometry-fixture';
+import { GAIA_TYC_XMATCH } from './gaia-tyc-xmatch-source';
 import type { BrightnessColour, DustStep } from '../photometry/brightness-colour-lineage-pure';
 
 /** The walk, with placement's count block folded from the lines its outcomes write. */
@@ -761,5 +762,32 @@ describe('readStars advances the position on a rescued PM', () => {
     const cos = (moved.x * star.motion.x + moved.y * star.motion.y + moved.z * star.motion.z)
       / (movedNorm * speed);
     expect(cos).toBeCloseTo(1, 6);
+  });
+});
+
+describe('the walk\'s colour for a star whose Gaia colour mixes in its neighbour (pi Aql B)', () => {
+  const SOURCE = '4304528683497202688';
+  const TYC = '1066-3553-1';
+  const { gMag, bpMag, rpMag } = PI_AQL.B.gaia;
+  const shipped = (row: ManifestRow, matched: boolean) => {
+    const [record] = manifestRows([{ gaia_source_id: SOURCE, gl: ORIGIN_GL, ...row }]);
+    const outcome = rowResolver({
+      ...BASE_OPTIONS,
+      gliese: glieseParallaxes([{ gl: ORIGIN_GL, distPc: 100 }]),
+      directions: tycho2Sources([], {
+        gaiaAstrometry: new Map([[SOURCE, calibratedGaiaRow({ gMag, bpMag, rpMag })]]),
+        tycho2: new Map([[TYC, PI_AQL.B.tycho2]]),
+      }),
+      matchedTycs: matched ? new Map([[SOURCE, { tyc: TYC, ref: sourceRowRef(GAIA_TYC_XMATCH, TYC) }]]) : new Map(),
+    })(record);
+    const { brightness } = outcome;
+    if (brightness?.kind !== 'shipped' || brightness.v.via !== 'gaia_riello' || brightness.ci.via !== 'gaia_relation') throw new Error(outcome.kind);
+    return [brightness.v.value.tycho2Weight !== null, brightness.ci.value.tycho2Weight !== null];
+  };
+
+  it('takes in Tycho-2\'s, by the record\'s own TYC or by its source\'s match', () => {
+    expect(shipped({ tyc: TYC }, false)).toEqual([true, true]);
+    expect(shipped({}, true)).toEqual([true, true]);
+    expect(shipped({}, false)).toEqual([false, false]);
   });
 });

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
-  buildPulsationParams,
   pulsationParamsForType,
+  writePulsationRho,
   PULSATION_PARAMS_DEFAULT,
 } from './pulsation-params-pure';
 import {
@@ -40,20 +40,10 @@ describe('pulsationParamsForType', () => {
   });
 });
 
-describe('buildPulsationParams', () => {
-  it('emits per-instance ρ + colour-swing arrays from the varType column', () => {
-    const varType = new Uint8Array([
-      VAR_TYPE_MIRA,
-      VAR_TYPE_CEPHEID,
-      VAR_TYPE_UNKNOWN,
-    ]);
-    const { rho, colorSwing } = buildPulsationParams(varType);
-    expect(rho.length).toBe(3);
-    expect(rho[0]).toBeCloseTo(1.4, 6);
-    expect(rho[1]).toBeCloseTo(1.15, 6);
-    expect(rho[2]).toBeCloseTo(1.1, 6); // default (non-variable)
-    expect(colorSwing[0]).toBeCloseTo(0.35, 6);
-    expect(colorSwing[1]).toBeCloseTo(0.3, 6);
-    expect(colorSwing[2]).toBeCloseTo(0.1, 6);
+describe('writePulsationRho', () => {
+  it('fills each star\'s ρ from its variability code', () => {
+    const rho = new Float32Array(3);
+    writePulsationRho(Uint8Array.of(VAR_TYPE_MIRA, VAR_TYPE_CEPHEID, VAR_TYPE_UNKNOWN), rho);
+    expect([...rho]).toEqual([1.4, 1.15, 1.1].map(Math.fround));
   });
 });

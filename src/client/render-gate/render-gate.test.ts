@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import { RenderGate } from './render-gate';
 import { SETTLE_MS } from './render-gate-pure';
-import { CADENCE_JND_MAG } from './cadence/clock-cadence-pure';
+import { VISIBLE_STEP_FLOOR_MAG } from '../visible-step/visible-step-pure';
 
 function makeEventTargetStub() {
   const handlers = new Map<string, Set<EventListener>>();
@@ -261,14 +261,14 @@ describe('RenderGate wake attribution', () => {
 });
 
 describe('RenderGate exposure-cut wake', () => {
-  it('wakes on the first cut, then only past a JND from the last wake', () => {
+  it('wakes on the first cut, then only past a visible step from the last wake', () => {
     const { gate } = makeGate();
     gate.noteExposureCut(-1);
     expect(gate.debugState.lastWake?.reason).toBe('exposure-cut');
     gate.invalidate('bus:state');
-    gate.noteExposureCut(-1 - CADENCE_JND_MAG * 0.6);
+    gate.noteExposureCut(-1 - VISIBLE_STEP_FLOOR_MAG * 0.6);
     expect(gate.debugState.lastWake?.reason).toBe('bus:state');
-    gate.noteExposureCut(-1 - CADENCE_JND_MAG * 1.2);
+    gate.noteExposureCut(-1 - VISIBLE_STEP_FLOOR_MAG * 1.2);
     expect(gate.debugState.lastWake?.reason).toBe('exposure-cut');
   });
 

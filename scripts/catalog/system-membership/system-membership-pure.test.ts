@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { moving } from '../parse/star-fixture';
 
+import { ascending } from '../../../src/astro-core/order-pure';
 import { unitVectorFromRaDec } from '../../../src/astro-core/equatorial-basis';
 import {
   FLAG_BINARY_COMPANION_ONLY, MULTIPLICITY_UNRESOLVED, type DistVia,
 } from '../../../src/catalog-format/record/catalog-pure';
 import {
-  serializeSystemMembership, type SystemNode,
+  nodeRecords, serializeSystemMembership, type SystemNode,
 } from '../../../src/catalog-format/system-membership/system-membership-format';
 import { OPTICAL_DOUBLE_MIN_SEP_PC } from '../multiplicity/binary-flags-pure';
 import type { DoublesEvidence } from '../multiplicity/visual-doubles';
@@ -30,14 +31,14 @@ function star(wdsId: string, distPc: number, over: Partial<MembershipRecord> = {
 }
 
 const pair = (wdsId: string, primaryComp: string, secondaryComp: string, primary: number | null, secondary: number | null): WdsPairEnds =>
-  ({ pair: { wdsId, primaryComp, secondaryComp }, rendered: { primary, secondary } });
+  ({ pair: { wdsId, origin: `multiples:${wdsId}-${primaryComp},${secondaryComp}/${secondaryComp}`, primaryComp, secondaryComp }, rendered: { primary, secondary } });
 
 const r = (record: number): SystemNode => ({ kind: 'record', record });
 const g = (component: string | null, ...children: SystemNode[]): SystemNode => ({ kind: 'group', component, children });
 
 function doubles(groups: number[][], physicalHips: number[] = []): DoublesEvidence {
   return {
-    groups, ccdmGroupCount: groups.length,
+    groups: groups.map((members, i) => ({ id: `ccdm-${i}`, members })), ccdmGroupCount: groups.length,
     optical: { physicalHips: new Set(physicalHips), physicalGaia: new Set(), minSepPc: OPTICAL_DOUBLE_MIN_SEP_PC },
   };
 }
@@ -73,7 +74,7 @@ function fixture(): SystemMembershipInputs {
 }
 
 describe('buildSystemMembership', () => {
-  const { membership, counts } = buildSystemMembership(fixture());
+  const { membership, routes, refusals, counts } = buildSystemMembership(fixture());
 
   it('keeps the WDS tree, nests a geometric partner with its member, and hangs a CCDM-only record at the root', () => {
     expect(membership.systems[0]).toEqual({
@@ -90,9 +91,49 @@ describe('buildSystemMembership', () => {
   });
 
   it('drops the optical CCDM member and the pair whose distance is lent, counting a lent pair only when nothing else joins it', () => {
-    expect(counts).toMatchObject({ systemCcdmOpticalMembers: 2, systemGeometricLentDropped: 1 });
+    expect(counts.systemGeometricLentDropped).toBe(1);
+    expect(refusals).toEqual([
+      ...[10, 11].map((record) => ({ kind: 'ccdm-optical', record, group: { id: 'ccdm-2', members: [10, 11] } })),
+      { kind: 'ccdm-alone', record: 18, group: { id: 'ccdm-3', members: [18] } },
+      { kind: 'geometric-lent', record: 2, partner: 5 }, { kind: 'geometric-lent', record: 5, partner: 2 },
+      { kind: 'geometric-lent', record: 14, partner: 15 }, { kind: 'geometric-lent', record: 15, partner: 14 },
+    ]);
     const all = membership.systems.flatMap((s) => JSON.stringify(s.root));
     for (const gone of [10, 11, 14, 15]) expect(all.join()).not.toMatch(new RegExp(`"record":${gone}\\b`));
+  });
+
+  it('routes every system record, and no other, through the first evidence that placed it', () => {
+    expect([...routes.keys()].sort(ascending)).toEqual(membership.systems.flatMap((sys) => nodeRecords(sys.root)).sort(ascending));
+    expect([...routes].filter(([, route]) => route.kind !== 'wds')).toEqual([
+      [7, { kind: 'geometric', partner: 4 }],
+      [6, { kind: 'ccdm', group: { id: 'ccdm-0', members: [0, 6] } }],
+      [8, { kind: 'ccdm', group: { id: 'ccdm-1', members: [8, 9] } }],
+      [9, { kind: 'ccdm', group: { id: 'ccdm-1', members: [8, 9] } }],
+      [12, { kind: 'geometric', partner: 13 }],
+      [13, { kind: 'geometric', partner: 12 }],
+    ]);
+    expect(routes.get(3)).toEqual({ kind: 'wds', wdsId: CASTOR, component: 'Ab', pairs: [`multiples:${CASTOR}-Aa,Ab/Ab`] });
+  });
+
+  it('gives every record its evidence names a route or a refusal', () => {
+    const inputs = fixture();
+    const named = new Set([
+      ...inputs.wdsPairs.flatMap(({ rendered }) => [rendered.primary, rendered.secondary].filter((i) => i !== null)),
+      ...inputs.doubles.groups.flatMap((group) => group.members), ...inputs.geometricPairs.flat(),
+    ]);
+    const answered = new Set([...routes.keys(), ...refusals.map((x) => x.record)]);
+    expect([...named].filter((i) => !answered.has(i))).toEqual([]);
+  });
+
+  it('says a member the optical gate leaves alone in its group is alone', () => {
+    const records = [star(OTHER, 60, { hip: 1 }), star(OTHER, 110, { hip: 2 })];
+    const group = { id: 'ccdm-0', members: [0, 1] };
+    const out = buildSystemMembership({
+      records: enterPhase('sorted', records), multiplicityStatus: new Uint8Array(2), wdsPairs: [],
+      doubles: doubles([[0, 1]], [1]), geometricPairs: [], lentDistance: new Set(),
+    });
+    expect(out.membership.systems).toEqual([]);
+    expect(out.refusals).toEqual([{ kind: 'ccdm-optical', record: 1, group }, { kind: 'ccdm-alone', record: 0, group }]);
   });
 
   it('lists the no-record companions as evidenced', () => {
@@ -101,10 +142,9 @@ describe('buildSystemMembership', () => {
 
   it('pins every count', () => {
     expect(counts).toEqual({
-      systemWdsIdentityGated: 0, systemWdsAmbiguous: 0, systemWdsTokenConflicts: 0,
-      systems: 3, systemRecords: 12,
+      systems: 3,
       systemsWithWds: 1, systemsWithCcdm: 2, systemsWithGeometric: 2,
-      systemCcdmOpticalMembers: 2, systemGeometricLentDropped: 1,
+      systemGeometricLentDropped: 1,
       companionEclipsingPartner: 1, companionSimbadMultiple: 1, companionCcdm: 1,
     });
   });
@@ -150,7 +190,7 @@ describe('buildSystemMembership — input order changes no system', () => {
     const permuted: SystemMembershipInputs = {
       ...base,
       wdsPairs: shuffled(base.wdsPairs, seed),
-      doubles: { ...base.doubles, groups: shuffled(base.doubles.groups.map((grp) => shuffled(grp, seed + 1)), seed + 2) },
+      doubles: { ...base.doubles, groups: shuffled(base.doubles.groups.map(({ id, members }) => ({ id, members: shuffled(members, seed + 1) })), seed + 2) },
       geometricPairs: shuffled(base.geometricPairs.map(([a, b]) => (seed % 2 === 0 ? [b, a] as const : [a, b] as const)), seed + 3),
     };
     expect(serializeSystemMembership(buildSystemMembership(permuted).membership))

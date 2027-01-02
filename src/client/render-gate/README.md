@@ -116,10 +116,9 @@ EXPIRES` with nothing stamping it. That is the focal ride's shape by
 another route ([The focal ride](#the-focal-ride)), and the same lesson: a wake that
 produces the frames that produce the next wake never settles.
 
-`exposureCutMoved` therefore compares against `CADENCE_JND_MAG` — the
-same 1 % of flux every other brightness driver schedules against
-([The thresholds](cadence/README.md#the-thresholds)), in the magnitudes `dm` is
-already expressed in. A real slew still wakes on its first frame, since
+`exposureCutMoved` therefore compares against `VISIBLE_STEP_FLOOR_MAG` — the
+[visible step](../visible-step/README.md) of something wide, since the cut moves
+the whole screen, in the magnitudes `dm` is already expressed in. A real slew still wakes on its first frame, since
 entering a bright scene ramps whole magnitudes.
 
 It anchors on the cut at the **last invalidate**, never the last

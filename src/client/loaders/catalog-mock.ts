@@ -2,7 +2,7 @@
 // companion=-1, lumClass=255 (unknown), Apsis fields=NaN (NO_APSIS).
 
 import { APSIS_FIELDS, type ApsisField } from '../../catalog-format/record/catalog-pure';
-import { buildPulsationParams } from '../star-pipeline/pulsation/pulsation-params-pure';
+import { writePulsationRho } from '../star-pipeline/pulsation/pulsation-params-pure';
 import { LateCell } from '../util/late/late';
 import { assumeComplete, type Catalog, type CompleteCatalog } from './catalog-loader';
 
@@ -24,7 +24,8 @@ export function makeEmptyCatalog(count: number, loadedCount = count): MockCatalo
   const apsis = {} as Record<ApsisField, Float32Array>;
   for (const name of APSIS_FIELDS) apsis[name] = nanFloat32(count);
   const varType = new Uint8Array(count);
-  const { rho: pulsRho, colorSwing: pulsColorSwing } = buildPulsationParams(varType);
+  const pulsRho = new Float32Array(count);
+  writePulsationRho(varType, pulsRho);
   let settle!: () => void;
   const complete = new LateCell<CompleteCatalog>();
   const whenComplete = new Promise<void>((resolve) => { settle = resolve; })
@@ -46,7 +47,7 @@ export function makeEmptyCatalog(count: number, loadedCount = count): MockCatalo
     amplitudeMag: new Float32Array(count),
     varType,
     pulsRho,
-    pulsColorSwing,
+    phasePerBlock: new Float32Array(count),
     hip: new Uint32Array(count),
     sid: new Uint32Array(count),
     gaiaSourceId: new BigUint64Array(count),

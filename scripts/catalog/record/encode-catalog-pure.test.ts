@@ -81,8 +81,8 @@ describe('encodeCatalog', () => {
     expect(readRecordField(view, star, 'teffGspphot')).toBe(5800);
     expect(readRecordField(view, star, 'loggGspspec')).toBe(4.5);
     expect(Number.isNaN(readRecordField(view, star, 'mhGspphot'))).toBe(true);
-    expect(readRecordField(view, star, 'ampUnits')).toBe(10);
-    expect(readRecordField(view, star, 'period')).toBe(100);
+    expect(readRecordField(view, star, 'ampUnits')).toBe(500);
+    expect(readRecordField(view, star, 'periodDays')).toBe(10);
     expect(readRecordField(view, star, 'sid')).toBe(102);
     expect(readRecordField(view, star, 'multiplicityStatus')).toBe(2);
   });

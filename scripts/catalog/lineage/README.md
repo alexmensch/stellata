@@ -18,9 +18,10 @@ folded from their lines (naming's beside a code-less authority tally,
 which act on records, file a derived block), and so are component-binding's, pairs', runtime-pairs', overlap's and classic-ids' (beside
 a derived block of the overlay's sizes,
 [Counts and the parity measurement](../classic-ids/README.md#counts-and-the-parity-measurement))
-and placement's,
+placement's,
 beside a derived block of the shipped tiers
-([Placement counts](../distance/README.md#placement-counts)). Resolve's
+([Placement counts](../distance/README.md#placement-counts)), and
+multiplicity's, beside one of its pairs, groups and systems. Resolve's
 snapshot keys fold from its lines without being its codes, each audit verdict
 counted once ([Resolve lineage](/scripts/binaries/resolve/README.md#resolve-lineage)),
 and so do astrometry's, both unresolved codes as one
@@ -395,6 +396,13 @@ contract lives beside its module, in [Promotion lineage](../companions/promotion
 `build:catalog`'s overlap gate is the stage after promotion: one row per
 pair of records drawn inside one another, keyed on one of the two. Its
 contract lives beside its module, in [Overlap lineage](../overlap/README.md#overlap-lineage).
+
+## The multiplicity stage
+
+`build:catalog`'s binary-primary claims and system membership are the stage
+after overlap: which claimant set each record's wings bit, and where each
+record sits in its system's tree. Its contract lives beside its module, in
+[Multiplicity lineage](../multiplicity/README.md#multiplicity-lineage).
 
 ## The runtime-pairs stage
 

@@ -3,6 +3,7 @@
 
 import { GLIESE } from '../gliese-source';
 import { GAIA_ASTROMETRY } from '../sources/gaia-astrometry-source';
+import { tycho2Row } from '../tycho2-fixture';
 import { TYCHO2 } from '../tycho2-source';
 import { sourceRowRef } from '../../util/sources/row-ref-pure';
 import { HIP_PHOTOMETRY } from './hip-photometry-source';
@@ -52,3 +53,15 @@ export function printedVOf({ hip = new Map(), tycho2 = {}, gliese = {} }: {
     gliese: (gj) => (gliese[gj] === undefined ? null : { vMag: gliese[gj], ref: sourceRowRef(GLIESE, gj) }),
   };
 }
+
+/** pi Aql A and B, 1.4 arcsec apart: Gaia DR3 and Tycho-2 1066-3553, with V from Hipparcos's per-component Hp. */
+export const PI_AQL = {
+  A: {
+    gaia: photometry({ gMag: 6.036328, bpMag: 6.218755, rpMag: 5.306313 }), hipparcosV: 6.324,
+    tycho2: tycho2Row('1066-3553-2', { btMag: 7.442, btMagError: 0.015, vtMag: 6.336, vtMagError: 0.01, nearestEntryArcsec: 1.4 }),
+  },
+  B: {
+    gaia: photometry({ gMag: 6.785214, bpMag: 6.398796, rpMag: 5.924928 }), hipparcosV: 6.745,
+    tycho2: tycho2Row('1066-3553-1', { btMag: 6.814, btMagError: 0.015, vtMag: 6.754, vtMagError: 0.01, nearestEntryArcsec: 1.4 }),
+  },
+};

@@ -69,7 +69,7 @@ The pull is `data/gaia/gaia_dr3_magnitude_pull.tsv`, refreshed by
 ## The filter is the shipped cascade's own top tier
 
 `magnitudeVerdict` calls `rielloVMagnitude` — the function
-`../../photometry/`'s V cascade runs, not a second reading of the same cubic —
+`../../photometry/`'s V cascade runs at Gaia's own colour, not a second reading of the same cubic —
 so the saturation gate and the colour range come along for free. Writing the
 predicate as a colour range plus the cubic instead costs the gate and admits
 **633** saturated rows the cascade refuses, which is the whole difference

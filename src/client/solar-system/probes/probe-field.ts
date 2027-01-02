@@ -306,7 +306,7 @@ export class ProbeField {
     }
     return screenPxPerSimS === 0 && observedPx === 0
       ? CADENCE_REPORT_STILL
-      : { screenPxPerSimS, fluxFracPerSimS: 0, observedPx, observedFluxFrac: 0 };
+      : { screenPxPerSimS, brightnessStepsPerSimS: 0, observedPx, observedBrightnessSteps: 0 };
   }
 
   /** Sol's renderer-local position into `out` — the anchor the trail layer

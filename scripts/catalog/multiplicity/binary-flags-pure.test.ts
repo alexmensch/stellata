@@ -4,7 +4,13 @@ import {
 } from '../../../src/catalog-format/record/catalog-pure';
 import {
   binaryPrimaries,
+  claimedRecords,
+  geometricClaims,
   pairVariableClaims,
+  PRIMARY_CLAIMANTS,
+  type PrimaryClaimant,
+  type PrimaryVerdict,
+  type RecordGroup,
   groupPrimaryClaims,
   inferBinaries,
   mutualPairs,
@@ -25,8 +31,8 @@ describe('binary-flags-pure / inferBinaries', () => {
   function makeStar(opts: Omit<BinaryStar, 'flags'>): BinaryStar {
     return { ...opts, flags: 0 };
   }
-  const geometricClaims = (stars: BinaryStar[]) =>
-    groupPrimaryClaims(stars, inferBinaries(enterPhase('sorted', stars)).mutual, new Set()).claims;
+  const brighterOfEachPair = (stars: BinaryStar[]) =>
+    claimedRecords(geometricClaims(stars, inferBinaries(enterPhase('sorted', stars)).mutual, new Set()));
 
   it('flags a single close pair as a binary', () => {
     // Two stars at 0.001 pc apart — well under BINARY_MAX_SEP_PC (0.005 pc).
@@ -46,7 +52,7 @@ describe('binary-flags-pure / inferBinaries', () => {
       makeStar({ x: 0, y: 0, z: 0, absmag: 6 }),       // dimmer
       makeStar({ x: 0.001, y: 0, z: 0, absmag: 4 }),   // brighter
     ];
-    expect(geometricClaims(stars)).toEqual([1]);
+    expect(brighterOfEachPair(stars)).toEqual([1]);
   });
 
   it('does not pair stars that are further apart than BINARY_MAX_SEP_PC', () => {
@@ -104,7 +110,7 @@ describe('binary-flags-pure / inferBinaries', () => {
     expect(counts.binaryMutualPairs).toBe(1);
     // Primary = brighter of mutual pair B↔C → B (absmag=5 < C's 6). A is in no
     // mutual pair, so it is NOT claimed even though it is the brightest.
-    expect(groupPrimaryClaims(stars, mutual, new Set()).claims).toEqual([1]);
+    expect(claimedRecords(geometricClaims(stars, mutual, new Set()))).toEqual([1]);
   });
 
   it('does not claim stars in non-mutual chains', () => {
@@ -129,7 +135,7 @@ describe('binary-flags-pure / inferBinaries', () => {
     expect(nearest[2]).toBe(1);
     expect(nearest[3]).toBe(2);
     expect(counts.binaryMutualPairs).toBe(1);
-    expect(groupPrimaryClaims(stars, mutual, new Set()).claims).toEqual([1]);
+    expect(claimedRecords(geometricClaims(stars, mutual, new Set()))).toEqual([1]);
   });
 
   it('claims one primary per mutual pair when there are several', () => {
@@ -140,7 +146,7 @@ describe('binary-flags-pure / inferBinaries', () => {
       makeStar({ x: 100,       y: 0, z: 0, absmag: 3 }),  // pair 2 (brightest in catalog)
       makeStar({ x: 100.001,   y: 0, z: 0, absmag: 6 }),
     ];
-    expect(geometricClaims(stars)).toEqual([0, 2]);
+    expect(brighterOfEachPair(stars)).toEqual([0, 2]);
   });
 
   it('returns zero counts for an empty input', () => {
@@ -159,24 +165,35 @@ describe('binary-flags-pure / inferBinaries', () => {
 });
 
 describe('binary-flags-pure / binaryPrimaries', () => {
-  it('hands each claimant every earlier claim, and returns their union and each one\'s counts in order', () => {
-    const seen: number[][] = [];
-    const { primaries, counts } = binaryPrimaries(
-      (claimed) => { seen.push([...claimed]); return { claims: [3], counts: 'first' }; },
-      (claimed) => { seen.push([...claimed]); return { claims: [1, 4], counts: 2 }; },
-      (claimed) => { seen.push([...claimed]); return { claims: [], counts: { last: true } }; },
-    );
-    expect(seen).toEqual([[], [3], [3, 1, 4]]);
-    expect([...primaries].sort()).toEqual([1, 3, 4]);
-    expect(counts).toEqual(['first', 2, { last: true }]);
+  const claim = (...records: number[]): PrimaryVerdict[] =>
+    records.map((record) => ({ kind: 'claimed', record, group: { id: null, members: [record] } }));
+  const nobody: PrimaryClaimant = () => [];
+
+  it('hands each claimant every earlier claim, in PRIMARY_CLAIMANTS order whatever the order they are given in', () => {
+    const seen: [string, number[]][] = [];
+    const taking = (name: string, ...records: number[]): PrimaryClaimant => (claimed) => {
+      seen.push([name, [...claimed]]);
+      return claim(...records);
+    };
+    const { primaries, verdicts } = binaryPrimaries({
+      'renderable-companion': taking('renderable-companion'),
+      'pair-variable': taking('pair-variable', 7),
+      ccdm: taking('ccdm', 1, 4),
+      geometric: taking('geometric', 3),
+    });
+    expect(seen).toEqual([['geometric', []], ['ccdm', [3]], ['pair-variable', [3, 1, 4]], ['renderable-companion', [3, 1, 4, 7]]]);
+    expect(seen.map(([name]) => name)).toEqual([...PRIMARY_CLAIMANTS]);
+    expect([...primaries].sort()).toEqual([1, 3, 4, 7]);
+    expect(verdicts.map((v) => [v.claimant, v.record])).toEqual([['geometric', 3], ['ccdm', 1], ['ccdm', 4], ['pair-variable', 7]]);
   });
 
-  it('orders the precedence by argument order alone: swapping two claimants swaps who wins a contested group', () => {
-    const stars = [{ absmag: 2, flags: 0 }, { absmag: 5, flags: 0 }];
-    const groupClaim = (claimed: ReadonlySet<number>) => groupPrimaryClaims(stars, [[0, 1]], claimed);
-    const dimmerFirst = () => ({ claims: [1], counts: null });
-    expect([...binaryPrimaries(dimmerFirst, groupClaim).primaries]).toEqual([1]);
-    expect([...binaryPrimaries(groupClaim, dimmerFirst).primaries].sort()).toEqual([0, 1]);
+  it('a verdict that is no claim sets no bit', () => {
+    const group: RecordGroup = { id: null, members: [0, 1] };
+    const { primaries } = binaryPrimaries({
+      geometric: () => claim(1), ccdm: () => [{ kind: 'group-claimed', record: 0, group, holder: 1 }, { kind: 'optical', record: 2, group }],
+      'pair-variable': nobody, 'renderable-companion': nobody,
+    });
+    expect([...primaries]).toEqual([1]);
   });
 });
 
@@ -207,33 +224,32 @@ describe('binary-flags-pure / groupPrimaryClaims', () => {
   type Slim = { absmag: number; flags: number; hip: number | null };
   const s = (absmag: number, hip: number | null): Slim => ({ absmag, flags: 0, hip });
   const none = new Set<number>();
-  const groups = (stars: Slim[], hips: number[][]) => resolveGroups(hips, buildHipToIndex(enterPhase('sorted', stars)));
+  const groups = (stars: Slim[], hips: number[][]) =>
+    resolveGroups(hips.map((g) => [null, g] as const), buildHipToIndex(enterPhase('sorted', stars)));
+  const kinds = (r: readonly PrimaryVerdict[]) => r.map((v) => [v.kind, v.record]);
 
   it('claims the brightest in-catalog member of each group', () => {
     const stars = [s(4, 100), s(2, 200), s(6, 300)];
     const r = groupPrimaryClaims(stars, groups(stars, [[100, 200, 300]]), none);
-    expect(r.claims).toEqual([1]);
-    expect(r.counts).toEqual({ systems: 1, flagged: 1, suppressed: 0 });
+    expect(kinds(r)).toEqual([['claimed', 1]]);
   });
 
   it('silently drops groups whose HIPs are all missing from the catalog', () => {
     const stars = [s(4, 100), s(5, 200)];
     const r = groupPrimaryClaims(stars, groups(stars, [[999, 1000]]), none);
-    expect(r.claims).toEqual([]);
-    expect(r.counts).toEqual({ systems: 0, flagged: 0, suppressed: 0 });
+    expect(r).toEqual([]);
   });
 
-  it('counts a system but claims nothing when an earlier claimant took a member', () => {
+  it('passes its pick over, naming the holder, when an earlier claimant took a member', () => {
     const stars = [s(2, 100), s(5, 200)];
     const r = groupPrimaryClaims(stars, groups(stars, [[100, 200]]), new Set([1]));
-    expect(r.claims).toEqual([]);
-    expect(r.counts).toEqual({ systems: 1, flagged: 0, suppressed: 0 });
+    expect(r).toEqual([{ kind: 'group-claimed', record: 0, holder: 1, group: { id: null, members: [0, 1] } }]);
   });
 
   it('defers to its own earlier group, as to an earlier claimant', () => {
     const stars = [s(2, 100), s(5, 200), s(1, 300)];
     const r = groupPrimaryClaims(stars, groups(stars, [[100, 200], [100, 300]]), none);
-    expect(r.claims).toEqual([0]);
+    expect(r.map((v) => [v.kind, v.record, v.kind === 'group-claimed' ? v.holder : null])).toEqual([['claimed', 0, null], ['group-claimed', 2, 0]]);
   });
 
   it('claims one primary per group across multiple groups', () => {
@@ -242,28 +258,26 @@ describe('binary-flags-pure / groupPrimaryClaims', () => {
       s(5, 200), s(4, 201), // group B — 201 brightest
     ];
     const r = groupPrimaryClaims(stars, groups(stars, [[100, 101], [200, 201]]), none);
-    expect(r.claims).toEqual([0, 3]);
-    expect(r.counts.flagged).toBe(2);
+    expect(claimedRecords(r)).toEqual([0, 3]);
   });
 
   it('skips HIP=0 / null records when building the lookup', () => {
     const stars = [s(2, null), s(4, 0), s(3, 100)];
-    expect(groupPrimaryClaims(stars, groups(stars, [[100]]), none).claims).toEqual([2]);
+    expect(claimedRecords(groupPrimaryClaims(stars, groups(stars, [[100]]), none))).toEqual([2]);
   });
 
   it('breaks ties on the first-encountered index', () => {
     const stars = [s(4, 100), s(4, 200)];
-    expect(groupPrimaryClaims(stars, groups(stars, [[100, 200]]), none).claims).toEqual([0]);
+    expect(claimedRecords(groupPrimaryClaims(stars, groups(stars, [[100, 200]]), none))).toEqual([0]);
   });
 
-  it('vetoes the pick when the suppress predicate fires, and counts it', () => {
+  it('vetoes the pick the optical gate refuses', () => {
     const stars = [s(2, 100), s(5, 200)];
     const r = groupPrimaryClaims(stars, groups(stars, [[100, 200]]), none, (primaryIdx) => primaryIdx === 0);
-    expect(r.claims).toEqual([]);
-    expect(r.counts).toEqual({ systems: 1, flagged: 0, suppressed: 1 });
+    expect(kinds(r)).toEqual([['optical', 0]]);
   });
 
-  it('never runs the suppress predicate on a group with a claimed member', () => {
+  it('never runs the optical gate on a group with a claimed member', () => {
     const stars = [s(2, 100), s(5, 200)];
     let called = false;
     const r = groupPrimaryClaims(stars, groups(stars, [[100, 200]]), new Set([1]), () => {
@@ -271,7 +285,7 @@ describe('binary-flags-pure / groupPrimaryClaims', () => {
       return true;
     });
     expect(called).toBe(false);
-    expect(r.counts).toEqual({ systems: 1, flagged: 0, suppressed: 0 });
+    expect(kinds(r)).toEqual([['group-claimed', 0]]);
   });
 });
 
@@ -361,18 +375,14 @@ describe('binary-flags-pure / isOpticalDoubleMember', () => {
 });
 
 describe('binary-flags-pure / pairVariableClaims', () => {
-  it('claims each close-pair record no earlier claimant took, and counts only those', () => {
-    const stars = enterPhase('sorted', [
-      { pairComponent: true, flags: 0 },
-      { pairComponent: true, flags: 0 },
-      { pairComponent: false, flags: 0 },
-      { pairComponent: true, flags: 0 },
-    ]);
-    expect(pairVariableClaims(stars, new Set([1]))).toEqual({ claims: [0, 3], counts: { pairVariableWinged: 2 } });
+  const s = (pairComponent: boolean, flags = 0) => ({ pairComponent, flags, absmag: 4 });
+  it('claims each close-pair record no earlier claimant took, and passes over one it did', () => {
+    const verdicts = pairVariableClaims(enterPhase('sorted', [s(true), s(true), s(false), s(true)]), new Set([1]));
+    expect(claimedRecords(verdicts)).toEqual([0, 3]);
+    expect(verdicts.filter((v) => v.kind !== 'claimed')).toEqual([{ kind: 'group-claimed', record: 1, holder: 1, group: { id: null, members: [1] } }]);
   });
   it('never claims a no-light record, which is not drawn', () => {
-    const stars = enterPhase('sorted', [{ pairComponent: true, flags: FLAG_NO_LIGHT }]);
-    expect(pairVariableClaims(stars, new Set())).toEqual({ claims: [], counts: { pairVariableWinged: 0 } });
+    expect(pairVariableClaims(enterPhase('sorted', [s(true, FLAG_NO_LIGHT)]), new Set())).toEqual([]);
   });
 });
 

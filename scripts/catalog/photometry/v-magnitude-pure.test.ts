@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  RIELLO_BP_RP_MAX,
-  RIELLO_BP_RP_MIN,
   RIELLO_G_MINUS_V_COEFFS,
   RIELLO_G_MINUS_V_SIGMA,
   TYCHO2_BT_MINUS_VT_MAX,
@@ -20,7 +18,7 @@ import {
   type CitedPhotometry,
   type PrintedV,
 } from './v-magnitude-pure';
-import { GAIA_PHOTOMETRY_SATURATION_G } from './gaia-photometry-pure';
+import { GAIA_PHOTOMETRY_SATURATION_G, RIELLO_BP_RP_MAX, RIELLO_BP_RP_MIN } from './gaia-photometry/gaia-photometry-pure';
 import { PHOTOMETRY_REF, photometry, printedHipTable, printedVOf } from './photometry-fixture';
 import { HIP_PHOTOMETRY } from './hip-photometry-source';
 import { GLIESE } from '../gliese-source';
@@ -112,7 +110,7 @@ describe('resolveVMagnitude cascade', () => {
   const PRINTED_HIP = { vVia: 'printed_hip', vMag: 2.5, key: 1, ref: HIP_REF } as const;
   const resolve = (
     p: CitedPhotometry | null, printed: PrintedV | null, curatedV: number | null = null,
-  ) => resolveVMagnitude({ photometry: p, printed, curatedV });
+  ) => resolveVMagnitude({ photometry: p, tycho2Colour: null, printed, curatedV });
 
   it('transforms Gaia photometry when the relation applies', () => {
     const r = resolve(photometry({ gMag: 10, bpMag: 10.5, rpMag: 9.7 }), PRINTED_HIP);

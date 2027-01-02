@@ -328,7 +328,7 @@ export function main(): void {
       conIndex: con >= 0 ? con : NO_CONSTELLATION_INDEX,
       flags: 0,
       ampUnits: 0,
-      periodUnits: 0,
+      periodDays: 0,
       varType: 0,
       hip: 0,
       gaiaSourceId: NO_GAIA_SOURCE_ID,

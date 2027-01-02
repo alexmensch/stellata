@@ -26,6 +26,7 @@ interface MainCells {
   icrs?: [string, string];
   icrsEpochs?: [string, string];             // years after 1990: ra, de
   photometry?: [string, string];             // bt, vt
+  prox?: string;
   hip?: string;
 }
 
@@ -37,7 +38,7 @@ function mainRow(c: MainCells = {}): string {
   const [epRaI, epDeI] = c.icrsEpochs ?? ['1.71', '1.65'];
   const [bt, vt] = c.photometry ?? ['9.5', '8.9'];
   return [t1, t2, t3, c.pflag ?? '', ra, de, epRa, epDe,
-    pmRa, pmDe, '1', '1', raI, deI, epRaI, epDeI, bt, '0.01', vt, '0.01', '', c.hip ?? ''].join('\t');
+    pmRa, pmDe, '1', '1', raI, deI, epRaI, epDeI, bt, '0.01', vt, '0.02', c.prox ?? '', c.hip ?? ''].join('\t');
 }
 
 function supplRow(
@@ -62,6 +63,12 @@ describe('parseTycho2Tsvs', () => {
     expect(tycho2Position(r).position).toMatchObject({ raDeg: 33.5, decDeg: 12.25, epoch: { ra: 2000, dec: 2000 }, motion: { pmRaMasyr: 10 } });
     expect(r.btMag).toBe(9.5);
     expect(r.vtMag).toBe(8.9);
+    expect([r.btMagError, r.vtMagError]).toEqual([0.01, 0.02]);
+  });
+
+  it('reads prox as tenths of an arcsecond, 999 and blank as no near entry', () => {
+    const near = (prox: string) => parseTycho2Tsvs(main(mainRow({ prox })), suppl(), TYCHO2).get('1-1-1')!.nearestEntryArcsec;
+    expect([near('14'), near('999'), near('')]).toEqual([1.4, null, null]);
   });
 
   // pflag='X' rows carry no mean solution at all — ra_mdeg, ep_ra, pm_ra and

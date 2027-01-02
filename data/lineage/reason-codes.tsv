@@ -90,7 +90,9 @@ astrometry.route.simbad	astrometry	none	outcome	live	2026-12-28		SIMBAD's bibcod
 astrometry.route.tycho2	astrometry	none	outcome	live	2026-12-28		The component's Tycho-2 row, by its catalogue record's TYC: neither Gaia nor HIP2 places it.
 astrometry.route.unresolved.identifier-bound	astrometry	none	outcome	live	2026-11-16		No route reached the component, though it binds a Gaia source, a HIP or an AT-HYG row.
 astrometry.route.unresolved.nothing-bound	astrometry	none	outcome	live	2026-11-16		No route reached the component, which binds no Gaia source, HIP or AT-HYG row.
-brightness-colour.ci.gaia-relation	brightness-colour	none	outcome	live	2026-11-08		B−V as the difference of the Gaia DR3 Table 5.9 G−V and G−B relations on the record's own photometry.
+brightness-colour.ci.gaia-relation	brightness-colour	none	outcome	retired	2026-11-08	2027-01-01	B−V as the difference of the Gaia DR3 Table 5.9 G−V and G−B relations on the record's own photometry.
+brightness-colour.ci.gaia-relation.combined-colour	brightness-colour	none	outcome	live	2027-01-01		B−V as the difference of the Gaia DR3 Table 5.9 G−V and G−B relations, at its own BP−RP combined with the one its Tycho-2 BT−VT gives, each weighted by its error, since excess light shows a neighbour's may be mixed into Gaia's.
+brightness-colour.ci.gaia-relation.gaia-colour	brightness-colour	none	outcome	live	2027-01-01		B−V as the difference of the Gaia DR3 Table 5.9 G−V and G−B relations, at the record's own Gaia BP−RP.
 brightness-colour.ci.gspc	brightness-colour	none	outcome	live	2026-11-08		B−V from Gaia DR3 synthetic photometry of the record's own source, inside its measured colour bound.
 brightness-colour.ci.none	brightness-colour	none	outcome	live	2026-11-08		No tier colours the record, so it bakes the solar B−V.
 brightness-colour.ci.printed-hip-bv	brightness-colour	none	outcome	live	2026-11-08		The printed Hipparcos B−V of the record's own HIP (I/239).
@@ -112,7 +114,9 @@ brightness-colour.spectral.simbad.hip	brightness-colour	none	outcome	live	2026-1
 brightness-colour.spectral.simbad.source-id	brightness-colour	none	outcome	live	2026-11-11		SIMBAD's MK sp_type, on the first namespace of the ladder that reaches a typed row for the record: its Gaia DR3 source_id.
 brightness-colour.spectral.simbad.tyc	brightness-colour	none	outcome	live	2026-11-11		SIMBAD's MK sp_type, on the first namespace of the ladder that reaches a typed row for the record: its TYC.
 brightness-colour.v.curated	brightness-colour	none	outcome	live	2026-11-08		Sol: the curated record's V.
-brightness-colour.v.gaia-riello	brightness-colour	none	outcome	live	2026-11-08		Johnson V transformed from the record's own Gaia DR3 photometry through the Riello 2021 (/data/papers/index.md#riello2021) relation.
+brightness-colour.v.gaia-riello	brightness-colour	none	outcome	retired	2026-11-08	2027-01-01	Johnson V transformed from the record's own Gaia DR3 photometry through the Riello 2021 (/data/papers/index.md#riello2021) relation.
+brightness-colour.v.gaia-riello.combined-colour	brightness-colour	none	outcome	live	2027-01-01		Johnson V from the record's own Gaia DR3 G through the Riello 2021 (/data/papers/index.md#riello2021) relation, at its own BP−RP combined with the one its Tycho-2 BT−VT gives, each weighted by its error, since excess light shows a neighbour's may be mixed into Gaia's.
+brightness-colour.v.gaia-riello.gaia-colour	brightness-colour	none	outcome	live	2027-01-01		Johnson V from the record's own Gaia DR3 G through the Riello 2021 (/data/papers/index.md#riello2021) relation, at its own BP−RP.
 brightness-colour.v.gliese	brightness-colour	none	outcome	live	2026-11-08		The printed V/70A V of the record's own GJ, where no tier above answers.
 brightness-colour.v.none	brightness-colour	none	outcome	live	2026-11-08		No V tier lights the record.
 brightness-colour.v.printed-hip	brightness-colour	none	outcome	live	2026-11-08		The printed Hipparcos V of the record's own HIP (I/239), where the Gaia relation does not apply.
@@ -596,6 +600,25 @@ membership.v70a-listed.component	membership	none	outcome	live	2027-01-01		The V/
 membership.v70a-listed.hd-on-record	membership	none	outcome	live	2027-01-01		The V/70A row founds no record, and none answers to its number: it prints the HD of a star seeded from a Tycho-2 entry or a HIP.
 membership.v70a-listed.star-on-record	membership	none	outcome	live	2027-01-01		The V/70A row founds no record, and none answers to its number: SIMBAD or CNS5 puts the number on a star seeded from the Tycho-2 entry or HIP the evidence names.
 membership.v70a-listed.unidentified	membership	none	outcome	live	2027-01-01		The V/70A row founds no record, and none answers to its number: no held table says which star the number is.
+multiplicity.not-applicable	multiplicity	none	outcome	live	2027-01-02		No claimant weighs the record, and no double-star evidence names it.
+multiplicity.primary.ccdm	multiplicity	none	outcome	live	2027-01-02		The record carries the binary-primary flag: it is the brightest lit member of a CCDM or curated double no earlier claimant reached, the rest cited.
+multiplicity.primary.geometric	multiplicity	none	outcome	live	2027-01-02		The record carries the binary-primary flag: it is the brighter of a mutual nearest pair within 0.005 pc, the other cited.
+multiplicity.primary.group-claimed	multiplicity	none	refused	live	2027-01-02		A claimant's pick, passed over because its group already holds the primary params.holder names: the pick itself, or another member. The group is cited.
+multiplicity.primary.none	multiplicity	none	outcome	live	2027-01-02		The record carries no binary-primary flag: no claimant took it, though it is in a system or evidence weighed for one names it.
+multiplicity.primary.optical	multiplicity	none	refused	live	2027-01-02		The CCDM claimant's pick, refused because its nearest group member lies over 1 pc from it at Gaia-quality distances.
+multiplicity.primary.pair-variable	multiplicity	none	outcome	live	2027-01-02		The record carries the binary-primary flag: its GCVS type names a close pair, and no earlier claimant took it.
+multiplicity.primary.renderable-companion	multiplicity	none	outcome	live	2027-01-02		The record carries the binary-primary flag: it is the brightest end of its WDS system's drawn pairs, the other ends cited, and no earlier claimant took one.
+multiplicity.system.ccdm	multiplicity	none	outcome	live	2027-01-02		The record joins its system at the root through a CCDM or curated double; no WDS tree or geometric pair places it.
+multiplicity.system.ccdm-alone	multiplicity	none	refused	live	2027-01-02		A CCDM or curated double that places the record in no system: the catalogue holds no other member, or the optical gate left none.
+multiplicity.system.ccdm-optical	multiplicity	none	refused	live	2027-01-02		A CCDM group the record leaves: its nearest member lies over 1 pc from it at Gaia-quality distances.
+multiplicity.system.geometric	multiplicity	none	outcome	live	2027-01-02		The record joins its system beside the mutual nearest neighbour cited, within 0.005 pc; no WDS tree places it.
+multiplicity.system.geometric-lent	multiplicity	none	refused	live	2027-01-02		A mutual nearest pair within 0.005 pc set aside because at least one of the two stands at a distance taken from another record; the other is cited.
+multiplicity.system.none	multiplicity	none	outcome	live	2027-01-02		The record is in no system, though a claimant weighed it or evidence naming it was set aside.
+multiplicity.system.wds	multiplicity	none	outcome	live	2027-01-02		The record sits where its WDS system's component tree puts it, at params.component or, with none, at the tree's root; the founding rows of the pairs naming it are cited.
+multiplicity.system.wds-alone	multiplicity	none	refused	live	2027-01-02		A WDS id that places the record in no system: no other catalogue record is left in it. The pairs naming the record are cited.
+multiplicity.system.wds-ambiguous	multiplicity	none	refused	live	2027-01-02		A WDS id set aside: it is one of several within 30 arcminutes that claim the record, so none places it. The pairs naming it there are cited.
+multiplicity.system.wds-identity	multiplicity	none	refused	live	2027-01-02		A WDS id set aside: several ids claim the record, and this one's coordinates lie over 30 arcminutes from it. The pairs naming it there are cited.
+multiplicity.system.wds-token-conflict	multiplicity	none	refused	live	2027-01-02		A component token set aside: one WDS system reaches the record under this token and under the unrelated one it sits at. The pairs naming it there are cited.
 naming.dc.anchor	naming	none	outcome	live	2026-11-06		The record's designations render against the designation constellation of its system anchor.
 naming.dc.displaced	naming	none	refused	live	2026-11-06		The IV/27A constellation, refused because the IAU WGSN designation names a different one.
 naming.dc.flamsteed	naming	none	outcome	live	2027-01-01		The record's designations render against the constellation its own Flamsteed number is in, IV/27A carrying no row for the star.

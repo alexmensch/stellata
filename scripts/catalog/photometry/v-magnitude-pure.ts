@@ -2,15 +2,18 @@
 // Tycho-2's BT/VT and Gliese's printed Vmag. See README.md.
 
 import {
+  RIELLO_BP_RP_MAX,
+  RIELLO_BP_RP_MIN,
   calibratedPhotometry,
   polynomial,
   type GaiaPhotometry,
   type GatedValue,
   type PhotometryRefusal,
-} from './gaia-photometry-pure';
+} from './gaia-photometry/gaia-photometry-pure';
 import type { CascadeResult, CascadeRefusal, UniformValues } from '../cascade-result';
 import { lookupGliese, type GlieseIndex } from '../gliese-parse-pure';
 import { printedByHip, type PrintedHipValue } from './hip-photometry-parse-pure';
+import { throughRelation, type StarColour, type Tycho2Colour } from './gaia-photometry/star-colour-pure';
 import type { Tycho2Row } from '../tycho2-parse';
 import type { AnySourceRowRef } from '../../util/sources/row-ref-pure';
 
@@ -25,11 +28,6 @@ export const RIELLO_G_MINUS_V_COEFFS = [
  *  so a consumer weighing transformed against printed V has the published
  *  uncertainty rather than a guess. */
 export const RIELLO_G_MINUS_V_SIGMA = 0.03017;
-
-/** Colour range Riello 2021 (/data/papers/index.md#riello2021) Table C.1
- *  states the relation over. Outside it the cubic diverges fast, so this is a validity gate rather than a quality hint. */
-export const RIELLO_BP_RP_MIN = -0.5;
-export const RIELLO_BP_RP_MAX = 5.0;
 
 /** ESA 1997 (/data/papers/index.md#esa1997) SP-1200 Sect. 1.3's linear
  *  reduction of Tycho `VT` to Johnson `V`, `V = VT − 0.090·(BT−VT)`, published
@@ -58,7 +56,8 @@ export type VMagnitudeRefusal = CascadeRefusal<'gaia_riello', PhotometryRefusal>
 
 interface VMagnitude { readonly vMag: number }
 
-type VMagnitudeValues = UniformValues<Exclude<VVia, 'tycho2'>, VMagnitude> & {
+type VMagnitudeValues = UniformValues<Exclude<VVia, 'tycho2' | 'gaia_riello'>, VMagnitude> & {
+  readonly gaia_riello: VMagnitude & Pick<StarColour, 'tycho2Weight'>;
   readonly tycho2: VMagnitude & Pick<Tycho2VResolution, 'outsideRange'>;
 };
 
@@ -70,6 +69,8 @@ export type CitedPhotometry = GaiaPhotometry & { readonly ref: AnySourceRowRef }
 
 export interface VMagnitudeSources {
   photometry: CitedPhotometry | null;
+  /** `separatedColour` of the star's own Tycho-2 entry. */
+  tycho2Colour: Tycho2Colour | null;
   printed: PrintedV | null;
   /** The record's curated V (`../record/curated-records.ts`). */
   curatedV: number | null;
@@ -86,8 +87,10 @@ export function rielloGMinusV(bpMinusRp: number): number {
  *  (`uncalibrated`), or the colour outside the published range. */
 export function rielloVMagnitude(photometry: GaiaPhotometry): GatedValue {
   const calibrated = calibratedPhotometry(photometry);
-  if (calibrated === null) return { kind: 'refused', reason: 'uncalibrated' };
-  const { gMag, bpMinusRp } = calibrated;
+  return calibrated === null ? { kind: 'refused', reason: 'uncalibrated' } : rielloVAtColour(calibrated);
+}
+
+function rielloVAtColour({ gMag, bpMinusRp }: Pick<StarColour, 'gMag' | 'bpMinusRp'>): GatedValue {
   if (bpMinusRp < RIELLO_BP_RP_MIN || bpMinusRp > RIELLO_BP_RP_MAX) {
     return { kind: 'refused', reason: 'colour_out_of_range' };
   }
@@ -214,13 +217,14 @@ export function printedV(keys: PrintedVKeys, lookups: PrintedVLookups): PrintedV
  *  tier is a condition rather than a magnitude cut, and why there is no SIMBAD
  *  tier — in README.md#the-v-cascade. */
 export function resolveVMagnitude(
-  { photometry, printed, curatedV }: VMagnitudeSources,
+  { photometry, tycho2Colour, printed, curatedV }: VMagnitudeSources,
 ): VMagnitudeResolution {
   const refusals: VMagnitudeRefusal[] = [];
   if (photometry !== null) {
-    const transformed = rielloVMagnitude(photometry);
+    const transformed = throughRelation(photometry, tycho2Colour, rielloVAtColour);
     if (transformed.kind === 'value') {
-      return { via: 'gaia_riello', value: { vMag: transformed.value }, evidence: [photometry.ref], refusals };
+      const { value: vMag, tycho2Weight, evidence } = transformed;
+      return { via: 'gaia_riello', value: { vMag, tycho2Weight }, evidence, refusals };
     }
     refusals.push({ tier: 'gaia_riello', reason: transformed.reason, ref: photometry.ref });
   }

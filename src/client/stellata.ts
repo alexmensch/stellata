@@ -326,6 +326,7 @@ export class Stellata {
       observeAnchorStar: () => this.observe.observeAnchorOf('star'),
       onFocus: (handler) => this.bus.on('focus', handler),
       rideFocal: (source) => this.focalRides.rideBinaryFocal(source),
+      drawnWidthPx: (idx) => this.starPipeline.drawnWidthPx(idx),
       invalidate: (reason) => this.renderGate.invalidate(reason),
     });
     // Closures deref lazily, so owners built below are fine; `binaries` is read now.
@@ -367,7 +368,6 @@ export class Stellata {
       binaries: this.binaries,
       extinction: this.extinction,
       exposure: this.exposure,
-      cadence: this.cadence,
       occluders: this.occluders,
       filter: () => this.filter,
       focusedStar: () => this.focus.getFocusedStar(),

@@ -64,7 +64,7 @@ layout, its codec, the chunk plan and the search-index wire entry — is
   the build and the runtime both render display names with.
 - `multiplicity/` — multiplicity status, geometric binary inference, the
   CCDM double-star cross-match with its optical-double suppression
-  cascade, and system distance coherence.
+  cascade, system distance coherence, and the `multiplicity` lineage stage.
 - `system-membership/` — `public/system-membership.json`: those passes' and
   the pair resolution's evidence unioned into one tree per physical system,
   plus each record's companions with no record.
@@ -135,7 +135,7 @@ scripts/catalog/
                                   ledgers, the catalogue's SID registry
                                   partition (registryFiles), the files of
                                   CATALOG_LINEAGE, the one list of its
-                                  eight lineage stages
+                                  lineage stages
                                   (stagesOutputFiles), and
                                   the transport chunks and the lineage
                                   baseline and diff as families, the last
@@ -171,7 +171,7 @@ scripts/catalog/
                                   main table winning a shared one: every
                                   entry's mean and observed positions, which
                                   measured-position/ chooses between. Feeds the
-                                  direction, PM-rescue and V cascades and
+                                  direction, PM-rescue, V and ci cascades and
                                   membership/positional-witness/.
   tycho2-cover-pure.ts (+ test)   tycho2Cover: every manifest TYC has a row
                                   in data/tycho2/, or its pair's entry does.
