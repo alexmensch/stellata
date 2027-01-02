@@ -2,6 +2,7 @@
 
 import { resolve } from 'node:path';
 
+import { CATALOG_COLUMNS_PROJECTED } from '../../../src/catalog-format/record/catalog-columns-files';
 import {
   decodeRecordColumn, readCatalogHeader, wholeRecordSpan, CATALOG_MANIFEST_FILENAME, RECORD_FIELD_KINDS,
   type NumericRecordField,
@@ -34,7 +35,7 @@ export async function readCatalogColumns<F extends NumericRecordField>(
 }
 
 export async function catalogColumnsProjection(fields: readonly NumericRecordField[], root: string = REPO_ROOT): Promise<Required<Projection>> {
-  const manifest = publicRepoPath(CATALOG_MANIFEST_FILENAME);
+  const manifest = publicRepoPath(CATALOG_COLUMNS_PROJECTED);
   const columns = await readCatalogColumns(fields, resolve(root, manifest));
   const request = fields.map((field) => {
     const column: ColumnArray<NumericRecordField> = columns[field];

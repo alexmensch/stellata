@@ -4,7 +4,7 @@ import { DATA_FILES } from '../../../src/catalog-format/pipeline-outputs/data-fi
 import {
   DUST_CHUNK, DUST_MANIFEST, PUBLIC_FILES, TEXTURE_MEMBERS,
 } from '../../../src/catalog-format/public-artifacts/public-artifacts';
-import { CATALOG_MANIFEST_FILENAME } from '../../../src/catalog-format/record/catalog-pure';
+import { CATALOG_COLUMNS_PROJECTED } from '../../../src/catalog-format/record/catalog-columns-files';
 import type { OutputFamily } from '../../util/emit-artifacts';
 import { publicRepoPath } from '../../util/paths';
 import type { ManualKind, ManualStep } from './step-table-pure';
@@ -117,7 +117,7 @@ export const MANUAL_STEPS: readonly ManualStep[] = [
   dustPull('refresh:edenhofer2024-2kpc', 'refresh-edenhofer2024-2kpc.py', ['data/dust/edenhofer2024-2kpc.json']),
   tsManual({ kind: 'pull', inputs: [] }, 'fetch:probes', 'scripts/probes/fetch-probe-trajectories.ts', 'scripts/probes/probe-trajectory-outputs.ts', 'PROBE_OUTPUTS'),
   tsManual({ kind: 'pull', inputs: [] }, 'fetch:ephemerides', 'scripts/ephemerides/fetch-planet-elements.ts', 'scripts/ephemerides/planet-element-outputs.ts', 'ELEMENT_TABLE_OUTPUTS'),
-  tsManual({ kind: 'bake', describes: true, rerunAfter: [publicRepoPath(CATALOG_MANIFEST_FILENAME)] }, 'measure:band-resolved', 'scripts/milkyway-calibration/measure-resolved-light.ts', 'scripts/milkyway-calibration/resolved-hole-table-outputs.ts', 'RESOLVED_HOLE_TABLE_OUTPUTS'),
+  tsManual({ kind: 'bake', describes: true, rerunAfter: [publicRepoPath(CATALOG_COLUMNS_PROJECTED)] }, 'measure:band-resolved', 'scripts/milkyway-calibration/measure-resolved-light.ts', 'scripts/milkyway-calibration/resolved-hole-table-outputs.ts', 'RESOLVED_HOLE_TABLE_OUTPUTS'),
   bake('build:dust', 'scripts/dust/build-dust.py', [`data/dust/${DUST_MANIFEST}`], {
     families: [{ dir: 'data/dust', member: DUST_CHUNK, stamped: true }],
   }),

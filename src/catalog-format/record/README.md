@@ -19,6 +19,9 @@ src/catalog-format/record/
                                   runtime dispatches search on, and
                                   CATALOG_SCENE_EPOCH, the J2016.0 every
                                   stored position is stated at. Pure.
+  catalog-columns-files.ts        CATALOG_COLUMNS_PROJECTED, the public file a
+                                  bake over the record columns projects, for
+                                  its describe and its step-table entry.
 ```
 
 The build-side halves stay in `/scripts/catalog/record/`: the record-order
