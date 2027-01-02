@@ -10,6 +10,11 @@ import {
   FLAG_HAS_INCLINATION,
   NO_PARENT,
 } from '../../../catalog-format/binaries/binaries-format';
+import {
+  VAR_TYPE_ECLIPSING,
+  VAR_TYPE_MIRA,
+  VAR_TYPE_RR_LYRAE,
+} from '../../../catalog-format/record/catalog-pure';
 import { makeBinaries } from '../../binaries/binary-relation-fixture';
 import { createBinarySystemMembership } from '../../binaries/binary-system-membership';
 import { lateReady } from '../../util/late/late-fixture';
@@ -22,6 +27,7 @@ import { formatStarHover, type StarHoverFormatContext } from './star-hover-forma
 function buildCtx(overrides: Partial<StarHoverFormatContext> = {}): StarHoverFormatContext {
   const constellation = new Float32Array([0, 1, 255]);
   const constellations = [{ name: 'Lyra' }, { name: 'Cetus' }];
+  const varType = new Uint8Array([0, VAR_TYPE_MIRA, 0]);
   const periodDays = new Float32Array([0, 332, 0]);
   const amplitudeMag = new Float32Array([0, 7.6, 0]);
   const starLabels = new Map<number, string>([
@@ -51,6 +57,7 @@ function buildCtx(overrides: Partial<StarHoverFormatContext> = {}): StarHoverFor
     flags,
     constellation,
     constellations,
+    varType,
     periodDays,
     amplitudeMag,
     binaries: { status: 'absent' },
@@ -145,7 +152,7 @@ describe('formatStarHover', () => {
     expect(out.lines).toEqual([
       'Cetus · 87.7 pc',
       'M5-9e',
-      'Variable · Period 332d · Δmag 7.6',
+      'Variable · Period 332 d · Δmag 7.60',
     ]);
   });
 
@@ -171,14 +178,26 @@ describe('formatStarHover', () => {
     ]);
   });
 
-  it('uses the short-period format (toFixed(2)) below 10 days', () => {
+  it('writes a period under a day in hours', () => {
     // RR Lyrae-style short-period variable: period 0.567 days.
     const ctx = buildCtx({
+      varType: new Uint8Array([VAR_TYPE_RR_LYRAE, 0, 0]),
       periodDays: new Float32Array([0.567, 0, 0]),
       amplitudeMag: new Float32Array([1.0, 0, 0]),
     });
     const out = formatStarHover(0, D_CAM, ctx);
-    expect(out.lines).toContain('Variable · Period 0.57d · Δmag 1.0');
+    expect(out.lines).toContain('Variable · Period 13.6 h · Δmag 1.00');
+  });
+
+  it('labels an eclipsing system "Eclipsing binary", not "Variable" (Algol-like)', () => {
+    const ctx = buildCtx({
+      varType: new Uint8Array([VAR_TYPE_ECLIPSING, 0, 0]),
+      periodDays: new Float32Array([2.867, 0, 0]),
+      amplitudeMag: new Float32Array([1.3, 0, 0]),
+    });
+    const out = formatStarHover(0, D_CAM, ctx);
+    expect(out.lines).toContain('Eclipsing binary · Period 2.87 d · Δmag 1.30');
+    expect(out.lines.some((l) => l.startsWith('Variable'))).toBe(false);
   });
 
   it('falls back to "Gaia DR3 <id>" when starLabels has no entry but the record carries a source_id', () => {
@@ -233,7 +252,7 @@ describe('formatStarHover — binary companions', () => {
     const out = formatStarHover(1, D_CAM, ctx);
     expect(out.name).toBe('Sirius B');
     expect(out.lines).toContain('Orbits Sirius A · ρ = 4.8 AU');
-    expect(out.lines).toContain('P = 79.91 yr · e = 0.52');
+    expect(out.lines).toContain('P = 79.9 yr · e = 0.52');
   });
 
   it('Tier 2: secondary card flags the unknown plane, and still quotes ρ, P and e', () => {
@@ -253,7 +272,7 @@ describe('formatStarHover — binary companions', () => {
     const out = formatStarHover(1, D_CAM, ctx);
     expect(out.name).toBe('Sirius B');
     expect(out.lines).toContain('Orbits Sirius A · ρ = 6.5 AU');
-    expect(out.lines).toContain('P = 9.21 yr · e = 0.35 (unknown orbital plane)');
+    expect(out.lines).toContain('P = 9.2 yr · e = 0.35 (unknown orbital plane)');
   });
 
   it('Tier 3: secondary card quotes the static sep + PA at its epoch', () => {
@@ -402,6 +421,7 @@ describe('formatStarHover — system card for screen-collapsed multiples', () =>
       spectClass: new Float32Array(6).fill(8),
       luminosityClass: new Uint8Array(6).fill(255),
       flags: new Uint8Array(6),
+      varType: new Uint8Array(6),
       periodDays: new Float32Array(6),
       amplitudeMag: new Float32Array(6),
       gaiaSourceId: new BigUint64Array(6),

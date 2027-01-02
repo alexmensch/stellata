@@ -105,7 +105,10 @@ per connected component. Edges split by the
   cross-release decision —
   - `data/sid/sameas-overrides.tsv` — curated merges (future
     cross-catalogue identities like M31 = `ngc:224` = `pgc:2557`),
-    synth re-subdivision bridges ([§ 5](#5-synthetic-key-churn-wds-re-subdivision)), slug-rename bridges.
+    synth re-subdivision bridges ([§ 5](#5-synthetic-key-churn-wds-re-subdivision)), slug-rename bridges, and a
+    component's synth key to the HD of its own record, which the record walk
+    then hands to companion promotion to draw once
+    ([Per-row pipeline](/scripts/catalog/parse/README.md#per-row-pipeline)).
   - `data/sid/bridges/<from>_<to>.tsv` (e.g. `gaia_dr3_dr4.tsv`) —
     machine-generated cross-release Gaia bridges from the [§ 6](#6-gaia-data-release-reconciliation)
     reconciliation, human-reviewed before commit.
@@ -242,13 +245,9 @@ SID the ladder loses into the one it keeps, under
 `allocation.merged.same-class`, whichever stage moved the key, keyed on the
 record carrying the losing key or, where only a curated same-as edge brings
 it into the class, on that edge (`sameas:<a>|<b>`). Or a stage
-decides the merge itself: `build:membership` folding a spine row whose one
-Gliese number another record carries, promotion adopting a record as the component it names, or a pair
+decides the merge itself: promotion adopting a record as the component it names, or a pair
 primary resolving to a record that carries its own HIP, Gaia source or
-synthetic key (`promotion.pair-anchor.own-star`). The
-fold is for the duplicate the derivation cannot dissolve on its own,
-because the twin shares no identifier with the survivor but that number
-(VV Lyn, SID 324680 → 324702). A stage's decision on the losing
+synthetic key (`promotion.pair-anchor.own-star`). A stage's decision on the losing
 SID outranks the class: a merge into another record, or a retire or
 park while its key still names a record in service, fails the
 allocation.

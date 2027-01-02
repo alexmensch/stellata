@@ -12,7 +12,7 @@ import { lookupGliese } from '../../gliese-parse-pure';
 import { GLIESE } from '../../gliese-source';
 import { WGSN_NAMES } from '../../naming/wgsn-names-tsv';
 import { iv25HdSets } from '../../simbad/close-pair-hd-pure';
-import { hdNumbers, parseSimbadTycHdTsv, type SimbadTycHdRow } from '../../simbad/simbad-tyc-hd-parse';
+import { hdNumbers, parseSimbadTycHdTsv, type SimbadTycHdAnswer, type SimbadTycHdIndex } from '../../simbad/simbad-tyc-hd-parse';
 import { SIMBAD_TYC_HD } from '../../simbad/simbad-tyc-hd-source';
 import { HIP2 } from '../../sources/hip2-source';
 import { TYCHO2 } from '../../tycho2-source';
@@ -52,12 +52,12 @@ describe('Tycho-2 HD corrections', () => {
   });
 
   it('exchanges the HDs SIMBAD crosses on a pair, leaving an entry it already agrees on or names nothing for', () => {
-    const pull = new Map([
-      ['3105-2070-1', simbadRow('172167')], ['1-381-1', simbadRow('224700')], ['4-5-1', simbadRow('999')],
+    const pull: SimbadTycHdIndex = new Map<string, SimbadTycHdAnswer>([
+      ['3105-2070-1', simbadRow('172167')], ['1-381-1', simbadRow('224700')], ['4-5-1', simbadRow('999')], ['7-7-7', 'no-hd'],
     ]);
     const out = applySimbadTycHdCorrections(pull, corrections(`${SWAP}4-5-1\t999\t\tsimbad\t\n7-7-7\t5\t\tsimbad\t\n`), FROM);
-    expect([...out].map(([tyc, r]) => [tyc, r.hdIdents])).toEqual([
-      ['3105-2070-1', ['224700']], ['1-381-1', ['172167']], ['4-5-1', ['999']],
+    expect([...out].map(([tyc, answer]) => [tyc, hdNumbers(answer)])).toEqual([
+      ['3105-2070-1', [224700]], ['1-381-1', [172167]], ['4-5-1', [999]], ['7-7-7', []],
     ]);
   });
 
@@ -131,7 +131,7 @@ describe.skipIf(![TYC2_HD_SOURCE.file, SIMBAD_TYC_HD.file, TYCHO2.file].every((f
   'the committed Tycho-2 HD corrections',
   () => {
     let committed: Tyc2HdCorrection[];
-    let rawSimbad: Map<string, SimbadTycHdRow>;
+    let rawSimbad: SimbadTycHdIndex;
     let rawIv25: Tyc2HdRow[];
     beforeAll(() => {
       committed = parseTyc2HdCorrectionsTsv(readFileSync(resolve(REPO_ROOT, TYC2_HD_CORRECTIONS.file), 'utf-8'), FROM);

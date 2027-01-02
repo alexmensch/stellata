@@ -1,7 +1,5 @@
 {
-  "inputs": {
-    "src/catalogue-interface/schema/schema-versions.json": "a4fb640354e06977ae7e5297f857e649b505b250"
-  },
+  "inputs": {},
   "outputs": {
     "data/simbad/simbad_sptype.tsv": "7fd87d46ce2da5feda4a93bab08e010ea1dde588"
   },
@@ -9,6 +7,10 @@
   "answeredBy": [
     "SIMBAD-Harvard"
   ],
+  "owed": {
+    "request": "07ccb283701aee588b36ece34981d29c6920d376",
+    "bead": "stellata-hhaw.70.2"
+  },
   "request": "392d11cb4e8e1521fed1cc48573846ffe9b871fa",
   "requestFrom": [
     "data/membership/membership-manifest.tsv"

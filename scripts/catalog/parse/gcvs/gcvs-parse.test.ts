@@ -5,13 +5,14 @@ import {
   gcvsSummary,
   bridgeGcvsByGaia,
   classifyGcvsVarType,
+  hasPairComponent,
   gcvsDesignationConIndex,
   isPlanetaryTransitOnly,
   normalizeGcvsName,
   parseGcvsMain,
   parseGcvsNumber,
   splitPipeDelimited,
-  type VarStarData,
+  type GcvsMain,
   type VarStarXref,
 } from './gcvs-parse';
 import {
@@ -19,6 +20,7 @@ import {
   VAR_TYPE_CEPHEID,
   VAR_TYPE_DSCT,
   VAR_TYPE_ECLIPSING,
+  VAR_TYPE_ELLIPSOIDAL,
   VAR_TYPE_MIRA,
   VAR_TYPE_OTHER,
   VAR_TYPE_PULSATING,
@@ -34,11 +36,12 @@ import { enterPhase } from '../../record/record-phase';
 const conIndexOf = (code: string): number =>
   CONSTELLATIONS.findIndex((c) => c.code.toLowerCase() === code);
 
-const GCVS: Map<string, VarStarData> = new Map([
+const GCVS: GcvsMain = { closePairs: new Set(), variables: new Map([
   ['R And', { periodDays: 409.2, amplitudeMag: 9.4, varType: 1 }],
   ['S Aql', { periodDays: 146.5, amplitudeMag: 3.6, varType: 1 }],
   ['T Vul', { periodDays: 4.4, amplitudeMag: 0.5, varType: 1 }],
-]);
+]) };
+const NO_GCVS: GcvsMain = { closePairs: new Set(), variables: new Map() };
 
 function gcvsMain(lines: string[]): string {
   return lines.join('\n') + '\n';
@@ -51,7 +54,7 @@ describe('gcvs-parse / parseGcvsMain amplitude notation', () => {
     const text = gcvsMain([
       '199002 |bet   Cen *|140349.40 -602222.9 |BCEP      |  0.61   |(  0.045   )|            |V |            |     |     0.300          |     |B1III',
     ]);
-    const out = parseGcvsMain(text);
+    const out = parseGcvsMain(text).variables;
     expect(out.get('bet Cen')).toEqual({
       periodDays: 0.3,
       amplitudeMag: 0.045,
@@ -63,7 +66,7 @@ describe('gcvs-parse / parseGcvsMain amplitude notation', () => {
     const text = gcvsMain([
       '860001 |R     Vir *|123829.94 +065919.0 |M         |  6.1    |  12.1      |            |V |45872.      |     |   145.63           |50   |M3.5IIIe-M8.5e',
     ]);
-    const out = parseGcvsMain(text);
+    const out = parseGcvsMain(text).variables;
     expect(out.get('R Vir')).toEqual({
       periodDays: 145.63,
       amplitudeMag: 6.0,
@@ -75,7 +78,7 @@ describe('gcvs-parse / parseGcvsMain amplitude notation', () => {
     const text = gcvsMain([
       '059001 |alf   Aql *|195047.00 +085206.0 |DSCTC     |  0.77   |(  0.004 * )|            |V |            |     |                    |     |',
     ]);
-    expect(parseGcvsMain(text).size).toBe(0);
+    expect(parseGcvsMain(text).variables.size).toBe(0);
   });
 });
 
@@ -317,7 +320,7 @@ describe('gcvs-parse / the designation as its own constellation authority', () =
     // name is the only nomenclature there is.
     const ltVul = makeStar({ hip: 93603, desigCon: NO_DESIGNATION_CON });
     const ryCen = makeStar({ hip: 71, desigCon: NO_DESIGNATION_CON });
-    applyVariability(enterPhase('sorted', [ltVul, ryCen]), new Map<string, VarStarData>(), {
+    applyVariability(enterPhase('sorted', [ltVul, ryCen]), NO_GCVS, {
       byHip: new Map([[93603, 'LT Vul'], [71, 'RY Cen']]),
       byHd: new Map(),
       byGaia: new Map(),
@@ -334,7 +337,7 @@ describe('gcvs-parse / the designation as its own constellation authority', () =
     // the constellation out of the designation string and loses only its
     // expanded alias.
     const tyCrv = makeStar({ hip: 58587, desigCon: { via: 'iv27a', index: conIndexOf('crt') } });
-    applyVariability(enterPhase('sorted', [tyCrv]), new Map<string, VarStarData>(), {
+    applyVariability(enterPhase('sorted', [tyCrv]), NO_GCVS, {
       byHip: new Map([[58587, 'TY Crv']]), byHd: new Map(), byGaia: new Map(),
     });
     expect(tyCrv.desigCon).toEqual({ via: 'iv27a', index: conIndexOf('crt') });
@@ -344,7 +347,7 @@ describe('gcvs-parse / the designation as its own constellation authority', () =
     // The shape every spine-driven record now arrives in: the walk sets no
     // designation constellation, so the GCVS name is the only source there is.
     const orphan = makeStar({ hip: 74, desigCon: NO_DESIGNATION_CON });
-    applyVariability(enterPhase('sorted', [orphan]), new Map<string, VarStarData>(), {
+    applyVariability(enterPhase('sorted', [orphan]), NO_GCVS, {
       byHip: new Map([[74, 'DX Aqr']]), byHd: new Map(), byGaia: new Map(),
     });
     expect(orphan.desigCon).toEqual({ via: 'gcvs', index: conIndexOf('aqr') });
@@ -354,7 +357,7 @@ describe('gcvs-parse / the designation as its own constellation authority', () =
     // The dominant post-IV/27A shape: 698 records where the two agree.
     const agreeing = makeStar({ hip: 72, desigCon: { via: 'iv27a', index: conIndexOf('and') } });
     const silent = makeStar({ hip: 73, desigCon: { via: 'iv27a', index: conIndexOf('dor') } });
-    applyVariability(enterPhase('sorted', [agreeing, silent]), new Map<string, VarStarData>(), {
+    applyVariability(enterPhase('sorted', [agreeing, silent]), NO_GCVS, {
       byHip: new Map([[72, 'R And'], [73, 'LMC V0471']]),
       byHd: new Map(),
       byGaia: new Map(),
@@ -443,12 +446,61 @@ describe('gcvs-parse / parseGcvsNumber', () => {
 });
 
 describe('gcvs-parse / classifyGcvsVarType', () => {
-  it('classifies eclipsing prefixes: EA / EB / EW / ELL / E', () => {
+  it('classifies eclipsing prefixes: EA / EB / EW / E', () => {
     expect(classifyGcvsVarType('EA')).toBe(VAR_TYPE_ECLIPSING);
     expect(classifyGcvsVarType('EB')).toBe(VAR_TYPE_ECLIPSING);
     expect(classifyGcvsVarType('EW')).toBe(VAR_TYPE_ECLIPSING);
-    expect(classifyGcvsVarType('ELL')).toBe(VAR_TYPE_ECLIPSING);
     expect(classifyGcvsVarType('E')).toBe(VAR_TYPE_ECLIPSING);
+  });
+
+  it('classifies ELL as ellipsoidal, composites and uncertain types included', () => {
+    for (const t of ['ELL', 'ELL:', 'ELL/RS', 'ELL+BCEP', 'ELL:+DSCTC']) {
+      expect(classifyGcvsVarType(t), t).toBe(VAR_TYPE_ELLIPSOIDAL);
+    }
+  });
+
+  it('classifies an ellipsoidal type with an eclipsing component as eclipsing', () => {
+    expect(classifyGcvsVarType('EA+ELL')).toBe(VAR_TYPE_ECLIPSING);
+    expect(classifyGcvsVarType('ELL+E:')).toBe(VAR_TYPE_ECLIPSING);
+  });
+
+  it('lets a pulsator listed first decide, and still records the close pair', () => {
+    const shipped: [string, number][] = [
+      ['BCEP+E:', VAR_TYPE_DSCT], ['DSCTC+E:', VAR_TYPE_DSCT], ['DSCTC+E', VAR_TYPE_DSCT],
+      ['SRA+EA', VAR_TYPE_SEMIREGULAR], ['DSCTC+ELL', VAR_TYPE_DSCT], ['BCEP+ELL:', VAR_TYPE_DSCT],
+    ];
+    for (const [t, varType] of shipped) {
+      expect(classifyGcvsVarType(t), t).toBe(varType);
+      expect(hasPairComponent(t), t).toBe(true);
+    }
+  });
+
+  it('records a close pair whose entry has no period, and attaches it to the star', () => {
+    const row = ['020002', 'alf   Tri  ', '', 'ELL        ', '3.52', '3.53', '', 'V', '', '', '', '', 'F6IV'].join('|');
+    const main = parseGcvsMain(gcvsMain([row]));
+    expect(main.variables.size).toBe(0);
+    expect([...main.closePairs]).toEqual(['alf Tri']);
+
+    const star = makeStar({ hip: 8796 });
+    const { records } = applyVariability(enterPhase('sorted', [star]), main, {
+      byHip: new Map([[8796, 'alf Tri']]), byHd: new Map(), byGaia: new Map(),
+    });
+    expect(records[0]).toMatchObject({ pairComponent: true, varType: 0, periodDays: 0 });
+  });
+
+  it('gives a spotted rotator listed before a close pair its own class, and still records the pair', () => {
+    expect(classifyGcvsVarType('RS+E')).toBe(VAR_TYPE_OTHER);
+    expect(hasPairComponent('RS+E')).toBe(true);
+    expect(classifyGcvsVarType('EA+RS')).toBe(VAR_TYPE_ECLIPSING);
+  });
+
+  it('lets a close pair listed first decide over a pulsator', () => {
+    expect(classifyGcvsVarType('EA+DSCTC')).toBe(VAR_TYPE_ECLIPSING);
+    expect(classifyGcvsVarType('ELL+BCEP')).toBe(VAR_TYPE_ELLIPSOIDAL);
+  });
+
+  it('finds no close pair in a pulsator, a planet host or a bare rotator', () => {
+    for (const t of ['M', 'DSCTC', 'EP', 'EP+DSCT', 'RS']) expect(hasPairComponent(t), t).toBe(false);
   });
 
   it('classifies EP (eclipsing-by-planet) as OTHER, not eclipsing', () => {
@@ -504,8 +556,24 @@ describe('gcvs-parse / classifyGcvsVarType', () => {
     expect(classifyGcvsVarType('BCEP')).toBe(VAR_TYPE_DSCT);       // β Cep (low-amp p-mode)
     // Uncertainty-flagged subtype (GCVS ':' after the subtype letter).
     expect(classifyGcvsVarType('SRA:')).toBe(VAR_TYPE_SEMIREGULAR);
-    // Composite: rotating + pulsator → the pulsator component wins.
-    expect(classifyGcvsVarType('ACV+DSCTC')).toBe(VAR_TYPE_DSCT);
+  });
+
+  it('lets a spotted rotator listed first decide over a pulsator', () => {
+    for (const t of ['ACV+DSCTC', 'ACV+DSCT:', 'RS+DSCT:']) expect(classifyGcvsVarType(t), t).toBe(VAR_TYPE_OTHER);
+  });
+
+  it('classifies LPB, the long-period pulsating B stars, with SPB and not with the red L types', () => {
+    for (const t of ['LPB', 'LPB:', 'SPB']) expect(classifyGcvsVarType(t), t).toBe(VAR_TYPE_DSCT);
+  });
+
+  it('reads a bare family marked uncertain as that family', () => {
+    const uncertain: [string, number][] = [
+      ['BCEP:', VAR_TYPE_DSCT], ['ACYG:', VAR_TYPE_DSCT], ['GDOR:', VAR_TYPE_DSCT],
+      ['SR:', VAR_TYPE_SEMIREGULAR], ['L:', VAR_TYPE_SEMIREGULAR], ['M:', VAR_TYPE_MIRA],
+      ['CEP:', VAR_TYPE_CEPHEID], ['RR:', VAR_TYPE_RR_LYRAE], ['RV:', VAR_TYPE_PULSATING],
+    ];
+    for (const [t, family] of uncertain) expect(classifyGcvsVarType(t), t).toBe(family);
+    expect(classifyGcvsVarType('SR:+E')).toBe(VAR_TYPE_SEMIREGULAR);
   });
 
   it('classifies cataclysmic / eruptive / rotating as OTHER', () => {
@@ -544,9 +612,9 @@ describe('applyVariability count block', () => {
       byGaia: new Map(),
     };
     const r = applyVariability(enterPhase('sorted', []), GCVS, xref).counts;
-    expect([r.gcvsEntries, r.gcvsHipXrefs, r.gcvsHdXrefs, r.gcvsGaiaXrefs]).toEqual([GCVS.size, 2, 1, 0]);
+    expect([r.gcvsEntries, r.gcvsHipXrefs, r.gcvsHdXrefs, r.gcvsGaiaXrefs]).toEqual([GCVS.variables.size, 2, 1, 0]);
     expect(gcvsSummary(r)).toBe(
-      `${GCVS.size} GCVS entries, 2 Hip + 1 HD + 0 Gaia xrefs, 0 named for search (0 with a renderable period: gaia=0, hip=0, hd=0)`,
+      `${GCVS.variables.size} GCVS entries, 2 Hip + 1 HD + 0 Gaia xrefs, 0 named for search (0 with a renderable period: gaia=0, hip=0, hd=0)`,
     );
   });
 });

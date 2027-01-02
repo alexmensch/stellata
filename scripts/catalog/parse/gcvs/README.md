@@ -60,21 +60,43 @@ Most catalog stars aren't variable, but the ones that are tend to be the
 astronomically interesting ones (Betelgeuse, Mira, Algol, Cepheids, etc.).
 
 Each row's `varType` comes from `classifyGcvsVarType` (`gcvs-parse.ts`):
-GCVS EA/EB/EW/ELL/E → `VAR_TYPE_ECLIPSING`, the pulsator families →
-`VAR_TYPE_PULSATING`, everything else → `VAR_TYPE_OTHER`. A bare
+GCVS EA/EB/EW/E → `VAR_TYPE_ECLIPSING`; ELL with none of those →
+`VAR_TYPE_ELLIPSOIDAL` (a close pair whose stretched shapes change the
+light as they turn, with no eclipse); the pulsator families →
+`VAR_TYPE_PULSATING` or the family's own code; everything else →
+`VAR_TYPE_OTHER`. GCVS's uncertainty mark (`SR:`) does not change the
+class. `LPB`, a blue long-period pulsating B star, is matched ahead of the
+red `L` types and takes SPB's class.
+
+**Where a type names more than one of a pulsator, a spotted rotator and a close
+pair, its one period is the first one's.** Measured on the shipped stars (2027-01-01): where the pair is
+listed first (`EA+DSCTC`, 23 stars) the period fits an orbit; where the
+pulsator is (`BCEP+E:`, 6 stars) it is a pulsation, 0.21 d for Shaula against
+orbits of 5.95 and 1,053 d. A spotted rotator listed first is the same case:
+V1379 Aql (`RS+E`) carries 26.2342 d, its giant's rotation, against an orbit
+of about 20.7 d. Likewise over a pulsator: AI Com (`ACV+DSCT:`, 5.0633 d) and
+TZ CrB (`RS+DSCT:`, 1.139789 d) carry periods far longer than a delta Scuti
+star's hours. So a pulsator or spotted rotator listed first decides the
+class, and otherwise a close pair anywhere in the type does. `pairComponent`
+(`hasPairComponent`) records separately that the type names a close pair, so
+those stars keep their wings. It is read off every named entry,
+with a period or not: alf Tri (`ELL`, no period) has wings and no variability
+line.
+
+A bare
 transiting-planet host (GCVS EP with no superimposed intrinsic
 pulsator, `isPlanetaryTransitOnly`) is dropped from the cross-match
 entirely — its dip is extrinsic occlusion by a planet, not the star's
 own output, and it is not a stellar multiple, so it earns neither an
 intrinsic-variable ring/pulse nor multi-star wings and renders as an
 ordinary star. `EP+DSCT` and the like keep the pulsator's ring.
-Eclipsing binaries are extrinsically variable, so the third claimant of
-`FLAG_BINARY_PRIMARY` (the chart-mode wings bit), `eclipsingClaims`
+The third claimant of
+`FLAG_BINARY_PRIMARY` (the chart-mode wings bit), `pairVariableClaims`
 (`../../multiplicity/binary-flags-pure.ts`), claims every
-`VAR_TYPE_ECLIPSING` record the geometric and CCDM claims left
-(`eclipsingWinged` in build-counts); the runtime also suppresses their
-cosmetic pulsation by this byte alone. They surface as multi-star
-systems, never intrinsic-variable rings. The fourth claimant covers
+`pairComponent` record the geometric and CCDM claims left
+(`pairVariableWinged` in build-counts). The two pair classes vary because
+the pair turns, so the runtime suppresses their cosmetic pulsation and chart
+ring by `isPairVariable` on the class. The fourth claimant covers
 physical pairs none of these three reach — [Binary-primary claims](../../multiplicity/README.md#binary-primary-claims).
 
 Both GCVS files are tracked via Git LFS rather than downloaded at build

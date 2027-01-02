@@ -1,12 +1,15 @@
 import { defineConfig } from 'vitest/config';
 
+import { stuckRunWatchdog } from './scripts/util/stuck-run/stuck-run.ts';
+
 export default defineConfig({
+  plugins: [stuckRunWatchdog()],
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts', 'scripts/**/*.test.ts', 'tests/**/*.test.ts'],
-    // tests/README.md#suite-wide-timeouts.
-    testTimeout: 30_000,
-    hookTimeout: 30_000,
+    // tests/README.md#no-time-limits.
+    testTimeout: 0,
+    hookTimeout: 0,
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html'],

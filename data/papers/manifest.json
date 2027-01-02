@@ -71,6 +71,14 @@
       "bytes": 283855
     }
   ],
+  "barten1999": [
+    {
+      "file": "barten1999.page.txt",
+      "source_url": "https://colour.readthedocs.io/en/master/_modules/colour/contrast/barten1999.html",
+      "sha256": "0da07404b807e2996f794e0638c7de32d0f0a7a6e11102b77d8b19fb209d4c3e",
+      "bytes": 18826
+    }
+  ],
   "benedict1999": [
     {
       "file": "benedict1999.pdf",
@@ -373,6 +381,14 @@
       "source_url": "https://doi.org/10.1088/0034-4885/65/12/201",
       "sha256": "b7e2e309d9cbca72c5668ee5a581abdf78a7c7b9e0a814bd9aca53f7f3cb3e6c",
       "bytes": 1216572
+    }
+  ],
+  "evans2024": [
+    {
+      "file": "evans2024.pdf",
+      "source_url": "https://arxiv.org/pdf/2409.02223",
+      "sha256": "0bd7f84218201a3201fea6230eaa290d4ca89ab597da8872ca9a1004a2574943",
+      "bytes": 24870011
     }
   ],
   "fabricius2002a": [
@@ -989,6 +1005,14 @@
       "bytes": 250705
     }
   ],
+  "nema2024": [
+    {
+      "file": "nema2024.page.txt",
+      "source_url": "https://dicom.nema.org/medical/dicom/2024c/output/html/part14.html",
+      "sha256": "18794aea020154e577a11845f54fad8745bb16758b53b05c8f56d42b7e634b41",
+      "bytes": 112566
+    }
+  ],
   "newburn1973": [
     {
       "file": "newburn1973.pdf",
@@ -1425,6 +1449,14 @@
       "source_url": "https://articles.adsabs.harvard.edu/pdf/1994ApJ...423..681V",
       "sha256": "cb557faaa8166510ee32461b6a337ae509d80a00f70a10782b490e7018a34982",
       "bytes": 268153
+    }
+  ],
+  "vigan2012": [
+    {
+      "file": "vigan2012.pdf",
+      "source_url": "https://arxiv.org/pdf/1206.4048",
+      "sha256": "31b0b6cc1eab43d60ea3f938bb036ae6fa4332014de625d98b8ba257440b7d83",
+      "bytes": 626364
     }
   ],
   "vondrak2011": [

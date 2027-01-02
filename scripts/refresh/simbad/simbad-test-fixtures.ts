@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import type { ManifestRecord } from '../../catalog/membership/membership-manifest-tsv';
 import { runPhasedPull, type PhasedPull } from '../pull/pull';
 import { QUIET_DEPS } from '../pull/recorded-reply';
-import { SIMBAD } from '../pull/tap-pure';
+import { SIMBAD } from '../pull/tap/tap-pure';
 import { fakeTransport, type FakeSimbad } from './simbad-fake-pure';
 
 export function record(cells: Partial<ManifestRecord> = {}): ManifestRecord {
@@ -26,9 +26,6 @@ export function simbad(
     basic: new Map(Object.entries(basic).map(([oid, cells]) => [Number(oid), cells])),
   };
 }
-
-/** A replay's ceiling: every committed-table replay runs in under 4 s alone. */
-export const REPLAY_TIMEOUT_MS = 30_000;
 
 /** What the pull `build` makes writes to `file`, its one output, run against `fake`. */
 export async function replayedTable<K extends string>(build: (file: string) => PhasedPull<K>, fake: FakeSimbad): Promise<string> {

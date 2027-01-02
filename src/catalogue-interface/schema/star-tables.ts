@@ -83,7 +83,7 @@ export const STAR = {
     constellation_sol_j2016: nullable(text),
     multiplicity: tag('single', 'resolved', 'unresolved'),
     variability_type: nullable(tag(
-      'pulsating', 'eclipsing', 'other', 'mira', 'semiregular', 'cepheid', 'rr-lyrae', 'dsct',
+      'pulsating', 'eclipsing', 'other', 'mira', 'semiregular', 'cepheid', 'rr-lyrae', 'dsct', 'ellipsoidal',
     )),
     variability_period_d: nullable(real),
     variability_amplitude_mag: nullable(real),

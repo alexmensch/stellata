@@ -59,7 +59,7 @@ rides ([Hierarchical walk](/src/client/binaries/README.md#hierarchical-walk)).
 Castor Ba carries A's blended source, so its own resolve lands on A's record;
 AB already resolved B. Where a component carries no identifier of its own
 AND its parent does, the re-home is the only thing that resolves the pair at
-all: WDS 02536-6420's Ba resolves to nothing while B (HD 18341, an addition)
+all: WDS 02536-6420's Ba resolves to nothing while B (HD 18341)
 and synth Bb both ship, and `binaries.bin` renders the pair through B. A
 parent slot that resolves to nothing leaves the primary on its own resolve. A
 primary with a record of its own stands for no parent and keeps it (θ¹ Ori Bb),
@@ -75,7 +75,7 @@ build consumed, taken from the runner's handed input map:
 
 - `build/catalog-row-index-map.json`, the three lookup sections — `byGaia`,
   `byHip`, `bySynth` — read by the naming-parity build, the frozen corpora
-  and the golden's fixture cut (`/scripts/binaries/golden/README.md`).
+  and the golden's fixture cut (`/scripts/binaries/runtime/golden/README.md`).
 - `build/catalog-pair-ends.json`, each pair's `rendered` ends keyed by
   system_id (`[primary, secondary]`, `null` where an end addresses no
   record; `pair-ends-pure.ts`, declared as `CATALOG_PAIR_ENDS` in
@@ -97,7 +97,7 @@ file through.
 `resolvePairs` is the one walk over the pairs, and every reader takes its
 answer: the wings pass, the overlap gate's exemption, the multiplicity member
 set, the component designations, and — through `catalog-pair-ends.json` —
-the `binaries.bin` writer (`/scripts/binaries/runtime-binaries-pure.ts`).
+the `binaries.bin` writer (`/scripts/binaries/runtime/runtime-binaries-pure.ts`).
 `/tests/integration/multi-star-regression.test.ts`
 still pins the baked catalogue against the real artifact.
 
@@ -124,14 +124,22 @@ The writer's relation-winner dedup stays the writer's: it changes only which
 of several rows wins one relation, never whether two distinct records face
 each other.
 
+### The lettered twins
+
+`record-index.test.ts` holds the built catalogue to one record per lettered
+Gliese star: none is drawn beside the companion of its letter. One is, by name:
+Gl 894.2B (94 Aqr B), whose HIP 115125 binds no Gaia source while the pair's
+companion is drawn from one. HIP 115125 is an `unconfirmed` row of the binding
+review; once a disposition binds it, the name leaves the test.
+
 ## Renderable-companion wings
 
 The three claimants of `FLAG_BINARY_PRIMARY` ahead of this one
 ([Binary-primary claims](../../multiplicity/README.md#binary-primary-claims):
-geometric, CCDM, eclipsing) are all
+geometric, CCDM, pair variable) are all
 keyed on evidence unaligned with the *presence of a rendered companion*.
 A physical pair wider than the `0.005 pc` geometric cell, not CCDM
-`C/G/O`, and not eclipsing (16 Cyg A, whose promoted placement exceeds
+`C/G/O`, and not a pair variable (16 Cyg A, whose promoted placement exceeds
 the geometric cell) shows a companion or a live orbit with no wings on
 the anchor. `renderableCompanionClaims`, the last claimant, closes that gap:
 

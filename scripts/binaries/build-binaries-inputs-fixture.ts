@@ -15,17 +15,15 @@ import { ORB6, WDS_SUMM } from '../wds/wds-source';
 import {
   COMPONENT_SPTYPE_OVERRIDES, OPTICAL_PAIR_REJECTIONS, ORB6_COMPONENT_OVERRIDES,
 } from './load/curated-source';
+import { COINCIDENT_COMPANIONS } from './load/coincident/coincident-companions-source';
 import { ASTROMETRY_EXCLUSIONS } from './load/astrometry-exclusions-source';
 import { WIDE_BINARIES } from './optical/wide-binaries-source';
 import { MSC_COMPONENTS, MSC_ORBITS, MSC_SYSTEMS } from './load/msc-source';
 import { SIMBAD_WDS_SPTYPE } from './load/simbad-wds-sptype-source';
 
 export const BUILD_BINARIES_INPUTS = [
-  WDS_SUMM, ORB6, ORB6_COMPONENT_OVERRIDES, COMPONENT_SPTYPE_OVERRIDES, ASTROMETRY_EXCLUSIONS, OPTICAL_PAIR_REJECTIONS,
+  WDS_SUMM, ORB6, ORB6_COMPONENT_OVERRIDES, COMPONENT_SPTYPE_OVERRIDES, ASTROMETRY_EXCLUSIONS, OPTICAL_PAIR_REJECTIONS, COINCIDENT_COMPANIONS,
   MSC_SYSTEMS, MSC_ORBITS, MSC_COMPONENTS, GAIA_ASTROMETRY, SIMBAD_WDS_SPTYPE, SIMBAD_WDS_XIDS,
   HIP_PHOTOMETRY, HIP_CCDM, HIP2, GAIA_HIP_XMATCH, GAIA_TYC_XMATCH, GAIA_NSS, MEMBERSHIP_MANIFEST, MAGNITUDE_PULL, TYCHO2,
   WIDE_BINARIES, BAILER_JONES,
 ];
-
-/** A hang detector, about ten times a full run alone (/tests/README.md#suite-wide-timeouts). */
-export const FULL_RUN_TIMEOUT_MS = 300_000;

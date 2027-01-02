@@ -203,6 +203,7 @@ export interface VariableFields {
   periodDays: number;       // 0 = not a variable known to GCVS
   amplitudeMag: number;     // 0 if not variable
   varType: number;          // VAR_TYPE_* enum from classifyGcvsVarType
+  pairComponent: boolean;   // its GCVS type names a close pair, whichever component varType took
   gcvsName: string | null;  // GCVS designation (R CrB, VY CMa, V0645 Cen); null when not cross-matched
 }
 
@@ -224,8 +225,11 @@ export interface ShippedFacts {
 /** The manifest's identifier cells a walked record carries, which a deferred row's companion carries in its place. */
 export type RowDesignations = Pick<WalkedStar, 'hip' | 'hd' | 'hr' | 'flam' | 'hdAlt' | 'hrAlt' | 'gl' | 'tyc'>;
 
-export interface DeferredIdentity extends RowDesignations {
-  readonly gaiaSourceId: string;
+export interface DeferredIdentity {
+  readonly designations: RowDesignations;
+  readonly gaiaSourceId: string | null;
+  /** What promotion mints the component on: its Gaia source, or its synthetic id where it has none. */
+  readonly mintKey: string;
 }
 
 function rowDesignations(row: ManifestRecord): RowDesignations {
@@ -300,6 +304,8 @@ export interface ReadStarsOptions {
   pairMemberParallax?: PairMemberParallaxIndex;
   /** README.md#per-row-pipeline. */
   companionGaiaSources?: ReadonlySet<string>;
+  /** HD → the synthetic id of the companion a same-as edge calls that star: README.md#per-row-pipeline. */
+  bridgedCompanions?: (hd: number) => string | undefined;
   /** Each Gaia source's closest `multiples.tsv` companion, which the direction cascade's HIP2 gate reads. */
   closestCompanionArcsec?: ReadonlyMap<string, number>;
   dustGrid?: DustGrid | null;
@@ -348,6 +354,7 @@ export function rowResolver({
   excludedGaiaFits = new Set(),
   pairMemberParallax = emptyPairMemberParallaxIndex(),
   companionGaiaSources = new Set(),
+  bridgedCompanions = () => undefined,
   closestCompanionArcsec = new Map(),
   dustGrid = null,
 }: ReadStarsOptions): (row: ManifestRecord) => RowOutcome {
@@ -379,6 +386,16 @@ export function rowResolver({
     const key = row.originKey;
     const ids: RecordIdentifiers = { tyc: simbadKeys.tyc, hip, hd: row.hd, gl: simbadKeys.gl, gaiaSourceId };
 
+    const bridged = gaiaSourceId === null && hip === null && row.hd !== null ? bridgedCompanions(row.hd) : undefined;
+    if (bridged !== undefined) {
+      return {
+        kind: 'deferred',
+        placement: { kind: 'deferred-to-component', by: 'same-as', key, ids, mintKey: bridged },
+        brightness: null,
+        identity: { designations: rowDesignations(row), gaiaSourceId, mintKey: bridged },
+      };
+    }
+
     // Every distance inverts a parallax this build pulled itself. See
     // ../distance/parallax/README.md.
     const plxRes = resolveParallax(
@@ -394,13 +411,12 @@ export function rowResolver({
         curated: curated?.placement ?? null,
       },
     );
-    if (plxRes.via === 'none'
-        && gaiaSourceId !== null && companionGaiaSources.has(gaiaSourceId)) {
+    if (plxRes.via === 'none' && gaiaSourceId !== null && companionGaiaSources.has(gaiaSourceId)) {
       return {
         kind: 'deferred',
-        placement: { kind: 'deferred-to-component', key, ids, parallax: plxRes },
+        placement: { kind: 'deferred-to-component', by: 'gaia-source', key, ids, parallax: plxRes },
         brightness: null,
-        identity: { ...rowDesignations(row), gaiaSourceId },
+        identity: { designations: rowDesignations(row), gaiaSourceId, mintKey: gaiaSourceId },
       };
     }
     // Not a `dropped` gate: a park is a deliberate record-parity ledger entry (/docs/catalog-driver.md#61-record-parity).
@@ -442,7 +458,7 @@ export function rowResolver({
       directions,
     );
     // A record-parity park (/docs/catalog-driver.md#61-record-parity), not a drop: no tier states where this row is, so its
-    // distance has nothing to multiply. Mostly HIP-only additions a bound
+    // distance has nothing to multiply. Mostly HIPs on no Tycho-2 entry a bound
     // sibling placed and printed HIP photometry lit, which no positional tier
     // reaches — the SIMBAD values cohort is still keyed on the spine and holds
     // no row for them.

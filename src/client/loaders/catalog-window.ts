@@ -6,7 +6,6 @@ import {
   FLAG_HAS_NAME,
   FLAG_IS_SOL,
   NO_COMPANION,
-  PERIOD_DAYS_PER_UNIT,
   RECORD_SIZE,
   decodeRecordColumn,
   decodeRecordColumnBig,
@@ -14,7 +13,8 @@ import {
   type RecordColumnSink,
   type RecordSpan,
 } from '../../catalog-format/record/catalog-pure';
-import { writePulsationParams } from '../star-pipeline/pulsation/pulsation-params-pure';
+import { writePulsationRho } from '../star-pipeline/pulsation/pulsation-params-pure';
+import { phasePerBlock } from '../star-pipeline/pulsation/pulsation-phase-pure';
 
 export interface CatalogWindowColumns {
   positions: Float32Array;
@@ -31,7 +31,7 @@ export interface CatalogWindowColumns {
   amplitudeMag: Float32Array;
   varType: Uint8Array;
   pulsRho: Float32Array;
-  pulsColorSwing: Float32Array;
+  phasePerBlock: Float32Array;
   hip: Uint32Array;
   sid: Uint32Array;
   gaiaSourceId: BigUint64Array;
@@ -82,7 +82,7 @@ const DECODED_COLUMNS: readonly DecodedColumn[] = [
   { key: 'flags', fields: ['flags'] },
   { key: 'varType', fields: ['varType'] },
   { key: 'amplitudeMag', fields: ['ampUnits'], scale: AMP_MAG_PER_UNIT },
-  { key: 'periodDays', fields: ['period'], scale: PERIOD_DAYS_PER_UNIT },
+  { key: 'periodDays', fields: ['periodDays'] },
   { key: 'hip', fields: ['hip'] },
   { key: 'sid', fields: ['sid'] },
   { key: 'multiplicityStatus', fields: ['multiplicityStatus'] },
@@ -94,7 +94,7 @@ export const CATALOG_WINDOW_COLUMNS: readonly (readonly [CatalogWindowColumn, nu
   ['companion', 1],
   ['gaiaSourceId', 1],
   ['pulsRho', 1],
-  ['pulsColorSwing', 1],
+  ['phasePerBlock', 1],
 ];
 
 /** Land one window column in its full-catalogue counterpart at element
@@ -124,7 +124,7 @@ export function allocateCatalogColumns(count: number): CatalogWindowColumns {
     amplitudeMag: new Float32Array(count),
     varType: new Uint8Array(count),
     pulsRho: new Float32Array(count),
-    pulsColorSwing: new Float32Array(count),
+    phasePerBlock: new Float32Array(count),
     hip: new Uint32Array(count),
     sid: new Uint32Array(count),
     gaiaSourceId: new BigUint64Array(count),
@@ -186,7 +186,8 @@ export function decodeCatalogWindow(
       namedOffsets.push(nameOffset[i]);
     }
   }
-  writePulsationParams(columns.varType, columns.pulsRho, columns.pulsColorSwing, 0, count);
+  writePulsationRho(columns.varType, columns.pulsRho);
+  columns.phasePerBlock.set(columns.periodDays.map(phasePerBlock));
 
   return {
     first,

@@ -154,8 +154,8 @@ describe('catalog-loader / parseBinary', () => {
         lumClass: 2,
         conIndex: 41,
         flags: FLAG_HAS_BAYER | FLAG_BINARY_PRIMARY,
-        ampUnits: 9,
-        periodUnits: 1234,
+        ampUnits: 450,
+        periodDays: 123.4,
         varType: 2,
         hip: 65241,
         gaiaSourceId: 3716436373755666432n, // > 2^53: must survive BigUint64
@@ -269,22 +269,20 @@ describe('catalog-loader / parseBinary', () => {
   });
 
   describe('variability (amplitude / period)', () => {
-    it('decodes amplitude at 0.05 mag units', () => {
-      // ampUnits=20 → 1.0 mag
+    it('decodes amplitude at 0.001 mag units', () => {
       const cat = parseBinary(
-        buildCatalog([{ ...baseStar, ampUnits: 20 }]),
+        buildCatalog([{ ...baseStar, ampUnits: 4 }]),
         blankConstellations,
       );
-      expect(cat.amplitudeMag[0]).toBeCloseTo(1.0, 5);
+      expect(cat.amplitudeMag[0]).toBeCloseTo(0.004, 8);
     });
 
-    it('decodes period at 0.1 day units', () => {
-      // periodUnits=3320 → 332.0 days
+    it('decodes period in days', () => {
       const cat = parseBinary(
-        buildCatalog([{ ...baseStar, periodUnits: 3320 }]),
+        buildCatalog([{ ...baseStar, periodDays: 0.0043 }]),
         blankConstellations,
       );
-      expect(cat.periodDays[0]).toBeCloseTo(332.0, 5);
+      expect(cat.periodDays[0]).toBe(Math.fround(0.0043));
     });
 
     it('non-variable star has 0 amplitude and 0 period', () => {
@@ -293,13 +291,13 @@ describe('catalog-loader / parseBinary', () => {
       expect(cat.periodDays[0]).toBe(0);
     });
 
-    it('decodes max-range amplitude (255 → 12.75 mag) and period (65535 → 6553.5 days)', () => {
+    it('decodes the top of the amplitude range and a period of decades', () => {
       const cat = parseBinary(
-        buildCatalog([{ ...baseStar, ampUnits: 255, periodUnits: 65535 }]),
+        buildCatalog([{ ...baseStar, ampUnits: 0xffff, periodDays: 29000 }]),
         blankConstellations,
       );
-      expect(cat.amplitudeMag[0]).toBeCloseTo(12.75, 4);
-      expect(cat.periodDays[0]).toBeCloseTo(6553.5, 4);
+      expect(cat.amplitudeMag[0]).toBeCloseTo(65.535, 4);
+      expect(cat.periodDays[0]).toBe(29000);
     });
   });
 

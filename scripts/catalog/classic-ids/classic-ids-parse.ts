@@ -217,6 +217,9 @@ export interface Cns5Row {
   astrometry: Cns5Astrometry | null;
 }
 
+/** The row's number as a record's `gl` cell prints it. */
+export const cns5Gl = ({ gj, gjComp }: Pick<Cns5Row, 'gj' | 'gjComp'>): string => `GJ ${gj}${gjComp ?? ''}`;
+
 const CNS5_COLUMNS = [
     'cns5', 'gj', 'gj_comp', 'gaia_source_id', 'hip',
     'ra_deg', 'de_deg', 'pos_epoch', 'plx_mas', 'e_plx_mas', 'plx_bibcode',

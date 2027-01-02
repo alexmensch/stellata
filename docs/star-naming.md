@@ -144,7 +144,7 @@ Display resolution order, first hit wins:
    those with a Flamsteed number take it back, and <!-- count:build-catalog/naming.name.own.bayer-latin -->194<!-- /count --> keep their own
    letter, having none to lose to (`naming.name.own.bayer-latin`; borrowed
    Latin-letter labels count under the borrowed `bayer-latin` codes). The
-   Greek records, <!-- count:build-catalog/naming.name.own.bayer -->1,230<!-- /count --> displaying their own letter, are untouched.
+   Greek records, <!-- count:build-catalog/naming.name.own.bayer -->1,232<!-- /count --> displaying their own letter, are untouched.
    Below Flamsteed rather than out of the ladder, because Flamsteed
    catalogued only what Greenwich could see — which is what leaves the far
    southern `p Eri` / `f Pup` series with nothing above it. Both forms stay
@@ -177,8 +177,8 @@ designation, which is a stronger test than the label needing to be unique:
 a sibling that owns the designation and then borrows a higher tier
 displays a lettered form of it regardless, so δ Cep A keeps its letter
 beside δ Cep C/D/E even though nothing else displays the bare base.
-<!-- count:build-catalog/naming.letter.sibling-owns -->62<!-- /count --> own labels carry a letter because a sibling owns the designation,
-<!-- count:build-catalog/naming.letter.stated -->43<!-- /count --> because the authority attributes it to that component. Where the authority names a
+<!-- count:build-catalog/naming.letter.sibling-owns -->61<!-- /count --> own labels carry a letter because a sibling owns the designation,
+<!-- count:build-catalog/naming.letter.stated -->44<!-- /count --> because the authority attributes it to that component. Where the authority names a
 specific component, that name attaches to that record alone; siblings
 resolve down the ladder on their own. WDS assigns the letter, though: where
 it gives the authority's letter to another star of the system, the record
@@ -396,8 +396,8 @@ Chart-mode glyph rendering and its system-level designation preference
 
 Sequencing note: the ladder is independent of the driver swap
 (`stellata-3bsf.4`) — it reads designations, whichever source produced them
-— and the ingest keys HIP/HR/HD, never `gaia_source_id` alone: **<!-- count:membership-manifest/membership.overlay.bright.no-entry -->114<!-- /count --> stars at V ≤ 3 have no
-source_id-keyed overlay row**, against <!-- count:membership-manifest/membership.overlay.bright.entry -->64<!-- /count --> that do ([Coverage](/data/classic-ids/README.md#coverage--the-overlay-is-a-union-term-not-the-label-authority)), and
+— and the ingest keys HIP/HR/HD, never `gaia_source_id` alone: **<!-- count:membership-manifest/membership.overlay.bright.without-row -->116<!-- /count --> stars at V ≤ 3 have no
+source_id-keyed overlay row**, against <!-- count:membership-manifest/membership.overlay.bright.with-row -->64<!-- /count --> that do ([Coverage](/data/classic-ids/README.md#coverage--the-overlay-is-a-union-term-not-the-label-authority)), and
 those are exactly the stars the authority names.
 
 **Dead patterns — do not rebuild:** composing a display string anywhere but
@@ -424,7 +424,7 @@ Each choice has one owner:
 
 | Choice | Owner | Rule |
 |---|---|---|
-| which object a designation belongs to, and which one Bayer, Flamsteed and Gould designation is the object's own | the catalogue, with lineage (the authority pass's own rows are stellata-hooj.46.7's) | the evidence rules of [§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it), the label merge, and [the record-side join](/scripts/catalog/naming/README.md#the-record-side-join) |
+| which object a designation belongs to, and which one Bayer, Flamsteed and Gould designation is the object's own | the catalogue, with lineage (the authority pass's own rows are stellata-hooj.46.7's) | the evidence rules of [§ 9](/docs/catalog-driver.md#9-settling-a-disputed-fact-and-testing-a-rule-before-building-it), the label merge, and [the record-side join](/scripts/catalog/naming/README.md#the-record-side-join) |
 | which of an object's several approved names, HD numbers or HR numbers is preferred | the composer | approved names: the shortest, ties by code-unit order; HD and HR: the lowest number |
 | which namespace displays, and the order a list reads in | the composer | below |
 

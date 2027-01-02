@@ -15,8 +15,8 @@ attribute writers here.
   `buildSharedUniforms`).
 - `extinction/` — the per-star camera→star A_V raymarch and its prepass
   cache, plus the build-time de-extinction cancellation invariant.
-- `pulsation/` — the per-type variable-star {ρ, ΔB−V} tables and the
-  eclipsing-binary suppress mask.
+- `pulsation/` — the per-type variable-star {ρ, ΔB−V} tables, the
+  pair-variable suppress mask and the pulsators' redraw rate.
 - `local-pass/` — `StarLocalCluster` + the `StarMirror` contract: which
   stars join the local depth pass each frame and the mirror draw that
   re-renders them inside its bracket. `MIRROR_CAPACITY` and the
@@ -120,7 +120,9 @@ that is not a star position: the four source attributes, the layer
 (`pulsation/README.md`), `StarLocalCluster` (`local-pass/README.md`) and
 the core-mask gate, plus the CPU mirrors every size and pick question is
 answered from — `renderedSizePx`, `peakDiscSizePx`, `chartDiscPxFor`,
-`pickPrefilterSizePx`, `resolveStarPick`, `passRoutingFor`.
+`pickPrefilterSizePx`, `resolveStarPick`, `drawnWidthPx`, `passRoutingFor`.
+`drawnWidthPx` is the one answer to how wide a star is drawn this frame, in
+either mode; both brightness rates, the pulse's and the eclipse's, take it.
 
 **It does not own `StarFrame`, and cannot.** `BinariesAttachment` needs the
 frame's position arrays at construction and the pipeline needs the
@@ -134,8 +136,8 @@ frame → binaries → extinction → pipeline, and hands the pipeline the frame
 **Each landing chunk is absorbed here, in dependency order**: the suppress
 mask extends in place from where the last chunk stopped (the attribute
 wraps the array, so it is never reallocated), then the star frame, then the
-layer's static table, then the extinction positions, then the cadence's
-pulsation bound tightens over the new window, and the render gate wakes —
+layer's static table, then the extinction positions, then the new window's
+fast pulsators join the [redraw rate](pulsation/README.md#the-redraw-rate), and the render gate wakes —
 a settled camera otherwise draws no frame and the stars wait for the user
 to move.
 
@@ -410,11 +412,12 @@ to 1.0 at allocation and on every re-attach, so the shader's
 `iSuppressPulsation` (float, per-instance) gates the GCVS-amplitude
 radial pulsation block. Built once at catalog-load time from
 `catalog.varType` (via `buildPulsationSuppressMask` in
-`pulsation-suppress-pure.ts`): 1 on every `VAR_TYPE_ECLIPSING` record,
-regardless of whether it has a renderable orbit. Eclipsers are extrinsically
+`pulsation-suppress-pure.ts`): 1 on every record
+`isPairVariable` holds for (eclipsing or ellipsoidal), regardless of
+whether it has a renderable orbit. Both are extrinsically
 variable, so the cosmetic pulse is always dishonest; orbital pairs
 additionally get the geometric dip from `iEclipseDim`, orbit-less
-eclipsers simply render static.
+ones simply render static.
 
 `uPinFocusToCenter` (int, default `NO_INSTANCE`) replaces the standard
 projection chain with `projectionMatrix * vec4(0, 0, -dPc, 1)` for the

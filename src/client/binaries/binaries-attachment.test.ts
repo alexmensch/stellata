@@ -14,10 +14,10 @@ const log: string[] = [];
 const fail = { eclipseNew: false };
 
 const ORBIT_REPORT: CadenceReport = {
-  screenPxPerSimS: 4, fluxFracPerSimS: 0, observedPx: 1, observedFluxFrac: 0,
+  screenPxPerSimS: 4, brightnessStepsPerSimS: 0, observedPx: 1, observedBrightnessSteps: 0,
 };
 const ECLIPSE_REPORT: CadenceReport = {
-  screenPxPerSimS: 0, fluxFracPerSimS: 0.5, observedPx: 0, observedFluxFrac: 0.25,
+  screenPxPerSimS: 0, brightnessStepsPerSimS: 0.5, observedPx: 0, observedBrightnessSteps: 0.25,
 };
 
 vi.mock('./binary-orbit-field', () => ({
@@ -105,6 +105,7 @@ function rig() {
       focusHandlers.add(handler);
       return () => focusHandlers.delete(handler);
     },
+    drawnWidthPx: () => 40,
     rideFocal: (walkedPositions) => { state.rode.push(walkedPositions); log.push('ride'); },
     invalidate: (reason) => { state.invalidations.push(reason); },
   };
@@ -228,7 +229,7 @@ describe('BinariesAttachment per frame', () => {
     const r = rig();
     r.attachment.attach(table());
     expect(r.attachment.rate(makeCadenceCtx(r.camera))).toEqual({
-      screenPxPerSimS: 4, fluxFracPerSimS: 0.5, observedPx: 1, observedFluxFrac: 0.25,
+      screenPxPerSimS: 4, brightnessStepsPerSimS: 0.5, observedPx: 1, observedBrightnessSteps: 0.25,
     });
   });
 

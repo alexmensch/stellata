@@ -21,6 +21,8 @@ import { pairRows, standaloneRow, type MassRead } from './multiples-rows-pure';
 export interface Stage6Result {
   /** Two per kept, placed pair in Stage 3's order, then one per standalone component. */
   readonly rows: readonly MultiplesRecord[];
+  /** Each pair `rows` carries, in its order; every other judged pair never reaches the file. */
+  readonly placed: readonly DecomposedPair[];
   /** Each kept pair with no position: they never reach the file. */
   readonly droppedNoPosition: readonly DecomposedPair[];
   /** `<wds_id><components>` of each pair whose magnitudes the MSC filled. */
@@ -65,6 +67,7 @@ export function attachStage6(
   }
   return Object.freeze({
     rows: Object.freeze([...massReads.keys()]),
+    placed: Object.freeze(placed),
     droppedNoPosition: Object.freeze(droppedNoPosition),
     mscMagFills: Object.freeze(mscMagFills),
     massReads,

@@ -14,9 +14,9 @@ import {
 } from './freshness';
 import type { Rerun } from './record-args-pure';
 import type { LoadedTable } from './step-table/load-table';
-import { holdStepLocks } from './locks';
+import { holdStepLocks, LOCKS_LOST, type HeldLocks } from './locks/locks';
 import { pipelineTree, type PipelineTree } from './pipeline-tree';
-import { runRecorded, runTs, type RunRecord } from './processes';
+import { runRecorded, runTs, type RecordedRun, type RunRecord } from './processes';
 import {
   claims, isBuild,
   type ManualStep, type ResolvedStep,
@@ -39,7 +39,7 @@ export type RecordOutcome =
   | { readonly kind: 'failed'; readonly reason: string };
 
 
-function inputFilter(resolved: ResolvedStep, described: Description | null, skip: ReadonlySet<string>, tree: PipelineTree) {
+function inputFilter(resolved: Pick<ResolvedStep, 'step' | 'outputs'>, described: Description | null, skip: ReadonlySet<string>, tree: PipelineTree) {
   const projected = new Set((described?.requestFrom ?? []).map(tree.abs));
   return (path: string): boolean => !claims(resolved.outputs, path) && !projected.has(path) && !skip.has(path)
     && !(resolved.step.kind === 'pull' && CODE_FILE.test(path));
@@ -78,15 +78,34 @@ function manualRecord(step: ManualStep, described: Description | null, reads: Re
   return { kind: 'pull', query: pullQueryHash(described), answeredBy: reads.services, release: described.release, ...projected };
 }
 
+/** The files a TypeScript step's record holds as its inputs, absolute: derived, so known without running it. */
+export async function derivedInputs(
+  resolved: Pick<ResolvedStep, 'step' | 'outputs'>, described: Description | null, deriveInputs: RecordOptions['deriveInputs'], tree: PipelineTree,
+): Promise<string[]> {
+  const derived = await deriveInputs(tree.abs(resolved.step.entry));
+  return derived.filter(inputFilter(resolved, described, ignoredPaths(derived, tree.root), tree));
+}
+
+/** What a Python step's record holds of a finished run, or why it may hold nothing. */
+export function pythonReads(
+  resolved: Pick<ResolvedStep, 'step' | 'outputs'>, described: Description | null, recorded: RecordedRun, tree: PipelineTree,
+): Reads | string {
+  if (recorded.kind === 'exited') return `exited ${recorded.code}`;
+  const { run } = recorded;
+  const touched = [...Object.keys(run.reads), ...Object.keys(run.probes), ...run.writes];
+  const scratch = ignoredPaths(touched, tree.root);
+  const undeclared = run.writes.filter((p) => !scratch.has(p) && !claims(resolved.outputs, p));
+  if (undeclared.length > 0) return undeclared.map((p) => `${resolved.step.name} wrote ${p}, which it does not declare`).join('; ');
+  return recordedReads(run, inputFilter(resolved, described, scratch, tree), tree);
+}
+
 async function runAndRead(
   resolved: ResolvedStep & { readonly step: ManualStep }, described: Description | null, reuse: Reuse | null, options: RecordOptions, tree: PipelineTree,
 ): Promise<Reads | string> {
   const { step } = resolved;
   const entry = tree.abs(step.entry);
   if (step.language === 'ts') {
-    const derived = await options.deriveInputs(entry);
-    const keep = inputFilter(resolved, described, ignoredPaths(derived, tree.root), tree);
-    const inputs = inputHashes(derived.filter(keep), tree.root);
+    const inputs = inputHashes(await derivedInputs(resolved, described, options.deriveInputs, tree), tree.root);
     const answeredBy = tree.answeredBy(step.name);
     mkdirSync(dirname(answeredBy), { recursive: true });
     rmSync(answeredBy, { force: true });
@@ -97,14 +116,7 @@ async function runAndRead(
       rmSync(answeredBy, { force: true });
     }
   }
-  const recorded = await runRecorded(tree, step.name, entry, options.args, process.env);
-  if (recorded.kind === 'exited') return `exited ${recorded.code}`;
-  const { run } = recorded;
-  const touched = [...Object.keys(run.reads), ...Object.keys(run.probes), ...run.writes];
-  const scratch = ignoredPaths(touched, tree.root);
-  const undeclared = run.writes.filter((p) => !scratch.has(p) && !claims(resolved.outputs, p));
-  if (undeclared.length > 0) return undeclared.map((p) => `${step.name} wrote ${p}, which it does not declare`).join('; ');
-  return recordedReads(run, inputFilter(resolved, described, scratch, tree), tree);
+  return pythonReads(resolved, described, await runRecorded(tree, step.name, entry, options.args, process.env), tree);
 }
 
 interface HeldStep {
@@ -112,8 +124,9 @@ interface HeldStep {
   readonly tree: PipelineTree;
   /** Described under the locks: the answer before them only names the files to lock. */
   readonly described: Description | null;
+  readonly stillHeld: HeldLocks['stillHeld'];
   /** Writes the step's record, unless the locks died with their holder. */
-  readonly land: (record: ManualRecord) => { readonly kind: 'landed' } | { readonly kind: 'failed'; readonly reason: string };
+  readonly land: (record: ManualRecord) => Promise<{ readonly kind: 'landed' } | { readonly kind: 'failed'; readonly reason: string }>;
 }
 
 /** Runs `body` on a manual step, described and held under its locks. */
@@ -132,8 +145,9 @@ async function withHeldStep<T>(
       resolved: { ...resolved, step },
       tree,
       described: manualDescription(step, tree),
-      land: (record) => {
-        if (held.died()) return { kind: 'failed', reason: 'its lock holder died while it ran' };
+      stillHeld: held.stillHeld,
+      land: async (record) => {
+        if (!await held.stillHeld()) return LOCKS_LOST;
         writeManualRecord(tree.manualStamp(step.name), record);
         return { kind: 'landed' };
       },
@@ -149,7 +163,7 @@ export type OweOutcome =
 
 /** Marks a pull's record as owing a re-pull for the request it would send now. Runs no step. */
 export async function owePull(loaded: LoadedTable, options: Pick<RecordOptions, 'root' | 'step' | 'log'> & { readonly bead: string }): Promise<OweOutcome> {
-  return withHeldStep(loaded, options, ({ resolved: { step, outputs }, tree, described: now, land }): OweOutcome => {
+  return withHeldStep(loaded, options, async ({ resolved: { step, outputs }, tree, described: now, land }): Promise<OweOutcome> => {
     if (!mayOwe(step) || now?.request === undefined) return { kind: 'refused', reason: 'the step table does not mark it owable' };
     const read = readManualRecord(step, tree.manualStamp(step.name));
     if (read.kind !== 'read' || read.record.kind !== 'pull') return { kind: 'refused', reason: 'it has no readable record of a pull' };
@@ -160,23 +174,23 @@ export async function owePull(loaded: LoadedTable, options: Pick<RecordOptions, 
     const beyond = changed.filter((c) => c.kind !== 'request');
     if (beyond.length > 0) return { kind: 'refused', reason: `its record is stale beyond its request: ${beyond.map(describeChange).join(', ')}` };
     if (freshness.kind === 'fresh') return { kind: 'refused', reason: 'it is fresh, so nothing is owed' };
-    const landed = land({ ...read.record, owed: { request: requestHash(now.request), bead: options.bead } });
+    const landed = await land({ ...read.record, owed: { request: requestHash(now.request), bead: options.bead } });
     return landed.kind === 'failed' ? { kind: 'refused', reason: landed.reason } : { kind: 'owed' };
   });
 }
 
 export async function recordStep(loaded: LoadedTable, options: RecordOptions): Promise<RecordOutcome> {
-  return withHeldStep(loaded, options, async ({ resolved, tree, described, land }): Promise<RecordOutcome> => {
+  return withHeldStep(loaded, options, async ({ resolved, tree, described, stillHeld, land }): Promise<RecordOutcome> => {
     const { step } = resolved;
     const partial = options.args.length > 0;
     if (!partial && options.rerun === 'stale') {
       const freshness = manualFreshness(step, resolved.outputs, tree, described);
-      if (freshness.kind === 'fresh') return { kind: 'fresh' };
+      if (freshness.kind === 'fresh') return await stillHeld() ? { kind: 'fresh' } : LOCKS_LOST;
       const settled = freshness.kind === 'stale' && freshness.changed.every((c) => c.kind === 'not-owed')
         ? readManualRecord(step, tree.manualStamp(step.name)) : null;
       if (settled?.kind === 'read' && settled.record.kind === 'pull') {
         const { owed: _, ...pulled } = settled.record;
-        const landed = land(pulled);
+        const landed = await land(pulled);
         return landed.kind === 'failed' ? landed : { kind: 'settled' };
       }
     }
@@ -193,7 +207,7 @@ export async function recordStep(loaded: LoadedTable, options: RecordOptions): P
     const missing = files.filter((p) => !existsSync(p));
     if (missing.length > 0) return { kind: 'failed', reason: `declared outputs not written: ${missing.map(tree.rel).join(', ')}` };
     const record = manualRecord(step, described, reads, fileHashes(files, tree.root));
-    const landed = land(record);
+    const landed = await land(record);
     return landed.kind === 'failed' ? landed : { kind: 'recorded', record };
   });
 }

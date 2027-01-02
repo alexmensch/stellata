@@ -40,7 +40,7 @@ or not at all; there is no per-table run.
 
 `VIZIER` asks CDS's TAP first and falls back to CfA (Harvard), then IDIA
 (South Africa), then China-VO, each asked over VizieR's ASU interface
-([The TAP backend](../pull/README.md#the-tap-backend)). A float reaches the
+([The TAP backend](../pull/tap/README.md#the-tap-backend)). A float reaches the
 TSV at its catalogue's declared precision from any mirror's FITS, an ASU
 mirror's other cells come from its text reply, whose blanks are the
 catalogue's nulls, and a table sorts totally ([Order](#order)), so a pull any
@@ -50,25 +50,23 @@ both forms.
 ### Each mirror against the committed files
 
 Each pull answered by one mirror alone into a scratch folder and compared byte
-for byte with `data/`, whose files CfA answered:
+for byte with `data/`, whose files CfA had answered (Tycho-2's were since re-pulled
+from IDIA, to the same bytes):
 
 | Mirror | Measured | Result |
 |---|---|---|
-| IDIA | 2027-01-01 | every file the same but `tycho2_main.tsv`, below |
-| China-VO | 2027-01-01 | every file the same but `tycho2_main.tsv` and `cns5.tsv`, below |
+| IDIA | 2027-01-01 | every file the same |
+| China-VO | 2027-01-01 | every file the same but `cns5.tsv`, below |
 
 - **`cns5.tsv`: China-VO cannot answer it.** Its FITS writer stops at CNS5's
   `HIP` column when asked for the pull's 17 columns (`Unclosed tag <FIELD
   name="HIP"`) and sends a file with no table, on every try; 14 of them come
   whole. `refresh:classic-ids` therefore fails there and writes nothing.
-- **`tycho2_main.tsv`: one row leaves**, TYC 7663-2713-1, which the request no
-  longer names; its request moved after the committed pull, and no other row
-  differs.
 
 China-VO loses its own database for minutes at a time, when it answers `200`
 with an error line or a text reply that stops in its preamble, and IDIA under
 load answers `200` with an empty body (2027-01-01). Each is retried ([The TAP
-backend](../pull/README.md#the-tap-backend)); a pull either ends this way keeps
+backend](../pull/tap/README.md#the-tap-backend)); a pull either ends this way keeps
 its answered queries ([The checkpoint](../pull/README.md#the-checkpoint)), so
 run it again.
 
@@ -121,4 +119,4 @@ and the sort are all held against the committed tables, which a CfA run
 wrote. CDS's replies are not recorded:
 CDS has not answered since 2026-11-14, and whether its TAP serves the same
 cells as FITS is what its live checks settle once it does
-([The TAP backend](../pull/README.md#the-tap-backend)).
+([The TAP backend](../pull/tap/README.md#the-tap-backend)).

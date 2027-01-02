@@ -82,8 +82,8 @@ export const STEPS: StepTable = {
       name: 'build:binaries-runtime',
       kind: 'build',
       language: 'ts',
-      entry: 'scripts/binaries/build-runtime-binaries.ts',
-      outputs: { module: 'scripts/binaries/runtime-binaries-outputs.ts', name: 'RUNTIME_BINARIES_OUTPUTS' },
+      entry: 'scripts/binaries/runtime/build-runtime-binaries.ts',
+      outputs: { module: 'scripts/binaries/runtime/runtime-binaries-outputs.ts', name: 'RUNTIME_BINARIES_OUTPUTS' },
     },
     {
       name: 'build:clouds',

@@ -7,10 +7,11 @@ import { DEFAULT_FILTER, sizeSpanOf, STAR_RENDER_DEFAULTS } from '../filters/fil
 import { instrumentLimitMag } from '../../astro-core/instruments';
 import { cullMagFor } from '../hdr/exposure/exposure-epoch';
 import type { HdrEmitterUniforms } from '../hdr/hdr-emitter-uniforms';
-import { R_SUN_PC } from '../../astro-core/astronomy-constants';
+import { R_SUN_PC, SECONDS_PER_DAY } from '../../astro-core/astronomy-constants';
 import { AV_PER_EZGR } from '../../astro-core/baker-constants';
 import { makeColorLutTexture } from '../star-pipeline/blackbody-lut';
 import type { PerceptualDiscUniforms } from '../star-pipeline/perceptual-disc/perceptual-disc-uniforms';
+import { setPulsationClock } from '../star-pipeline/pulsation/pulsation-phase-pure';
 import { MIRROR_CAPACITY } from '../star-pipeline/local-pass/star-mirror-slots';
 
 /** An instance-index uniform (`uPinFocusToCenter`, `uHideFocusIdx`, the
@@ -84,16 +85,8 @@ export function buildSharedUniforms(opts: SharedUniformsOptions) {
     // slot nothing has written, and a zero here would elide it for the
     // whole catalog instead (../star-pipeline/star-frame/README.md#the-physical-size-window).
     uPhysSizeWindowPc: { value: 1e30 },
-    // Variability clock. Pulsation runs on the model clock (getT()) at
-    // real GCVS periods, so it responds to time-warp like binary orbits.
-    // uModelDays is model time in days since J2000; uModelDaysPerRealSec
-    // is the warp rate (model days per real second), which floors the
-    // effective period via uMinPeriodSec so short-period variables can't
-    // strobe under heavy warp. Updated per frame from getT() + the clock
-    // rate.
-    uModelDays: { value: 0 },
-    uModelDaysPerRealSec: { value: 1 / 86400 },
-    uMinPeriodSec: { value: 4.0 },
+    // ../star-pipeline/pulsation/README.md#running-on-the-model-clock
+    uPulsationClock: { value: setPulsationClock(new THREE.Vector4(), 0, 1 / SECONDS_PER_DAY) },
 
     // Star-disc rendering knobs (debug-panel tunable). See ../webgpu/star/star-glow-tsl.ts
     // for what each parameter shapes; defaults here are the calibrated

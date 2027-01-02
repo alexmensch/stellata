@@ -40,7 +40,7 @@ describe.skipIf(!readable)('the floor over the committed pull', () => {
       if (row.term === 'magnitude') { committedTermRows++; continue; }
       if (row.gaiaSourceId !== null) boundSourceIds.add(row.gaiaSourceId);
     }
-  }, 120_000);
+  });
 
   it('partitions the pull exactly as the measurement behind the floor does', () => {
     expect(selection.counts).toEqual({
@@ -52,10 +52,10 @@ describe.skipIf(!readable)('the floor over the committed pull', () => {
   });
 
   it('unions onto the primaries at the record total the floor implies', () => {
-    expect(boundSourceIds.size).toBe(375_424);
+    expect(boundSourceIds.size).toBe(375_473);
     const newcomers = magnitudeTermNewcomers(selection.keptSourceIds, boundSourceIds);
-    expect(newcomers.length).toBe(598_177);
-    expect(boundSourceIds.size + newcomers.length).toBe(973_601);
+    expect(newcomers.length).toBe(598_161);
+    expect(boundSourceIds.size + newcomers.length).toBe(973_634);
   });
 
   it('is the union the committed manifest already carries', () => {
@@ -63,13 +63,13 @@ describe.skipIf(!readable)('the floor over the committed pull', () => {
     expect(committedTermRows).toBe(newcomers.length);
   });
 
-  it('keeps 331,752 sources the primaries already bind', () => {
+  it('keeps 331,768 sources the primaries already bind', () => {
     let both = 0;
     for (const sourceId of selection.keptSourceIds) {
       if (boundSourceIds.has(sourceId)) both++;
     }
-    expect(both).toBe(331_752);
-    expect(boundSourceIds.size - both).toBe(43_672);
+    expect(both).toBe(331_768);
+    expect(boundSourceIds.size - both).toBe(43_705);
   });
 
   it('reads the 5p astrometry of exactly the sources it is handed', async () => {
@@ -79,7 +79,7 @@ describe.skipIf(!readable)('the floor over the committed pull', () => {
     for (const row of rows.values()) {
       expect(Number.isFinite(row.raDeg) && Number.isFinite(row.decDeg)).toBe(true);
     }
-  }, 120_000);
+  });
 
   it('reads nothing for an empty keep-set', async () => {
     expect((await readMagnitudeTermAstrometry(new Set())).size).toBe(0);

@@ -3,7 +3,7 @@
 import { DR2_NEIGHBOURHOOD_REQUEST } from '../../sid/dr2-neighbourhood-source';
 import type { PullDescription } from '../../util/emit-artifacts';
 import { describePull, runPull, type Pull } from '../pull/pull';
-import { GAIA, GAIA_DR3_RELEASE } from '../pull/tap-pure';
+import { GAIA, GAIA_DR3_RELEASE } from '../pull/tap/tap-pure';
 import { GAIA_DR2_NEIGHBOURHOOD_OUTPUTS } from './gaia-request-outputs';
 import { dr2NeighbourhoodTable } from './gaia-request-pure';
 

@@ -58,8 +58,7 @@ Three tiers, all snapshot-pinned:
   end-to-end guard on the two most user-visible per-star properties),
   per-companion (HIP, source_id, absmag) tuples, and optional
   GCVS variability pins (var_type / var_period_days / var_amp_mag —
-  published values quantised through `encodeAmpUnits` /
-  `encodePeriodUnits` before comparison; `var_type=none` asserts a
+  published values, matched exactly; `var_type=none` asserts a
   record is NOT variable). Coverage spans one pin per population
   dimension: nearest M dwarf, halo subdwarf, white dwarfs (single +
   promoted-companion), carbon star, Wolf-Rayet, O supergiant, each
@@ -103,8 +102,8 @@ Three tiers, all snapshot-pinned:
   round-trips (first-seen `hipToIndex` semantics matching `main.ts`),
   and a pinned-count ratchet on promoted-companion HIP collisions.
   A catalog-wide variability-honesty sweep asserts every
-  `VAR_TYPE_ECLIPSING` record carries `FLAG_BINARY_PRIMARY` (eclipsers
-  earn wings, never a variable ring), with Algol as the named showcase.
+  record `isPairVariable` holds for carries `FLAG_BINARY_PRIMARY` (pair
+  variables earn wings, never a variable ring), with Algol as the named showcase.
   Column contract + per-row tolerance discipline live in the TSV header.
 - **Tier B — population statistics.**
   `scripts/util/counts/compare-counts-pure.ts` (`compareBuildCounts`) against
@@ -179,10 +178,9 @@ preserved. To add a star or system:
 2. For multiples, list each companion's letter, HIP, source_id, and
    absmag in the `companions` column as
    `comp_letter:hip:gaia_id:absmag` tuples joined by semicolons.
-3. For GCVS variables, pin `var_type` (`pulsating` / `eclipsing` /
-   `other`) plus the PUBLISHED (unquantised) `var_period_days` and
-   `var_amp_mag` (max − min); the test applies the byte encoding
-   before comparing. `var_type=none` on a non-variable guards against
+3. For GCVS variables, pin `var_type` (a key of `VAR_TYPE_TOKENS` in
+   `known-stars.test.ts`) plus the published `var_period_days` and
+   `var_amp_mag` (max − min). `var_type=none` on a non-variable guards against
    false-positive cross-matches. Use the spectral string the resolver
    actually consumed (`data/simbad/simbad_sptype.tsv`) when SIMBAD's
    live sp_type differs — the corpus pins pipeline behaviour, with the

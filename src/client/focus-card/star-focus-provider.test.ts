@@ -7,7 +7,7 @@ import { J2000_JD } from '../../astro-core/astronomy-constants';
 import type { SearchEntry } from '../typeahead/search';
 import type { BinariesData, BinaryRelation } from '../binaries/binaries-loader';
 import { NO_PARENT } from '../../catalog-format/binaries/binaries-format';
-import { FLAG_NO_LIGHT } from '../../catalog-format/record/catalog-pure';
+import { FLAG_NO_LIGHT, VAR_TYPE_ECLIPSING, VAR_TYPE_MIRA } from '../../catalog-format/record/catalog-pure';
 import type { LateState } from '../util/late/late';
 import { KMS_PER_PC_YR } from '../format/velocity-format';
 import {
@@ -110,11 +110,22 @@ describe('createStarFocusProvider', () => {
   it('adds a Variable row for GCVS-matched variables', () => {
     const config = buildConfig();
     expect(rowValue(createStarFocusProvider(config).format(0).rows, 'Variable')).toBeUndefined();
+    config.catalog.varType[0] = VAR_TYPE_MIRA;
     config.catalog.periodDays[0] = 332;
     config.catalog.amplitudeMag[0] = 7.6;
     expect(rowValue(createStarFocusProvider(config).format(0).rows, 'Variable')).toBe(
-      'Period 332d · Δmag 7.6',
+      'Period 332 d · Δmag 7.60',
     );
+  });
+
+  it('labels an eclipsing system "Eclipsing binary", not "Variable" (Algol-like)', () => {
+    const config = buildConfig();
+    config.catalog.varType[0] = VAR_TYPE_ECLIPSING;
+    config.catalog.periodDays[0] = 2.867;
+    config.catalog.amplitudeMag[0] = 1.3;
+    const { rows } = createStarFocusProvider(config).format(0);
+    expect(rowValue(rows, 'Eclipsing binary')).toBe('Period 2.87 d · Δmag 1.30');
+    expect(rowValue(rows, 'Variable')).toBeUndefined();
   });
 
   it('renders velocity from the catalog space motion', () => {

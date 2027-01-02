@@ -3,12 +3,11 @@
 // array. Both are Record-typed at their consumer in star/star-tables.ts.
 
 /** Written once at catalogue load. Interleaved into one float storage
- *  table indexed by star (star/star-tables-pure.ts); `iPulsRho` and
- *  `iPulsColorSwing` are the two components of one catalogue pair. */
+ *  table indexed by star (star/star-tables-pure.ts). */
 export const STAR_STATIC_FIELDS = [
   'iAbsmag', 'iCi', 'iSpectClass', 'iLogRadius', 'iPeriodDays',
   'iAmplitudeMag', 'iLumClass', 'iDistSol', 'iTeffApsis',
-  'iPulsRho', 'iPulsColorSwing', 'iNoLight',
+  'iVarType', 'iPhasePerBlock', 'iNoLight',
 ] as const;
 
 export type StarStaticField = (typeof STAR_STATIC_FIELDS)[number];

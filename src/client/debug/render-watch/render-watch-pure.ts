@@ -4,7 +4,7 @@
 import { SETTLE_MS, type PoseDrift } from '../../render-gate/render-gate-pure';
 import {
   CADENCE_CAP_SIM_S,
-  CADENCE_JND_FLUX_FRAC,
+  CADENCE_BRIGHTNESS_STEPS,
   CADENCE_MOTION_THRESHOLD_DEVICE_PX,
   type CadenceReport,
 } from '../../render-gate/cadence/clock-cadence-pure';
@@ -145,24 +145,20 @@ export function classifyRenderWatch(s: RenderWatchSample): RenderWatchVerdict {
     + `${(expectedGapMs / 1000).toFixed(2)}s budget`);
 }
 
-/** Which of the four budget sources is setting the hold, named for the
+/** Which of the three budget sources is setting the hold, named for the
  *  readout. Resolved in the order `cadenceSimBudgetS` takes its `Math.min`
  *  in, so the label cannot disagree with the number beside it. */
 export function bindingSourceLabel(
   report: CadenceReport,
-  pulsationBudgetS: number,
   pixelRatio: number,
 ): string {
   const motion = report.screenPxPerSimS * Math.max(pixelRatio, 1);
   const motionS = motion > 0
     ? CADENCE_MOTION_THRESHOLD_DEVICE_PX / motion : Number.POSITIVE_INFINITY;
-  const fluxS = report.fluxFracPerSimS > 0
-    ? CADENCE_JND_FLUX_FRAC / report.fluxFracPerSimS : Number.POSITIVE_INFINITY;
-  if (motionS <= Math.min(fluxS, pulsationBudgetS, CADENCE_CAP_SIM_S)) {
-    return 'on-screen motion';
-  }
-  if (fluxS <= Math.min(pulsationBudgetS, CADENCE_CAP_SIM_S)) return 'a brightness ramp';
-  if (pulsationBudgetS <= CADENCE_CAP_SIM_S) return 'the pulsation bound';
+  const brightnessS = report.brightnessStepsPerSimS > 0
+    ? CADENCE_BRIGHTNESS_STEPS / report.brightnessStepsPerSimS : Number.POSITIVE_INFINITY;
+  if (motionS <= Math.min(brightnessS, CADENCE_CAP_SIM_S)) return 'on-screen motion';
+  if (brightnessS <= CADENCE_CAP_SIM_S) return 'a brightness ramp';
   return `the ${CADENCE_CAP_SIM_S}s cap`;
 }
 

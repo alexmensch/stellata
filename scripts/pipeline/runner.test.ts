@@ -4,7 +4,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { fileHashes, type FileHashes } from '../util/build-stamp';
 import { escapeRegExp } from '../util/escape-regexp';
@@ -17,9 +17,34 @@ import {
   importTimeProblems, loadTable, TABLE_LOAD_BUILTINS, WALKABLE, walkOutputsModules, type Loaded,
 } from './step-table/load-table';
 import { buildFiles } from './build-files';
+import { LOCKS_LOST } from './locks/locks';
 import { pipelineTree } from './pipeline-tree';
 import { runSteps, type RunOptions, type Verdict } from './runner';
 import type { StepEntry, StepTable } from './step-table/step-table-pure';
+
+const hooks = vi.hoisted(() => ({ afterHashing: (): void => {}, afterJudging: (): void => {} }));
+vi.mock(import('./freshness'), async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    buildFreshness: (...args) => {
+      const judged = actual.buildFreshness(...args);
+      hooks.afterJudging();
+      return judged;
+    },
+  };
+});
+vi.mock(import('../util/build-stamp'), async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    stampOf: (...args) => {
+      const stamp = actual.stampOf(...args);
+      hooks.afterHashing();
+      return stamp;
+    },
+  };
+});
 
 let root: string;
 let logDir: string;
@@ -32,6 +57,8 @@ beforeEach(() => {
   execFileSync('git', ['init', '-q'], { cwd: root });
   logDir = mkdtempSync(join(tmpdir(), 'runner-log-'));
   reads = new Map();
+  hooks.afterHashing = () => {};
+  hooks.afterJudging = () => {};
 });
 afterEach(() => {
   rmSync(root, { recursive: true, force: true });
@@ -44,6 +71,7 @@ const write = (name: string, text: string): void => {
   writeFileSync(at(name), text);
 };
 const read = (name: string): string => readFileSync(at(name), 'utf8');
+const killLockHolder = (): void => { execFileSync('pkill', ['-f', pipelineTree(root).locks]); };
 const log = (): string => join(logDir, 'log');
 const builds = (): string[] => (existsSync(log()) ? readFileSync(log(), 'utf8').trim().split('\n') : []);
 
@@ -79,7 +107,7 @@ if sys.argv[1:] == ["--describe"]:
 `);
   write(out, 'pulled');
   writeManualStamp(name, out, [request, ...reads], queryText);
-  return { name, kind: 'pull', language: 'python', entry: at(`steps/${name}.py`), outputs: [at(out)] };
+  return { name, kind: 'pull', inputs: [], language: 'python', entry: at(`steps/${name}.py`), outputs: [at(out)] };
 }
 
 function writeManualStamp(name: string, out: string, reads: string[], queryText: string): void {
@@ -100,7 +128,7 @@ if sys.argv[1:] == ["--describe"]:
     print(json.dumps({"query": "SELECT *", "services": ["esa"], "request": lines}))
 `);
   write(out, 'pulled');
-  return { name, kind: 'pull', owable, language: 'python', entry: at(`steps/${name}.py`), outputs: [at(out)] };
+  return { name, kind: 'pull', inputs: [], owable, language: 'python', entry: at(`steps/${name}.py`), outputs: [at(out)] };
 }
 
 function writeDerivedStamp(name: string, out: string, manifest: string, request: string[], owed?: OwedPull): void {
@@ -309,6 +337,37 @@ export const OUT = declareOutputs({ out: ${JSON.stringify(at('a.out'))}, rewritt
     write('a.in', 'x');
     await run([tsStep('a', 'a.out', ['a.in'])], ['a'], { force: true, updateSnapshots: true });
     expect(read('a.out')).toBe('a(x)1');
+  });
+
+  it('fails a build whose lock holder died, and leaves no stamp to read as fresh', async () => {
+    write('a.in', 'x');
+    const step = tsStep('a', 'a.out', ['a.in']);
+    const source = read('steps/a.ts');
+    write('steps/a.ts', `import { execFileSync } from 'node:child_process';\n${source.replace(/\}\n$/, `  execFileSync('pkill', ['-f', ${JSON.stringify(pipelineTree(root).locks)}]);\n}\n`)}`);
+    const { verdicts, status } = await run([step], ['a']);
+    expect(read('a.out')).toBe('a(x)');
+    expect(verdicts.get('a')).toEqual(LOCKS_LOST);
+    expect(status).toBe(1);
+    expect(existsSync(pipelineTree(root).buildStamp('a'))).toBe(false);
+    write('steps/a.ts', source);
+    expect((await run([step], ['a'])).kinds).toEqual({ a: 'built' });
+  });
+
+  it('leaves no stamp when the lock holder dies while the outputs are hashed', async () => {
+    write('a.in', 'x');
+    hooks.afterHashing = killLockHolder;
+    const { verdicts } = await run([tsStep('a', 'a.out', ['a.in'])], ['a']);
+    expect(verdicts.get('a')).toEqual(LOCKS_LOST);
+    expect(existsSync(pipelineTree(root).buildStamp('a'))).toBe(false);
+  });
+
+  it('fails a fresh build whose lock holder died while it was judged', async () => {
+    write('a.in', 'x');
+    const steps = [tsStep('a', 'a.out', ['a.in'])];
+    await run(steps, ['a']);
+    hooks.afterJudging = killLockHolder;
+    expect((await run(steps, ['a'])).verdicts.get('a')).toEqual(LOCKS_LOST);
+    expect(builds()).toEqual(['a']);
   });
 
   it('skips the readers of a failed step and still builds unrelated steps', async () => {
@@ -596,6 +655,15 @@ if sys.argv[1:] == ["--describe"]:
     const result = await run([pull, tsStep('reader', 'reader.out', ['astro.tsv'])], ['reader']);
     expect(result.kinds).toEqual({ astro: 'failed', reader: 'skipped' });
     expect(result.verdicts.get('astro')).toMatchObject({ kind: 'failed', reason: expect.stringContaining('the file it projects is missing') });
+  });
+
+  it('fails a manual step whose lock holder died while it was judged, and skips its readers', async () => {
+    write('req.tsv', 'r1');
+    const pull = pullStep('astro', 'astro.tsv', 'req.tsv');
+    write('steps/astro.py', `import subprocess\nsubprocess.run(["pkill", "-f", ${JSON.stringify(pipelineTree(root).locks)}])\n${read('steps/astro.py')}`);
+    const result = await run([pull, tsStep('reader', 'reader.out', ['astro.tsv'])], ['reader']);
+    expect(result.kinds).toEqual({ astro: 'failed', reader: 'skipped' });
+    expect(result.verdicts.get('astro')).toEqual(LOCKS_LOST);
   });
 
   it('lists a kept loop by the files it runs through', async () => {

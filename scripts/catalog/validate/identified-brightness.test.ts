@@ -7,10 +7,12 @@ import { ascending } from '../../../src/astro-core/order-pure';
 import { distancePc, loadCatalog, lookupByHip } from '../catalog-lookup';
 import { MEMBERSHIP_IDENTITY, MEMBERSHIP_STAGE_LINES } from '../lineage/stage-lineage-source';
 import { lineageLineCode, lineageLineKey } from '../lineage/lineage-row-pure';
+import { BINDING_SOURCES } from '../membership/binding/binding-derivation-pure';
+import { MEMBERSHIP_CODES } from '../membership/membership-lineage-pure';
 import { HIP_PHOTOMETRY } from '../photometry/hip-photometry-source';
 import { publicFile } from '../../util/paths';
 
-const IDENTIFIED = /^membership\.(addition-)?binding\.identified\./;
+const IDENTIFIED = new Set<string>(BINDING_SOURCES.map((lead) => MEMBERSHIP_CODES.liveCode(`binding.identified.${lead}`)));
 const READY = existsSync(publicFile(CATALOG_MANIFEST_FILENAME)) && existsSync(MEMBERSHIP_STAGE_LINES.file);
 
 /** [HIP, printed V, shipped V less the Sol-to-star A_V, or null where the HIP ships no record], to 0.01 mag. */
@@ -21,7 +23,7 @@ describe.skipIf(!READY)('identity-bound records', () => {
 
   beforeAll(async () => {
     const keys = new Set([...MEMBERSHIP_STAGE_LINES.read()]
-      .filter((line) => IDENTIFIED.test(lineageLineCode(line)))
+      .filter((line) => IDENTIFIED.has(lineageLineCode(line)))
       .map(lineageLineKey));
     const hips = [...MEMBERSHIP_IDENTITY.read()].filter((r) => keys.has(r.key)).map((r) => Number(r.hip));
     const printed = HIP_PHOTOMETRY.read().vmag;
@@ -31,7 +33,7 @@ describe.skipIf(!READY)('identity-bound records', () => {
       const shipped = record === null ? null : record.absmag + distanceModulus(distancePc(record));
       return [hip, printed.get(hip)!.value.toFixed(2), shipped === null ? null : shipped.toFixed(2)];
     });
-  }, 180_000);
+  });
 
   // HIP 77442 is R CrB, caught by Gaia in its minimum; HIP 99527 is FG Sge, fading;
   // HIP 92207 is parked, so it ships no record.

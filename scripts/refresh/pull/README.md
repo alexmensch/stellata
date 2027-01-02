@@ -7,12 +7,8 @@ SIMBAD, over TAP and, for VizieR's mirrors after CDS, ASU. A pull is a `pull` st
 
 ## Files
 
-- `tap-pure.ts` (+ test) — the backend: the three archives, the TAP sync
-  query and the ASU URL, the reply's classification, `csvText`, `tapClient`,
-  `SIMBAD_OID_BATCH_SIZE`, the integer oids one SIMBAD `IN (…)` batch may
-  carry, and `GAIA_SLICE_ROWS`, the rows one sliced Gaia query holds.
-- `unverified-mirrors.test.ts` — no committed `data/stamps/` record answered by
-  a mirror whose `verified` flag is false.
+- `tap/` — the backend: the archives and their mirrors, a query's reply, which
+  mirror may answer a pull. Own README.
 - `columns-pure.ts` (+ test) — a table's `Column` list and everything derived
   from it: the projection, the reply's schema check, the TSV.
 - `gates-pure.ts` (+ test) — the row band, spot rows and coverage, each an
@@ -205,7 +201,7 @@ Each answered query is cached as CSV (a FITS answer written as the CSV
 `readCsv` reads back to the same cells, `csvText`) once it passes the column
 check, under
 `<first output>.ckpt/`, named by the hash of the query's text as the
-answering mirror was sent it ([The TAP backend](#the-tap-backend)) and the
+answering mirror was sent it ([The TAP backend](tap/README.md#the-tap-backend)) and the
 columns read [as stored](fits/README.md#fits-replies), beside the
 mirror that answered it; a re-run replays a cached reply (re-checked against
 the limit and the columns) and asks only what is missing. **A replay reports
@@ -220,142 +216,8 @@ gitignored (`data/**/*.tsv.ckpt*/`) and deleting it is always safe.
 
 ## The TAP backend
 
-**One request shape for every TAP service; the URL and the table names
-differ per mirror.** `POST <mirror>/sync` with `REQUEST=doQuery`, `LANG=ADQL`,
-`FORMAT=<the archive's format>`, and `MAXREC = limit + 1`. An archive (`GAIA`,
-`VIZIER`, `SIMBAD`) is its mirrors in fallback order, the format its TAP
-mirrors answer in (`csv`, or `fits` where a text reply would round a stored
-double: [FITS replies](fits/README.md#fits-replies)), its retry delays, those for a full
-queue where it has them, and how it quotes an
-identifier (VizieR double-quotes every one: table ids carry `/`, columns carry
-case and parentheses).
-
-**A query is written in the archive's first mirror's table names.** A mirror
-hosting a table under another name says so in its `tables` map, and is sent
-the query with each such name rewritten wherever it stands whole — as a
-table, or qualifying a column (`mirrorAdql`). ARI hosts ESA's
-`external.gaiaedr3_distance` as `gaiaedr3_complements.distances`; every other
-table a Gaia pull reads is asked for as `gaiadr3.*` on both, though ARI has
-rejected `gaiadr3.gaia_source` as an unknown table since 2026-12-02: when it
-is up, that 400 ends the pull, so a pull reading that table has no fallback
-(stellata-hooj.67). A pull's describe
-states each mirror's differing query beside its template (`mirrors`), so a
-changed name on either stales the record; the checkpoint keys a reply on the
-text its mirror was sent and replays it whichever mirror is up. A renamed copy
-is verified to hold the archive's data at the written rounding before its
-mapping lands: Bailer-Jones' in
-[The deep population](../magnitude/README.md#the-deep-population--a-bounded-leg-plus-a-request-leg).
-
-**An ASU mirror is VizieR's own interface, for a mirror that serves no TAP.**
-A mirror's `protocol` is `tap` or `asu`. An ASU mirror is asked each query
-twice, `GET <mirror>/asu-tsv?…` and `GET <mirror>/asu-binfits?…`, with
-`-source=<table>&-out=<columns>&<constraints>&-out.max=<limit + 1>` from the
-query's ASU form (`AsuQuery`: each archive column under the name it answers
-as, and `column=value` constraints). `joinAsu` takes the float columns from
-the FITS, at their declared precision ([FITS replies](fits/README.md#fits-replies)), and
-every other cell from the TSV (`readAsuTsv`), whose blank is the catalogue's
-null where both binary writers put a 0 (IV/27A's blank `Fl`, measured
-2026-11-15; the catalogue standard makes a null a blank field). A non-float
-cell both report with a value must agree, and a float must be null in both
-or in neither (the TSV prints it shorter, so its text cannot be compared),
-else the pair is refused as not of the same rows; differing row counts are
-transient, and so is a TSV with no blank line after its rows, which every whole
-reply ends in: a cut inside the last row would otherwise read as that row's
-blanks. **A reply of no rows is transient too**, TSV or FITS: a reply cut
-before its rows looks the same, and every table and band asked over ASU holds
-rows. The FITS is asked for only once the TSV has read whole, so a mirror whose
-database is down costs one request a try. Each reply's leading columns must be
-the asked ones in order, else it is refused: ASU silently drops a column it
-does not know. Its FITS spells a name's parentheses as underscores (`RA(ICRS)`
-answers as `RA_ICRS_`; `B-V` keeps its hyphen), and `asuFitsName` matches that.
-It appends link columns of its own (`recno`, Hipparcos' `Sn`), which are cut.
-An ASU mirror has no `/capabilities` and no hard row limit. A TSV's `#…Error`
-comment line is transient when it names an unreachable database (the messages
-measured: "not currently reachable", "Postgres connect error"), and refused as
-a query fault otherwise. Only a whole-table scope carries an ASU form, and a
-pull whose archive has an ASU mirror refuses, before any query, a phase without
-one; the form is part of its describe.
-
-**Overflow is refused by row count, never by a status flag.** A CSV reply
-carries no `QUERY_STATUS`: truncated at MAXREC it is HTTP 200 with exactly
-MAXREC rows and nothing else (measured 2026-11-05 on ESA, ARI and
-SIMBAD-Harvard). So a query of limit `n` asks for `n + 1` rows, and a reply
-holding more than `n` raises `TapOverflow`, a FITS or ASU reply as a CSV one.
-It is permanent: every
-mirror truncates the same query the same way, so it neither retries nor falls
-back.
-
-That is exact only where the mirror can return `n + 1` rows at all: a mirror
-truncates at its own hard output limit whatever MAXREC asks. The client reads
-each mirror's hard limit from its `/capabilities` once per run
-(`hardRowLimit`; none declared means none) and sends a query only to mirrors
-that can hold `n + 1`. When none can, the query is refused as one to batch.
-
-**A mirror's first request of a run is a short one**, so a silent mirror is
-found before a query is spent on it: `/capabilities` on a TAP mirror, and on an
-ASU mirror, which has none, one row of the query's own table. It has its own 60
-s timeout (`PROBE_TIMEOUT_MS`; a query has 300 s) and a timeout is not retried:
-a mirror that accepts the connection and never answers costs 60 s, not four
-query timeouts. Harvard has taken 34 s to answer a one-row query (2026-12-25),
-so the timeout stays well above that. A `/capabilities` reply other than 200 is
-about the mirror, never the query, so it is transient on any status, a full
-queue waited out as a query's is, and the next mirror is tried. Measured
-2026-11-05: ESA 50,000, ARI 10,000,000, SIMBAD-Harvard 2,000,000. CfA's ASU
-states none and returned a 155,282-row Tycho-2 band whole (2026-11-15).
-
-**The archive's own error message is what classifies a failure.** A failed
-query's reply is a VOTable whatever FORMAT asked for, its `QUERY_STATUS` INFO
-naming the clause it rejected (`queryStatus`). A message naming a query fault
-(unknown column, parse error, …) is `TapRefused` on any status, since a 5xx can
-carry one, and so is any other message on a 4xx but 429 (ESA's limit of 50
-queued jobs per user, which every pull shares as the user "anonymous").
-Everything else is transient (retried as
-[How often a service is asked](retry/README.md) says, then the
-next mirror): a 5xx, a 429, a 4xx with no such message, a network failure, a
-2xx in another format than asked, a FITS reply cut short. Only the parsed
-message is matched for a query fault: a proxy's HTML page saying "not found" is
-about the service and must still fall back. An HTML page is reported by its
-text.
-
-**The answering mirror moves to the front**, so a mirror that is down costs
-its retries once per run, and each answer is reported through
-`../../util/answered-by.ts`, which `record.ts` copies into the record's
-`answeredBy`. `services`, the declared mirror list, is what a pull's
-describe states. A pull's last line says the same in the archive's terms
-(`answeredLine`): `answered by CDS`, `CDS unreachable, answered by CfA
-mirror`, both when the answers were split, or that every reply replayed
-from a seeded checkpoint.
-
-**SIMBAD has three services: `SIMBAD-CDS`, the main one, then two mirrors,
-`SIMBAD-Harvard` and `SIMBAD-IDIA` in South Africa.** Their URLs are in
-`SIMBAD` in `tap-pure.ts`. CDS's home page, https://simbad.u-strasbg.fr, is
-the status page: it answers while the TAP service does not, carries any
-outage notice and links both mirrors. **SIMBAD is down when repeated queries
-each end in a transient error from all three.** `tapClient(SIMBAD, …)` asks
-each in turn, so one such error shows only that this query was not served: a
-busy mirror answers some queries and refuses others (Harvard answered 1 of 14
-on 2026-12-25).
-
-**The `CDS`, `SIMBAD-CDS` and `SIMBAD-IDIA` mirrors are unverified, and the
-first PR a mirror answers verifies that mirror before it lands.** CDS
-Strasbourg was unreachable from 2026-11-05, SIMBAD-IDIA has accepted
-connections without answering on every probe (2026-12-23, 2026-12-25), and
-Harvard mirrors SIMBAD's TAP but not VizieR's. So the CSV dialect (quoting, a
-BOM, the empty cell) of SIMBAD-CDS and SIMBAD-IDIA, each unverified mirror's
-`/capabilities` limit and error body, and whether CDS's TAP answers
-`FORMAT=fits` are unmeasured. The `CfA` mirror (VizieR's ASU at Harvard) passed
-its checks on 2026-11-15: a complete answer, nulls, the overflow at `limit +
-1`, an unknown column refused. `IDIA` and `China-VO` passed the same checks on
-2027-01-01, and every VizieR pull was compared from each alone ([Each mirror
-against the committed
-files](../vizier/README.md#each-mirror-against-the-committed-files)). Each
-mirror's `verified` flag is the gate: `unverified-mirrors.test.ts` fails on any
-committed `data/stamps/` record whose `answeredBy` names an unverified mirror,
-a Python pull's included, so the PR that first reaches one cannot land until it
-runs that mirror's live checks (stellata-hhaw.45.29.9 for the two CDS ones,
-stellata-hooj.49.5 for SIMBAD-IDIA), records its limit here, fixes whatever the
-checks find and sets the flag. They are separate hosts and may return apart, so
-each mirror passes on its own.
+`tapClient`, the mirrors each archive is asked through, and how a reply is
+classified: [tap/README.md](tap/README.md).
 
 ## Columns
 

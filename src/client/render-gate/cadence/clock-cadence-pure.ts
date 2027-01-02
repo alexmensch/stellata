@@ -46,16 +46,10 @@ export function cadenceVisibleTurnRad(pxPerRadian: number, pixelRatio: number): 
     : 0;
 }
 
-/** Just-noticeable brightness change, as a fraction of the changing
- *  body's own flux. The photometric twin of the pixel threshold, and
- *  carrying the same safety factor: 2 % of a body's flux is about the
- *  smallest dip a viewer catches, so the schedule runs at 1 %. */
-export const CADENCE_JND_FLUX_FRAC = 0.01;
-
-/** Just-noticeable brightness change in MAGNITUDES — the same 1 % of
- *  flux, for the one driver whose amplitude is published in magnitudes
- *  (the GCVS pulsation bound below). */
-export const CADENCE_JND_MAG = 0.01;
+/** The scheduling threshold for brightness: how many visible steps
+ *  (`../../visible-step/README.md`) anything drawn may change by between two
+ *  rendered frames. */
+export const CADENCE_BRIGHTNESS_STEPS = 1;
 
 /** Ceiling on how much sim time may pass between rendered frames while
  *  the clock runs, whatever the layers report.
@@ -84,24 +78,24 @@ export const CADENCE_CAP_SIM_S = 30;
 export interface CadenceReport {
   /** Fastest on-screen speed of anything drawn, CSS px per sim second. */
   readonly screenPxPerSimS: number;
-  /** Fastest brightness slope of anything drawn, as a fraction of that
-   *  thing's own flux per sim second. */
-  readonly fluxFracPerSimS: number;
+  /** Fastest brightness slope of anything drawn, in visible steps at that
+   *  thing's drawn width (`visibleSteps`) per sim second. */
+  readonly brightnessStepsPerSimS: number;
   /** Largest on-screen displacement, in CSS px, that anything drawn
    *  actually underwent since the last rendered frame — from projecting
    *  both frames' positions, not from running a rate forward. */
   readonly observedPx: number;
-  /** Largest fractional-flux change anything drawn actually underwent
-   *  since the last rendered frame. */
-  readonly observedFluxFrac: number;
+  /** Largest brightness change anything drawn actually underwent since the
+   *  last rendered frame, in the same visible steps. */
+  readonly observedBrightnessSteps: number;
 }
 
 /** A layer drawing nothing that moves or changes brightness. */
 export const CADENCE_REPORT_STILL: CadenceReport = {
   screenPxPerSimS: 0,
-  fluxFracPerSimS: 0,
+  brightnessStepsPerSimS: 0,
   observedPx: 0,
-  observedFluxFrac: 0,
+  observedBrightnessSteps: 0,
 };
 
 /** `b` when it is strictly faster, else `a`. Written as a comparison
@@ -120,9 +114,9 @@ export function fasterRate(a: number, b: number): number {
 export function maxCadenceReport(a: CadenceReport, b: CadenceReport): CadenceReport {
   return {
     screenPxPerSimS: fasterRate(a.screenPxPerSimS, b.screenPxPerSimS),
-    fluxFracPerSimS: fasterRate(a.fluxFracPerSimS, b.fluxFracPerSimS),
+    brightnessStepsPerSimS: fasterRate(a.brightnessStepsPerSimS, b.brightnessStepsPerSimS),
     observedPx: fasterRate(a.observedPx, b.observedPx),
-    observedFluxFrac: fasterRate(a.observedFluxFrac, b.observedFluxFrac),
+    observedBrightnessSteps: fasterRate(a.observedBrightnessSteps, b.observedBrightnessSteps),
   };
 }
 
@@ -132,47 +126,14 @@ function budgetFor(rate: number, threshold: number): number {
   return rate > 0 ? threshold / rate : Number.POSITIVE_INFINITY;
 }
 
-/** Sim-time budget for GCVS pulsation: the JND over the catalog's fastest
- *  brightness slope. The slope of 0.5·A·cos(2πt/P) peaks at A·π/P, so the
- *  fastest variable bounds every other. Suppressed records (eclipsers —
- *  extrinsically variable, they never pulsate) are excluded when the mask
- *  is given. Infinity for a catalog with no pulsating variable.
- *
- *  A load-time constant rather than a per-frame reduction over drawn
- *  variables, and allowed to be one only because it does not bind: on the
- *  shipped catalogue it measures 32.36 s, above the cap
- *  (`tests/cadence-pulsation-bound.test.ts` pins that and fails if a
- *  refresh brings it under). If it ever does bind, it has to become a
- *  per-frame reduction over the variables actually drawn. */
-export function pulsationCadenceBudgetS(
-  periodDays: ArrayLike<number>,
-  amplitudeMag: ArrayLike<number>,
-  suppressPulsation?: ArrayLike<number>,
-  first = 0,
-  end = periodDays.length,
-): number {
-  let maxRate = 0;
-  for (let i = first; i < end; i++) {
-    const p = periodDays[i];
-    const a = amplitudeMag[i];
-    if (p <= 0 || a <= 0) continue;
-    if (suppressPulsation !== undefined && suppressPulsation[i] >= 0.5) continue;
-    const rate = (a * Math.PI) / (p * 86400);
-    if (rate > maxRate) maxRate = rate;
-  }
-  return budgetFor(maxRate, CADENCE_JND_MAG);
-}
-
 /** The frame's cadence budget: the smallest sim-time step that neither
- *  reported channel, the pulsation bound, nor the cap allows to be
- *  exceeded.
+ *  reported channel nor the cap allows to be exceeded.
  *
  *  `trust` is the safety net's standing correction (1 = declarations have
  *  been holding up; below 1 = one has under-reported and the budget is
  *  shortened until it stops — `cadence-trust-pure.ts`). */
 export function cadenceSimBudgetS(
   report: CadenceReport,
-  pulsationBudgetS: number,
   pixelRatio: number,
   trust = 1,
 ): number {
@@ -180,8 +141,7 @@ export function cadenceSimBudgetS(
   return trust * Math.min(
     CADENCE_CAP_SIM_S,
     budgetFor(devicePxPerSimS, CADENCE_MOTION_THRESHOLD_DEVICE_PX),
-    budgetFor(report.fluxFracPerSimS, CADENCE_JND_FLUX_FRAC),
-    pulsationBudgetS,
+    budgetFor(report.brightnessStepsPerSimS, CADENCE_BRIGHTNESS_STEPS),
   );
 }
 

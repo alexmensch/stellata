@@ -7,7 +7,7 @@ import type { Tyc2HdCorrection } from '../classic-ids/crossed-hd/crossed-hd-pure
 import type { FlamsteedSource } from '../flamsteed/flamsteed-pure';
 import type { FlamsteedRefusalRow } from '../flamsteed/flamsteed-refusals-pure';
 import { iv25HdSets } from '../simbad/close-pair-hd-pure';
-import { hdNumbers, type SimbadTycHdRow } from '../simbad/simbad-tyc-hd-parse';
+import { hdNumbers, type SimbadTycHdIndex } from '../simbad/simbad-tyc-hd-parse';
 import { defaultError, parseErratumId, parseFault, parseReading, type CatalogueKey, type CellAtFault, type Erratum } from './erratum-pure';
 
 type Statement = Pick<Erratum, 'printed' | 'corrected' | 'evidence' | 'statedIn'>;
@@ -100,7 +100,7 @@ const TYC2_HD_EVIDENCE: Record<Authority, ((c: Tyc2HdCorrection) => string) | nu
 /** An `add` fills what IV/25 leaves out; what another catalogue prints for the star is observed.tsv's. */
 export function tyc2HdErrata(
   corrections: readonly Tyc2HdCorrection[],
-  { iv25, simbad }: { readonly iv25: readonly Tyc2HdRow[]; readonly simbad: ReadonlyMap<string, SimbadTycHdRow> },
+  { iv25, simbad }: { readonly iv25: readonly Tyc2HdRow[]; readonly simbad: SimbadTycHdIndex },
   statedIn: string,
 ): Erratum[] {
   const iv25Hds = iv25HdSets(iv25);

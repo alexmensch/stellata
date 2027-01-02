@@ -388,7 +388,7 @@ invalidation. Three obligations fall out of caching the same test:
   frame's watch has just matched.
 - **The model clock moves nothing it reads.** A pulsating variable is
   credited its whole brightward swing (`−0.5 · iAmplitudeMag`) instead of
-  its live phase, so the answer is phase-independent and `uModelDays`
+  its live phase, so the answer is phase-independent and `uPulsationClock`
   is deliberately not a watched bound. The credit only ever *admits*
   stars, so every stage's own prefilter passes a subset of this one —
   which is also why the glow pass's looser taper bound is the one taken.

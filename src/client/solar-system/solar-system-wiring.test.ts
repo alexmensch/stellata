@@ -17,7 +17,7 @@ const HOST_LOCAL = new THREE.Vector3(1, 2, 3);
 const SOL_INDEX = 4;
 const T = 1234;
 const PLANET_REPORT: CadenceReport = {
-  screenPxPerSimS: 5, fluxFracPerSimS: 0.25, observedPx: 2, observedFluxFrac: 0.5,
+  screenPxPerSimS: 5, brightnessStepsPerSimS: 0.25, observedPx: 2, observedBrightnessSteps: 0.5,
 };
 
 interface Rig {

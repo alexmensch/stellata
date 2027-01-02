@@ -25,7 +25,7 @@ import { WGSN_FAINTS_CORRECTIONS } from '../naming/wgsn-faints-corrections-sourc
 import { WGSN_NEC_CORRECTIONS } from '../naming/wgsn-nec-corrections-source';
 import { HIP_PHOTOMETRY } from '../photometry/hip-photometry-source';
 import { iv25HdSets } from '../simbad/close-pair-hd-pure';
-import { hdNumbers, parseSimbadTycHdTsv, type SimbadTycHdRow } from '../simbad/simbad-tyc-hd-parse';
+import { hdNumbers, parseSimbadTycHdTsv, type SimbadTycHdIndex } from '../simbad/simbad-tyc-hd-parse';
 import { SIMBAD_TYC_HD } from '../simbad/simbad-tyc-hd-source';
 import { SPTYPE_OVERRIDES } from '../spectral/sptype-overrides-source';
 import { parseReading, type CatalogueColumn, type Erratum, type Reading } from './erratum-pure';
@@ -40,7 +40,7 @@ import { ERRATA_VERDICTS } from './verdicts-source';
 /** The two tables several errata are read from, as printed. */
 interface PrintedTables {
   readonly iv25: readonly Tyc2HdRow[];
-  readonly simbad: ReadonlyMap<string, SimbadTycHdRow>;
+  readonly simbad: SimbadTycHdIndex;
 }
 
 interface Feed { readonly file: string; errata(printed: PrintedTables): Erratum[] }

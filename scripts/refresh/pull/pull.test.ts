@@ -15,7 +15,7 @@ import {
 import { checkpoint } from './checkpoint';
 import { QUIET_DEPS } from './recorded-reply';
 import { TapOverflow } from './retry/retry-pure';
-import { GAIA, SIMBAD, VIZIER, mirrorAdql, textReply, type TapArchive, type TapClientDeps, type TapMirror } from './tap-pure';
+import { GAIA, SIMBAD, VIZIER, mirrorAdql, textReply, type TapArchive, type TapClientDeps, type TapMirror } from './tap/tap-pure';
 
 let dir: string;
 beforeEach(() => { dir = mkdtempSync(join(tmpdir(), 'pull-')); });
@@ -222,7 +222,7 @@ describe('runPull', () => {
   });
 
   it('refuses, before asking anything, a table an ASU mirror of its archive could not ask', async () => {
-    const withAsu: TapArchive = { ...GAIA, mirrors: [...GAIA.mirrors, { name: 'ASU', protocol: 'asu', verified: true, url: 'https://asu.example' }] };
+    const withAsu: TapArchive = { ...GAIA, mirrors: [...GAIA.mirrors, { name: 'ASU', protocol: 'asu', standing: 'verified', url: 'https://asu.example' }] };
     const { deps: d, asked } = deps(GOOD);
     await expect(runPull(pullOf({ stars: STARS, pairs: PAIRS }, withAsu), d)).rejects.toThrow('ASU answers ASU only, and these phases have no ASU form: stars, pairs');
     expect(asked).toEqual([]);
@@ -397,7 +397,7 @@ describe('describePull', () => {
     const hash = (...added: TapMirror[]) => pullQueryHash(describePull(
       pullOf({ stars: STARS, pairs: PAIRS }, { ...GAIA, mirrors: [...GAIA.mirrors, ...added] }),
     ));
-    const spare: TapMirror = { name: 'SPARE', protocol: 'tap', verified: false, url: 'https://spare.example/tap' };
+    const spare: TapMirror = { name: 'SPARE', protocol: 'tap', standing: 'unmeasured', url: 'https://spare.example/tap' };
     expect(hash(spare)).toBe(hash());
     expect(hash({ ...spare, tables: { [STARS.from]: 'spare.stars' } })).not.toBe(hash());
   });
@@ -447,6 +447,49 @@ describe('a phased pull', () => {
     expect(read('types.tsv')).toBe('simbad_oid\tsp_type\n7\tG2V\n9\tK0\n');
   });
 
+  it('never asks a refused mirror, reports whether its copy has caught up, and keeps the checkpoint', async () => {
+    const asked: string[] = [];
+    const lines: string[] = [];
+    const d: TapClientDeps = {
+      ...deps(SIMBAD_ANSWER).deps,
+      log: (line) => { lines.push(line); },
+      transport: async (url, form) => {
+        const adql = form?.get('QUERY') ?? '';
+        if (form) asked.push(`${new URL(url).host} ${adql}`);
+        if (url.includes('idia')) return form ? textReply(200, 'text/csv', 'newest_oid,newest_date\n,\n') : textReply(200, 'text/xml', '<capabilities/>');
+        if (url.includes('unistra') || adql.includes('FROM basic')) return textReply(504, 'text/html', 'Gateway Time-out');
+        return form ? textReply(200, 'text/csv', SIMBAD_ANSWER(adql)) : textReply(200, 'text/xml', '<capabilities/>');
+      },
+    };
+    await expect(runPhasedPull(typesPull(twoPhases), d)).rejects.toThrow(/504/);
+    expect(asked.filter((a) => a.includes('idia'))).toEqual(['simbad.idia.ac.za SELECT MAX(oid) AS newest_oid, MAX(update_date) AS newest_date FROM basic']);
+    expect(lines.some((line) => /SIMBAD-IDIA: .*still refused/.test(line))).toBe(true);
+    expect(readdirSync(join(dir, 'types.tsv.ckpt')).filter((f) => f.endsWith('.csv'))).toHaveLength(1);
+  });
+
+  it('asks a refused mirror nothing when the query itself is at fault', async () => {
+    const hosts: string[] = [];
+    const fault = '<INFO name="QUERY_STATUS" value="ERROR">Unknown column "sp_typ"</INFO>';
+    const d: TapClientDeps = {
+      ...deps(SIMBAD_ANSWER).deps,
+      transport: async (url, form) => {
+        hosts.push(new URL(url).host);
+        return form ? textReply(400, 'application/xml', fault) : textReply(200, 'text/xml', '<capabilities/>');
+      },
+    };
+    await expect(runPhasedPull(typesPull(twoPhases), d)).rejects.toThrow(/Unknown column/);
+    expect(hosts.filter((host) => host.includes('idia'))).toEqual([]);
+  });
+
+  it('asks again for a reply a refused mirror left in the checkpoint', async () => {
+    const adql = "SELECT oidref, id FROM ident WHERE id IN ('HIP 1', 'HIP 2')";
+    checkpoint(join(dir, 'types.tsv.ckpt')).save(adql, { body: 'oidref,id\n1,HIP 1\n', service: 'SIMBAD-IDIA' });
+    const { deps: d, asked, reported } = deps(SIMBAD_ANSWER);
+    await runPhasedPull(typesPull(twoPhases), d);
+    expect(asked[0]).toBe(adql);
+    expect(reported).not.toContain('SIMBAD-IDIA');
+  });
+
   it('refuses a phase it does not declare, so its describe states every query it sends', async () => {
     const undeclared: Phase = { ...BASIC, from: 'flux' };
     const pull = typesPull(async (ask) => ({ rows: { types: await ask(undeclared, ['7']) }, checks: [] }));
@@ -479,7 +522,7 @@ describe('a phased pull', () => {
         phases: { resolve: 'SELECT oidref, id FROM ident WHERE id IN ({request})', basic: 'SELECT oid, sp_type FROM basic WHERE oid IN ({request})' },
         tables: { types: { formats: {}, sortBy: TYPES.sortBy } },
       }),
-      services: ['SIMBAD-CDS', 'SIMBAD-Harvard', 'SIMBAD-IDIA'],
+      services: ['SIMBAD-CDS', 'SIMBAD-Harvard'],
       request: ['hip:1', 'hip:2'],
       requestFrom: ['manifest.tsv'],
     });

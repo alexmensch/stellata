@@ -141,7 +141,7 @@ was built from, and the lineage diff checks that against the merge-base's
 Every listed file is an output of a step `build:seed` runs
 ([Seeding builds](#seeding-builds--buildseed)), so refreshing the main
 checkout's seed is that one command. The list itself is gitignored and
-`build:seed` writes it first, from the step table (`pnpm run
+`build:seed` writes it before building, from the step table (`pnpm run
 worktree:include`, [Derived checks](pipeline/README.md#derived-checks)):
 every file, stamped output family and stamp of those steps under `public/` or
 `build/`, and nothing else, so nothing a stamp records can be missing from a
@@ -176,41 +176,71 @@ built, so the next build there sees them rewritten and rebuilds.
 
 ## Heavy commands — `heavy.sh`
 
-`bash scripts/heavy.sh <command…>` runs the command once it holds one of
-`HEAVY_SLOTS` (default 2) slots shared by every checkout and worktree on the
-machine, and the 1-minute load average is below the core count. Slots go in
-arrival order: each run writes a ticket `<start ns>.<pid>` (holding its
-command) into `$TMPDIR/stellata-heavy/` — stamped and written under one file
-lock (`.lock`), so tickets appear in the order their names sort — and waits while as many live tickets
-as there are slots sort ahead of it, so waiters never all start together
-when a slot opens. A ticket whose process is gone is cleared on sight. The
-load check is the second gate, for work started outside it (a dev server,
-another session); after `HEAVY_LOAD_WAIT_S` (default 600 s) of load at or
-above the cores, the command runs anyway. The exit status is the command's;
-TERM, INT or HUP stops the command's whole process group, then frees the ticket. Who runs what
-through it: [Heavy commands share the CPU](/.claude/skills/stellata-pickup-epic/SKILL.md#heavy-commands-share-the-cpu).
-`scripts/heavy.test.ts` pins the slots, the order, the dead-ticket clear and
-the load condition. The ticket format, the liveness check and the
-process-group stop are `run-queue.sh`'s, sourced by `heavy.sh` and
+`bash scripts/heavy.sh [--landing] <command…>` runs the command once it holds
+one of `HEAVY_SLOTS` (default 2) slots shared by every checkout and worktree
+on the machine, and the 1-minute load average is below the core count. Each
+run writes a ticket `[0]<start ns>.<pid>` into `$TMPDIR/stellata-heavy/`: the
+command, then a last line `waiting`, `waiting-landing` or `running`. Registering and claiming a
+slot each happen under one file lock (`.lock`), so tickets of one kind appear in
+the order their names sort and two waiters never claim the same slot. A ticket whose
+process is gone is cleared on sight.
+
+- **Order.** A waiter starts once fewer live tickets than slots either sort
+  ahead of it or are `running`; without `--landing`, that is arrival order.
+- **`--landing`** prefixes the ticket's name with `0`, which sorts it ahead of
+  every stamp: it takes the next free slot, before every job whose command
+  has not started, one waiting only on load included, and no job behind it
+  starts until it has. Landing tickets keep arrival order among themselves. A running command is never stopped.
+- **Older scripts in the queue.** A worktree on an older branch runs its own
+  `heavy.sh`, whose tickets have no state line and which counts only the names
+  ahead of its own. While such a ticket is live, `--landing` joins in arrival
+  order and says so, because a job sorting in ahead of one already running
+  could exceed the slots; a later landing job joins behind it in turn. An old
+  waiter that arrives after a landing ticket
+  counts it as ahead, like any other.
+- **Load** is the second gate, for work started outside the script (a dev
+  server, another session); after `HEAVY_LOAD_WAIT_S` (default 600 s) of load
+  at or above the cores, the command runs anyway.
+
+The exit status is the command's; TERM, INT or HUP stops the command and every
+process group below it, then frees the ticket. Who runs what through it, and who passes
+`--landing`: [Heavy commands share the CPU](/.claude/skills/stellata-pickup-epic/SKILL.md#heavy-commands-share-the-cpu).
+`scripts/heavy.test.ts` pins the slots, the order, `--landing`, the dead-ticket
+clear, the signals and the load condition. The ticket name, the lock, the liveness check
+and the process-group stop are `run-queue.sh`'s, sourced by `heavy.sh` and
 `build-seed.sh` alike.
 
 ## Seeding builds — `build:seed`
 
-`pnpm run build:seed` (`build-seed.sh`) writes `.worktreeinclude`, then runs `build:data` through
+`pnpm run build:seed` (`build-seed.sh`) runs `bd dolt push`, writes `.worktreeinclude`, then runs `build:data` through
 [`heavy.sh`](#heavy-commands--heavysh) — every build step
 on the table, exactly the steps whose outputs seed a new worktree
 ([Building in a worktree](#building-in-a-worktree)) — with one build per
 checkout. `build:membership` is among them, which keeps the main checkout holding the
 lineage baseline a worktree diffs against.
+
+The push is here because every landing runs `build:seed`, and it is what
+carries beads state to the remote (`refs/dolt/data`): bd's git hooks push
+nothing. It runs ahead of the `heavy.sh` queue, so a run stopped while its
+build is queued has already pushed, and a run stopped mid-push leaves the push
+to the one that replaces it. A push that fails, or is still going after 300 s
+(`SYNC_TIMEOUT_S`), never stops the build: the run
+prints `beads sync failed` and, when the build succeeded, exits 75.
+
 Each run registers `build/build-seed/<start ns>.<pid>`
 before looking at the others, then stops every older live run and waits for it
 to exit, or exits at once if a newer one is registered; so the newest run
-builds and no two ever build at the same time, however many start together. A
-stopped run takes its build's whole process group down (TERM, then KILL after
-30 s) before exiting — a run still queued in `heavy.sh` frees its ticket — and an
+builds and no two ever build at the same time, however many start together. An
 entry whose process is gone is deleted on sight.
-`scripts/build-seed.test.ts` pins all of this. The superseded run exits 0 with
-`superseded by a newer build:seed`; any other exit is the build's own status.
+
+A stopped run exits only once every process its build started is gone
+(`stop_group`, `run-queue.sh`): TERM each second to the build's process group
+and every group below it, then KILL after 30 s (`STOP_WAIT_S`). `heavy.sh` and
+pnpm each give their command a group of its own, so the build's first group is
+never the whole of it. A run still queued in `heavy.sh` frees its ticket.
+TERM is resent because a process forked an instant before can drop the first.
+`scripts/build-seed.test.ts` pins the single build, the stop and the KILL. The superseded run exits 0 with
+`superseded by a newer build:seed`; any other exit but 75 is the build's own status.
 Nothing is forced — the step that was interrupted has no stamp and reruns,
 every step that finished skips ([Preprocessor idempotency](#preprocessor-idempotency)).
 A TypeScript step's outputs land all or none (`emitArtifacts`), so an

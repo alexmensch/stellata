@@ -26,7 +26,14 @@ physical-format.ts        Radii (stars "X R☉" — catalog physicalRadius
                           RELIEF_BODIES, so Earth reads exactly 1),
                           axis pairs, apparent-mag-from-camera (always
                           shown; "—" only for degenerate distances),
-                          signed magnitude, variability line, coarse
+                          signed magnitude, variability label + value
+                          ("Eclipsing binary" / "Ellipsoidal variable"
+                          for the two pair classes, by the type byte
+                          alone; else "Variable"; the swing to two
+                          decimals, three under 0.01), formatPeriod
+                          (minutes under an hour, hours under a day,
+                          days under a year, then years — every star
+                          card period, pulse or orbit), coarse
                           provenance ("Gaia DR3 · Hipparcos · HD ·
                           Gliese" from populated id fields; a synthetic
                           promoted companion reads "WDS" — its record

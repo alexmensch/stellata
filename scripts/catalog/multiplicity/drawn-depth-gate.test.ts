@@ -50,7 +50,7 @@ describe.skipIf(skip)('drawn-depth gate', () => {
     const roots = new Map<string, Set<string | null>>();
     for (const r of rows) for (const id of idsOf(r)) roots.set(id, (roots.get(id) ?? new Set()).add(wdsRootOf(r.systemId)));
     rootsOf = roots;
-  }, 120000);
+  });
 
   const claimedElsewhere = (r: MultiplesTsvRow): boolean => idsOf(r).some((id) => rootsOf.get(id)!.size > 1);
 

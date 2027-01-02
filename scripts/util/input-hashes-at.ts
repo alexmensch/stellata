@@ -1,11 +1,13 @@
 // A step's input hashes as a given commit holds its input files. See README.md.
 
+import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join, resolve } from 'node:path';
 
 import { ignoredPaths, inputHashes, type FileHashes } from './build-stamp';
 import { codeIdentities } from './code-identity';
+import { filesChangedSince, lfsTracked } from './git-files';
 import { blobsAt, gitIn } from './git-provenance';
 import { CODE_FILE } from './import-closure-pure';
 import { isLfsPointer, REPO_ROOT } from './paths';
@@ -15,7 +17,6 @@ export type HashesAt =
   | { readonly kind: 'hashed'; readonly hashes: FileHashes }
   | { readonly kind: 'unknown'; readonly reason: string };
 
-const LFS_ATTR = ': filter: lfs';
 const LFS_OID = /^oid sha256:([0-9a-f]{64})$/m;
 const LFS_POINTER_MAX_BYTES = 1024;
 
@@ -33,10 +34,20 @@ type Held =
   | { readonly kind: 'lfs-object'; readonly path: string }
   | { readonly kind: 'lfs-not-stored' };
 
+/** The object id an LFS pointer names; undefined for any other blob. */
+export function lfsPointerOid(blob: Buffer): string | undefined {
+  const text = blob.length < LFS_POINTER_MAX_BYTES ? blob.toString('utf8') : '';
+  return isLfsPointer(text) ? LFS_OID.exec(text)?.[1] : undefined;
+}
+
+/** The object id LFS files these bytes under, whether they are the content or its pointer. */
+export function lfsOidOf(bytes: Buffer): string {
+  return lfsPointerOid(bytes) ?? createHash('sha256').update(bytes).digest('hex');
+}
+
 /** Not `git lfs smudge`: it fetches over the network, and under GIT_LFS_SKIP_SMUDGE hands back the pointer. */
 export function lfsHeld(blob: Buffer, root: string): Held {
-  const text = blob.length < LFS_POINTER_MAX_BYTES ? blob.toString('utf8') : '';
-  const oid = isLfsPointer(text) ? LFS_OID.exec(text)?.[1] : undefined;
+  const oid = lfsPointerOid(blob);
   if (oid === undefined) return { kind: 'blob' };
   const path = join(lfsStorage(root), 'objects', oid.slice(0, 2), oid.slice(2, 4), oid);
   return existsSync(path) ? { kind: 'lfs-object', path } : { kind: 'lfs-not-stored' };
@@ -60,16 +71,11 @@ export function inputHashesAt(
   const paths = Object.keys(inputs);
   const unknown = [...ignoredPaths(paths, root)].filter((path) => !(path in known));
   if (unknown.length > 0) return { kind: 'unknown', reason: `${unknown.join(', ')} not in git` };
-  const listed = (...argv: string[]) => gitIn(root, '--literal-pathspecs', ...argv).split('\n').filter(Boolean);
-  const changed = paths.length === 0 ? [] : [
-    ...listed('diff', '--name-only', '--no-renames', commit, '--', ...paths),
-    ...listed('ls-files', '--others', '--exclude-standard', '--', ...paths),
-  ];
+  const changed = paths.length === 0 ? [] : filesChangedSince(root, commit, paths);
   const hashes: Record<string, string | null> = { ...inputs };
   for (const path of paths) if (path in known) hashes[path] = known[path];
   if (changed.length === 0) return { kind: 'hashed', hashes };
-  const lfs = new Set(listed('check-attr', 'filter', '--', ...changed)
-    .filter((line) => line.endsWith(LFS_ATTR)).map((line) => line.slice(0, -LFS_ATTR.length)));
+  const lfs = lfsTracked(root, changed);
   const files = blobsAt(commit, changed, root);
   for (const path of changed) {
     const stored = files.get(path)!;

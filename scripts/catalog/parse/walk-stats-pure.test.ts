@@ -22,7 +22,7 @@ const IDS = { tyc: null, hip: null, hd: null, gl: '901', gaiaSourceId: null };
 
 const PLACED: PlacedPlacement = {
   kind: 'placed',
-  key: 'spine:1',
+  key: 'i259:1',
   parallax: { via: 'gliese_plx', value: { mas: 10, errMas: 0.01 }, evidence: [GL_REF], refusals: [] },
   direction: {
     via: 'tycho2',
@@ -39,7 +39,7 @@ const PLACED: PlacedPlacement = {
   speed: 'bound',
 };
 const BRIGHTNESS: ShippedBrightness = {
-  kind: 'shipped', key: 'spine:1',
+  kind: 'shipped', key: 'i259:1',
   v: { via: 'tycho2', value: { vMag: 10, outsideRange: false }, evidence: [TYC_REF], refusals: [] },
   spectral: { via: 'none', refusals: [] },
   ci: { via: 'none', refusals: [] },
@@ -53,7 +53,7 @@ const shipped = (
   placement: { ...PLACED, ...placement },
   brightness: BRIGHTNESS,
   size: {
-    key: 'spine:1', radius: physicalRadius(4.83, SPECTRAL_UNKNOWN), apsis: null, classEvidence: [],
+    key: 'i259:1', radius: physicalRadius(4.83, SPECTRAL_UNKNOWN), apsis: null, classEvidence: [],
   },
   star: makeStar({ hip: 1, spectral: SPECTRAL_UNKNOWN }),
   facts: { distPc: 100, speedKmS: 30, ...facts },
@@ -71,12 +71,12 @@ describe('walkStatsFold', () => {
   it('enumerates every park and folds no parked row into the shipped tiers', () => {
     const plx = PLACED.parallax;
     const stats = fold([
-      parked({ kind: 'parked-parallax', key: 'spine:2', ids: IDS, parallax: { via: 'none', refusals: [] } }),
-      parked({ kind: 'parked-no-v', key: 'spine:3', ids: IDS, parallax: plx }),
-      parked({ kind: 'parked-no-position', key: 'spine:4', ids: IDS, parallax: plx, direction: { via: 'none', refusals: [] } }),
+      parked({ kind: 'parked-parallax', key: 'i259:2', ids: IDS, parallax: { via: 'none', refusals: [] } }),
+      parked({ kind: 'parked-no-v', key: 'i259:3', ids: IDS, parallax: plx }),
+      parked({ kind: 'parked-no-position', key: 'i259:4', ids: IDS, parallax: plx, direction: { via: 'none', refusals: [] } }),
     ]);
     expect(stats.parked.map((p) => [p.originKey, p.reason])).toEqual([
-      ['spine:2', 'no_parallax_published'], ['spine:3', 'no_v_magnitude'], ['spine:4', 'no_position'],
+      ['i259:2', 'no_parallax_published'], ['i259:3', 'no_v_magnitude'], ['i259:4', 'no_position'],
     ]);
     expect(Object.values(stats.placementDerived).every((n) => n === 0)).toBe(true);
     expect(stats.total).toBe(3);
@@ -86,20 +86,21 @@ describe('walkStatsFold', () => {
     const refusal = (mas: number) => ({ tier: 'simbad_plx' as const, reason: 'below_sn_floor' as const, mas, ref: GL_REF });
     const ids = { ...IDS, gaiaSourceId: '5' };
     const stats = fold([
-      parked({ kind: 'parked-parallax', key: 'spine:2', ids: IDS, parallax: { via: 'none', refusals: [refusal(3)] } }),
-      parked({ kind: 'parked-parallax', key: 'spine:3', ids: IDS, parallax: { via: 'none', refusals: [] } }),
-      parked({ kind: 'parked-no-v', key: 'spine:4', ids: IDS, parallax: { ...PLACED.parallax, refusals: [refusal(4)] } }),
+      parked({ kind: 'parked-parallax', key: 'i259:2', ids: IDS, parallax: { via: 'none', refusals: [refusal(3)] } }),
+      parked({ kind: 'parked-parallax', key: 'i259:3', ids: IDS, parallax: { via: 'none', refusals: [] } }),
+      parked({ kind: 'parked-no-v', key: 'i259:4', ids: IDS, parallax: { ...PLACED.parallax, refusals: [refusal(4)] } }),
       {
         kind: 'deferred', brightness: null,
-        placement: { kind: 'deferred-to-component', key: 'spine:5', ids, parallax: { via: 'none', refusals: [refusal(5), refusal(6)] } },
+        placement: { kind: 'deferred-to-component', by: 'gaia-source', key: 'i259:5', ids, parallax: { via: 'none', refusals: [refusal(5), refusal(6)] } },
         identity: {
-          gaiaSourceId: '5', hip: null, hd: 129988, hr: null, flam: null, hdAlt: [], hrAlt: [], gl: null, tyc: null,
+          gaiaSourceId: '5', mintKey: '5',
+          designations: { hip: null, hd: 129988, hr: null, flam: null, hdAlt: [], hrAlt: [], gl: null, tyc: null },
         },
       },
     ]);
     expect(stats.refused).toEqual([
-      { gaiaSourceId: null, hip: null, refusedPlxMas: [3], originKey: 'spine:2' },
-      { gaiaSourceId: '5', hip: null, refusedPlxMas: [5, 6], originKey: 'spine:5' },
+      { gaiaSourceId: null, hip: null, refusedPlxMas: [3], originKey: 'i259:2' },
+      { gaiaSourceId: '5', hip: null, refusedPlxMas: [5, 6], originKey: 'i259:5' },
     ]);
   });
 

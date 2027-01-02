@@ -3,7 +3,7 @@
 import type { PullDescription } from '../../util/emit-artifacts';
 import { ASTROMETRY_REQUEST } from '../gaia-request/astrometry-request-source';
 import { describePhasedPull, runPhasedPull, type PhasedPull } from '../pull/pull';
-import { GAIA } from '../pull/tap-pure';
+import { GAIA } from '../pull/tap/tap-pure';
 import { deepPopulationPull } from './deep-population-pure';
 import { BAILER_JONES_TABLE } from './deep-population-tables-pure';
 import { BAILER_JONES_OUTPUTS } from './magnitude-outputs';

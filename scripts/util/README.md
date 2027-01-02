@@ -78,8 +78,9 @@ same thing — single-use helpers stay with their consumer.
   re-hashes a recorded map with the hasher that wrote it, so an output
   rewritten by anything other than this build — an older commit's build, a
   write through a symlink, a partial copy — reads as stale. The runner is the
-  only writer: `clearStamp` before a step runs, `writeStamp` once it exits 0,
-  refusing a missing output and landing the stamp by rename, so a stamp on
+  only writer: `clearStamp` before a step runs, then once it exits 0
+  `stampOf`, which hashes the outputs and refuses a missing one, and
+  `landStamp`, which writes the stamp by rename, so a stamp on
   disk is whole or absent; an unparseable one still reads as no stamp. The
   freshness verdict over a stamp is `../pipeline/freshness.ts`'s.
   `build_stamp.py` is the Python step recorder below, pinned by
@@ -170,7 +171,7 @@ same thing — single-use helpers stay with their consumer.
   checkout: `headCommit`, `headState` (HEAD and whether
   the tree is dirty), `onMainBranch` (HEAD is on the branch `MAIN_REF`
   tracks; false when detached), `inHeadHistory` (whether a commit is HEAD or an
-  ancestor of it) and `mergeBaseWithMain` (null with no `origin/main` or in a
+  ancestor of it), `mergeBase` (throws for a ref git cannot find) and `mergeBaseWithMain` (null with no `origin/main` or in a
   shallow clone), and `fileAtMergeBase`, a file as the merge-base holds it — `absent`
   when it is new on the branch, kept apart from `no-merge-base`. The lineage
   header, perf's `gitMeta` and the two merge-base guards read it. `gitIn` is
@@ -185,6 +186,8 @@ same thing — single-use helpers stay with their consumer.
   local object its pointer names, never fetched, so no network call and no
   `GIT_LFS_SKIP_SMUDGE` pointer read as content: `lfsHeld`), `unknown` where
   git holds no copy — a git-ignored input, or LFS content not stored locally;
+  `lfsPointerOid(blob)`, the object id an LFS pointer names; `lfsOidOf(bytes)`,
+  the id of a pointer or of the content itself;
   `onDiskHashes(paths, hashed)`, a map over `paths` taking what it is handed
   and hashing the rest from disk. Kept out
   of `git-provenance.ts` so the perf instruments reading that do not load the
@@ -205,6 +208,8 @@ same thing — single-use helpers stay with their consumer.
   closure reads (`sources/`), and nothing else, so a file merely sitting
   beside a module is no step's input; the runner derives each
   TypeScript step's inputs with it ([The step table](../pipeline/step-table/README.md#the-step-table--stepsts)).
+  `folderReads(entry)` answers whether a folder the entry reads takes in a path,
+  on disk or not, which finds the reader of a deleted file.
   `stepEntries(name)` is a step's entry: its `steps.ts` entry when the step is
   on the table (`package.json` then names only `run.ts`), else each `tsx` entry
   its `package.json` script chains; `stepInputPaths(name)` is
@@ -250,7 +255,7 @@ same thing — single-use helpers stay with their consumer.
   `<path>.staged` beside its target (same filesystem, so the rename is
   atomic) — the bytes given, or a copy of `{copyFrom}`'s file, which never
   holds it in memory (the mirrors' layers run to ~140 MB) — `landStaged` renames it over the target, and `discardStaged` removes
-  a leftover. `writeStamp` and `emitArtifacts` are its two callers, and
+  a leftover. `landStamp` and `emitArtifacts` are its two callers, and
   `clearStamp` discards a stamp's leftover too.
 - `emit-artifacts.ts` (+ test) — `emitArtifacts({outputs, files, checks})`,
   the one way a TypeScript pipeline step writes its outputs. Every
@@ -307,7 +312,7 @@ same thing — single-use helpers stay with their consumer.
   nothing** — the input-set walk (`sources/declared-inputs.ts`) can import
   whatever its name matches. A script no `package.json` command names
   (CI's `pnpm exec tsx` calls, the commit-sweep figure check,
-  `binaries/golden/cut-fixture.ts`) is neither, and no step's closure
+  `binaries/runtime/golden/cut-fixture.ts`) is neither, and no step's closure
   reaches one. `runStep` imports the entry, hands it `process.argv` as
   `tsx` would have, and runs `main`: a number it returns is the exit
   status; a refused emission has already printed its failed checks, so it
@@ -331,6 +336,8 @@ same thing — single-use helpers stay with their consumer.
   ids](../refresh/pull/README.md#asking-only-for-new-ids)).
 - `heap-budget/` — the CI heap budget a heavy build step runs capped at,
   and the Node major it must run under. Own README.
+- `stuck-run/` — the watchdog that fails a vitest run in which nothing starts
+  or finishes for [its quiet period](stuck-run/README.md#why-15-minutes). Own README.
 - `step-command-pure.ts` — `rerunCommand(step)`, `pnpm run <step>`: the one
   spelling of a step's command, for the runner's refusals, the snapshot
   refresh hint and every artifact or registry hint naming its writer.
@@ -358,9 +365,10 @@ same thing — single-use helpers stay with their consumer.
   git's file list (tracked, optionally untracked-but-not-ignored), for a scan
   whose scope is the repo rather than a folder list; `presentFiles`, the names
   that are regular files on disk — git still lists a tracked file deleted but
-  not staged, and a symlink (`CLAUDE.md`) would double its target; and
-  `lfsTracked`, which of those names Git LFS stores. Shared by the repo-meta
-  suites under `tests/` and `doc-figures/`; `git-files.test.ts` pins the
+  not staged, and a symlink (`CLAUDE.md`) would double its target;
+  `lfsTracked`, which of those names Git LFS stores; and `filesChangedSince`,
+  what differs from a commit, deleted and untracked files included. Shared by `input-hashes-at.ts`, the
+  repo-meta suites under `tests/` and `doc-figures/`; `git-files.test.ts` pins the
   deleted, symlinked and untracked cases over a throwaway repo.
 - `horizons-response.ts` — the JPL Horizons endpoint, the two API limits
   (`MAX_LIST_EPOCHS`, `MAX_RANGE_ROWS`), the retrying + paced
@@ -435,5 +443,5 @@ Quote the `identical` line in the PR body. `data/binaries/multiples.tsv` is
 also committed, so `git diff` shows it field by field; for the catalogue,
 `pnpm run validate:record-parity` gives the field diff keyed by SID.
 `public/binaries.bin` has a golden test besides
-([binaries.bin golden](../binaries/golden/README.md)), which runs in
+([binaries.bin golden](../binaries/runtime/golden/README.md)), which runs in
 `pnpm test` with no build.

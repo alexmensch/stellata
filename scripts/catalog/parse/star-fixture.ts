@@ -44,6 +44,7 @@ export function makeStar(overrides: Partial<Star> = {}): Star {
     periodDays: 0,
     amplitudeMag: 0,
     varType: 0,
+    pairComponent: false,
     gcvsName: null,
     plxDistPc: null,
     plxVia: null,
@@ -52,7 +53,7 @@ export function makeStar(overrides: Partial<Star> = {}): Star {
     // read as a system blend has to opt into a printed tier explicitly.
     vVia: 'gaia_riello',
     syntheticId: null,
-    originKey: 'spine:1',
+    originKey: 'i259:1',
     ...overrides,
   };
 }

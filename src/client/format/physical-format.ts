@@ -1,8 +1,10 @@
 // Physical-quantity display formatting shared by the hover and focus
 // cards — radii, extents, magnitudes, coarse provenance. See ./README.md.
 
+import { DAYS_PER_JULIAN_YEAR } from '../../astro-core/astronomy-constants';
 import { RELIEF_BODIES } from '../../astro-core/baker-constants';
 import { apparentMagnitude } from '../../astro-core/perceptual-magnitude';
+import { VAR_TYPE_ECLIPSING, VAR_TYPE_ELLIPSOIDAL } from '../../catalog-format/record/catalog-pure';
 import { fmtDist } from '../ui/distance-util';
 
 const EARTH_RADIUS_KM = RELIEF_BODIES.earth.radiusKm;
@@ -74,13 +76,43 @@ export function planetPeriodYears(semiMajorAxisAu: number): number {
   return Math.pow(semiMajorAxisAu, 1.5);
 }
 
-/** "Period 332d · Δmag 7.6" for a GCVS-matched variable; null when the
- *  record carries no period/amplitude (not variable). */
-export function formatVariability(periodDays: number, amplitudeMag: number): string | null {
+const PAIR_VARIABLE_LABELS: Readonly<Record<number, string>> = {
+  [VAR_TYPE_ECLIPSING]: 'Eclipsing binary',
+  [VAR_TYPE_ELLIPSOIDAL]: 'Ellipsoidal variable',
+};
+
+// Each row's `below` is the first value its unit does not take.
+const PERIOD_UNITS = [
+  { unit: 'min', perDay: 24 * 60, below: 60, decimals: 1 },
+  { unit: 'h', perDay: 24, below: 24, decimals: 1 },
+  { unit: 'd', perDay: 1, below: 10, decimals: 2 },
+  { unit: 'd', perDay: 1, below: DAYS_PER_JULIAN_YEAR, decimals: 0 },
+  { unit: 'yr', perDay: 1 / DAYS_PER_JULIAN_YEAR, below: Infinity, decimals: 1 },
+] as const;
+
+/** "6.8 min", "1.5 h", "2.87 d", "329 d", "27.1 yr". */
+export function formatPeriod(periodDays: number): string {
+  for (const { unit, perDay, below, decimals } of PERIOD_UNITS) {
+    const text = (periodDays * perDay).toFixed(decimals);
+    if (Number(text) < below) return `${text} ${unit}`;
+  }
+  throw new Error(`no unit for a period of ${periodDays} d`);
+}
+
+/** Value reads "Period 332 d · Δmag 7.60"; null when the record carries no
+ *  period/amplitude (not variable). */
+export function formatVariability(
+  varType: number,
+  periodDays: number,
+  amplitudeMag: number,
+): { label: string; value: string } | null {
   if (!(periodDays > 0) || !(amplitudeMag > 0)) return null;
-  const periodStr =
-    periodDays >= 10 ? `${periodDays.toFixed(0)}d` : `${periodDays.toFixed(2)}d`;
-  return `Period ${periodStr} · Δmag ${amplitudeMag.toFixed(1)}`;
+  const fine = amplitudeMag.toFixed(3);
+  const swing = Number(fine) < 0.01 ? fine : amplitudeMag.toFixed(2);
+  return {
+    label: PAIR_VARIABLE_LABELS[varType] ?? 'Variable',
+    value: `Period ${formatPeriod(periodDays)} · Δmag ${swing}`,
+  };
 }
 
 /** Coarse source-catalog provenance inferred from which identity fields

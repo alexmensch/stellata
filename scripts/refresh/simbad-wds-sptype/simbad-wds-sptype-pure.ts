@@ -2,7 +2,7 @@
 
 import type { ColumnTable } from '../../util/tsv/table-pure';
 import type { PullTable } from '../pull/pull';
-import { SIMBAD_OID_BATCH_SIZE } from '../pull/tap-pure';
+import { SIMBAD_OID_BATCH_SIZE } from '../pull/tap/tap-pure';
 import { ascending } from '../../../src/astro-core/order-pure';
 
 /** The least share of the requested oids SIMBAD must still hold: 23,604 of 23,607 in the committed simbad_sptype.tsv at the split, 2026-11-06. */

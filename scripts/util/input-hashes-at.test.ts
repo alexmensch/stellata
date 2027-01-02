@@ -8,8 +8,18 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { inputHashes } from './build-stamp';
 import { tsIdentity } from './code-identity';
-import { inputHashesAt, onDiskHashes } from './input-hashes-at';
+import { inputHashesAt, lfsOidOf, lfsPointerOid, onDiskHashes } from './input-hashes-at';
 import { hashBytes } from './stamp-hash';
+
+describe('lfsOidOf', () => {
+  it('names the content and its pointer alike, and only the pointer as one', () => {
+    const content = Buffer.from('tyc\thip\n');
+    const oid = createHash('sha256').update(content).digest('hex');
+    const pointer = Buffer.from(`version https://git-lfs.github.com/spec/v1\noid sha256:${oid}\nsize ${content.length}\n`);
+    expect([lfsOidOf(content), lfsOidOf(pointer)]).toEqual([oid, oid]);
+    expect([lfsPointerOid(content), lfsPointerOid(pointer)]).toEqual([undefined, oid]);
+  });
+});
 
 describe('inputHashesAt', () => {
   let root: string;
@@ -29,6 +39,7 @@ describe('inputHashesAt', () => {
     write('.gitignore', '*.log\n');
     write('.gitattributes', '*.bin filter=lfs\n');
     write('stored.bin', pointer('payload'));
+    write('é.bin', pointer('payload'));
     write('missing.bin', pointer('elsewhere'));
     write('data.tsv', 'a\n');
     write('kept.tsv', 'k\n');
@@ -42,6 +53,7 @@ describe('inputHashesAt', () => {
     write('new.tsv', 'n\n');
     write('build.log', 'l\n');
     write('stored.bin', 'edited\n');
+    write('é.bin', 'edited\n');
     write('missing.bin', 'edited\n');
     const object = join(root, '.git', 'lfs', 'objects', sha256('payload').slice(0, 2), sha256('payload').slice(2, 4));
     mkdirSync(object, { recursive: true });
@@ -83,9 +95,9 @@ describe('inputHashesAt', () => {
       .toEqual({ kind: 'hashed', hashes: { 'build.log': 'recorded', 'kept.tsv': hashBytes('k\n') } });
   });
 
-  it('hashes an LFS input from the local object its stored pointer names, never fetching one', () => {
-    expect(inputHashesAt(commit, hashesOf(['stored.bin']), root))
-      .toEqual({ kind: 'hashed', hashes: { 'stored.bin': hashBytes('payload') } });
+  it('hashes an LFS input, one git would quote included, from the local object its stored pointer names, never fetching one', () => {
+    expect(inputHashesAt(commit, hashesOf(['stored.bin', 'é.bin']), root))
+      .toEqual({ kind: 'hashed', hashes: { 'stored.bin': hashBytes('payload'), 'é.bin': hashBytes('payload') } });
     expect(inputHashesAt(commit, hashesOf(['missing.bin']), root))
       .toEqual({ kind: 'unknown', reason: `missing.bin: its LFS content at ${commit} is not stored locally` });
   });

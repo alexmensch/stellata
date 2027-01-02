@@ -9,19 +9,10 @@ import { parse } from 'csv-parse/sync';
 import { describe, it, beforeAll, expect } from 'vitest';
 import {
   CATALOG_MANIFEST_FILENAME,
-  encodeAmpUnits,
-  encodePeriodUnits,
+  VAR_TYPES,
   MULTIPLICITY_RESOLVED, MULTIPLICITY_SINGLE,
   MULTIPLICITY_UNRESOLVED,
-  VAR_TYPE_ECLIPSING,
-  VAR_TYPE_OTHER,
-  VAR_TYPE_PULSATING,
   VAR_TYPE_UNKNOWN,
-  VAR_TYPE_MIRA,
-  VAR_TYPE_SEMIREGULAR,
-  VAR_TYPE_CEPHEID,
-  VAR_TYPE_RR_LYRAE,
-  VAR_TYPE_DSCT,
 } from '../../../src/catalog-format/record/catalog-pure';
 import {
   SPECTRAL_UNKNOWN,
@@ -120,17 +111,8 @@ const CORPUS_TIERS = [
 ] as const;
 type CorpusTier = (typeof CORPUS_TIERS)[number];
 
-const VAR_TYPE_TOKENS = {
-  none: VAR_TYPE_UNKNOWN,
-  pulsating: VAR_TYPE_PULSATING,
-  eclipsing: VAR_TYPE_ECLIPSING,
-  other: VAR_TYPE_OTHER,
-  mira: VAR_TYPE_MIRA,
-  semiregular: VAR_TYPE_SEMIREGULAR,
-  cepheid: VAR_TYPE_CEPHEID,
-  rrlyrae: VAR_TYPE_RR_LYRAE,
-  dsct: VAR_TYPE_DSCT,
-} as const;
+const { unknown: none, ...NAMED_VAR_TYPES } = VAR_TYPES;
+const VAR_TYPE_TOKENS = { none, ...NAMED_VAR_TYPES };
 
 interface TopologyRow {
   wdsId: string;
@@ -721,6 +703,7 @@ describe.runIf(FIXTURES_READY)('known-stars corpus', () => {
       expect(types.has('cepheid'), 'expected ≥1 Cepheid pin').toBe(true);
       expect(types.has('dsct'), 'expected ≥1 DSCT-class pin').toBe(true);
       expect(types.has('eclipsing'), 'expected ≥1 eclipsing pin').toBe(true);
+      expect(types.has('ellipsoidal'), 'expected ≥1 ellipsoidal pin').toBe(true);
       expect(types.has('none'), 'expected ≥1 none guard').toBe(true);
     });
     it.each(VAR_PINNED)('$systemName', (row) => {
@@ -739,18 +722,12 @@ describe.runIf(FIXTURES_READY)('known-stars corpus', () => {
         ).toBe(VAR_TYPE_TOKENS[row.varType]);
       }
       if (row.varPeriodDays !== null) {
-        const expected = encodePeriodUnits(row.varPeriodDays) * 0.1;
-        expect(
-          record.periodDays,
-          `${row.systemName}: expected GCVS period ${row.varPeriodDays} d → ${expected.toFixed(1)} d after uint16 0.1 d quantisation, got ${record.periodDays.toFixed(1)} d`,
-        ).toBeCloseTo(expected, 9);
+        expect(record.periodDays, `${row.systemName}: GCVS period ${row.varPeriodDays} d`)
+          .toBe(Math.fround(row.varPeriodDays));
       }
       if (row.varAmpMag !== null) {
-        const expected = encodeAmpUnits(row.varAmpMag) * 0.05;
-        expect(
-          record.amplitudeMag,
-          `${row.systemName}: expected GCVS amplitude ${row.varAmpMag} mag → ${expected.toFixed(2)} after uint8 0.05 mag quantisation, got ${record.amplitudeMag.toFixed(2)}`,
-        ).toBeCloseTo(expected, 9);
+        expect(record.amplitudeMag, `${row.systemName}: GCVS amplitude ${row.varAmpMag} mag`)
+          .toBeCloseTo(row.varAmpMag, 9);
       }
     });
   });

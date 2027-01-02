@@ -29,14 +29,14 @@ let columns: CatalogColumns<'flags' | 'absmag' | 'ci' | 'physRadius'>;
 describe.skipIf(skip)('blend-value gate', () => {
   beforeAll(async () => {
     columns = await readCatalogColumns(['flags', 'absmag', 'ci', 'physRadius']);
-  }, 120000);
+  });
 
   const records = (lit: boolean): number[] => Array.from({ length: columns.count }, (_, i) => i)
     .filter((i) => recordHasLight(columns.flags[i]) === lit);
 
-  it('withholds light from 739 components, every one a promoted companion carrying no measurement', () => {
+  it('withholds light from 741 components, every one a promoted companion carrying no measurement', () => {
     const dark = records(false);
-    expect(dark).toHaveLength(739);
+    expect(dark).toHaveLength(741);
     expect(dark.length).toBe(committedBuildCounts()['promotion.brightness.unlit']);
     for (const i of dark) {
       expect(columns.flags[i] & FLAG_BINARY_COMPANION_ONLY).toBe(FLAG_BINARY_COMPANION_ONLY);

@@ -15,16 +15,16 @@ import { lfsContentReadable, publicRepoPath, PUBLIC_DIR, REPO_ROOT } from '../..
 import { DATA_FILES } from '../../../src/catalog-format/pipeline-outputs/data-files';
 import { PUBLIC_FILES } from '../../../src/catalog-format/public-artifacts/public-artifacts';
 import { CATALOG_MANIFEST_FILENAME } from '../../../src/catalog-format/record/catalog-pure';
-import { SIMBAD, VIZIER } from '../../refresh/pull/tap-pure';
+import { SIMBAD, VIZIER, pullArchive } from '../../refresh/pull/tap/tap-pure';
 import { describeStep, mayOwe, readManualRecord } from '../freshness';
 import type { LoadedTable } from './load-table';
 import { MANUAL_STEPS } from './manual-step-outputs';
 import { pipelineTree } from '../pipeline-tree';
-import { loadedRepoTable } from './repo-table';
+import { pullInputProblems } from './pull-inputs';
+import { deriveRepoInputs, loadedRepoTable } from './repo-table';
 import { describesItself, isBuild, selectSteps, type Edge } from './step-table-pure';
 import { MIRROR_STEPS, STEPS } from './steps';
 
-const SLOW_TIMEOUT_MS = 60_000;
 const CNS5 = CNS5_SOURCE.file;
 const MANIFEST = resolve(REPO_ROOT, MEMBERSHIP_MANIFEST.file);
 
@@ -32,7 +32,7 @@ let loaded: LoadedTable;
 
 beforeAll(async () => {
   loaded = await loadedRepoTable();
-}, SLOW_TIMEOUT_MS);
+});
 
 const edgeFiles = (from: string, to: string): string[] => loaded.graph.edges
   .filter((e: Edge) => e.from === from && e.to === to)
@@ -141,23 +141,24 @@ describe('the step table', () => {
   const pulls = MANUAL_STEPS.filter((s) => s.kind === 'pull');
 
   it.skipIf(!lfsContentReadable(MANIFEST)).each(pulls.map((step) => [step.name, step] as const))(
-    'describes the pull %s: Python under python3 -I -S, TypeScript through tsx',
-    (_, step) => {
-      expect(describeStep(step, tree)).toMatchObject({ kind: 'pull', query: expect.any(String) });
+    'describes the pull %s (Python under python3 -I -S, TypeScript through tsx), whose inputs are the declared ones',
+    async (name, step) => {
+      const described = describeStep(step, tree);
+      expect(described).toMatchObject({ kind: 'pull', query: expect.any(String) });
+      const { outputs } = loaded.steps.get(name)!;
+      expect(await pullInputProblems({ step, outputs, described }, deriveRepoInputs, tree)).toEqual([]);
     },
-    SLOW_TIMEOUT_MS,
   );
 
-  it('marks owable only the pulls whose readers fall through on an unasked key, or whose shipped keys the build checks', () => {
-    expect(pulls.filter(mayOwe).map((s) => s.name)).toEqual(['refresh:tycho2', 'refresh:simbad-sptype', 'refresh:simbad-values']);
+  it('marks owable only the pulls whose readers fall through on an unasked key or name it, or whose shipped keys the build checks', () => {
+    expect(pulls.filter(mayOwe).map((s) => s.name)).toEqual(['refresh:tycho2', 'refresh:simbad-sptype', 'refresh:simbad-values', 'refresh:simbad-tyc-hd']);
   });
 
   it.skipIf(!lfsContentReadable(MANIFEST)).each(pulls.filter(mayOwe).map((step) => [step.name, step] as const))(
     'the owable %s derives its request and asks one archive alone',
     (_, step) => {
-      expect(describeStep(step, tree)).toMatchObject({ request: expect.any(Array), services: (step.name === 'refresh:tycho2' ? VIZIER : SIMBAD).mirrors.map((m) => m.name) });
+      expect(describeStep(step, tree)).toMatchObject({ request: expect.any(Array), services: pullArchive(step.name === 'refresh:tycho2' ? VIZIER : SIMBAD).mirrors.map((m) => m.name) });
     },
-    SLOW_TIMEOUT_MS,
   );
 
   const describingBakes = MANUAL_STEPS.filter((s) => s.kind === 'bake' && describesItself(s));
@@ -179,7 +180,6 @@ describe('the step table', () => {
       () => {
         expect(describeStep(step, tree)).toMatchObject({ kind: 'bake', request: expect.any(Array) });
       },
-      SLOW_TIMEOUT_MS,
     );
   });
 });

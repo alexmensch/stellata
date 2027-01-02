@@ -76,7 +76,7 @@ function rideVelocity(
 }
 
 const budgetOf = (report: Parameters<typeof cadenceSimBudgetS>[0]): number =>
-  cadenceSimBudgetS(report, Number.POSITIVE_INFINITY, PIXEL_RATIO);
+  cadenceSimBudgetS(report, PIXEL_RATIO);
 
 describe('cadence vantage 1 — the default Sol view, live 1x', () => {
   it('the plate scale every pinned number is quoted against', () => {

@@ -31,8 +31,8 @@ scripts/catalog/record/
                                   count block. Pure.
   records-stage-pure.ts (+ test)  recordsCounts — RecordsCounts, the
                                   snapshot's records count block, over the
-                                  sorted records — and variabilityUnits,
-                                  the quantised period and amplitude each
+                                  sorted records — and wireVariability,
+                                  the period and amplitude each
                                   record writes. Pure.
   encode-catalog-pure.ts (+ test) encodeCatalog — the finalised records
                                   (their SIDs and display names), their
@@ -66,7 +66,7 @@ not compile:
 | `walked` | the manifest walk | `applyStarNames`, `systemCoherenceVerdicts`, `applySystemCoherence` |
 | `named` | the walked passes | `promoteCompanions` |
 | `promoted` | promotion | `sortByApparentV` |
-| `sorted` | `sortByApparentV` | `buildHipToIndex`, `inferBinaries`, `applyVariability`, `ccdmClaims`, `eclipsingClaims`, `buildCatalogRowIndexMap`, `renderableCompanionClaims`, `physicalOverlaps`, `overlapLineageLines`, `multiplicityStatuses`, `buildSystemMembership`, `lentDistanceRecords`, `catalogSidObjects`, `recordsCounts`, `assignDisplayNames`, `namingLineageLines` |
+| `sorted` | `sortByApparentV` | `buildHipToIndex`, `inferBinaries`, `applyVariability`, `ccdmClaims`, `pairVariableClaims`, `buildCatalogRowIndexMap`, `renderableCompanionClaims`, `physicalOverlaps`, `overlapLineageLines`, `multiplicityStatuses`, `buildSystemMembership`, `lentDistanceRecords`, `catalogSidObjects`, `recordsCounts`, `assignDisplayNames`, `namingLineageLines` |
 
 A reader of positions taken before the sort — `coherenceLineageLines`,
 `promotionLineage`, `movedRecords` — takes `Unsorted`, any phase but
@@ -92,7 +92,7 @@ Each order it holds, and why:
 
 Passes in one phase are free to run in either order: naming and coherence.
 The `FLAG_BINARY_PRIMARY` claimants' precedence — geometric, CCDM,
-eclipsing, renderable wings — is the argument order of the one
+pair variable, renderable wings — is the argument order of the one
 `binaryPrimaries` call ([Binary-primary claims](../multiplicity/README.md#binary-primary-claims)),
 and `encodeCatalog` sets the bit from its union.
 

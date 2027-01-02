@@ -1,4 +1,4 @@
-// The v10 catalog.bin record layout and both directions of its codec, the
+// The v11 catalog.bin record layout and both directions of its codec, the
 // transport chunk plan, and the search-index.json wire entry. See README.md.
 
 // Keep the .ts extensions. vite.config.ts imports this module, and Vite's
@@ -38,27 +38,43 @@ export const SOLAR_BV_FALLBACK = 0.65;
 // 0 = unknown, so a build predating the varType column reads as
 // "non-variable" by default without a magic-version bump.
 //
-// Eclipsing = 2 is the load-bearing value — paired with binaries.bin's
-// has_orbit flag, the runtime suppresses GCVS-amplitude pulsation for
-// EA/EB/EW stars whose photometric signal now comes from the geometric-
-// occlusion field instead.
-//
-// Codes 0–3 are stable; 4+ refine VAR_TYPE_PULSATING into pulsator
+// Codes 0–3 are stable; 4–8 refine VAR_TYPE_PULSATING into pulsator
 // families so the runtime can drive the per-type radius-swing / colour-
 // swing table (/docs/science-stellar-modelling.md#variable-star-pulsation).
 // VAR_TYPE_PULSATING (1) remains the fallback for a pulsator
-// family with no dedicated bucket (RV Tauri). buildPulsationParams
+// family with no dedicated bucket (RV Tauri). pulsationParamsForType
 // (src/client/star-pipeline/pulsation/pulsation-params-pure.ts) maps every code to
 // its {ρ, ΔB−V}; a non-pulsator or unbucketed code takes the default row.
-export const VAR_TYPE_UNKNOWN = 0;
-export const VAR_TYPE_PULSATING = 1;
-export const VAR_TYPE_ECLIPSING = 2;
-export const VAR_TYPE_OTHER = 3;
-export const VAR_TYPE_MIRA = 4;
-export const VAR_TYPE_SEMIREGULAR = 5;
-export const VAR_TYPE_CEPHEID = 6;
-export const VAR_TYPE_RR_LYRAE = 7;
-export const VAR_TYPE_DSCT = 8;
+export const VAR_TYPES = {
+  unknown: 0,
+  pulsating: 1,
+  eclipsing: 2,
+  other: 3,
+  mira: 4,
+  semiregular: 5,
+  cepheid: 6,
+  rrlyrae: 7,
+  dsct: 8,
+  ellipsoidal: 9,
+} as const;
+export type VarTypeName = keyof typeof VAR_TYPES;
+export const VAR_TYPE_NAMES = Object.keys(VAR_TYPES) as VarTypeName[];
+
+export const VAR_TYPE_UNKNOWN = VAR_TYPES.unknown;
+export const VAR_TYPE_PULSATING = VAR_TYPES.pulsating;
+export const VAR_TYPE_ECLIPSING = VAR_TYPES.eclipsing;
+export const VAR_TYPE_OTHER = VAR_TYPES.other;
+export const VAR_TYPE_MIRA = VAR_TYPES.mira;
+export const VAR_TYPE_SEMIREGULAR = VAR_TYPES.semiregular;
+export const VAR_TYPE_CEPHEID = VAR_TYPES.cepheid;
+export const VAR_TYPE_RR_LYRAE = VAR_TYPES.rrlyrae;
+export const VAR_TYPE_DSCT = VAR_TYPES.dsct;
+export const VAR_TYPE_ELLIPSOIDAL = VAR_TYPES.ellipsoidal;
+
+/** The light varies because a close pair turns, not because a star's own output changes. */
+export function isPairVariable(varType: number): boolean {
+  return varType === VAR_TYPE_ECLIPSING || varType === VAR_TYPE_ELLIPSOIDAL;
+}
 
 // Multiplicity status stored at RECORD_LAYOUT.multiplicityStatus.
 // `resolved` = the record participates in a multiples.tsv system (a
@@ -69,23 +85,19 @@ export const MULTIPLICITY_SINGLE = 0;
 export const MULTIPLICITY_RESOLVED = 1;
 export const MULTIPLICITY_UNRESOLVED = 2;
 
-// Decode steps of the two quantised variability fields — the multipliers
-// both readers apply to the stored unit. Kept as the decode-side spelling
-// of the encoders below (0.05 = 1/20, 0.1 = 1/10) rather than dividing by
-// the encoder's factor: `n * 0.05` and `n / 20` disagree in the last bit,
-// and the shipped amplitudes are the multiplied form. The round-trip
-// through both is pinned in catalog-pure.test.ts.
-export const AMP_MAG_PER_UNIT = 0.05;
-export const PERIOD_DAYS_PER_UNIT = 0.1;
+/** The amplitude field's step, the multiplier both readers apply to the
+ *  stored unit. */
+export const AMP_MAG_PER_UNIT = 0.001;
+const AMP_UNITS_PER_MAG = 1000;
+const AMP_UNITS_MAX = 0xffff;
 
-/** Amplitude byte: 0.05 mag quanta, saturating at 12.75 mag. */
+/** Throws where README.md#binary-catalog-format-publiccatalogbini--manifest says. */
 export function encodeAmpUnits(amplitudeMag: number): number {
-  return Math.min(255, Math.max(0, Math.round(amplitudeMag * 20)));
-}
-
-/** Period uint16: 0.1 d quanta, saturating at 6553.5 d. */
-export function encodePeriodUnits(periodDays: number): number {
-  return Math.min(65535, Math.max(0, Math.round(periodDays * 10)));
+  const units = Math.round(amplitudeMag * AMP_UNITS_PER_MAG);
+  if (!(units >= 1 && units <= AMP_UNITS_MAX)) {
+    throw new Error(`Amplitude ${amplitudeMag} mag does not fit the record's uint16 of ${AMP_MAG_PER_UNIT} mag steps`);
+  }
+  return units;
 }
 
 // ---- Binary catalog format ----------------------------------------------
@@ -111,15 +123,10 @@ export function encodePeriodUnits(periodDays: number): number {
 // offset and kind, and the writer + reader + tests pick the change up
 // automatically.
 
-export const MAGIC = 'HYGA';
-export const BINARY_VERSION = 10;
+export const MAGIC = 'HYGB';
+export const BINARY_VERSION = 11;
 export const HEADER_SIZE = 32;
 export const RECORD_SIZE = 100;
-// Bytes 97..99 are reserved (zero-filled): the v9 multiplicityStatus uint8
-// lands at 96 and the stride stays a multiple of 4. A future field taking a
-// reserved byte still needs a BINARY_VERSION bump — readers must know the
-// byte is populated.
-export const RECORD_RESERVED_TAIL_BYTES = 3;
 export const NO_COMPANION = 0xffffffff;
 // Reserved none/invalid SID sentinel (/docs/sid.md#2-identity-model--three-layers); allocation starts
 // at 1, so 0 in RECORD_LAYOUT.sid means the record resolved to no ledger
@@ -291,9 +298,9 @@ export const RECORD_LAYOUT = {
   lumClass: 33,
   conIndex: 34,   // NO_CONSTELLATION_INDEX = none
   flags: 35,      // FLAG_*
-  ampUnits: 36,   // ×0.05 mag
+  multiplicityStatus: 36, // MULTIPLICITY_*
   varType: 37,    // VAR_TYPE_*; 0 = unknown / non-variable
-  period: 38,     // ×0.1 days
+  ampUnits: 38,   // ×AMP_MAG_PER_UNIT; 0 = not variable
   hip: 40,        // 0 = no HIP
   gaiaSourceId: 44, // 0 = no Gaia DR3 source_id
   // Gaia DR3 Apsis (gspphot ∪ gspspec). NO_APSIS (NaN) for the ~15% gap.
@@ -312,7 +319,7 @@ export const RECORD_LAYOUT = {
   vx: 84,
   vy: 88,
   vz: 92,
-  multiplicityStatus: 96, // MULTIPLICITY_*
+  periodDays: 96,   // 0 = not variable
 } as const;
 
 /** Wire type per RECORD_LAYOUT field. As with HEADER_FIELD_KINDS the test
@@ -322,12 +329,12 @@ export const RECORD_LAYOUT = {
 export const RECORD_FIELD_KINDS = {
   x: 'f32', y: 'f32', z: 'f32', absmag: 'f32', ci: 'f32', physRadius: 'f32',
   companion: 'u32', nameOffset: 'u32',
-  spectClass: 'u8', lumClass: 'u8', conIndex: 'u8', flags: 'u8', ampUnits: 'u8',
-  varType: 'u8', period: 'u16', hip: 'u32', gaiaSourceId: 'u64',
+  spectClass: 'u8', lumClass: 'u8', conIndex: 'u8', flags: 'u8', multiplicityStatus: 'u8',
+  varType: 'u8', ampUnits: 'u16', hip: 'u32', gaiaSourceId: 'u64',
   teffGspphot: 'f32', loggGspphot: 'f32', mhGspphot: 'f32', azeroGspphot: 'f32',
   teffGspspec: 'f32', loggGspspec: 'f32', mhGspspec: 'f32', sid: 'u32',
   vx: 'f32', vy: 'f32', vz: 'f32',
-  multiplicityStatus: 'u8',
+  periodDays: 'f32',
 } as const satisfies Record<keyof typeof RECORD_LAYOUT, FieldKind>;
 
 export type RecordField = keyof typeof RECORD_LAYOUT;
@@ -352,8 +359,8 @@ export const APSIS_FIELDS = [
 ] as const;
 export type ApsisField = (typeof APSIS_FIELDS)[number];
 
-// Wire-ready values for one catalog record: sentinels applied, variability
-// pre-encoded (encodeAmpUnits / encodePeriodUnits), Apsis gaps as NO_APSIS.
+// Wire-ready values for one catalog record: sentinels applied,
+// amplitude pre-encoded (encodeAmpUnits), Apsis gaps as NO_APSIS.
 export interface WireStarRecord {
   x: number;
   y: number;
@@ -370,8 +377,8 @@ export interface WireStarRecord {
   lumClass: number;
   conIndex: number;
   flags: number;
-  ampUnits: number;       // ×0.05 mag
-  periodUnits: number;    // ×0.1 days
+  ampUnits: number;       // ×AMP_MAG_PER_UNIT; 0 = not variable
+  periodDays: number;     // 0 = not variable
   varType: number;
   hip: number;            // 0 = none
   gaiaSourceId: bigint;   // 0n = none
@@ -399,8 +406,8 @@ export function writeStarRecord(view: DataView, off: number, r: WireStarRecord):
   view.setUint8(off + RECORD_LAYOUT.lumClass, r.lumClass);
   view.setUint8(off + RECORD_LAYOUT.conIndex, r.conIndex);
   view.setUint8(off + RECORD_LAYOUT.flags, r.flags);
-  view.setUint8(off + RECORD_LAYOUT.ampUnits, r.ampUnits);
-  view.setUint16(off + RECORD_LAYOUT.period, r.periodUnits, true);
+  view.setUint16(off + RECORD_LAYOUT.ampUnits, r.ampUnits, true);
+  view.setFloat32(off + RECORD_LAYOUT.periodDays, r.periodDays, true);
   view.setUint8(off + RECORD_LAYOUT.varType, r.varType & 0xff);
   view.setUint32(off + RECORD_LAYOUT.hip, r.hip, true);
   view.setBigUint64(off + RECORD_LAYOUT.gaiaSourceId, r.gaiaSourceId, true);
@@ -458,7 +465,7 @@ export interface DecodeRecordColumnOptions {
   /** Which element of the stride this field fills. */
   component?: number;
   /** Multiplier applied on read: the quantisation step of a scaled field
-   *  (AMP_MAG_PER_UNIT, PERIOD_DAYS_PER_UNIT). */
+   *  (AMP_MAG_PER_UNIT). */
   scale?: number;
 }
 

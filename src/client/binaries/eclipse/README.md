@@ -117,13 +117,14 @@ fill goes through `uploadFull` for the same reason.
 
 #### What the render cadence reads
 
-`cadenceReport(simDtS)` is this field's declaration to the render gate
+`cadenceReport(simDtS, drawnWidthPx)` is this field's declaration to the render gate
 (`../../render-gate/cadence/README.md`), and it is photometric only — the
 members' on-screen motion is `../binary-orbit-field.ts`'s to report, and
 this field deliberately shares none of its screen-pixel LOD.
 
 A dip's slope is `targets` differenced against `prevTargets` over the
-elapsed sim time; the two maps ping-pong at the top of `update`, so the
+elapsed sim time, in [visible steps](../../visible-step/README.md) at the
+width the dimmed star is drawn, a star drawn nowhere reporting nothing; the two maps ping-pong at the top of `update`, so the
 pair costs no allocation. Exact, zero through totality on its own, and no
 model of stellar radii or shadow speeds — the planet field's dims use the
 same mechanism.
@@ -196,10 +197,10 @@ undimmed radius would accept clicks outside the drawn footprint.
 
 `iSuppressPulsation` is a per-instance flag built once at
 catalog-load time from `catalog.varType` alone: 1.0 on every
-record whose GCVS variability type is `VAR_TYPE_ECLIPSING`,
-independent of the binaries data. Eclipsers are extrinsically
-variable — the brightness dip is a line-of-sight occlusion, not
-the star's own output — so the GCVS-amplitude radial pulsation is
+record `isPairVariable` holds for (GCVS eclipsing or ellipsoidal),
+independent of the binaries data. Both are extrinsically
+variable — one star covers the other, or their stretched shapes
+turn — so the GCVS-amplitude radial pulsation is
 always a fabrication and is gated off unconditionally.
 
 For an EA/EB/EW primary WITH orbital elements, the honest signal

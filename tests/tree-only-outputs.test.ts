@@ -28,6 +28,7 @@ const PERF = 'scripts/perf/';
 /** `importer` is the module that reads: the one naming the clock, or the one importing the version module. */
 const EXCEPTIONS: readonly { readonly importer: string; readonly reads: readonly Read[]; readonly why: string }[] = [
   { importer: PERF, reads: ['release version', 'date'], why: 'a perf record describes a run made on that version, that day' },
+  { importer: 'scripts/catalog/membership/release-baseline/release-manifests.ts', reads: ['release version'], why: 'the baseline is a named release\'s manifest, and its head says which' },
   { importer: 'scripts/sid/registry-io.ts', reads: ['date'], why: 'a SID event states its day, as does the ledger row its mint adds' },
   ...['scripts/ephemerides/fetch-planet-elements.ts', 'scripts/probes/fetch-probe-trajectories.ts']
     .map((importer) => ({ importer, reads: ['date'] as const, why: 'a pull records when its outside data was taken' })),
@@ -116,14 +117,14 @@ describe('a step that writes a committed file', () => {
   it.each(WRITERS)('%s reads neither the release version nor the date', async (_name, entries) => {
     const offenders = (await foundIn(entries)).filter((found) => !EXCEPTIONS.some((e) => covers(e, found)));
     expect(offenders.map(({ module, read }) => `${module} reads the ${read}`)).toEqual([]);
-  }, 60_000);
+  });
 
   it('uses every exception it names', async () => {
     const found = (await Promise.all(WRITERS.map(([, entries]) => foundIn(entries)))).flat();
     const unused = EXCEPTIONS.flatMap((e) => e.reads.filter((read) => !found.some((f) => f.read === read && covers(e, f)))
       .map((read) => `${e.importer}: ${read}`));
     expect(unused).toEqual([]);
-  }, 60_000);
+  });
 });
 
 describe('namesClock', () => {

@@ -38,13 +38,13 @@ describe.skipIf(skip)('the physical-size elision over the built catalog', () => 
       readFile(publicFile(CATALOG_MANIFEST_FILENAME), 'utf-8'),
     ]);
     catalog = parseBinary(ab, JSON.parse(conText), JSON.parse(manifestText).sidSuccessors);
-  }, 120000);
+  });
 
-  it('admits 161 records at a Sol vantage, and gates the rest', () => {
+  it('admits 162 records at a Sol vantage, and gates the rest', () => {
     const { window, inside } = measure();
     expect(catalog.count).toBe(committedBuildCounts().recordCount);
     expect(window).toBeCloseTo(7.1211, 4);
-    expect(inside).toBe(161);
+    expect(inside).toBe(162);
   });
 
   it('leaves the worst gated star three orders inside the tolerance', () => {

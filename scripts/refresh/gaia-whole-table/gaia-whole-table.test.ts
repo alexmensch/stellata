@@ -8,7 +8,7 @@ import { cellReader } from '../pull/columns-pure';
 import { spotRowCheck } from '../pull/gates-pure';
 import { assertTablesFit, batchQueries, queryLimit } from '../pull/pull';
 import { linesNotCommitted, oversizedSlices, replyRows } from '../pull/recorded-reply';
-import { GAIA, GAIA_SLICE_ROWS } from '../pull/tap-pure';
+import { GAIA, GAIA_SLICE_ROWS } from '../pull/tap/tap-pure';
 import { HIP_XMATCH_PULL, NSS_PULL, TYC_XMATCH_PULL } from './gaia-whole-table';
 import { HIP_XMATCH, NSS_TWO_BODY, TYC_XMATCH } from './gaia-whole-table-pure';
 import { HIP_XMATCH_EDGES, NSS_EDGES, TYC_XMATCH_EDGES } from './slice-edges';
