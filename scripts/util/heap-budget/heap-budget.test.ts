@@ -1,26 +1,16 @@
-import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { afterAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { heapCappedEnv } from './heap-budget-pure';
-import { tsxCommand } from '../../pipeline/processes';
+import { scriptStatus } from './heap-script-fixture';
 
 const CAP_MIB = 64;
-const dir = mkdtempSync(join(tmpdir(), 'heap-cap-'));
-afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 /** Exit status of a tsx process that holds `liveMib` MiB of doubles on the V8 heap at once. */
-function holdLive(liveMib: number, env: NodeJS.ProcessEnv): number | null {
-  const script = join(dir, `hold-${liveMib}.ts`);
-  writeFileSync(script, `
+const holdLive = (liveMib: number, env: NodeJS.ProcessEnv): number | null => scriptStatus(`
 const held: number[][] = [];
 for (let i = 0; i < ${liveMib}; i++) held.push(new Array<number>(2 ** 17).fill(i + 0.5));
 console.log(held.length);
-`);
-  return spawnSync(...tsxCommand([script]), { env, stdio: 'ignore' }).status;
-}
+`, env);
 
 describe('heapCappedEnv under tsx', () => {
   it('fails a step whose live peak is above the cap, and passes one below it', () => {

@@ -1,28 +1,19 @@
-import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
-import { afterAll, describe, expect, it } from 'vitest';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
 
-import { tsxCommand } from '../../pipeline/processes';
 import { heapCappedEnv } from './heap-budget-pure';
+import { scriptStatus } from './heap-script-fixture';
 import { stageChain } from './stage-chain';
 
 const CAP_MIB = 64;
 const STAGES = 6;
-const dir = mkdtempSync(join(tmpdir(), 'stage-chain-'));
-afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
-function runCapped(name: string, body: string): number | null {
-  const script = join(dir, `${name}.mts`);
-  writeFileSync(script, `
+const withTables = (body: string): string => `
 import { stageChain } from ${JSON.stringify(resolve(__dirname, 'stage-chain'))};
 const table = (): number[][] => Array.from({ length: ${CAP_MIB / 4} }, (_, i) => new Array<number>(2 ** 17).fill(i + 0.5));
 const next = (held: number[][]): number[][] => { if (held.length === 0) throw new Error('empty'); return table(); };
 ${body}
-`);
-  return spawnSync(...tsxCommand([script]), { env: heapCappedEnv(process.env, CAP_MIB), stdio: 'ignore' }).status;
-}
+`;
 
 describe('stageChain', () => {
   it('hands each stage what the one before it returned, awaited, and resolves to the last', async () => {
@@ -44,8 +35,11 @@ describe('stageChain', () => {
 
   it('holds no hand-off past the stage that reads it, where the same stages held in locals run out of heap', () => {
     const names = Array.from({ length: STAGES }, (_, i) => `t${i}`);
-    expect(runCapped('chained', `await stageChain(table, ${names.slice(1).map(() => 'next').join(', ')});`)).toBe(0);
+    const capped = heapCappedEnv(process.env, CAP_MIB);
+    expect(scriptStatus(withTables(`await stageChain(table, ${names.slice(1).map(() => 'next').join(', ')});`), capped)).toBe(0);
     const locals = names.map((n, i) => `const ${n} = ${i === 0 ? 'table()' : `next(${names[i - 1]})`};`).join('\n');
-    expect(runCapped('held', `${locals}\nconsole.log(${names.map((n) => `${n}.length`).join(' + ')});`)).not.toBe(0);
+    const held = withTables(`${locals}\nconsole.log(${names.map((n) => `${n}.length`).join(' + ')});`);
+    expect(scriptStatus(held, capped)).not.toBe(0);
+    expect(scriptStatus(held, process.env)).toBe(0);
   });
 });

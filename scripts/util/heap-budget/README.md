@@ -13,6 +13,8 @@ out on every machine.
   pinned one.
 - `heap-budget.test.ts` — `heapCappedEnv` under real `tsx` processes holding
   a known live heap: one above a small cap fails, one below passes.
+- `heap-script-fixture.ts` — test-only: `scriptStatus`, a generated script's exit
+  status under a given environment, for both tests that need V8's own limit.
 - `stage-chain.ts` (+ test) — `stageChain`, how a capped step's `main` runs
   its stages (#a-step-is-a-chain-of-stages).
 - `capped-mains.test.ts` — every capped step's `main` runs through it.
