@@ -82,7 +82,7 @@ with a drawn orbit they disagree on <!-- count:build-catalog/eclipsingPeriodDisa
 the system; <!-- count:build-catalog/eclipsingUnknown -->5<!-- /count --> with no companion near the eclipse
 period.
 
-The `eclipsing*` counts of the catalogue's `multiplicity` block pin each of
+The `eclipsing*` counts of the catalogue's `multiplicity-derived` block pin each of
 those, `eclipsingPeriodDisagrees` the disagreements, which the build log names.
 
 ## The geometry check

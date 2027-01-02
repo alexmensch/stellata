@@ -16,6 +16,8 @@ scripts/catalog/multiplicity/
                                   past VizieR's dash ruling, which
                                   parseHipCcdm groups and the binaries
                                   load stage indexes.
+  hip-ccdm-row-key-pure.ts        HIP_CCDM_ROW_KEY, its row key, for
+                                  lineage that cites a row unopened.
   vizier-rule-pure.ts (+ test)    skipVizierRule: that table past the rule.
                                   A reformatted rule (`=====`) reaches the
                                   readers, whose HIP cell then throws.
@@ -23,20 +25,25 @@ scripts/catalog/multiplicity/
                                   (inferBinaries, over mutualPairs), the
                                   FLAG_BINARY_PRIMARY claimants' one
                                   per-group rule (groupPrimaryClaims, which
-                                  the geometric, CCDM and renderable claims
-                                  run), the optical-double gate CCDM's
-                                  consults
+                                  all four run, one verdict per
+                                  RecordGroup), the optical-double gate
+                                  CCDM's consults
                                   (isOpticalDoubleMember, per member),
-                                  pair variables (pairVariableClaims) — and
-                                  binaryPrimaries, the one combine
+                                  the geometric and pair-variable claimants
+                                  — and binaryPrimaries, the one combine, in
+                                  PRIMARY_CLAIMANTS order
                                   (#binary-primary-claims). Pure.
-  multiplicity-stage-pure.ts      MultiplicityCounts, the snapshot's
-    (+ test)                      multiplicity count block, which each pass
+  multiplicity-lineage-pure.ts    The claims and system membership as a
+    (+ test)                      lineage stage: its reason codes, its count
+                                  block and the serialiser over both
+                                  (#multiplicity-lineage).
+  multiplicity-stage-pure.ts      MultiplicityDerivedCounts, the counts no
+    (+ test)                      lineage row states, which each pass
                                   returns its share of under its snapshot
                                   key (system membership's included,
                                   ../system-membership/README.md#counts,
                                   and ../companions/eclipsing-pair/'s);
-                                  its log line; and
+                                  the stage's log lines; and
                                   multiplicityStatuses (#multiplicity-status).
   visual-doubles.ts (+ test)      The CCDM cross-match: parseHipCcdm,
                                   KNOWN_VISUAL_DOUBLES, doublesEvidence (the
@@ -86,8 +93,8 @@ binary" even when no companion renders:
 - **`MULTIPLICITY_SINGLE` (0)** — neither signal; the default.
 
 `multiplicityStatuses` writes the byte and counts
-`multiplicityResolved` / `multiplicityUnresolved` in the multiplicity count
-block; pinned per-star in `known-stars.test.ts`. The runtime
+`multiplicityResolved` / `multiplicityUnresolved` in the multiplicity-derived
+count block; pinned per-star in `known-stars.test.ts`. The runtime
 loader exposes `Catalog.multiplicityStatus` (Uint8Array); the hover
 surface consuming it is tracked separately (stellata-lo5.10).
 
@@ -115,7 +122,7 @@ relation is one-way. The renderer reads this as "the partner to keep
 in frame" (zoom-fit, disc-mask), which is well-defined even when
 asymmetric.
 
-The geometric claim on flag bit 4 (`0x10`, `groupPrimaryClaims` over the mutual pairs) is
+The geometric claim on flag bit 4 (`0x10`, `geometricClaims`) is
 stricter: only the **brighter member of a mutual pair** — A↔B where each
 is the other's directed nearest ([Binary-primary claims](#binary-primary-claims)).
 Mutual-only avoids over-flagging in dense clusters where a star's
@@ -236,15 +243,14 @@ same predicate to every member of a group
   a physically-close catalog member keeps the wings regardless of a
   wide background star that merely shares the CCDM string — the
   failure mode that made a naive "3D-separation over full CCDM
-  membership" test regress η Cas. Counted `ccdmSuppressedOptical`
-  against `ccdmFlagged`; median suppressed separation ~54 pc.
+  membership" test regress η Cas. Counted `multiplicity.primary.optical`
+  against `multiplicity.primary.ccdm`; median suppressed separation ~54 pc.
 
 `parseHipCcdm` returns systems grouped by `CCDM_ID`, **real CCDM strings
 only** — it skips any HIP the curated list already claims, and mints no
-key of its own for one. `doublesEvidence` unions the two as bare component
-lists rather than keyed groups, so a curated system never needs a CCDM
-identifier it does not have, and resolves each to its catalogue records
-once (`resolveGroups`: deduplicated, ascending, empty groups dropped) for
+key of its own for one. `doublesEvidence` unions the two as `RecordGroup`s,
+a CCDM group under its CCDM id and a curated system under none, and resolves
+each to its catalogue records once (`resolveGroups`: deduplicated, ascending, empty groups dropped) for
 both the wings claim and system membership.
 `ccdmClaims` (`visual-doubles.ts`, over `groupPrimaryClaims`) then walks
 each group, skips it when any member is already claimed, picks the
@@ -267,12 +273,14 @@ with its re-fetch hint.
 Four passes decide which records carry `FLAG_BINARY_PRIMARY`, the
 chart-mode wings bit, and none of them writes it. Each is a claimant
 (`PrimaryClaimant`): handed the set of records every earlier claimant
-took, it returns the records it claims and its counts. `binaryPrimaries`
-(`binary-flags-pure.ts`) runs them in its argument order and unions the
-claims; `sortedPasses` (`../stages/sorted-stage.ts`) is its one caller,
-and the precedence is that call's argument order:
+took, it returns one verdict per group of records it weighs — the group's
+brightest lit member `claimed`, or passed over because the group already
+holds a primary (`group-claimed`, naming it) or is an `optical` double.
+`binaryPrimaries` (`binary-flags-pure.ts`) runs them in `PRIMARY_CLAIMANTS`
+order, which is the precedence, and unions the claims; `sortedPasses`
+(`../stages/sorted-stage.ts`) is its one caller:
 
-1. **Geometric** — `groupPrimaryClaims` over the mutual pairs, the brighter of each
+1. **Geometric** — `geometricClaims`, the brighter of each mutual pair
    ([Geometric binary inference](#geometric-binary-inference)).
 2. **CCDM** — `ccdmClaims` ([CCDM double-star cross-match](#ccdm-double-star-cross-match)).
 3. **Pair variables** — `pairVariableClaims`, every lit record
@@ -284,8 +292,42 @@ A claimant that skips a group with a claimed member also skips one with a
 member it claimed itself earlier in the same pass, so its order among its
 own groups is part of its answer. `encodeCatalog` sets the bit from the
 union (`../record/README.md`); a record's own `flags` never carries it.
-Each claimant's count is the claims it made, so a claim one claimant
+Each claimant's count is its `multiplicity.primary.<claimant>` rows
+([Multiplicity lineage](#multiplicity-lineage)), so a claim one claimant
 gains is a skip for every later one.
+
+### Multiplicity lineage
+
+The claims and [system membership](../system-membership/README.md) are one
+stage of the [lineage](../lineage/README.md) contract
+(`multiplicity-lineage-pure.ts`), after overlap. Every record has one
+`primary` and one `system` outcome, or `multiplicity.not-applicable` alone
+where no claimant weighs it and no double-star evidence names it:
+
+| Code | Written for |
+| --- | --- |
+| `primary.<claimant>` | the record that carries the wings bit, under the claimant that won it: the rest of its group cited, with the `i239-ccdm` rows of a CCDM group; `ccdm_id` / `wds_id` name the group, `gcvs` the variable |
+| `primary.group-claimed` | a claimant's pick passed over: the `claimant`, the `holder` its group already had — the pick itself where an earlier claimant took it — with the group named and cited as the claimant's own row would |
+| `primary.optical` | the CCDM pick the optical-double gate refused |
+| `system.wds` / `.geometric` / `.ccdm` | a system member, under the route that placed it ([The union](../system-membership/README.md#the-union)), with its `system` and `position` |
+| `system.wds-identity` / `.wds-ambiguous` / `.wds-token-conflict` / `.ccdm-optical` / `.geometric-lent` | evidence naming the record that a gate set aside |
+| `system.wds-alone` / `.ccdm-alone` | evidence that names the record and leaves it no other record to join |
+| `primary.none` / `system.none` | the half that does not hold, for a record the other half names |
+
+`system` is the origin key of the system's first record in catalogue order.
+`position` is the path of groups from `root` to the record: a group by its WDS
+component token, or by its first record's key in brackets where it has none.
+`component` on a `system.wds` row is the token the record itself sits at, which
+the tree drops when a token holds one record. A curated
+`KNOWN_VISUAL_DOUBLES` system has no CCDM id, so its rows carry no `ccdm_id`
+and cite no CCDM row.
+
+The stage's count block is its lines folded per code; the counts no row
+states (pairs, groups, systems, the status byte's tallies, the no-record
+companions' and the eclipsing companions') are `multiplicity-derived`. It founds
+no record, so it writes no identity rows, and every code's effect is `none`.
+`MULTIPLICITY_LINEAGE_BUDGET` pins 10.2 MB and 18 s: 1,065,763 rows came to
+9,967,596 bytes gzipped, written in 3.1 s with no diff on the M6 (2027-01-02).
 
 ## System distance coherence
 

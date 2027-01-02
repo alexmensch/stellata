@@ -17,6 +17,7 @@ import {
   resolvedMemberIndices,
   renderableCompanionClaims,
 } from './record-index';
+import { claimedRecords } from '../../multiplicity/binary-flags-pure';
 import { pairsFromRows } from '../../../binaries/pairs-pure';
 import { resolvePairs } from './pair-resolution-pure';
 import type { CatalogRowIndexMap } from './catalog-row-index-map-pure';
@@ -97,11 +98,11 @@ describe('renderableCompanionClaims', () => {
   let winged: Star[] = [];
   /** `earlier`: the records an earlier claimant took. */
   const wing = (rows: MultiplesTsvRow[], stars: Star[], earlier: Star[] = []) => {
-    const { claims, counts } = renderableCompanionClaims(
+    const claims = claimedRecords(renderableCompanionClaims(
       resolved(rows, stars), enterPhase('sorted', stars), new Set(earlier.map((s) => stars.indexOf(s))),
-    );
+    ));
     winged = [...earlier, ...claims.map((i) => stars[i])];
-    return counts.renderableCompanionWinged;
+    return claims.length;
   };
   const isWinged = (s: Star) => winged.includes(s);
 
