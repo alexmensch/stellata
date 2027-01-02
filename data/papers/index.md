@@ -447,7 +447,7 @@ MNRAS 521, 1674-1699 (2023) · [doi:10.1093/mnras/stad324](https://doi.org/10.10
 
 | Claim | Value | Status | Page | Passage |
 |---|---|---|---|---|
-| Published effective temperatures of 31 hydrogen-deficient carbon stars | R CrB 6750 K, RY Sgr 7250 K, UW Cen 7500 K, WX CrA 5300 K, and others | verified | p. 5, Table 2 | “R CrB            6750          Asplund et al. (2000)” |
+| Published effective temperatures of 31 hydrogen-deficient carbon stars | R CrB 6750 K, RS Tel 6750 K, RT Nor 7000 K, RY Sgr 7250 K, S Aps 5400 K, SV Sge 5000 K, U Aqr 6000 K, UW Cen 7500 K, V482 Cyg 6500 K, VZ Sgr 7000 K, WX CrA 5300 K, XX Cam 7250 K, Y Mus 7250 K, HD 148839 (LV TrA) 5625 K | verified | p. 5, Table 2 | “R CrB            6750          Asplund et al. (2000)” |
 | Spread between methods for one star | up to hundreds of K | verified | p. 3 | “which can vary up to hundreds of degrees K” |
 | Ordinary stars' colours calibrate these stars' temperatures poorly |  | verified | p. 25, Sect. 5.1 | “we concede that this method is extremely likely to introduce a systematic” |
 
