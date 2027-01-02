@@ -152,11 +152,15 @@ const UNATTESTED_BRANCHES = {
   gl: 'unattested.gl',
 } as const satisfies Record<UnattestedCell, string>;
 
+/** The designation a code names, whichever family it is of. */
+const DESIGNATION_PARAMS = textParams('designation');
+const UNATTESTED_PARAMS = textParams('value');
+
 const FLAMSTEED_CODES = {
-  'flamsteed.wagman': withParams(outcomeCode('2027-01-01', 'The record takes the Flamsteed number Wagman 1987 identifies its HD as in Flamsteed\'s own catalogue.'), { designation: textParam() }),
-  'flamsteed.wgsn': withParams(outcomeCode('2027-01-01', 'The record takes the Flamsteed number the IAU WGSN list gives its HD or HIP; Wagman 1987 identifies it with none, and the number is within Flamsteed\'s count for the constellation.'), { designation: textParam() }),
-  'flamsteed.iv27a': withParams(outcomeCode('2027-01-01', 'The record takes the Flamsteed number IV/27A gives its HD or HIP; Wagman 1987 and the IAU WGSN list give the star none and the number to no other star, and it is within Flamsteed\'s count for the constellation.'), { designation: textParam() }),
-  'flamsteed.simbad': withParams(outcomeCode('2027-01-01', 'The record takes the Flamsteed number SIMBAD gives its HD or HIP; Wagman 1987, the IAU WGSN list and IV/27A give the star none and the number to no other star, and it is within Flamsteed\'s count for the constellation.'), { designation: textParam() }),
+  'flamsteed.wagman': withParams(outcomeCode('2027-01-01', 'The record takes the Flamsteed number Wagman 1987 identifies its HD as in Flamsteed\'s own catalogue.'), DESIGNATION_PARAMS),
+  'flamsteed.wgsn': withParams(outcomeCode('2027-01-01', 'The record takes the Flamsteed number the IAU WGSN list gives its HD or HIP; Wagman 1987 identifies it with none, and the number is within Flamsteed\'s count for the constellation.'), DESIGNATION_PARAMS),
+  'flamsteed.iv27a': withParams(outcomeCode('2027-01-01', 'The record takes the Flamsteed number IV/27A gives its HD or HIP; Wagman 1987 and the IAU WGSN list give the star none and the number to no other star, and it is within Flamsteed\'s count for the constellation.'), DESIGNATION_PARAMS),
+  'flamsteed.simbad': withParams(outcomeCode('2027-01-01', 'The record takes the Flamsteed number SIMBAD gives its HD or HIP; Wagman 1987, the IAU WGSN list and IV/27A give the star none and the number to no other star, and it is within Flamsteed\'s count for the constellation.'), DESIGNATION_PARAMS),
 } as const satisfies Record<`flamsteed.${FlamsteedSource}`, CodeDeclaration<typeof LIVE>>;
 
 const DISPOSITION_DESCRIPTIONS = {
@@ -263,6 +267,7 @@ const PLACED = 'The HIP\'s own Hipparcos position names one Gaia source, at most
 const PLACEMENT = 'The Gaia source the HIP\'s position names, its separation, and the source the catalogue links would have bound instead.';
 const PLACEMENT_REFUSED = 'The Gaia source the HIP\'s position names, which a binding gate refuses, so the position does not decide the binding.';
 const DERIVED_PARAMS = textParams('derived_source_id', 'derived_via', 'source_letters', 'hip_letters');
+const SOURCE_PARAMS = textParams('source_id');
 const CANDIDATE_PARAMS = textParams('source_id', 'via');
 /** Text, not decimals: each measure is empty where the witness has none. */
 const IDENTITY_WITNESS_PARAMS = textParams('source_id', 'separation_arcsec', 'g_mag', 'v_mag');
@@ -311,7 +316,7 @@ const PAIR_REVIEW_BRANCHES = {
 } as const satisfies Record<PairReviewReason, string>;
 
 const HIP_SEED_BRANCHES = { position: 'seed.hip.hip2-position', gaia: 'seed.hip.gaia', disposed: 'seed.hip.disposed', ruled: 'seed.hip.ruled', 'same-source': 'seed.hip.same-source' } as const;
-const HIP_SEED_PARAMS = { entry: textParam(), evidence: textParam() } as const;
+const HIP_SEED_PARAMS = textParams('entry', 'evidence');
 const glSeedBranch = (r: GlRung): `seed.gl.${GlRung}` => `seed.gl.${r}`;
 const GL_SEED_DESCRIPTIONS = {
   disposition: 'a committed cell disposition gives it',
@@ -351,7 +356,7 @@ const COMPONENT_DESCRIPTIONS = {
   companion: 'the CNS5 row prints the named record\'s HIP and binds another Gaia source, so its star is a companion of that record\'s',
 } as const satisfies Record<ComponentReason, string>;
 const COMPONENT_CODES = codeEntries(COMPONENT_REASONS.map((r) => [
-  COMPONENT_BRANCHES[r], withParams(outcomeCode('2027-01-01', `The catalogue row founds no record: ${COMPONENT_DESCRIPTIONS[r]}.`), { designation: textParam() }),
+  COMPONENT_BRANCHES[r], withParams(outcomeCode('2027-01-01', `The catalogue row founds no record: ${COMPONENT_DESCRIPTIONS[r]}.`), DESIGNATION_PARAMS),
 ] as const));
 
 const V70A_LISTED_BRANCHES = {
@@ -368,16 +373,20 @@ const V70A_LISTED_DESCRIPTIONS = {
   cns5_components: 'no source is held for the system entry it prints, and CNS5 numbers the system\'s stars one by one, each admitted from there',
   unidentified: 'no held table says which star the number is',
 } as const satisfies Record<V70aListedReason, string>;
-const V70A_LISTED_PARAMS = { name: textParam(), comp: textParam(), evidence: textParam() } as const;
+const V70A_LISTED_PARAMS = textParams('name', 'comp', 'evidence');
 const V70A_LISTED_CODES = codeEntries(V70A_LISTED_REASONS.map((r) => [
   V70A_LISTED_BRANCHES[r], withParams(outcomeCode('2027-01-01', `The V/70A row founds no record, and none answers to its number: ${V70A_LISTED_DESCRIPTIONS[r]}.`), V70A_LISTED_PARAMS),
 ] as const));
 
 const CNS5_COVERED_PARAMS = { gl: textParam(), seeded: textParam(), source_id: optional(textParam()) } as const;
 
+const PAIR_REVIEW_PARAMS = textParams('entries', 'evidence');
+const HD_SEED_PARAMS = textParams('hd', 'holder');
+const GL_PARAMS = textParams('gl');
+
 const pairReviewCode = (r: PairReviewReason) => withParams(
   outcomeCode('2026-12-31', `${PAIR} ${PAIR_REVIEW_DESCRIPTIONS[r]}: the HIP seeds a record on no entry and is queued for review.`),
-  { entries: textParam(), evidence: textParam() },
+  PAIR_REVIEW_PARAMS,
 );
 /** What put a record's HIP on its Tycho-2 entry where Tycho-2 alone does not, and what gave it its GJ, or an HD IV/25 alone does not. */
 const SEED_CODES = {
@@ -390,12 +399,12 @@ const SEED_CODES = {
   'seed.hip.queued.no-entry-matches': pairReviewCode('no_entry_matches'),
   'seed.hip.queued.several-match': pairReviewCode('several_match'),
   'seed.hip.queued.gate-refused': pairReviewCode('gate_refused'),
-  'seed.gl.v70a-row': withParams(outcomeCode('2026-12-31', 'The record\'s Gliese number before the label merge: V/70A alone names the star, and the inherited roster lists the number.', 'none', retired('2027-01-01')), { gl: textParam() }),
+  'seed.gl.v70a-row': withParams(outcomeCode('2026-12-31', 'The record\'s Gliese number before the label merge: V/70A alone names the star, and the inherited roster lists the number.', 'none', retired('2027-01-01')), GL_PARAMS),
   ...codeEntries(GL_RUNGS.map((r) => [
-    glSeedBranch(r), withParams(outcomeCode(r === 'v70a-cohort' || r === 'cns5-census' ? '2027-01-01' : '2026-12-31', `The record's Gliese number before the label merge: ${GL_SEED_DESCRIPTIONS[r]}.`), { gl: textParam() }),
+    glSeedBranch(r), withParams(outcomeCode(r === 'v70a-cohort' || r === 'cns5-census' ? '2027-01-01' : '2026-12-31', `The record's Gliese number before the label merge: ${GL_SEED_DESCRIPTIONS[r]}.`), GL_PARAMS),
   ] as const)),
   ...codeEntries(HD_SEED_REASONS.map((w) => [
-    hdSeedBranch(w), withParams(outcomeCode(w === 'held-elsewhere' || w === 'unasked' ? '2027-01-01' : '2026-12-31', `The record's HD before the label merge: ${HD_SEED_DESCRIPTIONS[w]}.`), { hd: textParam(), holder: textParam() }),
+    hdSeedBranch(w), withParams(outcomeCode(w === 'held-elsewhere' || w === 'unasked' ? '2027-01-01' : '2026-12-31', `The record's HD before the label merge: ${HD_SEED_DESCRIPTIONS[w]}.`), HD_SEED_PARAMS),
   ] as const)),
 };
 
@@ -439,9 +448,9 @@ export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
   }, BINDING_SOURCES, DERIVED_PARAMS),
   'binding.unconfirmed': withParams(outcomeCode('2026-11-17', UNCONFIRMED), QUEUED_PARAMS),
   'binding.identity-witness': withParams(outcomeCode('2026-11-17', IDENTITY_WITNESS), IDENTITY_WITNESS_PARAMS),
-  'binding.sibling-measured': withParams(outcomeCode('2026-12-26', SIBLING_MEASURED, 'none', retired('2026-12-29')), { source_id: textParam() }),
-  'binding.sibling-overruled': withParams(outcomeCode('2026-12-29', SIBLING_OVERRULED, 'none', retired('2026-12-30')), { source_id: textParam() }),
-  'binding.sibling-overruled-by-position': withParams(outcomeCode('2026-12-30', `${SIBLING_OVERRULED_BY_POSITION} ${MET}`), { source_id: textParam() }),
+  'binding.sibling-measured': withParams(outcomeCode('2026-12-26', SIBLING_MEASURED, 'none', retired('2026-12-29')), SOURCE_PARAMS),
+  'binding.sibling-overruled': withParams(outcomeCode('2026-12-29', SIBLING_OVERRULED, 'none', retired('2026-12-30')), SOURCE_PARAMS),
+  'binding.sibling-overruled-by-position': withParams(outcomeCode('2026-12-30', `${SIBLING_OVERRULED_BY_POSITION} ${MET}`), SOURCE_PARAMS),
   'binding.placed': withParams(outcomeCode('2026-12-29', PLACED, 'none', retired('2026-12-30')), DERIVED_PARAMS),
   'binding.position-placed': withParams(outcomeCode('2026-12-30', `${PLACED} ${MET}`), DERIVED_PARAMS),
   'binding.placement': withParams(outcomeCode('2026-12-29', PLACEMENT, 'none', retired('2026-12-30')), PLACEMENT_PARAMS),
@@ -458,7 +467,7 @@ export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
   'binding.refused': withParams(outcomeCode('2026-10-29', 'No Gaia source survives the binding gates; the record ships unbound.'), DERIVED_PARAMS),
   'binding.collision': outcomeCode('2026-10-29', 'Another spine row derives the same Gaia source, so both are withheld and queued for review.', 'none', retired('2027-01-01')),
   'binding.no-owner': withParams(outcomeCode('2027-01-01', 'Another record derives the same Gaia source and no HIP says whose it is, so both are withheld and queued for review.'), QUEUED_PARAMS),
-  'binding.yielded': withParams(outcomeCode('2027-01-01', 'The record\'s links name this Gaia source, and the HIP of the record the evidence cites names it, so that record takes it and this one the next its links name.'), { source_id: textParam() }),
+  'binding.yielded': withParams(outcomeCode('2027-01-01', 'The record\'s links name this Gaia source, and the HIP of the record the evidence cites names it, so that record takes it and this one the next its links name.'), SOURCE_PARAMS),
   'binding.sol': withParams(outcomeCode('2026-10-29', 'The Sun takes no Gaia binding.'), DERIVED_PARAMS),
   'binding.gate-mag': withParams(refusalCode('2026-10-29', 'A binding candidate refused because its Gaia G is more than a magnitude fainter than the record\'s printed V.'), CANDIDATE_PARAMS),
   'binding.gate-sibling': withParams(refusalCode('2026-10-29', 'A binding candidate refused because SIMBAD gives that Gaia source to a different component of the record\'s system.'), CANDIDATE_PARAMS),
@@ -488,10 +497,10 @@ export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
   ...RETIRED_RESTATED_CODES,
   ...LABEL_CODES,
   ...FLAMSTEED_CODES,
-  'unattested.hip': withParams(outcomeCode('2026-11-12', 'The record ships a HIP no primary attests for it.'), textParams('value')),
-  'unattested.hr': withParams(outcomeCode('2026-11-12', 'The record ships an HR number no primary attests for it.'), textParams('value')),
+  'unattested.hip': withParams(outcomeCode('2026-11-12', 'The record ships a HIP no primary attests for it.'), UNATTESTED_PARAMS),
+  'unattested.hr': withParams(outcomeCode('2026-11-12', 'The record ships an HR number no primary attests for it.'), UNATTESTED_PARAMS),
   'unattested.bayer': outcomeCode('2026-11-12', 'The record ships a Bayer designation no primary attests for it.', 'none', retired('2026-11-16')),
-  'unattested.gl': withParams(outcomeCode('2026-11-12', 'The record ships a GJ designation no primary attests for it.'), textParams('value')),
+  'unattested.gl': withParams(outcomeCode('2026-11-12', 'The record ships a GJ designation no primary attests for it.'), UNATTESTED_PARAMS),
   'unattested.proper': outcomeCode('2026-11-12', 'The record ships a proper name no primary publishes; its disposition is the IAU-WGSN authority\'s.', 'none', retired('2026-12-30')),
   'label-drop.flamsteed-unattested': outcomeCode('2026-10-29', 'No primary publishes this Flamsteed number for the star, so it leaves the record.', 'none', retired('2027-01-01')),
   'label-drop.hd-unattested': outcomeCode('2026-10-29', 'No HD primary publishes this HD number for the star, so it leaves the record.', 'none', retired('2026-12-31')),
