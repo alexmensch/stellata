@@ -60,8 +60,10 @@ type DustFreeTier = 'gaia_riello' | 'printed_hip' | 'gcvs_max';
 
 interface VMagnitude { readonly vMag: number }
 
-type VMagnitudeValues = UniformValues<Exclude<VVia, 'tycho2' | 'gaia_riello'>, VMagnitude> & {
+type VMagnitudeValues = UniformValues<Exclude<VVia, 'tycho2' | 'gaia_riello' | 'printed_hip'>, VMagnitude> & {
   readonly gaia_riello: VMagnitude & Pick<StarColour, 'tycho2Weight'>;
+  /** Why it answered: a dust-dimmed star's brightest reading, or the Gaia relation not applying. */
+  readonly printed_hip: VMagnitude & { readonly brightestOfDustDimmed: boolean };
   readonly tycho2: VMagnitude & Pick<Tycho2VResolution, 'outsideRange'>;
 };
 
@@ -230,7 +232,7 @@ function gaiaReading({ photometry, tycho2Colour }: Pick<VMagnitudeSources, 'phot
 function dustDimmedReadings(gaia: ReturnType<typeof gaiaReading>, printed: PrintedV | null, { maxV }: DustDimmed) {
   return [
     ...(gaia?.kind === 'value' ? [gaia.reading] : []),
-    ...(printed?.vVia === 'printed_hip' ? [{ via: 'printed_hip', value: { vMag: printed.vMag }, evidence: [printed.ref] } as const] : []),
+    ...(printed?.vVia === 'printed_hip' ? [{ via: 'printed_hip', value: { vMag: printed.vMag, brightestOfDustDimmed: true }, evidence: [printed.ref] } as const] : []),
     ...(maxV === null ? [] : [{ via: 'gcvs_max', value: { vMag: maxV.value }, evidence: [maxV.ref] } as const]),
   ].sort((a, b) => a.value.vMag - b.value.vMag);
 }
@@ -272,9 +274,11 @@ export function resolveVMagnitude(
   if (gaia?.kind === 'value') return { ...gaia.reading, refusals };
   if (printed !== null) {
     const evidence = [printed.ref];
-    return printed.vVia === 'tycho2'
-      ? { via: 'tycho2', value: { vMag: printed.vMag, outsideRange: printed.outsideRange }, evidence, refusals }
-      : { via: printed.vVia, value: { vMag: printed.vMag }, evidence, refusals };
+    switch (printed.vVia) {
+      case 'printed_hip': return { via: 'printed_hip', value: { vMag: printed.vMag, brightestOfDustDimmed: false }, evidence, refusals };
+      case 'tycho2': return { via: 'tycho2', value: { vMag: printed.vMag, outsideRange: printed.outsideRange }, evidence, refusals };
+      case 'gliese': return { via: 'gliese', value: { vMag: printed.vMag }, evidence, refusals };
+    }
   }
   if (curatedV !== null && Number.isFinite(curatedV)) {
     return { via: 'curated', value: { vMag: curatedV }, evidence: [], refusals };

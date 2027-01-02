@@ -125,7 +125,7 @@ describe('resolveVMagnitude cascade', () => {
   // full photometry row exists — and the result names the refused transform.
   it('falls to the printed V when Gaia saturates the source', () => {
     expect(resolve(photometry({ gMag: 2.1 }), PRINTED_HIP)).toEqual({
-      via: 'printed_hip', value: { vMag: 2.5 }, evidence: [HIP_REF],
+      via: 'printed_hip', value: { vMag: 2.5, brightestOfDustDimmed: false }, evidence: [HIP_REF],
       refusals: [{ tier: 'gaia_riello', reason: 'uncalibrated', ref: PHOTOMETRY_REF }],
     });
   });
@@ -148,7 +148,7 @@ describe('resolveVMagnitude cascade', () => {
   it('takes the curated value only where nothing else answers', () => {
     expect(resolve(null, null, -26.74)).toEqual({ via: 'curated', value: { vMag: -26.74 }, evidence: [], refusals: [] });
     expect(resolve(null, PRINTED_HIP, -26.74))
-      .toEqual({ via: 'printed_hip', value: { vMag: 2.5 }, evidence: [HIP_REF], refusals: [] });
+      .toEqual({ via: 'printed_hip', value: { vMag: 2.5, brightestOfDustDimmed: false }, evidence: [HIP_REF], refusals: [] });
   });
 
   it('reports no tier when every source is absent', () => {
@@ -173,7 +173,7 @@ describe('a dust-dimmed star', () => {
         { tier: 'gaia_riello', reason: 'dimmed_by_dust', ref: PHOTOMETRY_REF },
       ],
     });
-    expect(resolve(19.3, printedHip(9.24), null)).toMatchObject({ via: 'printed_hip', value: { vMag: 9.24 } });
+    expect(resolve(19.3, printedHip(9.24), null)).toMatchObject({ via: 'printed_hip', value: { vMag: 9.24, brightestOfDustDimmed: true } });
     expect(resolve(8.8, printedHip(9.9), 9.5).via).toBe('gaia_riello');
   });
 

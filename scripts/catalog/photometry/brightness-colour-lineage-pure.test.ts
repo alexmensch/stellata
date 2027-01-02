@@ -62,11 +62,18 @@ describe('brightnessColourLineageRows', () => {
     ]);
   });
 
+  it('codes the printed Hipparcos V by why it answered', () => {
+    const code = (brightestOfDustDimmed: boolean) => summary({
+      kind: 'v-only', key: KEY, v: { via: 'printed_hip', value: { vMag: 9.24, brightestOfDustDimmed }, evidence: [HIP_REF], refusals: [] },
+    }).map((r) => r.code);
+    expect([code(false), code(true)]).toEqual([['v.printed-hip.gaia-not-applicable'], ['v.printed-hip.brightest-of-dust-dimmed']]);
+  });
+
   it('writes every step of a shipped record, each citing its rows and never the origin row', () => {
     expect(summary({
       kind: 'shipped', key: KEY,
       v: {
-        via: 'printed_hip', value: { vMag: 2.5 }, evidence: [HIP_REF],
+        via: 'printed_hip', value: { vMag: 2.5, brightestOfDustDimmed: false }, evidence: [HIP_REF],
         refusals: [{ tier: 'gaia_riello', reason: 'colour_out_of_range', ref: PHOTOMETRY_REF }],
       },
       spectral: {
@@ -81,7 +88,7 @@ describe('brightnessColourLineageRows', () => {
     })).toEqual([
       // The Gaia row IS the origin row here, so the refusal cites nothing else.
       { role: 'refused', code: 'v.refused.colour-out-of-range', params: { tier: 'gaia_riello' }, evidence: [] },
-      { role: 'outcome', code: 'v.printed-hip', params: {}, evidence: [sourceRowRefText(HIP_REF)] },
+      { role: 'outcome', code: 'v.printed-hip.gaia-not-applicable', params: {}, evidence: [sourceRowRefText(HIP_REF)] },
       {
         role: 'refused', code: 'spectral.refused.gaia-id-contradicts',
         params: { tier: 'simbad', namespace: 'source_id' }, evidence: [sourceRowRefText(OTHER_SIMBAD_REF)],
@@ -172,7 +179,7 @@ describe('the brightness-colour count block', () => {
   });
   const shipped: BrightnessColour = {
     kind: 'shipped', key: KEY,
-    v: { via: 'printed_hip', value: { vMag: 2.5 }, evidence: [HIP_REF], refusals: [] },
+    v: { via: 'printed_hip', value: { vMag: 2.5, brightestOfDustDimmed: false }, evidence: [HIP_REF], refusals: [] },
     spectral: { via: 'simbad', value: { ...G2V, namespace: 'tyc' }, evidence: [SIMBAD_REF], refusals: [] },
     ci: { via: 'gspc', value: { bMinusV: 1.9 }, evidence: [GSPC_REF], refusals: [] },
     dust: null,

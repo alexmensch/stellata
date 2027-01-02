@@ -109,7 +109,8 @@ V = G − f(BP−RP)      Riello 2021 (/data/papers/index.md#riello2021), inside
 Per-tier routing, the stage's count block over every row that reached the V step
 ([Brightness-colour lineage](#brightness-colour-lineage)): `gaia_riello` **<!-- count:build-catalog/brightness-colour.v.gaia-riello.gaia-colour -->956,593<!-- /count -->** at Gaia's own colour and
 **<!-- count:build-catalog/brightness-colour.v.gaia-riello.combined-colour -->7,240<!-- /count -->** combined with Tycho-2's ·
-`printed_hip` **<!-- count:build-catalog/brightness-colour.v.printed-hip -->953<!-- /count -->** · `tycho2` **<!-- count:build-catalog/brightness-colour.v.tycho2.inside-bt-vt-range -->187<!-- /count -->** inside its counted
+`printed_hip` **<!-- count:build-catalog/brightness-colour.v.printed-hip.gaia-not-applicable -->951<!-- /count -->** where Gaia's relation does not apply
+and **<!-- count:build-catalog/brightness-colour.v.printed-hip.brightest-of-dust-dimmed -->2<!-- /count -->** as a dust-dimmed star's brightest reading · `tycho2` **<!-- count:build-catalog/brightness-colour.v.tycho2.inside-bt-vt-range -->187<!-- /count -->** inside its counted
 colour range and **<!-- count:build-catalog/brightness-colour.v.tycho2.outside-bt-vt-range -->6<!-- /count -->** outside · `gliese` **<!-- count:build-catalog/brightness-colour.v.gliese -->22<!-- /count -->** · `curated`
 **<!-- count:build-catalog/brightness-colour.v.curated -->1<!-- /count -->**, residual `none` **<!-- count:build-catalog/brightness-colour.v.none -->636<!-- /count -->** — rows no tier lights, which park
 as `no_v_magnitude`, so a shipped record never carries it (`ShippedBrightness`'s
@@ -358,10 +359,11 @@ one — that class of bug is unreachable rather than guarded against.
 
 [§ 5](/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers) defines the bright tier as *rows whose Gaia
 photometry is missing or outside the transform's validity*, and the
-`printed_hip` branch is exactly that set — saturated sources, rows with a
+`v.printed-hip.gaia-not-applicable` branch is exactly that set — saturated sources, rows with a
 band missing, and colours outside the published range all land there without
 anything applying a magnitude threshold from outside. A star is never
-routed by how famous it is.
+routed by how famous it is. The tier's other branch is a dust-dimmed star whose
+printed V is its brightest reading ([Dust-dimmed stars](#dust-dimmed-stars)).
 
 ## Brightness-colour lineage
 

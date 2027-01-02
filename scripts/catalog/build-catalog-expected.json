@@ -123,7 +123,8 @@
     "brightness-colour": {
       "brightness-colour.v.gaia-riello.gaia-colour": 956593,
       "brightness-colour.v.gaia-riello.combined-colour": 7240,
-      "brightness-colour.v.printed-hip": 953,
+      "brightness-colour.v.printed-hip.gaia-not-applicable": 951,
+      "brightness-colour.v.printed-hip.brightest-of-dust-dimmed": 2,
       "brightness-colour.v.tycho2.inside-bt-vt-range": 187,
       "brightness-colour.v.tycho2.outside-bt-vt-range": 6,
       "brightness-colour.v.gliese": 22,
