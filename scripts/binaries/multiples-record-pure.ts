@@ -1,5 +1,6 @@
 // The multiples.tsv record and its closed value sets, apart from the file's codec. See README.md#files-in-this-area.
 
+import type { PAIR_SOURCES } from '../../src/catalogue-interface/declarations';
 import { isComponentToken } from './component-tokens-pure';
 
 export const RESOLVE_VIA = [
@@ -113,6 +114,9 @@ export type QVia = (typeof Q_VIA)[number];
 export type PhotometryVia = (typeof PHOTOMETRY_VIA)[number];
 export type OrbitRole = (typeof ORBIT_ROLES)[number];
 
+/** The catalogue that first listed a pair: multiples/README.md#what-each-column-carries. */
+export type PairSource = (typeof PAIR_SOURCES)[number];
+
 /** An identifier and where the component came by it, or neither. */
 export interface IdentifierWithOrigin<T> {
   readonly value: T;
@@ -135,7 +139,12 @@ export function hipFields(id: IdentifierWithOrigin<number> | null): HipFields {
   return id === null ? { hip: null, hipOrigin: null } : { hip: id.value, hipOrigin: id.origin };
 }
 
-/** Every field but the identifiers and their origins. */
+/** A pair's row names the catalogue that first listed the pair; a standalone row is of no pair. */
+export type RoleFields =
+  | { orbitRole: Exclude<OrbitRole, 'standalone'>; pairSource: PairSource }
+  | { orbitRole: 'standalone'; pairSource: null };
+
+/** Every field but the role, the identifiers and their origins. */
 export interface MultiplesRecordFields {
   systemId: string;
   comp: string;
@@ -155,7 +164,6 @@ export interface MultiplesRecordFields {
   photometryVia: PhotometryVia;
   aVia: (typeof A_VIA)[number];
   qVia: QVia;
-  orbitRole: OrbitRole;
   pDays: number | null;
   tJd: number | null;
   e: number | null;
@@ -176,4 +184,4 @@ export interface MultiplesRecordFields {
   magSec: number | null;
 }
 
-export type MultiplesRecord = MultiplesRecordFields & GaiaFields & HipFields;
+export type MultiplesRecord = MultiplesRecordFields & RoleFields & GaiaFields & HipFields;

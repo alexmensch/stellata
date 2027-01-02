@@ -71,12 +71,14 @@ Canonical column order is `MULTIPLES_COLUMNS` in
 described in [Stage 6](../../scripts/binaries/multiples/README.md#what-each-column-carries).
 
 Per-component provenance columns (`resolve_via`, `astrometry_via`,
-`orbit_via`, `spect_via`, `photometry_via`, `a_via`) name which
+`orbit_via`, `spect_via`, `photometry_via`, `a_via`, `q_via`) name which
 strategy / catalogue tier supplied each piece of data; `gaia_solution` names
 the Gaia solution a `gaia_nss` orbit is; `gaia_origin` and
 `hip_origin` say whether the component earned its Gaia source and HIP or
 copied them from another component. Canonical values live in
-`scripts/binaries/multiples-record-pure.ts`.
+`scripts/binaries/multiples-record-pure.ts`. `pair_source` names the catalogue
+that first listed the pair; its values are the store schema's `PAIR_SOURCES`
+(`src/catalogue-interface/schema/object-tables.ts`).
 
 ## Spot-check ground truth
 

@@ -1,7 +1,7 @@
 // Whose star a component's Gaia source and HIP name, each copy followed to the component that earned it. See README.md.
 
 import { canonicalCompLetter, compareAnchorRank, componentKey, compoundContains, primaryLine, wdsRootOf } from '../component-tokens-pure';
-import type { GaiaFields, HipFields, IdOrigin, InheritanceKind, MultiplesRecordFields } from '../multiples-record-pure';
+import type { GaiaFields, HipFields, IdOrigin, InheritanceKind, MultiplesRecordFields, OrbitRole } from '../multiples-record-pure';
 import type { DecomposedPair, ResolvedComponent } from '../resolve/components-pure';
 
 /** The star an identifier names. */
@@ -115,7 +115,7 @@ function traceHoldings(holdings: readonly Holding[]): (h: Holding) => Identifier
   return (h) => ({ gaia: trace('gaia', h), hip: trace('hip', h) });
 }
 
-export type IdentifiedRow = Pick<MultiplesRecordFields, 'systemId' | 'comp' | 'orbitRole'> & GaiaFields & HipFields;
+export type IdentifiedRow = Pick<MultiplesRecordFields, 'systemId' | 'comp'> & { orbitRole: OrbitRole } & GaiaFields & HipFields;
 
 /** Each multiples.tsv row's; the whole file's rows, or a copy's donor is missed. */
 export function rowIdentifierStars<R extends IdentifiedRow>(rows: readonly R[]): (row: R) => IdentifierStars {

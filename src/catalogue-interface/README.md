@@ -16,7 +16,7 @@ Code under `src/` and `scripts/` imports one of these two files and nothing
 else here; the repo-wide tests under `/tests/` may read inside ([Pipeline-viewer boundary](/tests/README.md#pipeline-viewer-boundary)):
 
 - `declarations.ts` — browser-safe: the table declarations and their row
-  types, the kinds and namespaces, `classBasis` and the
+  types, the kinds and namespaces, `PAIR_SOURCES`, `classBasis` and the
   published store's file name. Nothing it loads reaches a `node:` module,
   which a test holds ([Node import boundary](/tests/README.md#node-import-boundary)). The only
   entry `src/client/` may import, and the one an outputs module may

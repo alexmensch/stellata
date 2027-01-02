@@ -28,7 +28,7 @@ describe('SystemIndex', () => {
 
   describe('where a component was measured', () => {
     const ROOT = '00001+0001';
-    const row = (over: Parameters<typeof multiplesRow>[0]) => multiplesRow({ orbitRole: 'standalone', astrometryVia: 'gaia_2p', ...over, systemId: `${ROOT}-_${over!.comp}` });
+    const row = (over: Parameters<typeof multiplesRow>[0]) => multiplesRow({ astrometryVia: 'gaia_2p', ...over, orbitRole: 'standalone', pairSource: null, systemId: `${ROOT}-_${over!.comp}` });
     const offset = (comp: string) => ({ anchorComp: 'A', anchorOffset: parseStage6Offset(comp, 'A', 4, 90) });
 
     it('is its held record over any row\'s own place, else the first measured row, never a lent place', () => {
