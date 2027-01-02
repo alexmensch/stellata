@@ -36,7 +36,7 @@ one HD (`derived`). Its `issuer_record` form states the entry the number
 or `simbad`, which prints none, where SIMBAD's TYC → HD pull gives the bare HD to
 this entry alone. `cell-dispositions-pure.test.ts` recomputes each
 (`printedMisfit`), and holds each `printed` value to the cell the Henry Draper
-catalogue has for the number (`hdCatalogueMismatch`).
+catalogue has for the number (`checkHdCell`).
 
 | `basis` | `differs` | `derived_only` |
 |---|---|---|

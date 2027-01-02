@@ -60,7 +60,8 @@ tyc	hd	printed_on	authority	printed
 #
 #   The `printed_on` rows that rest on the HD catalogue (data/henry-draper/;
 #   HD 318327 on HEASARC's hdec, read 2026-12-30).
-#   Each pair is two HIPs sharing one HD. HD 153432 is T Ara, a carbon star the
+#   Each pair is two HIPs sharing one HD. HD 93796's V is one the catalogue
+#   computed from its photographic magnitude and type. HD 153432 is T Ara, a carbon star the
 #   catalogue types Nb. HD 318327's charts give it components A and B, 7381-585-1
 #   and 7381-559-1: the number is the primary's.
 #

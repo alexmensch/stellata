@@ -19,13 +19,15 @@ scripts/catalog/classic-ids/crossed-hd/
                                   margins; the test of the re-keyed rows here
                                   and of the moves in
                                   data/membership/cell-dispositions.tsv. Pure.
-  hd-catalogue-cell-pure.ts       hdCatalogueMismatch: whether the `printed`
+  hd-catalogue-cell-pure.ts       checkHdCell: whether the `printed`
     (+ test)                      value of an hd_magnitude, hd_combined_light
                                   or hd_spectral_type row is the cell
                                   HENRY_DRAPER holds for the number
                                   (../../henry-draper/README.md). The rows here
                                   and the moves in cell-dispositions.tsv are
-                                  held to it by their suites. Pure.
+                                  held to it by their suites. A computed
+                                  magnitude is told from a measured one, and a
+                                  combined one settles no hd_magnitude. Pure.
   tyc2-hd-corrections-source.ts   TYC2_HD_CORRECTIONS,
                                   data/classic-ids/tyc2_hd_corrections.tsv
                                   declared, keyed on the TYC; ../tyc2-hd-source.ts and
@@ -138,7 +140,8 @@ Sixteen numbers today, one per pair, each checked against the value its
 authority names:
 
 - `hd_magnitude` (10): `tyc` is the brighter entry, by at least the pair test's
-  margin, and the nearer to the printed V.
+  margin, and the nearer to the printed V. HD 93796's V is one the catalogue
+  computed from its photographic magnitude and type, not a measured one.
 - `hd_spectral_type` (2): HD 9918 is A0 and goes to the bluer entry; HD 153432
   is Nb, a carbon star, and goes to the redder, T Ara.
 - `hd_combined_light` (2): HD 82285 and HD 82159, whose printed V is nearer the

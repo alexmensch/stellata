@@ -24,7 +24,7 @@ import { TYC2_HD as TYC2_HD_SOURCE } from '../tyc2-hd-source';
 import {
   applySimbadTycHdCorrections, applyTyc2HdCorrections, parseTyc2HdCorrectionsTsv, plannedTycHdReplacements, type Tyc2HdCorrection,
 } from './crossed-hd-pure';
-import { hdCatalogueMismatch } from './hd-catalogue-cell-pure';
+import { checkHdCell } from './hd-catalogue-cell-pure';
 import { MIN_COLOUR_GAP, MIN_VT_GAP, PRINTED_FIT_AUTHORITIES, printedMisfit } from './printed-fit-pure';
 import { TYC2_HD_CORRECTIONS } from './tyc2-hd-corrections-source';
 
@@ -195,9 +195,10 @@ describe.skipIf(![TYC2_HD_SOURCE.file, SIMBAD_TYC_HD.file, TYCHO2.file, HENRY_DR
       const catalogue = HENRY_DRAPER.read();
       const rows = committed.flatMap(({ tyc, hd, authority, printed }) => {
         const fit = PRINTED_FIT_AUTHORITIES.find((a) => a === authority);
-        return fit === undefined ? [] : [{ tyc, mismatch: hdCatalogueMismatch({ hd, authority: fit, printed: printed! }, catalogue) }];
+        return fit === undefined ? [] : [{ tyc, check: checkHdCell({ hd, authority: fit, printed: printed! }, catalogue) }];
       });
-      expect(rows.filter((r) => r.mismatch !== null)).toEqual([]);
+      expect(rows.filter((r) => r.check.kind === 'mismatch')).toEqual([]);
+      expect(rows.filter((r) => r.check.kind === 'agrees_computed').map((r) => r.tyc)).toEqual(['8961-2282-1']);
       expect(rows).toHaveLength(24);
     });
 

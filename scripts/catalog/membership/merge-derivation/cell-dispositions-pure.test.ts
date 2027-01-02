@@ -7,7 +7,7 @@ import { angularSeparationArcsec } from '../../../../src/astro-core/equatorial-b
 import { ascending } from '../../../../src/astro-core/order-pure';
 import { lfsContentReadable, REPO_ROOT } from '../../../util/paths';
 import { isReadable, readArtifact } from '../../../util/sources/source';
-import { hdCatalogueMismatch } from '../../classic-ids/crossed-hd/hd-catalogue-cell-pure';
+import { checkHdCell } from '../../classic-ids/crossed-hd/hd-catalogue-cell-pure';
 import { printedMisfit } from '../../classic-ids/crossed-hd/printed-fit-pure';
 import { glieseProperMotion } from '../../gliese-astrometry-pure';
 import { lookupGliese } from '../../gliese-parse-pure';
@@ -110,7 +110,7 @@ describe.skipIf(![TYCHO2.file, SIMBAD_TYC_HD.file, SIMBAD_WDS_XIDS.file, HENRY_D
   it('each value a move says the HD catalogue prints is the one it prints', () => {
     const catalogue = HENRY_DRAPER.read();
     const printed = moves.flatMap(({ value, move }) => (move.authority === 'simbad' ? [] : [{ hd: Number(value), authority: move.authority, printed: move.printed }]));
-    expect(printed.flatMap((p) => hdCatalogueMismatch(p, catalogue) ?? [])).toEqual([]);
+    expect(printed.map((p) => checkHdCell(p, catalogue)).filter((c) => c.kind !== 'agrees')).toEqual([]);
     expect(printed).toHaveLength(5);
   });
 });
