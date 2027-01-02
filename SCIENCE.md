@@ -304,7 +304,7 @@ What the files built from them are under: [The built catalogue files](README.md#
   bibcode is the source. Values SIMBAD publishes without one are
   dropped at write time rather than shipped for a consumer to filter,
   so every column's value count equals its bibcode count. Committed
-  as `data/simbad/simbad_values.tsv` (<!-- count:build-catalog/simbadValuesEntries -->115,634<!-- /count --> rows, ~29 MB, LFS).
+  as `data/simbad/simbad_values.tsv` (<!-- count:build-catalog/simbadValuesEntries -->115,661<!-- /count --> rows, ~29 MB, LFS).
   Refresh: `pnpm run refresh:simbad-values`. Fluxes come from the
   long-format `flux` table rather than the `allfluxes` view, which
   publishes no bibcode. The cohort asked, and its coverage:

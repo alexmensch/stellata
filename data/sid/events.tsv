@@ -10680,3 +10680,5 @@ sid	date	event	code	params	successor	build_version
 988686	2027-01-02	mint	membership.admit.i239.none	{"key":"i239:24078"}		
 988687	2027-01-02	mint	membership.admit.cns5.crosswalk-gated	{"key":"cns5:4967"}		
 988688	2027-01-02	mint	membership.admit.cns5.crosswalk-gated	{"key":"cns5:3843"}		
+361180	2027-01-02	merge	allocation.merged.same-class	{"key":"i259:1571-704-1"}	337728	
+988689	2027-01-02	mint	membership.admit.magnitude.component	{"key":"gaia-dr3:4526447792534349824"}		
