@@ -1,6 +1,6 @@
 // The codes the spine's own merge decisions were weighed under, and those of the comparison with its rows, retired with each read. See README.md#membership-lineage.
 
-import { outcomeCode, retired, type CodeDeclaration, type Retired } from '../lineage/reason-codes/reason-codes-pure';
+import { codeEntries, outcomeCode, retired } from '../lineage/reason-codes/reason-codes-pure';
 import type { IsoDate } from '../../util/iso-date-pure';
 
 const SEEDED: IsoDate = '2026-12-31';
@@ -110,9 +110,9 @@ const RETIRED = [
   ['merge.unlinked.tyc.queued', '2026-11-17', SEEDED, 'Neither the primaries\' own cross-references nor the Gaia and SIMBAD witnesses connect the spine row\'s tyc to its other identifiers; only AT-HYG associates them, and no rule settles the cell: it is queued for review and the shipped value stands.'],
 ] as const satisfies readonly (readonly [string, IsoDate, IsoDate, string])[];
 
-export const RETIRED_MERGE_CODES = Object.fromEntries(
-  RETIRED.map(([branch, added, on, description]) => [branch, outcomeCode(added, description, 'none', retired(on))]),
-) as Record<(typeof RETIRED)[number][0], CodeDeclaration<Retired>>;
+export const RETIRED_MERGE_CODES = codeEntries(
+  RETIRED.map(([branch, added, on, description]) => [branch, outcomeCode(added, description, 'none', retired(on))] as const),
+);
 
 const SPINE_DIFF_CELLS = ['tyc', 'hip', 'hd', 'hr', 'gl', 'flam'] as const;
 const SPINE_DIFF_DESCRIPTIONS = {
@@ -120,11 +120,11 @@ const SPINE_DIFF_DESCRIPTIONS = {
   removed: 'the record ships no value where the inherited spine\'s row printed one',
   replaced: 'the record answers to another value than the inherited spine\'s row printed',
 } as const;
-type SpineDiffBranch = `spine-diff.${(typeof SPINE_DIFF_CELLS)[number]}.${keyof typeof SPINE_DIFF_DESCRIPTIONS}`;
+const SPINE_DIFF_CHANGES = Object.keys(SPINE_DIFF_DESCRIPTIONS) as (keyof typeof SPINE_DIFF_DESCRIPTIONS)[];
 
-export const RETIRED_SPINE_DIFF_CODES = Object.fromEntries(
-  SPINE_DIFF_CELLS.flatMap((cell) => Object.entries(SPINE_DIFF_DESCRIPTIONS).map(([change, description]) => [
+export const RETIRED_SPINE_DIFF_CODES = codeEntries(
+  SPINE_DIFF_CELLS.flatMap((cell) => SPINE_DIFF_CHANGES.map((change) => [
     `spine-diff.${cell}.${change}`,
-    outcomeCode(SEEDED, `Compared once the records were decided, on ${cell}: ${description}.`, 'none', retired('2027-01-01')),
-  ])),
-) as Record<SpineDiffBranch, CodeDeclaration<Retired>>;
+    outcomeCode(SEEDED, `Compared once the records were decided, on ${cell}: ${SPINE_DIFF_DESCRIPTIONS[change]}.`, 'none', retired('2027-01-01')),
+  ] as const)),
+);

@@ -17,6 +17,16 @@ export function textParam(): ParamDeclaration<{ readonly kind: 'text' }, false> 
   return { type: { kind: 'text' }, optional: false };
 }
 
+/** The one declaration under each name, in order. */
+export function paramPerName<const K extends string, D extends ParamDeclaration>(names: readonly K[], param: D): { readonly [N in K]: D } {
+  return Object.fromEntries(names.map((name) => [name, param])) as { readonly [N in K]: D };
+}
+
+/** A required text param per name, in order. */
+export function textParams<const K extends string>(...names: readonly K[]) {
+  return paramPerName(names, textParam());
+}
+
 /** A number written with exactly `places` decimal places. */
 export function decimalParam(places: number): ParamDeclaration<{ readonly kind: 'decimal'; readonly places: number }, false> {
   if (!Number.isInteger(places) || places < 1) throw new Error(`a decimal param needs a positive whole number of places, not ${places}`);
@@ -37,8 +47,8 @@ type ValueOf<T extends ParamType> = T extends { readonly kind: 'enum'; readonly 
 type RequiredNames<P extends ParamDeclarations> = { [K in keyof P]: P[K]['optional'] extends true ? never : K }[keyof P];
 type OptionalNames<P extends ParamDeclarations> = Exclude<keyof P, RequiredNames<P>>;
 
-/** The param object a row of a code declaring `P` carries. */
-export type ParamValues<P extends ParamDeclarations> = Flat<
+/** The param object a row of a code declaring `P` carries: no key at all where it declares none, which `{}` would not say. */
+export type ParamValues<P extends ParamDeclarations> = [keyof P] extends [never] ? Record<string, never> : Flat<
   { readonly [K in RequiredNames<P>]: ValueOf<P[K]['type']> } & { readonly [K in OptionalNames<P>]?: ValueOf<P[K]['type']> }
 >;
 

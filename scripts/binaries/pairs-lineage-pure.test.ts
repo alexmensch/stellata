@@ -10,7 +10,7 @@ import { subResolutionPair } from './load/subdivide-pure';
 import { codeEffects } from '../catalog/lineage/reason-codes/reason-codes-pure';
 import { judged } from './optical/evidence-fixture';
 import { DISAGREE_TAGS, OPTICAL_VIA, type Judgement } from './optical/witnesses-pure';
-import { PAIRS_CODES, pairsIdentity, pairsLineageLines, pairsLineageRows, type PairDecisions } from './pairs-lineage-pure';
+import { PAIRS_CODES, pairParams, pairsIdentity, pairsLineageLines, pairsLineageRows, type PairDecisions } from './pairs-lineage-pure';
 import type { DecomposedPair } from './resolve/components-pure';
 import { decomposed } from './resolve/resolve-fixture';
 
@@ -51,6 +51,15 @@ const decisions: PairDecisions = {
   },
   multiples: { placed: [kept, msc], droppedNoPosition: [placeless], rows: [] },
 };
+
+describe('pairParams', () => {
+  it('names each side\'s letter and both its ids', () => {
+    const both = decomposed(kept.pair, { primary: { gaiaSourceId: GAIA, hip: 1 }, secondary: { gaiaSourceId: '5', hip: 2 } });
+    expect(JSON.stringify(pairParams(both))).toBe(
+      `{"primary":"A","primary_gaia":"${GAIA}","primary_hip":"hip:1","secondary":"B","secondary_gaia":"5","secondary_hip":"hip:2"}`,
+    );
+  });
+});
 
 describe('pairsLineageRows', () => {
   it('writes a row per decided pair row, keyed on the row that founded it', () => {
