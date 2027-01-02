@@ -15,7 +15,12 @@ import { applyRimParams, type RimParams } from '../fresnel-shell/fresnel-shell';
 import { setRawChromeColour } from '../hdr/chrome/chrome-colour';
 import type { EmitterMaterial } from '../scene/emitter-material';
 import type { FrameCtx } from '../scene/scene-layer';
-import { brickAvAreaMagPc2, canDimVisibly, modelAvAreaMagPc2 } from './absorption/cloud-dimming-pure';
+import {
+  brickAvAreaMagPc2,
+  canDimVisibly,
+  modelAvAreaMagPc2,
+  type DimmingVolume,
+} from './absorption/cloud-dimming-pure';
 import {
   type CloudAbsorptionSpec,
   type CloudFieldSpec,
@@ -70,12 +75,10 @@ interface CloudParts {
     readonly traced: boolean;
     readonly labelSamplesAbs: Float32Array;
   };
-  readonly absorption: {
+  readonly absorption: DimmingVolume & {
     readonly mesh: THREE.Mesh;
     readonly surface: EmitterMaterial;
     readonly centreAbs: THREE.Vector3;
-    readonly radiusPc: number;
-    readonly avAreaMagPc2: number;
   };
 }
 
@@ -187,8 +190,7 @@ export class MolecularClouds {
           radiusPc: Math.max(...c.axes) * spec.uEnv,
           avAreaMagPc2: surfaceForCloud
             ? brickAvAreaMagPc2(surfaceForCloud.brick)
-            : modelAvAreaMagPc2(
-              c.axes, c.n0Cal, c.rflatPc, c.p, spec.uEnv, this.envelopeFadeStart),
+            : modelAvAreaMagPc2({ ...c, envelopeFadeStart: this.envelopeFadeStart }),
         },
       };
     });
@@ -264,11 +266,12 @@ export class MolecularClouds {
   private canDimVisibly({ absorption }: CloudParts, frame: CloudFrame): boolean {
     if (!frame.exposure) return true;
     return canDimVisibly(
-      absorption.avAreaMagPc2,
-      absorption.radiusPc,
+      absorption,
       this.cameraDistancePc(absorption.centreAbs, frame),
-      frame.pxPerRadian,
-      frame.exposure.omegaSummationArcsec2,
+      {
+        pxPerRadian: frame.pxPerRadian,
+        omegaSummationArcsec2: frame.exposure.omegaSummationArcsec2,
+      },
     );
   }
 

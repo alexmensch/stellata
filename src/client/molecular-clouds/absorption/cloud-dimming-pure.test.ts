@@ -7,11 +7,12 @@ import { MOCK_ENVELOPE_FADE_START } from '../cloud-mock';
 import { brickAvAreaMagPc2, canDimVisibly, maxDimming, modelAvAreaMagPc2 } from './cloud-dimming-pure';
 import { ALPHA_CAP, absorptionAlpha, cloudModelDensity } from './cloud-presence-pure';
 
-const AXES = [12, 8, 5] as const;
-const MODEL = { n0Cal: 120, rflatPc: 2, p: 1.5, uEnv: 0.9 };
-const MODEL_AV_AREA = modelAvAreaMagPc2(
-  AXES, MODEL.n0Cal, MODEL.rflatPc, MODEL.p, MODEL.uEnv, MOCK_ENVELOPE_FADE_START);
-const RADIUS_PC = AXES[0] * MODEL.uEnv;
+const AXES: [number, number, number] = [12, 8, 5];
+const MODEL = { axes: AXES, envelopeFadeStart: MOCK_ENVELOPE_FADE_START, n0Cal: 120, rflatPc: 2, p: 1.5, uEnv: 0.9 };
+const VOLUME = { radiusPc: AXES[0] * MODEL.uEnv, avAreaMagPc2: modelAvAreaMagPc2(MODEL) };
+const VIEW = {
+  pxPerRadian: ACCEPTANCE_PX_PER_RADIAN, omegaSummationArcsec2: DEFAULT_SUMMATION_ARCSEC2,
+};
 
 /** ∫ f(A_V) over the silhouette seen along local axis `along`, by marching
  *  parallel rays through the same density the shader samples. */
@@ -47,7 +48,7 @@ describe('A_V integrated over a cloud', () => {
 
   it('is the same from every side', () => {
     for (const along of [0, 1, 2] as const) {
-      expect(silhouetteIntegral(along, (av) => av) / MODEL_AV_AREA).toBeCloseTo(1, 2);
+      expect(silhouetteIntegral(along, (av) => av) / VOLUME.avAreaMagPc2).toBeCloseTo(1, 2);
     }
   });
 });
@@ -56,7 +57,7 @@ describe('maxDimming', () => {
   it('bounds what the march removes, seen from any side', () => {
     const distancePc = 20_000;
     const patchPc2 = DEFAULT_SUMMATION_ARCSEC2 * (ARCSEC_TO_RAD * distancePc) ** 2;
-    const bound = maxDimming(MODEL_AV_AREA, RADIUS_PC, distancePc, DEFAULT_SUMMATION_ARCSEC2);
+    const bound = maxDimming(VOLUME, distancePc, VIEW);
     expect(bound).toBeLessThan(ALPHA_CAP);
     for (const along of [0, 1, 2] as const) {
       expect(silhouetteIntegral(along, absorptionAlpha) / patchPc2).toBeLessThan(bound);
@@ -64,14 +65,14 @@ describe('maxDimming', () => {
   });
 
   it('never exceeds the march cap, and holds it with the camera inside', () => {
-    expect(maxDimming(1e12, 10, 1000, DEFAULT_SUMMATION_ARCSEC2)).toBe(ALPHA_CAP);
-    expect(maxDimming(1e-12, 10, 9, DEFAULT_SUMMATION_ARCSEC2)).toBe(ALPHA_CAP);
+    expect(maxDimming({ avAreaMagPc2: 1e12, radiusPc: 10 }, 1000, VIEW)).toBe(ALPHA_CAP);
+    expect(maxDimming({ avAreaMagPc2: 1e-12, radiusPc: 10 }, 9, VIEW)).toBe(ALPHA_CAP);
   });
 });
 
 describe('canDimVisibly', () => {
-  const at = (avArea: number, distancePc: number) => canDimVisibly(
-    avArea, 10, distancePc, ACCEPTANCE_PX_PER_RADIAN, DEFAULT_SUMMATION_ARCSEC2);
+  const at = (avAreaMagPc2: number, distancePc: number) =>
+    canDimVisibly({ avAreaMagPc2, radiusPc: 10 }, distancePc, VIEW);
 
   it('keeps an opaque cloud well under the 6 px outline floor', () => {
     // 10 pc at 5 kpc is a 2 px radius.
