@@ -61,10 +61,11 @@ export function startCatalogBuild(): FileHashes {
 
 /** Every CATALOG_OUTPUTS file, family member and check, ready for emitArtifacts. */
 export function catalogEmission(
-  { walk, naming, promotion, passes, allocated, final, ...built }: FinalisedBuild,
+  { results, allocated, final, promotionEmission }: FinalisedBuild,
 ): Emission<CatalogOutputKey> {
+  const { walk, naming, promotion, passes } = results;
   const encoded = encodeCatalog({
-    catalog: final.finalised, apsisMap: built.apsisMap, multiplicityStatus: passes.multiplicityStatus,
+    catalog: final.finalised, apsisMap: results.apsisMap, multiplicityStatus: passes.multiplicityStatus,
     binaryPrimaries: passes.binaryPrimaries,
   });
   const namingDerived: NamingDerivedCounts = { ...final.displayCounts, nameTableEntries: encoded.nameTableEntries };
@@ -72,12 +73,12 @@ export function catalogEmission(
 
   return assembleEmission({
     catalog: final.finalised,
-    sortedKey: built.sortedKey,
+    sortedKey: results.sortedKey,
     encoded,
-    apsisMap: built.apsisMap,
-    gspcMap: built.gspcMap,
-    conLookup: built.conLookup,
-    inputHashes: built.inputHashes,
+    apsisMap: results.apsisMap,
+    gspcMap: results.gspcMap,
+    conLookup: results.conLookup,
+    inputHashes: results.inputHashes,
     figureLines: passes.figureLines,
     componentDesignations: passes.componentDesignations,
     rowIndexMap: passes.rowIndexMap,
@@ -86,7 +87,7 @@ export function catalogEmission(
     eclipsingPairs: passes.eclipsingPairs,
     systemMembership: passes.systemMembership,
     coherenceMoves: naming.coherenceMoves,
-    ownDistanceErrors: OWN_DISTANCE_ERRORS.serialize(ownDistanceErrorRows(final.finalised.sids, built.ownDistanceErrors)),
+    ownDistanceErrors: OWN_DISTANCE_ERRORS.serialize(ownDistanceErrorRows(final.finalised.sids, results.ownDistanceErrors)),
     sidSuccessors: allocated.sidSuccessors,
     ledgers: {
       parkedLedger: walk.parkedLedger,
@@ -98,7 +99,7 @@ export function catalogEmission(
       brightnessColour: walk.brightnessEmission,
       size: walk.sizeEmission,
       coherence: naming.coherenceEmission,
-      promotion: built.promotionEmission,
+      promotion: promotionEmission,
       runtimePairs: passes.runtimePairsEmission,
       overlap: passes.overlapEmission,
       multiplicity: passes.multiplicityEmission,
@@ -106,9 +107,9 @@ export function catalogEmission(
       naming: final.namingEmission,
     },
     stageCounts: [
-      { stage: 'inputs', block: { kind: 'counted', counts: built.inputsCounts } },
+      { stage: 'inputs', block: { kind: 'counted', counts: results.inputsCounts } },
       { stage: 'placement', block: { kind: 'counted', counts: walk.placementEmission.counts } },
-      { stage: derivedStage('placement'), block: { kind: 'counted', counts: built.placementDerived } },
+      { stage: derivedStage('placement'), block: { kind: 'counted', counts: results.placementDerived } },
       { stage: 'multiplicity', block: { kind: 'counted', counts: passes.multiplicityEmission.counts } },
       { stage: derivedStage('multiplicity'), block: { kind: 'counted', counts: passes.multiplicityDerived } },
       { stage: 'gcvs', block: { kind: 'counted', counts: passes.gcvsCounts } },
@@ -128,7 +129,7 @@ export function catalogEmission(
 
 type EmissionOf<T> = T extends StageLineageSpec<infer F, infer S> ? StageLineageEmission<F, S> : never;
 
-interface CatalogEmissionInputs extends Pick<FinalisedBuild, 'sortedKey'> {
+interface CatalogEmissionInputs extends Pick<FinalisedBuild['results'], 'sortedKey'> {
   readonly catalog: Finalised;
   readonly encoded: EncodedCatalog;
   readonly apsisMap: ReadStarsInputs['apsisMap'];

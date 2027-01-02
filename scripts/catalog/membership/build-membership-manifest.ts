@@ -116,9 +116,9 @@ async function loadAndDecide(): Promise<DecidedMembership> {
   return { decisions, tycho2Check: tycho2Cover(shippedTycs, tables.tycho2), magnitudeBlock: magnitudeTermBlock(magnitudeTerm) };
 }
 
-function recordMembership({ decisions, ...verdicts }: DecidedMembership): RecordedMembership {
-  console.log(magnitudeTermSummary(verdicts.magnitudeBlock));
-  return { result: membershipRecords(decisions), ...verdicts };
+function recordMembership({ decisions, tycho2Check, magnitudeBlock }: DecidedMembership): RecordedMembership {
+  console.log(magnitudeTermSummary(magnitudeBlock));
+  return { result: membershipRecords(decisions), tycho2Check, magnitudeBlock };
 }
 
 function membershipEmission(

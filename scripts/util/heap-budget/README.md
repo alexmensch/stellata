@@ -68,8 +68,12 @@ unreachable once the stage reading it returns. What a later stage needs goes
 into the hand-off's type, so what stays live is the list of its fields.
 
 - The types refuse a hand-off with a field the next stage does not declare,
-  and one missing a field it does. They see the hand-off's own fields: a
-  closure over a table, or a table inside a field, is still held.
+  and one missing a field it does. They see what a stage declares it returns,
+  one level deep: a closure over a table, or a table inside a field, is still
+  held.
+- **Build a hand-off as a literal**, its nested groups included, against a
+  named type. The compiler refuses an undeclared field in a literal, and lets
+  one through in a rest or spread object.
 - `capped-mains.test.ts` fails a capped step whose `main` binds a value or has
   no chain.
 - Inside a stage the same rule is a matter of functions: a stage that reads a

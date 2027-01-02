@@ -60,9 +60,9 @@ async function bindingCandidates(): Promise<BindingCandidates> {
   return { gate, derivation };
 }
 
-async function withBinariesCandidates(candidates: BindingCandidates): Promise<RequestCandidates> {
+async function withBinariesCandidates({ gate, derivation }: BindingCandidates): Promise<RequestCandidates> {
   const reference = await loadReferenceCatalogs('withheld');
-  return { ...candidates, binaries: astrometryRequestIds(resolveStage2(reference), reference.indices) };
+  return { gate, derivation, binaries: astrometryRequestIds(resolveStage2(reference), reference.indices) };
 }
 
 function reviewedKeptIds(): Set<string> {

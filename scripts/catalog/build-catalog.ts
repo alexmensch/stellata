@@ -28,11 +28,15 @@ export async function main() {
 async function preAllocationStages(): Promise<PreAllocation> {
   const inputHashes = startCatalogBuild();
   const inputs = await loadReadStarsInputs();
-  const { walked, manifestFounded, stats, placementRemovals, ...walk } = walkStage(inputs, inputHashes);
+  const {
+    walked, manifestFounded, stats, placementRemovals, parkedLedger, simbadSourcedDistances, placementEmission, brightnessEmission, sizeEmission,
+  } = walkStage(inputs, inputHashes);
   const multiplesRows = readMultiplesTsv();
   const synthGaiaBridges = syntheticGaiaBridges(loadStoredEdges());
-  const { named, coherenceVerdicts, ...naming } = namingStage(walked, multiplesRows, inputs.dustGrid, inputHashes);
-  const { promoted, movedRecords, lines, identity, mintSynth, ...promotion } = promotionStage(named, multiplesRows, {
+  const { named, coherenceVerdicts, starNamingCounts, coherenceMoves, coherenceEmission } = namingStage(
+    walked, multiplesRows, inputs.dustGrid, inputHashes,
+  );
+  const { promoted, movedRecords, lines, identity, mintSynth, stats: promotionStats, counts } = promotionStage(named, multiplesRows, {
     conAssignment: inputs.conAssignment,
     dustGrid: inputs.dustGrid,
     refusals: refusalIndex(stats.refused),
@@ -42,33 +46,49 @@ async function preAllocationStages(): Promise<PreAllocation> {
     deferred: stats.deferred,
   }, manifestFounded, coherenceVerdicts);
   const { sorted, sortedKey } = sortByApparentV(promoted, (s) => avSolToStar(inputs.dustGrid, s.x, s.y, s.z));
-  const { records, ...passes } = sortedPasses(sorted, {
+  const {
+    records, figureLines, gcvsCounts, pulsationAnchorCounts, componentDesignations, rowIndexMap, resolvedPairs, relations, eclipsingPairs,
+    binaryPrimaries, multiplicityStatus, systemMembership, multiplicityDerived, runtimePairsEmission, overlapEmission, multiplicityEmission,
+  } = sortedPasses(sorted, {
     multiplesRows, synthGaiaBridges, simbadSpectral: inputs.simbadSpectral, gcvs: inputs.gcvs, movedRecords,
     stepInputs: inputHashes,
   });
   const ownErrors = ownDistanceErrors(records, { ...inputs.directions, gliese: inputs.gliese });
   return {
-    inputHashes, walk, naming, promotion, sorted: records, sortedKey, passes, ownDistanceErrors: ownErrors,
-    placementDerived: stats.placementDerived,
+    results: {
+      inputHashes, sortedKey,
+      walk: { parkedLedger, simbadSourcedDistances, placementEmission, brightnessEmission, sizeEmission },
+      placementDerived: stats.placementDerived,
+      naming: { starNamingCounts, coherenceMoves, coherenceEmission },
+      promotion: { stats: promotionStats, counts },
+      ownDistanceErrors: ownErrors,
+      passes: {
+        figureLines, gcvsCounts, pulsationAnchorCounts, componentDesignations, rowIndexMap, resolvedPairs, relations, eclipsingPairs,
+        binaryPrimaries, multiplicityStatus, systemMembership, multiplicityDerived, runtimePairsEmission, overlapEmission, multiplicityEmission,
+      },
+      apsisMap: inputs.apsisMap,
+      gspcMap: inputs.gspcMap,
+      conLookup: inputs.conAssignment.lookup,
+      inputsCounts: inputs.counts,
+    },
+    sorted: records,
     forAllocation: { placementRemovals, lines, identity, mintSynth, multiplesRows },
-    apsisMap: inputs.apsisMap,
-    gspcMap: inputs.gspcMap,
-    conLookup: inputs.conAssignment.lookup,
-    inputsCounts: inputs.counts,
   };
 }
 
-function allocatedBuild({ forAllocation, ...built }: PreAllocation): AllocatedBuild {
-  const allocated = allocationStage(built.sorted, forAllocation.mintSynth, {
+function allocatedBuild({ results, sorted, forAllocation }: PreAllocation): AllocatedBuild {
+  const allocated = allocationStage(sorted, forAllocation.mintSynth, {
     placementRemovals: forAllocation.placementRemovals,
     promotion: forAllocation.lines,
     promotionIdentity: forAllocation.identity,
-  }, forAllocation.multiplesRows, built.inputHashes);
-  const lineage = promotionEmission(forAllocation, built.inputHashes);
-  return { ...built, allocated, promotionEmission: lineage };
+  }, forAllocation.multiplesRows, results.inputHashes);
+  const lineage = promotionEmission(forAllocation, results.inputHashes);
+  return { results, sorted, allocated, promotionEmission: lineage };
 }
 
-function finalisedBuild({ sorted, allocated: { recordSids, ...allocated }, ...built }: AllocatedBuild): FinalisedBuild {
-  const final = finaliseStage(sorted, recordSids, built.passes.componentDesignations, built.inputHashes);
-  return { ...built, allocated, final };
+function finalisedBuild({
+  results, sorted, allocated: { recordSids, registryTexts, sidSuccessors, emission }, promotionEmission: lineage,
+}: AllocatedBuild): FinalisedBuild {
+  const final = finaliseStage(sorted, recordSids, results.passes.componentDesignations, results.inputHashes);
+  return { results, final, allocated: { registryTexts, sidSuccessors, emission }, promotionEmission: lineage };
 }

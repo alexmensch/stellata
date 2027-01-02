@@ -71,8 +71,8 @@ and `hand-offs.ts` lists what is live between them:
 | `FinalisedBuild` | the display-name records, and the sorted list's own handle and its SIDs': both are in `final.finalised` |
 
 A value a later stage needs is a field there, and one no later stage reads is
-not: a stage's leftover is dropped where it is destructured in
-`../build-catalog.ts`, never carried on in the rest.
+not. `../build-catalog.ts` builds each hand-off as a literal, its nested groups
+included, so a stage's new result reaches the next only by being listed.
 
 Every stage that builds lineage lines builds them in a function of its own
 (`walkManifest`, `coherenceLineage`, `namingLineage`), so the lines are
