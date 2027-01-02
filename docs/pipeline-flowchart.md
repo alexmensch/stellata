@@ -175,12 +175,14 @@ Catalog, the SIMBAD queries, the
 [Bailer-Jones 2021](/data/papers/index.md#bailerjones2021) distances, the
 dust map, the JPL Horizons tables — and each offline bake that turns a large
 dataset into a compact file (the dust cube, the Local Bubble shell, the
-cloud silhouettes, the planet textures) keeps a committed record of what it
+cloud silhouettes, the planet textures) or a measured one (the star light the
+Milky Way band leaves out, the one bake a local build re-runs itself when it is
+stale) keeps a committed record of what it
 asked for and what it produced. Every build checks those records. When a
 pull is stale — the list of stars it should ask about has changed, or its
 query has — the build still rebuilds everything that does not depend on it,
 then stops and names the refresh command to run. While SIMBAD or VizieR is down,
-three pulls (two of SIMBAD's, and Tycho-2) may instead be marked as [owed](../scripts/pipeline/README.md#an-owed-re-pull)
+some pulls may instead be marked as [owed](../scripts/pipeline/README.md#an-owed-re-pull)
 when their star list changes, and the build goes on from the last answers,
 saying so. A refresh is deliberate
 and reviewed, never a side effect of building.
