@@ -632,10 +632,10 @@ describe('MolecularClouds / each cloud draws on its own merits', () => {
       expect(c.anyCloudDraws(frameAt(far))).toBe(false);
     });
 
-    it('ignores dimming in chart mode, where none is drawn', () => {
-      const { c } = makeClouds(thickOnly);
+    it('never closes in chart mode, which draws every outline', () => {
+      const { c } = makeClouds(makeMockCatalog([population.clouds[2]]));
       c.setMonochrome(true);
-      expect(c.anyCloudDraws(frameAt(far))).toBe(false);
+      expect(c.anyCloudDraws(frameAt(far))).toBe(true);
     });
   });
 

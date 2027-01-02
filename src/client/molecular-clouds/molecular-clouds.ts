@@ -254,12 +254,12 @@ export class MolecularClouds {
   /** The layer-level contribution test (`/docs/render-rules.md#2-contribution-gated-liveness`):
    *  false only when `update` would leave every cloud undrawn. */
   anyCloudDraws(frame: CloudFrame): boolean {
-    return this.parts.some((part) => this.isRimLegible(part, frame)
+    return this.parts.some((part) => this.isRimDrawn(part, frame)
       || (!this.mono && this.canDimVisibly(part, frame)));
   }
 
-  private isRimLegible({ rim }: CloudParts, frame: CloudFrame): boolean {
-    return isFeatureLegible(
+  private isRimDrawn({ rim }: CloudParts, frame: CloudFrame): boolean {
+    return this.mono || isFeatureLegible(
       rim.extentPc, this.cameraDistancePc(rim.centreAbs, frame), frame.pxPerRadian);
   }
 
@@ -299,7 +299,7 @@ export class MolecularClouds {
     this.absorptionGroup.visible = !this.mono && this.absorptionEnabled;
     this.rimGroup.visible = rimPermitted;
     for (const part of this.parts) {
-      part.rim.mesh.visible = this.mono || this.isRimLegible(part, frame);
+      part.rim.mesh.visible = this.isRimDrawn(part, frame);
       part.absorption.mesh.visible = this.canDimVisibly(part, frame);
     }
   }
