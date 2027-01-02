@@ -203,8 +203,9 @@ never a membership decision — so the walk throws, naming the row.
    `vVia`, because it decides whether the magnitude is the system's blend or
    one component's — companion promotion's flux conservation may only subtract
    a companion's light from a blend ([Anchor flux conservation](../companions/post-passes/README.md#anchor-flux-conservation)).
-   The row's GCVS entry is looked up here (`gcvs.dustDimmed`), before any value it
-   decides for a [dust-dimmed star](gcvs/README.md#dust-dimmed-stars): V, the
+   The row's GCVS entry is looked up here (`gcvs.light`), before any value it
+   decides: V for a [pulsating star](../photometry/README.md#pulsating-stars);
+   for a [dust-dimmed star](gcvs/README.md#dust-dimmed-stars), V, the
    distance (step 4), B−V (step 8) and the radius (step 9).
 2. **Direction resolution** (`resolveDirection` in `direction-cascade.ts`)
    selects the tier's solution. See [Direction resolution](../distance/README.md#direction-resolution).
