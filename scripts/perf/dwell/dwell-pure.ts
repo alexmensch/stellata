@@ -411,6 +411,22 @@ export interface ComputeReading {
   readonly floor: FrameFloor;
 }
 
+/** Null where a part is missing: a side that retained no compute samples
+ *  reads as no stream, rather than being marked on a statistic it cannot supply. */
+export function computeReading(
+  clock: ComputeReading['clock'] | null, floor: FrameFloor | null,
+): ComputeReading | null {
+  return clock === null || floor === null ? null : { clock, floor };
+}
+
+/** A recorded dwell's compute stream, reduced to what its row is judged on. */
+export function dwellComputeReading(dwell: {
+  readonly computeMs?: readonly number[] | null;
+  readonly computeStats?: DwellSummary | null;
+}): ComputeReading | null {
+  return computeReading(computeClock(dwell), frameFloor(dwell.computeMs));
+}
+
 /** The vantage's own statistic and floor, the floor alone being the band —
  *  `../floors/README.md#the-compute-floor`. */
 export function computeJudgement(name: ScenarioName): RowJudgement<ComputeReading> {

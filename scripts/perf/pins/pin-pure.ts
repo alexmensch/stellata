@@ -9,7 +9,7 @@ import {
 } from '../diff/diff-pure';
 import {
   computeJudgement, COMPUTE_ROW, CPU_JUDGEMENT, CPU_ROW, GPU_FRAME_JUDGEMENT, GPU_PLAIN_FRAME_JUDGEMENT, THROUGHPUT_JUDGEMENT,
-  computeClock, cpuClock, frameFloor, gatingClock, recordedPacing, throughputFrameMs, throughputMs,
+  computeClock, computeReading, cpuClock, dwellComputeReading, frameFloor, gatingClock, recordedPacing, throughputFrameMs, throughputMs,
   type DwellMetric, type DwellSummary, type FrameFloor, type GpuFrameReading, type RowJudgement, type StateGuard,
 } from '../dwell/dwell-pure';
 import { DWELL_METHOD, contextOrder } from '../run-pure';
@@ -595,14 +595,6 @@ function streamRow<C>(pinned: PinRow, spec: StreamSpec<C>): PinVerdictRow {
   }, floorMs)));
 }
 
-/** A side that retained no compute samples reads as no stream, rather than
- *  being marked on a statistic it cannot supply. */
-function computeReading(
-  clock: PinClock | DwellSummary | null, floor: FrameFloor | null,
-): { readonly clock: PinClock | DwellSummary; readonly floor: FrameFloor } | null {
-  return clock === null || floor === null ? null : { clock, floor };
-}
-
 /** Valid only after `pacingRefusal` passed the pair. */
 function frameStreamRow(pinned: PinRow, dwell: DwellRecord): PinVerdictRow {
   const pacing = recordedPacing(pinned.pacing);
@@ -651,14 +643,13 @@ function compareRows(pinned: PinRow, dwell: DwellRecord): PinVerdictRow[] {
 
 function computeStreamRows(pinned: PinRow, dwell: DwellRecord): PinVerdictRow[] {
   const pinnedCompute = pinned.compute ?? null;
-  const compute = computeClock(dwell);
-  if (pinnedCompute === null && compute === null) return [];
+  if (pinnedCompute === null && computeClock(dwell) === null) return [];
   return [streamRow(pinned, {
     key: `${pinned.key}|${COMPUTE_ROW}`,
     stream: 'compute',
     judgement: computeJudgement(pinned.name),
     pinned: computeReading(pinnedCompute, pinned.computeFloor ?? null),
-    current: computeReading(compute, frameFloor(dwell.computeMs)),
+    current: dwellComputeReading(dwell),
     ungatedContext: null,
   })];
 }

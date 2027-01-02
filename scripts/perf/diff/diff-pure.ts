@@ -9,7 +9,7 @@ import type { FramePacing } from '../../../src/client/scene/frame-loop/frame-loo
 import {
   computeJudgement, COMPUTE_ROW, CPU_BOUND_SHARE, CPU_JUDGEMENT, CPU_ROW, GPU_FRAME_JUDGEMENT,
   GPU_PLAIN_FRAME_JUDGEMENT, THROUGHPUT_JUDGEMENT, WALL_JUDGEMENT, classClock, computeClock, cpuClock,
-  frameFloor, gatingClock, pointMove, recordedPacing, sampleClasses, spreadMove, throughputFrameMs,
+  dwellComputeReading, frameFloor, gatingClock, pointMove, recordedPacing, sampleClasses, spreadMove, throughputFrameMs,
   type ClassClock, type DwellMetric, type GatedSide, type GatingClock, type RowBanding, type RowJudgement,
 } from '../dwell/dwell-pure';
 import type { DwellRecord, PerfFile, ScenarioRecord } from '../schema';
@@ -468,8 +468,8 @@ function computeRow(
       reason: 'one run recorded a compute stream for this row and the other did not',
     }];
   }
-  const [fa, fb] = [frameFloor(da.computeMs), frameFloor(db.computeMs)];
-  if (fa === null || fb === null) {
+  const [ra, rb] = [dwellComputeReading(da), dwellComputeReading(db)];
+  if (ra === null || rb === null) {
     return [{
       key: `${key}|${COMPUTE_ROW}`,
       reason: 'one run retained no compute samples, so the compute row\'s p10 cannot be read',
@@ -477,8 +477,7 @@ function computeRow(
   }
   const judgement = computeJudgement(name);
   return [judgedRow(
-    `${key}|${COMPUTE_ROW}`, name, judgement,
-    judgement.side({ clock: ca, floor: fa }), judgement.side({ clock: cb, floor: fb }),
+    `${key}|${COMPUTE_ROW}`, name, judgement, judgement.side(ra), judgement.side(rb),
   )];
 }
 
