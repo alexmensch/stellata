@@ -8,10 +8,10 @@ import {
   OPTICAL_DOUBLE_MIN_SEP_PC,
   type OpticalDoubleContext,
   type OpticalDoubleStar,
-  type PrimaryClaims,
+  type PrimaryVerdict,
+  type RecordGroup,
 } from './binary-flags-pure';
 import type { MultiplesTsvRow } from '../companions/multiples-row';
-import type { MultiplicityCounts } from './multiplicity-stage-pure';
 import type { Sorted } from '../record/record-phase';
 
 // Curated visual-double systems that the CCDM+MultFlag filter (see
@@ -130,8 +130,8 @@ export function collectPhysicalPairKeys(
 
 /** The double-star systems both the wings pass and system membership read, with the optical-double gate's context. */
 export interface DoublesEvidence {
-  /** Each system's catalogue records (resolveGroups): every real CCDM group, then each curated system. */
-  readonly groups: readonly (readonly number[])[];
+  /** Each system's catalogue records (resolveGroups): every real CCDM group under its CCDM id, then each curated system under none. */
+  readonly groups: readonly RecordGroup[];
   readonly ccdmGroupCount: number;
   readonly optical: OpticalDoubleContext;
 }
@@ -146,7 +146,7 @@ export function doublesEvidence(
   const physicalHips = new Set<number>(physical.hips);
   for (const h of KNOWN_VISUAL_DOUBLE_HIPS) physicalHips.add(h);
   return {
-    groups: resolveGroups([...ccdmGroups.values(), ...KNOWN_VISUAL_DOUBLES.map((sys) => sys.components)], hipToIndex),
+    groups: resolveGroups([...ccdmGroups, ...KNOWN_VISUAL_DOUBLES.map((sys) => [null, sys.components] as const)], hipToIndex),
     ccdmGroupCount: ccdmGroups.size,
     optical: { physicalHips, physicalGaia: physical.gaia, minSepPc: OPTICAL_DOUBLE_MIN_SEP_PC },
   };
@@ -159,15 +159,7 @@ export function ccdmClaims(
   stars: Sorted<OpticalDoubleStar>,
   evidence: DoublesEvidence,
   claimed: ReadonlySet<number>,
-): PrimaryClaims<Pick<MultiplicityCounts, 'ccdmGroups' | 'ccdmResolved' | 'ccdmFlagged' | 'ccdmSuppressedOptical'>> {
-  const suppress = (primaryIdx: number, memberIndices: readonly number[]): boolean =>
-    isOpticalDoubleMember(primaryIdx, memberIndices, stars, evidence.optical);
-  const { claims, counts } = groupPrimaryClaims(stars, evidence.groups, claimed, suppress);
-  return {
-    claims,
-    counts: {
-      ccdmGroups: evidence.ccdmGroupCount, ccdmResolved: counts.systems,
-      ccdmFlagged: counts.flagged, ccdmSuppressedOptical: counts.suppressed,
-    },
-  };
+): PrimaryVerdict[] {
+  return groupPrimaryClaims(stars, evidence.groups, claimed,
+    (primaryIdx, members) => isOpticalDoubleMember(primaryIdx, members, stars, evidence.optical));
 }

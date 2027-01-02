@@ -10,10 +10,10 @@ import {
   EVIDENCE_SOURCES, NO_RECORD_COMPANIONS, nodeRecords,
   type EvidenceSource, type MembershipSystem, type NoRecordCompanion, type SystemMembership, type SystemNode,
 } from '../../../src/catalog-format/system-membership/system-membership-format';
-import { isOpticalDoubleMember, type OpticalDoubleStar } from '../multiplicity/binary-flags-pure';
+import { isOpticalDoubleMember, type OpticalDoubleStar, type RecordGroup } from '../multiplicity/binary-flags-pure';
 import type { CoherenceVerdict } from '../multiplicity/system-coherence';
 import type { DoublesEvidence } from '../multiplicity/visual-doubles';
-import { group, normalized, wdsTrees, type WdsPairEnds, type WdsTree, type WdsTreeCounts } from './wds-trees-pure';
+import { group, normalized, wdsTrees, type WdsPairEnds, type WdsPlacement, type WdsRefusal, type WdsTree, type WdsTreeCounts } from './wds-trees-pure';
 import type { Sorted, Unsorted } from '../record/record-phase';
 
 export interface MembershipRecord extends OpticalDoubleStar {
@@ -31,15 +31,24 @@ export interface SystemMembershipInputs {
   readonly lentDistance: ReadonlySet<number>;
 }
 
+/** The evidence that put a record at its place in its system's tree: a WDS tree's first, then a geometric pair's, then a CCDM group's. */
+export type SystemRoute =
+  | { readonly kind: 'wds'; readonly wdsId: string } & WdsPlacement
+  | { readonly kind: 'geometric'; readonly partner: number }
+  | { readonly kind: 'ccdm'; readonly group: RecordGroup };
+
+/** Evidence naming a record that a gate set aside. */
+export type SystemRefusal =
+  | WdsRefusal
+  | { readonly kind: 'ccdm-optical'; readonly record: number; readonly group: RecordGroup }
+  | { readonly kind: 'geometric-lent'; readonly record: number; readonly partner: number };
+
 export type SystemMembershipCounts = WdsTreeCounts & {
   systems: number;
-  systemRecords: number;
   /** Systems each source joined at least two records of. */
   systemsWithWds: number;
   systemsWithCcdm: number;
   systemsWithGeometric: number;
-  /** CCDM members the optical-double gate dropped. */
-  systemCcdmOpticalMembers: number;
   /** Geometric mutual pairs with a lent-distance member that no other evidence puts in one system. */
   systemGeometricLentDropped: number;
   companionEclipsingPartner: number;
@@ -94,31 +103,34 @@ function nestWithPartner(node: SystemNode, record: number, partner: number): Sys
 
 interface ComponentEvidence {
   trees: WdsTree[];
-  ccdm: number[][];
+  ccdm: RecordGroup[];
   geometric: (readonly [number, number])[];
 }
 
-function systemOf(e: ComponentEvidence): MembershipSystem {
+/** The component's system, each of its records' routes filed in `routes`. */
+function systemOf(e: ComponentEvidence, routes: Map<number, SystemRoute>): MembershipSystem {
   const unlabelledTree = e.trees.length === 1 && e.trees[0].root.component === null;
   let base: SystemNode[] = unlabelledTree ? [...e.trees[0].root.children] : e.trees.map((t) => t.root);
-  const placed = new Set(base.flatMap(nodeRecords));
+  for (const { wdsId, placements } of e.trees) for (const [r, at] of placements) routes.set(r, { kind: 'wds', wdsId, ...at });
   const extras: SystemNode[] = [];
   for (const [a, b] of e.geometric) {
-    if (placed.has(a) && placed.has(b)) continue;
-    if (!placed.has(a) && !placed.has(b)) {
+    const [hasA, hasB] = [routes.has(a), routes.has(b)];
+    if (hasA && hasB) continue;
+    if (!hasA && !hasB) {
       extras.push(group(null, [{ kind: 'record', record: a }, { kind: 'record', record: b }]));
     } else {
-      const [inside, outside] = placed.has(a) ? [a, b] : [b, a];
+      const [inside, outside] = hasA ? [a, b] : [b, a];
       base = base.map((n) => nestWithPartner(n, inside, outside));
     }
-    placed.add(a);
-    placed.add(b);
+    if (!hasA) routes.set(a, { kind: 'geometric', partner: b });
+    if (!hasB) routes.set(b, { kind: 'geometric', partner: a });
   }
-  for (const r of [...new Set(e.ccdm.flat())].sort(ascending)) {
-    if (!placed.has(r)) { extras.push({ kind: 'record', record: r }); placed.add(r); }
+  const listed = e.ccdm.flatMap((group) => group.members.map((record) => ({ record, group })));
+  for (const { record, group } of listed.sort((a, b) => ascending(a.record, b.record))) {
+    if (!routes.has(record)) { extras.push({ kind: 'record', record }); routes.set(record, { kind: 'ccdm', group }); }
   }
   const root = normalized(group(null, [...base, ...extras]));
-  if (root?.kind !== 'group') throw new Error(`system membership: a component of ${placed.size} records formed no group`);
+  if (root?.kind !== 'group') throw new Error(`system membership: a component of ${e.trees.length} WDS trees, ${e.ccdm.length} CCDM groups and ${e.geometric.length} geometric pairs formed no group`);
   const has: Record<EvidenceSource, boolean> = { wds: e.trees.length > 0, ccdm: e.ccdm.length > 0, geometric: e.geometric.length > 0 };
   return { sources: EVIDENCE_SOURCES.filter((s) => has[s]), root };
 }
@@ -137,7 +149,13 @@ function companionsOf(inputs: SystemMembershipInputs, ccdmSingles: ReadonlySet<n
   return out;
 }
 
-export function buildSystemMembership(inputs: SystemMembershipInputs): { membership: SystemMembership; counts: SystemMembershipCounts } {
+export function buildSystemMembership(inputs: SystemMembershipInputs): {
+  membership: SystemMembership;
+  /** Every system record's, and no other's. */
+  routes: ReadonlyMap<number, SystemRoute>;
+  refusals: readonly SystemRefusal[];
+  counts: SystemMembershipCounts;
+} {
   const direction = (i: number): UnitVector => {
     const s = inputs.records[i];
     const d = Math.hypot(s.x, s.y, s.z);
@@ -145,15 +163,17 @@ export function buildSystemMembership(inputs: SystemMembershipInputs): { members
   };
   const wds = wdsTrees(inputs.wdsPairs, direction);
 
-  const ccdmGroups: number[][] = [];
+  const refusals: SystemRefusal[] = [...wds.refusals];
+  const ccdmGroups: RecordGroup[] = [];
   const ccdmSingles = new Set<number>();
-  let systemCcdmOpticalMembers = 0;
-  for (const members of inputs.doubles.groups) {
+  for (const group of inputs.doubles.groups) {
+    const { members } = group;
     if (members.length === 1) ccdmSingles.add(members[0]);
     if (members.length < 2) continue;
-    const kept = members.filter((m) => !isOpticalDoubleMember(m, members, inputs.records, inputs.doubles.optical));
-    systemCcdmOpticalMembers += members.length - kept.length;
-    if (kept.length >= 2) ccdmGroups.push(kept);
+    const optical = new Set(members.filter((m) => isOpticalDoubleMember(m, members, inputs.records, inputs.doubles.optical)));
+    for (const record of optical) refusals.push({ kind: 'ccdm-optical', record, group });
+    const kept = members.filter((m) => !optical.has(m));
+    if (kept.length >= 2) ccdmGroups.push({ id: group.id, members: kept });
   }
 
   const geometric = inputs.geometricPairs
@@ -161,10 +181,13 @@ export function buildSystemMembership(inputs: SystemMembershipInputs): { members
     .sort((p, q) => ascending(p[0], q[0]) || ascending(p[1], q[1]));
   const lent = ([a, b]: readonly [number, number]) => inputs.lentDistance.has(a) || inputs.lentDistance.has(b);
   const qualified = geometric.filter((p) => !lent(p));
+  for (const [a, b] of geometric.filter(lent)) {
+    refusals.push({ kind: 'geometric-lent', record: a, partner: b }, { kind: 'geometric-lent', record: b, partner: a });
+  }
 
   const components = new Components();
   for (const t of wds.trees) components.link(nodeRecords(t.root));
-  for (const g of ccdmGroups) components.link(g);
+  for (const g of ccdmGroups) components.link(g.members);
   for (const p of qualified) components.link(p);
 
   const evidence = new Map<number, ComponentEvidence>();
@@ -175,35 +198,28 @@ export function buildSystemMembership(inputs: SystemMembershipInputs): { members
     return e;
   };
   for (const t of wds.trees) at(nodeRecords(t.root)[0]).trees.push(t);
-  for (const g of ccdmGroups) at(g[0]).ccdm.push(g);
+  for (const g of ccdmGroups) at(g.members[0]).ccdm.push(g);
   for (const p of qualified) at(p[0]).geometric.push(p);
 
-  const systems = [...evidence.entries()].sort((a, b) => ascending(a[0], b[0])).map(([, e]) => systemOf(e));
+  const routes = new Map<number, SystemRoute>();
+  const systems = [...evidence.entries()].sort((a, b) => ascending(a[0], b[0])).map(([, e]) => systemOf(e, routes));
   const companions = companionsOf(inputs, ccdmSingles);
   const withSource = (s: EvidenceSource) => systems.filter((sys) => sys.sources.includes(s)).length;
   const kindCount = (k: NoRecordCompanion) => [...companions.values()].filter((ks) => ks.includes(k)).length;
   return {
     membership: { systems, companions },
+    routes,
+    refusals,
     counts: {
       ...wds.counts,
       systems: systems.length,
-      systemRecords: systems.reduce((n, s) => n + nodeRecords(s.root).length, 0),
       systemsWithWds: withSource('wds'),
       systemsWithCcdm: withSource('ccdm'),
       systemsWithGeometric: withSource('geometric'),
-      systemCcdmOpticalMembers,
       systemGeometricLentDropped: geometric.filter((p) => lent(p) && components.find(p[0]) !== components.find(p[1])).length,
       companionEclipsingPartner: kindCount('eclipsing-partner'),
       companionSimbadMultiple: kindCount('simbad-multiple'),
       companionCcdm: kindCount('ccdm-companion'),
     },
   };
-}
-
-export function systemMembershipSummary(c: SystemMembershipCounts): string {
-  return `system membership: ${c.systems} systems over ${c.systemRecords} records (WDS ${c.systemsWithWds}, CCDM ${c.systemsWithCcdm}, `
-    + `geometric ${c.systemsWithGeometric}); WDS shared records ${c.systemWdsIdentityGated} identity-gated, ${c.systemWdsAmbiguous} ambiguous, `
-    + `${c.systemWdsTokenConflicts} token conflicts; ${c.systemCcdmOpticalMembers} optical CCDM members, `
-    + `${c.systemGeometricLentDropped} geometric pairs dropped on a lent distance; no-record companions: ${c.companionEclipsingPartner} eclipsing or ellipsoidal, `
-    + `${c.companionSimbadMultiple} SIMBAD multiple, ${c.companionCcdm} CCDM`;
 }

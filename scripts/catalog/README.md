@@ -64,7 +64,7 @@ layout, its codec, the chunk plan and the search-index wire entry — is
   the build and the runtime both render display names with.
 - `multiplicity/` — multiplicity status, geometric binary inference, the
   CCDM double-star cross-match with its optical-double suppression
-  cascade, and system distance coherence.
+  cascade, system distance coherence, and the `multiplicity` lineage stage.
 - `system-membership/` — `public/system-membership.json`: those passes' and
   the pair resolution's evidence unioned into one tree per physical system,
   plus each record's companions with no record.

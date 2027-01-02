@@ -15,13 +15,27 @@ import type { PairEnds } from '../companions/record-index/pair-ends-pure';
 export const WDS_IDENTITY_MAX_ARCMIN = 30;
 
 export interface WdsPairEnds {
-  readonly pair: Pick<MultiplesPair, 'wdsId' | 'primaryComp' | 'secondaryComp'>;
+  readonly pair: Pick<MultiplesPair, 'wdsId' | 'origin' | 'primaryComp' | 'secondaryComp'>;
   readonly rendered: PairEnds;
+}
+
+/** Where one WDS system puts a record: the component token it sits at, null for the root, and the rows of the pairs naming it. */
+export interface WdsPlacement {
+  readonly component: string | null;
+  readonly pairs: readonly string[];
 }
 
 export interface WdsTree {
   readonly wdsId: string;
   readonly root: GroupNode;
+  readonly placements: ReadonlyMap<number, WdsPlacement>;
+}
+
+/** A WDS id a record several ids claim is taken out of, by the gate that took it. README.md#wds-trees. */
+export interface WdsRefusal {
+  readonly kind: 'wds-identity' | 'wds-ambiguous';
+  readonly record: number;
+  readonly wdsId: string;
 }
 
 export type WdsTreeCounts = {
@@ -86,17 +100,21 @@ function parentToken(token: string, tokens: readonly string[], present: Readonly
   return smallestEnclosingCompound(token, tokens);
 }
 
-function systemTree(tokenRecords: ReadonlyMap<string | null, ReadonlySet<number>>, counts: WdsTreeCounts): SystemNode | null {
+function systemTree(
+  tokenRecords: ReadonlyMap<string | null, ReadonlySet<number>>, counts: WdsTreeCounts,
+): { root: SystemNode | null; tokenOf: ReadonlyMap<number, string | null> } {
   const tokens = [...tokenRecords.keys()].filter((t): t is string => t !== null).sort(compareCodeUnits);
   const present = new Set(tokens);
   const recordTokens = new Map<number, (string | null)[]>();
   for (const [t, rs] of tokenRecords) for (const r of rs) recordTokens.set(r, [...(recordTokens.get(r) ?? []), t]);
 
   const leaves = new Map<string | null, number[]>();
+  const tokenOf = new Map<number, string | null>();
   for (const [r, ts] of [...recordTokens].sort((a, b) => ascending(a[0], b[0]))) {
     const at = [...ts].sort(tokenRank)[0];
     if (ts.some((t) => !related(at, t))) counts.systemWdsTokenConflicts++;
     leaves.set(at, [...(leaves.get(at) ?? []), r]);
+    tokenOf.set(r, at);
   }
   const children = new Map<string | null, string[]>();
   for (const t of tokens) {
@@ -107,16 +125,17 @@ function systemTree(tokenRecords: ReadonlyMap<string | null, ReadonlySet<number>
     ...(leaves.get(t) ?? []).map((record): SystemNode => ({ kind: 'record', record })),
     ...(children.get(t) ?? []).map(node),
   ]);
-  return normalized(node(null));
+  return { root: normalized(node(null)), tokenOf };
 }
 
 /** Every WDS system with two or more records, in WDS-id order. `direction` is a record's unit vector from Sol. */
 export function wdsTrees(
   pairs: readonly WdsPairEnds[],
   direction: (record: number) => UnitVector,
-): { trees: WdsTree[]; counts: WdsTreeCounts } {
+): { trees: WdsTree[]; refusals: WdsRefusal[]; counts: WdsTreeCounts } {
   const bySystem = new Map<string, Map<string | null, Set<number>>>();
-  const claims = new Map<number, Set<string>>();
+  /** Each record's claiming WDS ids, each with the rows of the pairs naming it there. */
+  const claims = new Map<number, Map<string, string[]>>();
   for (const { pair, rendered } of pairs) {
     let tokens = bySystem.get(pair.wdsId);
     if (!tokens) bySystem.set(pair.wdsId, (tokens = new Map()));
@@ -134,26 +153,30 @@ export function wdsTrees(
       if (record === null) continue;
       tokenSet(token).add(record);
       let ids = claims.get(record);
-      if (!ids) claims.set(record, (ids = new Set()));
-      ids.add(pair.wdsId);
+      if (!ids) claims.set(record, (ids = new Map()));
+      ids.set(pair.wdsId, [...(ids.get(pair.wdsId) ?? []), pair.origin]);
     }
   }
 
   const counts: WdsTreeCounts = { systemWdsIdentityGated: 0, systemWdsAmbiguous: 0, systemWdsTokenConflicts: 0 };
+  const refusals: WdsRefusal[] = [];
   const evicted = new Map<string, Set<number>>();
-  const evict = (wdsId: string, record: number) => evicted.set(wdsId, (evicted.get(wdsId) ?? new Set()).add(record));
+  const evict = (kind: WdsRefusal['kind'], wdsId: string, record: number) => {
+    evicted.set(wdsId, (evicted.get(wdsId) ?? new Set()).add(record));
+    refusals.push({ kind, record, wdsId });
+  };
   for (const [record, ids] of claims) {
     if (ids.size < 2) continue;
-    const kept = [...ids].filter((id) => {
+    const kept = [...ids.keys()].filter((id) => {
       const at = wdsIdPosition(id);
       if (at === null) throw new Error(`system membership: WDS id ${id} has no parsable coordinates`);
       return angularSeparationArcsec(direction(record), unitVectorFromRaDec(at.raDeg, at.decDeg)) <= WDS_IDENTITY_MAX_ARCMIN * 60;
     });
-    for (const id of ids) if (!kept.includes(id)) evict(id, record);
+    for (const id of ids.keys()) if (!kept.includes(id)) evict('wds-identity', id, record);
     if (kept.length === 1) counts.systemWdsIdentityGated++;
     else {
       counts.systemWdsAmbiguous++;
-      for (const id of kept) evict(id, record);
+      for (const id of kept) evict('wds-ambiguous', id, record);
     }
   }
 
@@ -161,8 +184,11 @@ export function wdsTrees(
   for (const [wdsId, system] of [...bySystem].sort((x, y) => compareCodeUnits(x[0], y[0]))) {
     const gone = evicted.get(wdsId);
     const tokens = new Map([...system].map(([t, rs]) => [t, new Set([...rs].filter((r) => !gone?.has(r)))]));
-    const root = systemTree(tokens, counts);
-    if (root?.kind === 'group') trees.push({ wdsId, root });
+    const { root, tokenOf } = systemTree(tokens, counts);
+    if (root?.kind !== 'group') continue;
+    const placements = new Map([...tokenOf].map(([record, component]): [number, WdsPlacement] =>
+      [record, { component, pairs: claims.get(record)!.get(wdsId)! }]));
+    trees.push({ wdsId, root, placements });
   }
-  return { trees, counts };
+  return { trees, refusals, counts };
 }

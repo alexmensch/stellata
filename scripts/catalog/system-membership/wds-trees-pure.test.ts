@@ -6,7 +6,7 @@ import { wdsIdPosition } from '../../wds/wds-pure';
 import { WDS_IDENTITY_MAX_ARCMIN, wdsTrees, type WdsPairEnds } from './wds-trees-pure';
 
 const pair = (wdsId: string, primaryComp: string, secondaryComp: string, primary: number | null, secondary: number | null): WdsPairEnds =>
-  ({ pair: { wdsId, primaryComp, secondaryComp }, rendered: { primary, secondary } });
+  ({ pair: { wdsId, origin: `multiples:${wdsId}-${primaryComp},${secondaryComp}/${secondaryComp}`, primaryComp, secondaryComp }, rendered: { primary, secondary } });
 
 const r = (record: number): SystemNode => ({ kind: 'record', record });
 const g = (component: string | null, ...children: SystemNode[]): SystemNode => ({ kind: 'group', component, children });
@@ -28,7 +28,7 @@ const castorPairs = [
 describe('wdsTrees', () => {
   it('nests Castor: each component group holds its close pair, the re-homed primary at its deepest token', () => {
     const { trees } = wdsTrees(castorPairs, () => atWds(CASTOR));
-    expect(trees).toEqual([{ wdsId: CASTOR, root: g(null, g('A', r(1), r(4)), g('B', r(2), r(5)), g('C', r(3), r(6))) }]);
+    expect(trees.map(({ wdsId, root }) => ({ wdsId, root }))).toEqual([{ wdsId: CASTOR, root: g(null, g('A', r(1), r(4)), g('B', r(2), r(5)), g('C', r(3), r(6))) }]);
   });
 
   it('groups an unresolved compound around its single-letter members', () => {
@@ -52,8 +52,9 @@ describe('wdsTrees', () => {
     const near = '00119-3533';
     const far = '00111-0008';
     const pairs = [pair(near, 'A', 'B', 1, 9), pair(far, 'A', 'B', 7, 9), pair(far, 'A', 'C', 7, 8)];
-    const { trees, counts } = wdsTrees(pairs, (i) => (i === 9 || i === 1 ? atWds(near) : atWds(far)));
-    expect(trees).toEqual([
+    const { trees, refusals, counts } = wdsTrees(pairs, (i) => (i === 9 || i === 1 ? atWds(near) : atWds(far)));
+    expect(refusals).toEqual([{ kind: 'wds-identity', record: 9, wdsId: far }]);
+    expect(trees.map(({ wdsId, root }) => ({ wdsId, root }))).toEqual([
       { wdsId: far, root: g(null, r(7), r(8)) },
       { wdsId: near, root: g(null, r(1), r(9)) },
     ]);
@@ -64,7 +65,8 @@ describe('wdsTrees', () => {
     const a = '08514+1148';
     const b = '08514+1149';
     const pairs = [pair(a, 'A', 'B', 1, 5), pair(a, 'A', 'C', 1, 2), pair(b, 'A', 'B', 3, 5), pair(b, 'A', 'C', 3, 4)];
-    const { trees, counts } = wdsTrees(pairs, () => atWds(a, 0.5));
+    const { trees, refusals, counts } = wdsTrees(pairs, () => atWds(a, 0.5));
+    expect(refusals).toEqual([a, b].map((wdsId) => ({ kind: 'wds-ambiguous', record: 5, wdsId })));
     expect(trees.map((t) => t.root)).toEqual([g(null, r(1), r(2)), g(null, r(3), r(4))]);
     expect(counts).toMatchObject({ systemWdsIdentityGated: 0, systemWdsAmbiguous: 1 });
   });
@@ -101,5 +103,6 @@ describe('wdsTrees', () => {
     const { trees, counts } = wdsTrees([pair(CASTOR, 'A', 'B', 1, 2), pair(CASTOR, 'C', 'D', 1, 3)], () => atWds(CASTOR));
     expect(counts.systemWdsTokenConflicts).toBe(1);
     expect(trees[0].root).toEqual(g(null, r(1), r(2), r(3)));
+    expect(trees[0].placements.get(1)).toEqual({ component: 'A', pairs: [`multiples:${CASTOR}-A,B/B`, `multiples:${CASTOR}-C,D/D`] });
   });
 });

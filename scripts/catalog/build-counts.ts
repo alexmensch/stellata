@@ -13,7 +13,8 @@ import type { FiguresCounts } from './parse/constellations/constellations.ts';
 import type { BoundariesCounts } from './boundaries/build-boundaries-artifact.ts';
 import type { SearchCounts } from './record/search-index-pure.ts';
 import type { GcvsCounts } from './parse/gcvs/gcvs-parse.ts';
-import type { MultiplicityCounts } from './multiplicity/multiplicity-stage-pure.ts';
+import type { MultiplicityCounts } from './multiplicity/multiplicity-lineage-pure.ts';
+import type { MultiplicityDerivedCounts } from './multiplicity/multiplicity-stage-pure.ts';
 import type { RecordsCounts } from './record/records-stage-pure.ts';
 import type { NamingCounts } from './naming/naming-lineage-pure.ts';
 import type { NamingDerivedCounts } from './naming/display-names.ts';
@@ -27,7 +28,7 @@ export function committedBuildCounts(): BuildCounts {
 
 /** Every count the snapshot holds, by name: each stage's count block. */
 export type BuildCounts = InputsCounts & PlacementCounts & PlacementDerivedCounts & BrightnessColourCounts
-  & CoherenceCounts & PromotionCounts & PromotionStats & OverlapCounts & MultiplicityCounts & GcvsCounts & AllocationCounts
+  & CoherenceCounts & PromotionCounts & PromotionStats & OverlapCounts & MultiplicityCounts & MultiplicityDerivedCounts & GcvsCounts & AllocationCounts
   & NamingCounts & NamingDerivedCounts & RecordsCounts & SearchCounts & BoundariesCounts & FiguresCounts;
 
 /** The snapshot's stage order, the build's pipeline order; its lineage stages keep LINEAGE_STAGES' order. */

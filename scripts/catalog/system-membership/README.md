@@ -17,13 +17,17 @@ decided: it changes no record, no flag, and nothing in `catalog.bin` or
 scripts/catalog/system-membership/
   wds-trees-pure.ts (+ test)        wdsTrees: each WDS system's tree from the
                                     pair resolution's rendered ends, after
-                                    the shared-record gate (#wds-trees).
+                                    the shared-record gate (#wds-trees),
+                                    with each record's token and founding
+                                    pairs, and each WDS id the gate refused.
                                     normalized: empty groups dropped,
                                     one-child groups collapsed.
   system-membership-pure.ts         buildSystemMembership: the three sources
     (+ test)                        gated and unioned into one tree per
                                     system (#the-union), the no-record
-                                    companions, and the count block;
+                                    companions, the count block, and for
+                                    lineage each member's route and each
+                                    refusal (#lineage);
                                     lentDistanceRecords and
                                     anchorMovedRecords (#geometric-pairs).
                                     The test includes the shuffle test:
@@ -131,8 +135,17 @@ partner can carry one too (owner decision 2026-11-15):
 - `ccdm-companion` — the record is the only catalogue member of its CCDM or
   curated group, before the optical gate.
 
+## Lineage
+
+`buildSystemMembership` returns, beside the trees, each member's `SystemRoute`
+— the evidence that placed it: its WDS tree, else a geometric pair, else a
+CCDM group — and a `SystemRefusal` for each piece of evidence a gate set
+aside. The `multiplicity` lineage stage writes both
+([Multiplicity lineage](../multiplicity/README.md#multiplicity-lineage)).
+
 ## Counts
 
-The `multiplicity` count block carries `SystemMembershipCounts`: systems and
-their records, systems per source, the four gates' counts above, and records
-per companion kind.
+The `multiplicity-derived` count block carries `SystemMembershipCounts`:
+systems, systems per source, the counts above, and records per companion kind.
+Member records, and CCDM members the optical gate dropped, are counted by
+their lineage codes.

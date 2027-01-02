@@ -167,7 +167,7 @@ the anchor. `renderableCompanionClaims`, the last claimant, closes that gap:
   Sirius-B pattern) keep their wings whether or not a second star
   renders.
 
-`renderableCompanionWinged` in build-counts pins the count. It moves
+`multiplicity.primary.renderable-companion` in build-counts pins the count. It moves
 when an earlier claimant's brightest-member pick moves: more records
 claimed before this claimant runs means more systems hit the
 claimed skip, which lowers this count without lowering the
