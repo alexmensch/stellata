@@ -307,7 +307,7 @@ limit). Two things follow from the ramp, and both are the point:
   which is a near-constant perceptual step (a magnitude is ~2.5× the count,
   so a doubling is ~0.75 mag). Past the 16 MiB ceiling each chunk is a flat
   ~168k records instead, ~0.3 mag apiece at this density. Measured,
-  cumulative, today's <!-- count:build-catalog/recordCount -->980,875<!-- /count -->-record build; the build prints this table's
+  cumulative, today's <!-- count:build-catalog/recordCount -->980,862<!-- /count -->-record build; the build prints this table's
   `records` and `faintest V` columns on every run:
 
   | chunk | raw | gz | cumulative gz | records | faintest V |
@@ -320,7 +320,7 @@ limit). Two things follow from the ramp, and both are the point:
   | 5 | 16 MiB | 11.31 MB | 33.74 MB | 492,758 | 10.33 |
   | 6 | 16 MiB | 11.28 MB | 45.02 MB | 660,530 | 10.64 |
   | 7 | 16 MiB | 11.27 MB | 56.29 MB | 828,302 | 10.88 |
-  | 8 | 14.55 MiB | 9.98 MB | 66.27 MB | <!-- count:build-catalog/recordCount -->980,875<!-- /count --> | 26.60 |
+  | 8 | 14.55 MiB | 9.98 MB | 66.27 MB | <!-- count:build-catalog/recordCount -->980,862<!-- /count --> | 26.60 |
 
   The last row's faintest V is a promoted companion at 3.6 pc with M_V 28.8,
   not a bad sort — the column is each chunk's faintest, so it tracks the
