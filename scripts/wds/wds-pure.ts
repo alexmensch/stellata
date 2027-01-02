@@ -63,6 +63,8 @@ export interface Orb6Entry {
   readonly hip: number | null;
   readonly pVal: number | null;
   readonly pUnit: string;
+  /** P and its unit as printed (`290.0 y`), null where P is blank. */
+  readonly pPrinted: string | null;
   readonly aVal: number | null;
   readonly aUnit: string;
   readonly iDeg: number | null;
@@ -279,6 +281,7 @@ export function parseOrb6(text: string, from: Declared & RowKeyed<WdsPairRowKey,
       // more integer digits overflows one column left of the nominal edge.
       pVal: l.float('P', 80, 92),
       pUnit: l.slice(92, 93).trim(),
+      pPrinted: l.slice(80, 92).trim() === '' ? null : l.slice(80, 93).trim().replace(/\s+/, ' '),
       aVal: l.float('a', 105, 114),
       aUnit: l.slice(114, 115).trim(),
       iDeg: l.float('i', 125, 133),

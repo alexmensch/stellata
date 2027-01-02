@@ -15,6 +15,7 @@ scripts/catalog/errata/
   read-register.ts            FEEDS, every file that feeds the register;
                               readRegister reads them, observed.tsv,
                               reports.tsv and the held tables.
+  orb6-periods-pure.ts (+ test) ORB6's printed periods, by orbit.
   register-pure.ts (+ test)   buildRegister: each erratum with its verdict,
                               or every reason the two do not hold together.
                               The test covers the report's draft too.
