@@ -1,8 +1,8 @@
 // The brightness, colour and spectral tables, read once the components are bound and kept only for them. See README.md#the-light-tables.
 
 import type { ApsisRow } from '../../../src/catalog-format/record/catalog-pure';
-import { GAIA_GSPC } from '../../catalog/photometry/gspc-source';
-import type { GspcColour } from '../../catalog/photometry/gspc-parse';
+import { GAIA_GSPC } from '../../catalog/photometry/colour-index/gspc-source';
+import type { GspcColour } from '../../catalog/photometry/colour-index/gspc-parse';
 import type { PrintedHipValue } from '../../catalog/photometry/hip-photometry-parse-pure';
 import { HIP_PHOTOMETRY } from '../../catalog/photometry/hip-photometry-source';
 import { printedVLookups, type PrintedVLookups } from '../../catalog/photometry/v-magnitude-pure';

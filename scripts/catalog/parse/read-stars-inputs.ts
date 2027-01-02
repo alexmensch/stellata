@@ -13,7 +13,7 @@ import { SIMBAD_SPTYPE } from '../spectral/simbad-sptype-source';
 import { SPTYPE_OVERRIDES } from '../spectral/sptype-overrides-source';
 import { CURATED_RECORDS } from '../record/curated-records';
 import { SIMBAD_VALUES } from '../simbad/simbad-values-source';
-import { GAIA_GSPC } from '../photometry/gspc-source';
+import { GAIA_GSPC } from '../photometry/colour-index/gspc-source';
 import { matchedEntries, separatedEntries, type MatchedEntries } from '../photometry/gaia-photometry/star-colour-pure';
 import { HIP_PHOTOMETRY } from '../photometry/hip-photometry-source';
 import { TYCHO2 } from '../tycho2-source';

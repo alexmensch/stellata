@@ -133,7 +133,7 @@ What the files built from them are under: [The built catalogue files](README.md#
       Sect. 5.5.1), and unlike that relation it measures the individual
       star rather than fitting a population — which is what lets it serve the
       red rows the relation's colour bound excludes
-      ([The ci cascade](scripts/catalog/photometry/README.md#the-ci-cascade)).
+      ([The ci cascade](scripts/catalog/photometry/colour-index/README.md#the-ci-cascade)).
 - **Classic-designation cross indexes** (HD / HR / Bayer / Flamsteed /
   Gliese), the classic-ID label overlay and part of the membership term
   it derives from — four frozen

@@ -81,8 +81,8 @@ import {
 import { tycho2ColourOf, type MatchedEntries } from '../photometry/gaia-photometry/star-colour-pure';
 import { NO_GCVS, type GcvsIndex } from './gcvs/gcvs-index';
 import { publishedOf } from './gcvs/gcvs-light-pure';
-import { ciIsObserved, resolveColourIndex } from '../photometry/colour-index-pure';
-import type { GspcColour } from '../photometry/gspc-parse';
+import { ciIsObserved, resolveColourIndex } from '../photometry/colour-index/colour-index-pure';
+import type { GspcColour } from '../photometry/colour-index/gspc-parse';
 import { printedByHip, type PrintedHipValue } from '../photometry/hip-photometry-parse-pure';
 import { isSolRecord, type ManifestRecord } from '../membership/membership-manifest-tsv';
 import type { CuratedRecords } from '../record/curated-records';
@@ -546,7 +546,7 @@ export function rowResolver({
 
     // B−V through the Gaia relation → printed I/239 B−V → synthetic
     // photometry → intrinsic spectral class, else solar. Printed above synthetic
-    // inverts /docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers — ../photometry/README.md#the-ci-cascade.
+    // inverts /docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers — ../photometry/colour-index/README.md#the-ci-cascade.
     // The baked value only drives colour for no-Apsis stars, which is
     // why the derived tiers gate on apsisTeff.
     const gspc = gaiaSourceId ? gspcMap.get(gaiaSourceId) ?? null : null;

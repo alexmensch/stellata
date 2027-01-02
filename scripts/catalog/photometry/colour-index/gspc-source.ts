@@ -1,7 +1,7 @@
 // Gaia DR3 synthetic photometry, declared.
 
-import { DATA_FILES } from '../../../src/catalog-format/pipeline-outputs/data-files';
-import { defineSource } from '../../util/sources/source';
+import { DATA_FILES } from '../../../../src/catalog-format/pipeline-outputs/data-files';
+import { defineSource } from '../../../util/sources/source';
 import { parseGspcTsv, type GspcColour } from './gspc-parse';
 
 export const GAIA_GSPC = defineSource({

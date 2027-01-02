@@ -241,7 +241,7 @@ never a membership decision — so the walk throws, naming the row.
 8. **B−V** (`resolveColourIndex`) — the Gaia relation, else printed
    `I/239` B−V, else Gaia's synthetic B−V, else the intrinsic
    spectral-class colour, else `none`, which bakes solar. See
-   [The ci cascade](../photometry/README.md#the-ci-cascade). `ciIsObserved` on
+   [The ci cascade](../photometry/colour-index/README.md#the-ci-cascade). `ciIsObserved` on
    the tier is what decides whether de-extinction de-reddens the value, so the
    three measured tiers and the two intrinsic outcomes part company here
    rather than at the dust integral.

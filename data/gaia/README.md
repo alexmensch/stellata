@@ -284,7 +284,7 @@ brighter than `G` 11, so only 7.0% of the pulled rows are flag-valid in
 both bands, and **none at all** of the red rows the ci cascade needs. The
 ci cascade therefore records the flag on the row and gates on a measured
 colour bound instead — including what the bright edge above costs, which
-is not only a standardisation matter ([Why the GSPC tier does not gate on the flag](/scripts/catalog/photometry/README.md#why-the-gspc-tier-does-not-gate-on-the-flag)).
+is not only a standardisation matter ([Why the GSPC tier does not gate on the flag](/scripts/catalog/photometry/colour-index/README.md#why-the-gspc-tier-does-not-gate-on-the-flag)).
 
 Two more things the paper settles about this table, both worth not
 re-deriving:

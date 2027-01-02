@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 
 import { parseGspcTsv } from './gspc-parse';
 import { GAIA_GSPC } from './gspc-source';
-import { sourceRowRef } from '../../util/sources/row-ref-pure';
+import { sourceRowRef } from '../../../util/sources/row-ref-pure';
 
 const FROM = { ...GAIA_GSPC, file: 'fixture.tsv', hint: 'h' };
 

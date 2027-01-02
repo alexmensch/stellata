@@ -214,7 +214,7 @@ which the build writes in the first tier's slot:
    combined Apsis coverage (gspphot ∪ gspspec) ≈ 84.6% of records.
    Shader tier (via `iTeffApsis`).
 3. **Measured or transformed B-V** — the
-   [ci cascade](/scripts/catalog/photometry/README.md#the-ci-cascade)'s value (de-reddened at
+   [ci cascade](/scripts/catalog/photometry/colour-index/README.md#the-ci-cascade)'s value (de-reddened at
    build), baked into `iCi`.
 4. **Spectral-class T_TABLE** — when a no-Apsis star has no B-V but a
    parseable class, `spectralClassCi`

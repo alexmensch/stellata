@@ -8,13 +8,13 @@ import {
   type GaiaPhotometry,
   type GatedValue,
   type PhotometryRefusal,
-} from './gaia-photometry/gaia-photometry-pure';
-import type { CascadeResult, CascadeRefusal, CitedValue, UniformValues } from '../cascade-result';
-import { throughRelation, type StarColour, type Tycho2Colour } from './gaia-photometry/star-colour-pure';
+} from '../gaia-photometry/gaia-photometry-pure';
+import type { CascadeResult, CascadeRefusal, CitedValue, UniformValues } from '../../cascade-result';
+import { throughRelation, type StarColour, type Tycho2Colour } from '../gaia-photometry/star-colour-pure';
 import type { GspcColour } from './gspc-parse';
-import type { PrintedHipValue } from './hip-photometry-parse-pure';
-import { rielloGMinusV, type CitedPhotometry, type ClearerCatalogue } from './v-magnitude-pure';
-import { sourceRowRefText, type AnySourceRowRef } from '../../util/sources/row-ref-pure';
+import type { PrintedHipValue } from '../hip-photometry-parse-pure';
+import { rielloGMinusV, type CitedPhotometry, type ClearerCatalogue } from '../v-magnitude-pure';
+import { sourceRowRefText, type AnySourceRowRef } from '../../../util/sources/row-ref-pure';
 
 /** Gaia DR3 documentation, Carrasco 2022 (/data/papers/index.md#gaiadr3doc) Sect. 5.5.1
  *  Table 5.9 — `G − B` as a quartic in `BP − RP`, ascending powers; a DR3-era
@@ -114,7 +114,7 @@ export type CiVia = (typeof CI_VIA_VALUES)[number];
 const MEASURED_CI_TIERS = ['gaia_relation', 'printed_hip_bv', 'gspc'] as const satisfies readonly CiVia[];
 type MeasuredCiTier = (typeof MEASURED_CI_TIERS)[number];
 
-/** The same tiers for a dust-dimmed star: the clearer catalogue's colours first (README.md#dust-dimmed-stars). */
+/** The same tiers for a dust-dimmed star: the clearer catalogue's colours first (../README.md#dust-dimmed-stars). */
 const CLEARER_CI_TIERS = {
   gaia: ['gaia_relation', 'gspc', 'printed_hip_bv'],
   hipparcos: ['printed_hip_bv', 'gaia_relation', 'gspc'],

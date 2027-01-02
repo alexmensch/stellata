@@ -3,7 +3,7 @@
 import { absoluteMagnitude } from '../../../src/astro-core/perceptual-magnitude';
 import type { CalibratedGaiaRow } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
 import { gcvsLightAt } from '../../catalog/parse/gcvs/gcvs-light-pure';
-import { resolveColourIndex } from '../../catalog/photometry/colour-index-pure';
+import { resolveColourIndex } from '../../catalog/photometry/colour-index/colour-index-pure';
 import { tycho2ColourOf } from '../../catalog/photometry/gaia-photometry/star-colour-pure';
 import { clearerCatalogue, printedV, resolveVMagnitude, type VMagnitudeSources } from '../../catalog/photometry/v-magnitude-pure';
 import { componentHip, designationsOf, type RoutedIdentifiers } from '../astrometry/routes-pure';

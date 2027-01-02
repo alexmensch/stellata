@@ -325,7 +325,7 @@ Measured exposure and expected coverage (2026-08-14; pins in
 
   **Two corrections to what this section projected**, both measured at
   implementation and both recorded in
-  [Why the GSPC tier does not gate on the flag](/scripts/catalog/photometry/README.md#why-the-gspc-tier-does-not-gate-on-the-flag):
+  [Why the GSPC tier does not gate on the flag](/scripts/catalog/photometry/colour-index/README.md#why-the-gspc-tier-does-not-gate-on-the-flag):
 
   1. *"GSPC reaches ≈90% of the red rows"* measured GSPC **row presence**
      (91.0% of the request set), not validity. The per-band flag reads
@@ -632,7 +632,7 @@ Rules:
   documentation Table 5.9 so `G` cancels and the difference is published
   rather than composed, gated at BP−RP ≤ 1.75 by Table 5.10 note (k).
   Coefficients, the measured |Δci| per colour bin, and what the
-  conservative bound costs: [The ci cascade](/scripts/catalog/photometry/README.md#the-ci-cascade).
+  conservative bound costs: [The ci cascade](/scripts/catalog/photometry/colour-index/README.md#the-ci-cascade).
   GSPC and `I/239` B−V are observed-convention like
   the relation (they de-redden at build time); the spectral and solar
   tiers stay intrinsic.

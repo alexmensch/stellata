@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { DUST_DIMMED_PUBLISHED } from '../parse/gcvs/dust-dimmed-source';
+import { DUST_DIMMED_PUBLISHED } from '../../parse/gcvs/dust-dimmed-source';
 import {
   GAIA_G_MINUS_B_BP_RP_MAX,
   GAIA_G_MINUS_B_BP_RP_MIN,
@@ -14,14 +14,14 @@ import {
   resolveColourIndex,
   ciIsObserved,
 } from './colour-index-pure';
-import { rielloGMinusV } from './v-magnitude-pure';
-import { GAIA_PHOTOMETRY_SATURATION_G, RIELLO_BP_RP_MIN, type GatedValue } from './gaia-photometry/gaia-photometry-pure';
-import { PHOTOMETRY_REF, atColour, photometry, printedHipTable } from './photometry-fixture';
+import { rielloGMinusV } from '../v-magnitude-pure';
+import { GAIA_PHOTOMETRY_SATURATION_G, RIELLO_BP_RP_MIN, type GatedValue } from '../gaia-photometry/gaia-photometry-pure';
+import { PHOTOMETRY_REF, atColour, photometry, printedHipTable } from '../photometry-fixture';
 import { GAIA_GSPC } from './gspc-source';
-import { HIP_PHOTOMETRY } from './hip-photometry-source';
-import { GAIA_APSIS } from '../record/gaia-apsis-source';
-import { SIMBAD_SPTYPE } from '../spectral/simbad-sptype-source';
-import { sourceRowRef } from '../../util/sources/row-ref-pure';
+import { HIP_PHOTOMETRY } from '../hip-photometry-source';
+import { GAIA_APSIS } from '../../record/gaia-apsis-source';
+import { SIMBAD_SPTYPE } from '../../spectral/simbad-sptype-source';
+import { sourceRowRef } from '../../../util/sources/row-ref-pure';
 
 const GSPC_REF = sourceRowRef(GAIA_GSPC, '1000');
 const HIP_REF = sourceRowRef(HIP_PHOTOMETRY, 7);

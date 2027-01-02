@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { absoluteMagnitude } from '../../../src/astro-core/perceptual-magnitude';
-import { gaiaBMinusV } from '../../catalog/photometry/colour-index-pure';
+import { gaiaBMinusV } from '../../catalog/photometry/colour-index/colour-index-pure';
 import { HIP_PHOTOMETRY } from '../../catalog/photometry/hip-photometry-source';
 import { PI_AQL } from '../../catalog/photometry/photometry-fixture';
 import { GCVS } from '../../catalog/parse/gcvs/gcvs-source';

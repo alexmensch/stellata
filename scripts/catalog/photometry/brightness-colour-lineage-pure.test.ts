@@ -8,7 +8,7 @@ import {
   type BrightnessColour,
 } from './brightness-colour-lineage-pure';
 import { PHOTOMETRY_REF } from './photometry-fixture';
-import { GAIA_GSPC } from './gspc-source';
+import { GAIA_GSPC } from './colour-index/gspc-source';
 import { HIP_PHOTOMETRY } from './hip-photometry-source';
 import { GAIA_APSIS } from '../record/gaia-apsis-source';
 import { GCVS } from '../parse/gcvs/gcvs-source';

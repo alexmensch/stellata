@@ -6,7 +6,7 @@ import { emptyGlieseIndex, type GlieseIndex } from '../../catalog/gliese-parse-p
 import { emptySimbadValueIndex, type SimbadValueIndex } from '../../catalog/simbad/simbad-values-parse';
 import type { Cns5Astrometry } from '../../catalog/classic-ids/classic-ids-parse';
 import type { PrintedHipValue } from '../../catalog/photometry/hip-photometry-parse-pure';
-import type { GspcColour } from '../../catalog/photometry/gspc-parse';
+import type { GspcColour } from '../../catalog/photometry/colour-index/gspc-parse';
 import { emptySimbadSpectralIndex } from '../../catalog/spectral/spectral-resolve';
 import type { Tycho2Row } from '../../catalog/tycho2-parse';
 import type { NssOrbitRow } from '../load/gaia-pure';

@@ -1,9 +1,9 @@
 // data/gaia/gaia_dr3_gspc.tsv → source_id → synthetic Johnson B−V.
 // See README.md#the-ci-cascade.
 
-import type { Declared } from '../../util/sources/source';
-import { sourceRowRef, type RowKeyed, type OneRowRef } from '../../util/sources/row-ref-pure';
-import { readTable } from '../../util/tsv/table-pure';
+import type { Declared } from '../../../util/sources/source';
+import { sourceRowRef, type RowKeyed, type OneRowRef } from '../../../util/sources/row-ref-pure';
+import { readTable } from '../../../util/tsv/table-pure';
 
 const GSPC_COLUMNS = ['source_id', 'b_jkc_mag', 'b_jkc_flag', 'v_jkc_mag', 'v_jkc_flag'] as const;
 

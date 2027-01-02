@@ -4,7 +4,7 @@ import { sourceRowRef } from '../../../util/sources/row-ref-pure';
 import { GAIA_TYC_XMATCH } from '../../parse/gaia-tyc-xmatch-source';
 import { tycho2Row } from '../../tycho2-fixture';
 import { TYCHO2 } from '../../tycho2-source';
-import { resolveColourIndex } from '../colour-index-pure';
+import { resolveColourIndex } from '../colour-index/colour-index-pure';
 import { calibratedPhotometry, type GaiaPhotometry } from './gaia-photometry-pure';
 import { photometry, PHOTOMETRY_REF, PI_AQL } from '../photometry-fixture';
 import {

@@ -9,7 +9,7 @@ import { decimalParam } from '../lineage/reason-codes/code-params-pure';
 import { percentOf } from '../../util/counts/tally-pure';
 import { sourceRowRefText, type AnySourceRowRef } from '../../util/sources/row-ref-pure';
 import type { CascadeRefusal } from '../cascade-result';
-import { CI_VIA_VALUES, type ColourIndexResolution, type CiVia } from './colour-index-pure';
+import { CI_VIA_VALUES, type ColourIndexResolution, type CiVia } from './colour-index/colour-index-pure';
 import type { PhotometryRefusal } from './gaia-photometry/gaia-photometry-pure';
 import {
   TYCHO2_BT_MINUS_VT_MAX, TYCHO2_BT_MINUS_VT_MIN, V_VIA_VALUES, type VMagnitudeResolution, type VVia,
