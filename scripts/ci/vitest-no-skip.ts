@@ -8,10 +8,9 @@ import { join, relative, resolve } from 'node:path';
 import { REPO_ROOT } from '../util/paths';
 import { EVERY_INPUT_ENV, groupOf, parsePart, READS_BUILD_MARK, splitByTime, type TestPart } from './test-groups-pure';
 import { OTHER_FILE_SECONDS, TEST_SECONDS } from './test-seconds';
-import { filesAstray, filesOver, testsNotRun, type VitestJsonReport } from './vitest-skips-pure';
+import { filesAstray, testsNotRun, type VitestJsonReport } from './vitest-skips-pure';
 
-/** A slow file missing from TEST_SECONDS unbalances the split. */
-const LIST_OVER_SECONDS = 15;
+const SLOW_FILES_REPORTER = resolve(REPO_ROOT, 'scripts/ci/slow-files.ts');
 
 /** Every file vitest's own config collects, repo-relative. */
 export function testFiles(): string[] {
@@ -32,15 +31,12 @@ export function main(): number {
   const reportPath = join(mkdtempSync(join(tmpdir(), 'vitest-no-skip-')), 'report.json');
   const run = spawnSync(
     'pnpm',
-    ['exec', 'vitest', 'run', '--reporter=default', '--reporter=json', `--outputFile=${reportPath}`, ...files.map((file) => resolve(REPO_ROOT, file))],
+    ['exec', 'vitest', 'run', '--reporter=default', `--reporter=${SLOW_FILES_REPORTER}`, '--reporter=json', `--outputFile=${reportPath}`, ...files.map((file) => resolve(REPO_ROOT, file))],
     { cwd: REPO_ROOT, stdio: 'inherit', env: { ...process.env, [EVERY_INPUT_ENV]: '1' } },
   );
   if (run.status !== 0) return run.status ?? 1;
 
   const report = JSON.parse(readFileSync(reportPath, 'utf-8')) as VitestJsonReport;
-  for (const { file, seconds } of filesOver(report, LIST_OVER_SECONDS, REPO_ROOT).filter((slow) => !TEST_SECONDS.has(slow.file))) {
-    console.log(`::warning::${file} took ${seconds} s and is not in scripts/ci/test-seconds.ts`);
-  }
   const problems = [...filesAstray(report, files, REPO_ROOT), ...testsNotRun(report, REPO_ROOT)];
   for (const line of problems) console.log(`::error::${line}`);
   if (report.numTotalTests === 0 || problems.length > 0) {

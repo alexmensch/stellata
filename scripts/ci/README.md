@@ -12,7 +12,7 @@ Scripts that `.github/workflows/` runs.
   one machine's part of it, failing on any test that did not run, below;
   locally `pnpm run test:no-skip`.
 - `test-groups-pure.ts` (+ test), `build-reads.setup.ts` (+ test),
-  `test-seconds.ts`, `longest-first.ts` (+ test) — which test files need the data build, the check on that,
+  `test-seconds.ts`, `longest-first.ts` (+ test), `slow-files.ts` (+ test) — which test files need the data build, the check on that,
   how they are shared over machines and in what order they start ([Test groups](#test-groups)).
 - `test-workflow.test.ts` — `test.yml`'s split jobs against
   [the required check](#the-required-check).
@@ -81,9 +81,9 @@ same split from the commit. Each machine starts the listed files first,
 longest first (`longest-first.ts`): vitest's own order is by file size, which
 left a 105 s file running last. A part cannot finish before its longest file, so
 more machines stop helping once a part's total over the runner's three vitest
-workers nears that. The times are CI's own, from the log of one run of
-the whole suite on one machine (run 53309667892, 2027-01-02); a run warns when a file
-missing from the list takes over `LIST_OVER_SECONDS`. A stale time costs
+workers nears that. The times are CI's own. `slow-files.ts`
+prints each slow file's, its imports and hooks included, as a line to paste
+into the list, and warns of a slow file the list lacks. A stale time costs
 balance, never a test.
 
 ## The required check
