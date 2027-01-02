@@ -389,7 +389,7 @@ export function rowResolver({
     if (bridged !== undefined) {
       return {
         kind: 'deferred',
-        placement: { kind: 'deferred-to-component', by: 'same-as', key, ids },
+        placement: { kind: 'deferred-to-component', by: 'same-as', key, ids, mintKey: bridged },
         brightness: null,
         identity: { ...rowDesignations(row), gaiaSourceId, mintKey: bridged },
       };

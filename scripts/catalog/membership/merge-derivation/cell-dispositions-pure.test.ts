@@ -112,19 +112,27 @@ function gjEvidence() {
   const decisions = parseCellDispositionsTsv(readFileSync(resolve(REPO_ROOT, CELL_DISPOSITIONS.file), 'utf-8'), FROM)
     .flatMap((d) => (d.divergence === 'unlinked' && d.cell === 'gl' ? [d] : []));
 
-  /** How far V/70A's motion for the GJ is from HIP2's for the star, mas/yr; null where either prints none. */
-  const motionMiss = (gl: string, hip: number | null | undefined): number | null => {
-    const printed = glieseProperMotion(lookupGliese(gliese, gl));
+  const ofHip = (hip: number | null | undefined) => {
     const star = hip === null || hip === undefined ? undefined : hip2.get(hip);
-    if (printed === null || star === undefined || star.pmRaMasyr === null || star.pmDeMasyr === null) return null;
-    return Math.hypot(printed.pmRaMasyr - star.pmRaMasyr, printed.pmDecMasyr - star.pmDeMasyr);
+    return star === undefined ? null : { ra: star.pmRaMasyr, dec: star.pmDeMasyr };
   };
-  const missOn = (gl: string, tyc: string | null): number => motionMiss(gl, tyc === null ? null : hipOn.get(tyc)) ?? NaN;
+  const ofEntry = (tyc: string) => {
+    const star = tycho2.get(tyc);
+    return star === undefined ? null : { ra: star.pmRaMasyr, dec: star.pmDecMasyr };
+  };
+  /** How far V/70A's motion for the GJ is from the star's, mas/yr; null where either prints none. */
+  const motionMiss = (gl: string, star: ReturnType<typeof ofEntry>): number | null => {
+    const printed = glieseProperMotion(lookupGliese(gliese, gl));
+    if (printed === null || star === null || star.ra === null || star.dec === null) return null;
+    return Math.hypot(printed.pmRaMasyr - star.ra, printed.pmDecMasyr - star.dec);
+  };
+  /** By HIP2's motion, or Tycho-2's for an entry with no HIP. */
+  const missOn = (gl: string, tyc: string | null): number => (tyc === null ? NaN : motionMiss(gl, ofHip(hipOn.get(tyc)) ?? ofEntry(tyc)) ?? NaN);
 
   /** The misses of the GJs whose star V/70A's own HD column confirms. */
   const confirmed = manifest.flatMap(({ gl, hd, hip }) => {
     if (gl === null || hd === null || lookupGliese(gliese, gl)?.hd !== hd) return [];
-    const miss = motionMiss(gl, hip);
+    const miss = motionMiss(gl, ofHip(hip));
     return miss === null ? [] : [miss];
   }).sort(ascending);
   const missExceededByOnePercent = confirmed[Math.floor(0.99 * confirmed.length)];

@@ -71,7 +71,7 @@ while its proper motion and V come from the star itself, so those decide where
 the position fails. Two records can exchange their numbers: GJ 1141 A and B
 print one shared place, and the brighter star, WDS's A, is HIP 53953.
 `cell-dispositions-pure.test.ts` recomputes each GJ row from V/70A's motion
-against HIP2's: a move lands on the nearer of its two stars, and a row with one
+against HIP2's, or Tycho-2's for an entry with no HIP: a move lands on the nearer of its two stars, and a row with one
 star to weigh is held to the miss that one in a hundred GJs with a confirmed
 HD exceeds. The GJ 1141 swap is recomputed from brightness, and
 `cns5_position` from the two catalogues' places at J1991.25.
