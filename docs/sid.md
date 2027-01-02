@@ -338,7 +338,7 @@ snapshot gate but deliberately stricter:
    partition's head exactly matches a recomputation over its
    working files.
 2. **Append-only** (runs when a git base is resolvable, i.e. CI's
-   `build-catalog` and any local checkout with `origin/main`; skips
+   `tests-without-build` and any local checkout with `origin/main`; skips
    otherwise): read the *base* head file
    via `git show <merge-base>:data/sid/ledger-head.json` — it is
    regular git, so no LFS smudge is needed (likewise each sibling
@@ -358,7 +358,7 @@ snapshot gate but deliberately stricter:
    than `UPDATE_SNAPSHOTS=1` — build counts describe a build,
    the ledger IS the identity contract.
 
-The guard runs in `build-catalog`'s full vitest, with real LFS content
+The guard runs in `tests-without-build`, with real LFS content
 and full history (`.github/workflows/test.yml`; LFS objects come from the
 shared Actions cache, `.github/actions/lfs-cache`), where a skip fails the
 step; in the bare `test` job it sees an LFS pointer stub and self-skips.

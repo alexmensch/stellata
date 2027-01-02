@@ -647,8 +647,10 @@ fix PR hits the same block.
   the whole array, so preserve every existing rule type.
 - To diagnose a stuck merge, compare the ruleset's required contexts
   against the reported CheckRun names: `gh pr view N --json
-  statusCheckRollup`. The required set is the display names of the
-  `test.yml` jobs that run on pull requests, plus `version-guard`, `release-notes-guard` and
+  statusCheckRollup`. The required set is the display names of
+  `test.yml`'s jobs that run on pull requests, but for the three that
+  `Catalogue, clouds & Local Group build` stands for
+  ([The required check](/scripts/ci/README.md#the-required-check)) and `prune-older-builds`, plus `version-guard`, `release-notes-guard` and
   `perf-section-guard` — enumerate it live rather than trusting a
   written-down list.
 - **Labels and body are read live, from the PR.** `version-guard` and

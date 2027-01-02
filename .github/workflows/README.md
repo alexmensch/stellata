@@ -138,47 +138,44 @@ fan-out of jobs beyond the bare checks:
 - `python-tests` — every `scripts/**/*.test.py`, failing on any skip
   ([Python suites](/scripts/ci/README.md#python-suites)). Every job that
   runs Python — this one, `test` (the runner and code-identity suites spawn
-  `python3`), `spotcheck`, `build-catalog` and
+  `python3`), `spotcheck`, `data-build`, both vitest groups and
   `deploy.yml`'s — sets it up from the repo-root `.python-version`,
   never the runner image's `python3`, so an image upgrade cannot move it.
 - `spotcheck` — resolves Stage 2 against the curated ground-truth corpus.
-- `build-catalog` — checked out with full history, which the SID
-  ledger's append-only guard reads for its merge-base. `build:data
-  --verify-committed` (every build step on the table, failing on any
-  committed output the build moves: a SID mint the PR did not commit, a
-  stale `multiples.tsv`, either astrometry request), then every check that
-  reads the built artifacts, as named steps. A pull request restores
-  a saved build and rebuilds only the steps whose stamps moved; a push
-  to `main` rebuilds everything: [The data build cache](/scripts/ci/README.md#the-data-build-cache).
-  The checks:
-  - `Full vitest, smudged and built` — `pnpm test` again, now with LFS
-    content and every built artifact present, so each suite that
-    self-skips in the bare `test` job runs here: the known-stars corpus,
-    the render-geometry regression and every LFS-gated sweep among them.
-    Any test that skips here fails the step
-    ([Vitest with every input](/scripts/ci/README.md#vitest-with-every-input)).
-  - `Deploy asset sizes` — finishes the deploy build with
-    `build:client`, then
-    `pnpm run check:asset-sizes` over
-    `dist/`: fails on any file past Cloudflare Workers' 25 MiB per-asset
-    limit, warns past 80 % of it. `deploy.yml` runs the same check before
-    `wrangler versions upload`.
-
-  Each check gates on `build:data`, not on the others, so all report
-  when one fails. They share the build's runner rather than downloading its
-  output in jobs of their own: a job costs ~45 s of checkout, LFS
-  restore and install before it starts, and here that setup would sit
-  on the pipeline's critical path.
+- `data-build` — `build:data --verify-committed`: every build step on the
+  table, failing on any committed output the build moves (a SID mint the PR
+  did not commit, a stale `multiples.tsv`, either astrometry request). A pull
+  request restores a saved build and rebuilds only the steps whose stamps
+  moved; a push to `main` rebuilds everything:
+  [The data build cache](/scripts/ci/README.md#the-data-build-cache). It
+  uploads the finished build as the run's `data-build` artifact, then
+  finishes the deploy build with `build:client` and runs `pnpm run
+  check:asset-sizes` over `dist/`: fails on any file past Cloudflare Workers'
+  25 MiB per-asset limit, warns past 80 % of it. `deploy.yml` runs the same
+  check before `wrangler versions upload`. Those last two take about 2 s, less
+  than the set-up of a job of their own.
+- `tests-without-build` / `tests-with-build` — `pnpm test` again, now with LFS
+  content, full history and, in the second, the data build, so each suite that
+  self-skips in the bare `test` job runs in one of them: the known-stars
+  corpus, the render-geometry regression and every LFS-gated sweep among
+  them. Any test that skips here fails its job. The first starts beside
+  `data-build`, the second unpacks its artifact; each is shared over two
+  machines ([Test groups](/scripts/ci/README.md#test-groups)). The second runs
+  even when `data-build`'s client build or asset sizes failed, so both report.
+- `build-catalog` — the required check over those three
+  ([The required check](/scripts/ci/README.md#the-required-check)).
 - `prune-older-builds` — deletes every data build saved on the run's own ref,
   `main` or a pull request, but the newest: [The data build cache](/scripts/ci/README.md#the-data-build-cache).
   The ruleset does not require it.
 
 **No workflow edit adds a suite.** A new `describe.skipIf` vitest suite
-runs smudged in `build-catalog` whatever it gates on, and a new
+runs with its inputs in `tests-without-build`, or in `tests-with-build` once it carries the mark
+its own run asks for, and a new
 `*.test.py` runs in `python-tests`; in both, a skip fails the job. The cost is every data-free test
 running twice, once per job, which buys that no list exists to
 fall out of step.
 
-The `main` ruleset requires the other jobs by display name
+The `main` ruleset requires the other jobs by display name, `data-build` and the two
+test groups through `build-catalog`
 ([Merge gating](/RELEASING.md#merge-gating)): renaming, merging or splitting a job
 means updating the ruleset's required contexts in the same change.
