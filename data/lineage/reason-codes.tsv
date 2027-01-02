@@ -607,7 +607,7 @@ multiplicity.primary.renderable-companion	multiplicity	none	outcome	live	2027-01
 multiplicity.system.ccdm	multiplicity	none	outcome	live	2027-01-02		The record joins its system at the root through a CCDM or curated double; no WDS tree or geometric pair places it.
 multiplicity.system.ccdm-optical	multiplicity	none	refused	live	2027-01-02		A CCDM group the record leaves: its nearest member lies over 1 pc from it at Gaia-quality distances.
 multiplicity.system.geometric	multiplicity	none	outcome	live	2027-01-02		The record joins its system beside the mutual nearest neighbour cited, within 0.005 pc; no WDS tree places it.
-multiplicity.system.geometric-lent	multiplicity	none	refused	live	2027-01-02		A mutual nearest pair within 0.005 pc set aside because one of the two stands at a distance taken from another record; the other is cited.
+multiplicity.system.geometric-lent	multiplicity	none	refused	live	2027-01-02		A mutual nearest pair within 0.005 pc set aside because at least one of the two stands at a distance taken from another record; the other is cited.
 multiplicity.system.none	multiplicity	none	outcome	live	2027-01-02		The record is in no system, though a claimant weighed it or evidence naming it was set aside.
 multiplicity.system.wds	multiplicity	none	outcome	live	2027-01-02		The record sits where its WDS system's component tree puts it, at params.component or, with none, at the tree's root; the founding rows of the pairs naming it are cited.
 multiplicity.system.wds-ambiguous	multiplicity	none	refused	live	2027-01-02		A WDS id set aside: it is one of several within 30 arcminutes that claim the record, so none places it.

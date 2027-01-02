@@ -45,7 +45,7 @@ export const MULTIPLICITY_CODES = stageCodes(MULTIPLICITY_LINEAGE.stage, {
   'system.wds-identity': withParams(refusalCode(ADDED, `A WDS id set aside: several ids claim the record, and this one's coordinates lie over ${WDS_IDENTITY_MAX_ARCMIN} arcminutes from it.`), { wds_id: TEXT }),
   'system.wds-ambiguous': withParams(refusalCode(ADDED, `A WDS id set aside: it is one of several within ${WDS_IDENTITY_MAX_ARCMIN} arcminutes that claim the record, so none places it.`), { wds_id: TEXT }),
   'system.ccdm-optical': withParams(refusalCode(ADDED, `A CCDM group the record leaves: its nearest member lies over ${OPTICAL_DOUBLE_MIN_SEP_PC} pc from it at Gaia-quality distances.`), { ccdm_id: CCDM_ID }),
-  'system.geometric-lent': withParams(refusalCode(ADDED, `A mutual nearest pair within ${BINARY_MAX_SEP_PC} pc set aside because one of the two stands at a distance taken from another record; the other is cited.`), {}),
+  'system.geometric-lent': withParams(refusalCode(ADDED, `A mutual nearest pair within ${BINARY_MAX_SEP_PC} pc set aside because at least one of the two stands at a distance taken from another record; the other is cited.`), {}),
   'not-applicable': withParams(outcomeCode(ADDED, 'No claimant weighs the record and no evidence puts it in a system.'), {}),
 });
 
