@@ -1,3 +1,4 @@
+import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
@@ -30,13 +31,18 @@ const TABLES = [
   { name: 'sb9Alias', file: DATA_FILES.sb9Alias, table: SB9_ALIAS },
 ] as const;
 
-/** The tables recorded from a mirror other than CfA. */
-const RECORDED_FROM: Readonly<Record<string, string>> = { henryDraper: 'idia' };
+const FOLDER = join(REPO_ROOT, 'scripts/refresh/vizier');
 
-/** Recorded from one mirror, a few rows each (README.md#replies). */
+/** The one `<name>.<mirror>` a mirror's replies are recorded under, a few rows each (README.md#replies). */
+const recordedStem = (name: string): string => {
+  const found = readdirSync(FOLDER).filter((file) => file.startsWith(`${name}.`) && file.endsWith('.fits'));
+  if (found.length !== 1) throw new Error(`${name} has ${found.length} recorded FITS replies, not one: ${found.join(', ')}`);
+  return join(FOLDER, found[0].slice(0, -'.fits'.length));
+};
+
 const recorded = (name: string, table: VizierTable): RecordedAsu => {
   if (table.scope.kind !== 'whole-table' || table.scope.asu === undefined) throw new Error(`${name} has no ASU form`);
-  return { stem: join(REPO_ROOT, `scripts/refresh/vizier/${name}.${RECORDED_FROM[name] ?? 'cfa'}`), asu: table.scope.asu };
+  return { stem: recordedStem(name), asu: table.scope.asu };
 };
 
 describe.each(TABLES)('$name', ({ name, file, table }) => {
