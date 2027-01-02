@@ -114,7 +114,7 @@ anything else its runs saved. No other run can restore them, and the
 repository's cache store evicts least-recently-used entries past its cap,
 main's builds among them.
 
-It and `test.yml`'s `prune-main-builds` both delete through
+It and `test.yml`'s `prune-older-builds` both delete through
 `.github/actions/delete-caches`, each naming the ref and which entries go.
 
 ## `test.yml`
@@ -169,9 +169,9 @@ fan-out of jobs beyond the bare checks:
   output in jobs of their own: a job costs ~45 s of checkout, LFS
   restore and install before it starts, and here that setup would sit
   on the pipeline's critical path.
-- `prune-main-builds` — on a push to `main` only, deletes main's data builds
-  but the newest: [The data build cache](/scripts/ci/README.md#the-data-build-cache).
-  No pull request runs it, so the ruleset never requires it.
+- `prune-older-builds` — deletes every data build saved on the run's own ref,
+  `main` or a pull request, but the newest: [The data build cache](/scripts/ci/README.md#the-data-build-cache).
+  The ruleset does not require it.
 
 **No workflow edit adds a suite.** A new `describe.skipIf` vitest suite
 runs smudged in `build-catalog` whatever it gates on, and a new
