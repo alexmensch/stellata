@@ -303,8 +303,9 @@ keyed outcome per decision — admission, a primary's row that founds no record,
 binding derivation's verdict with every candidate it refused, a disposition,
 each label flip and Flamsteed number — and
 `membershipLineageRow` is the one serialiser, its `switch` exhaustive so a
-new variant without a row fails typecheck. `ParamsOf` declares each code's
-params beside the codes; the writer and the views both read through it, so
+new variant without a row fails typecheck. Each code
+[declares its params](../lineage/reason-codes/README.md#declared-params);
+the writer and the views both read through that type, so
 a renamed key fails typecheck on both sides. Every record gets an admission
 row. `membershipLedgers` generates the ledgers from those rows and the
 identity rows alone; `pair-review.tsv` was born a view

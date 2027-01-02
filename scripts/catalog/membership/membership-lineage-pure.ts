@@ -9,12 +9,13 @@ import { FLAMSTEED_SOURCES, type FlamsteedSource, type SourcedFlamsteed } from '
 import { flamsteedText } from '../flamsteed/flamsteed-text-pure';
 import type { DiffJoin } from '../lineage/lineage-diff-pure';
 import { lineageInvariant, NO_EXCEPTIONS, type LineageInvariant } from '../lineage/invariants/lineage-invariant-pure';
-import { paramsOf, stageRow, type LineageParams, type LineageRow } from '../lineage/lineage-row-pure';
+import { paramsOf, rowParamsAs, stageRow, type LineageRow } from '../lineage/lineage-row-pure';
 import {
-  outcomeCode, refusalCode, retired, stageCodes, withParams, LIVE, type CodeDeclaration, type Retired, type StageCodes, type StageCounts,
+  codeEntries, outcomeCode, refusalCode, retired, stageCodes, withParams, LIVE,
+  type CodeDeclaration, type CodeParams, type LiveBranchOf, type StageCounts,
 } from '../lineage/reason-codes/reason-codes-pure';
 import type { IsoDate } from '../../util/iso-date-pure';
-import { decimalParam, enumParam, optional, textParam, type ParamValues } from '../lineage/reason-codes/code-params-pure';
+import { decimalParam, enumParam, optional, textParam, textParams, type ParamDeclarations } from '../lineage/reason-codes/code-params-pure';
 import { GATE_REASONS, type GateReason } from './binding/binding-gate-pure';
 import type { IdentifierCell } from './label-attestation/label-attestation-pure';
 import { BRIGHT_TIER_MAG_CEILING } from '../classic-ids/classic-id-overlay-pure';
@@ -77,7 +78,8 @@ const CLASS_DESCRIPTIONS = {
 type StarAdmitter = Exclude<SeedAdmitter, 'sun'>;
 const STAR_ADMITTERS = SEED_ADMITTERS.filter((by): by is StarAdmitter => by !== 'sun');
 type SeedAdmitBranch = `admit.${StarAdmitter}.${ClassBranch}` | 'admit.sun';
-const seedAdmitBranch = (by: SeedAdmitter, c: PrimariesBindingClass): SeedAdmitBranch => (by === 'sun' ? 'admit.sun' : `admit.${by}.${CLASS_BRANCHES[c]}`);
+const starAdmitBranch = (by: StarAdmitter, c: PrimariesBindingClass) => `admit.${by}.${CLASS_BRANCHES[c]}` as const;
+const seedAdmitBranch = (by: SeedAdmitter, c: PrimariesBindingClass): SeedAdmitBranch => (by === 'sun' ? 'admit.sun' : starAdmitBranch(by, c));
 
 const ADMIT_DESCRIPTIONS = {
   tycho2: 'A Tycho-2 entry IV/25 gives an HD, or a HIP sits on, is admitted.',
@@ -86,9 +88,9 @@ const ADMIT_DESCRIPTIONS = {
   cns5: 'A star CNS5 numbers that no other primaries record is, is admitted.',
 } as const satisfies Record<StarAdmitter, string>;
 
-const ADMIT_CODES = Object.fromEntries(STAR_ADMITTERS.flatMap((by) => PRIMARIES_BINDING_CLASSES.map((c) => [
-  seedAdmitBranch(by, c), withParams(outcomeCode('2027-01-01', `${ADMIT_DESCRIPTIONS[by]} ${CLASS_DESCRIPTIONS[c]}`), {}),
-]))) as unknown as Record<Exclude<SeedAdmitBranch, 'admit.sun'>, CodeDeclaration<typeof LIVE>>;
+const ADMIT_CODES = codeEntries(STAR_ADMITTERS.flatMap((by) => PRIMARIES_BINDING_CLASSES.map((c) => [
+  starAdmitBranch(by, c), withParams(outcomeCode('2027-01-01', `${ADMIT_DESCRIPTIONS[by]} ${CLASS_DESCRIPTIONS[c]}`), {}),
+] as const)));
 
 export const QUEUED_BINDING_OUTCOMES = ['contested', 'collision', 'unconfirmed', 'position-disputed'] as const;
 export type QueuedBindingOutcome = (typeof QUEUED_BINDING_OUTCOMES)[number];
@@ -134,7 +136,6 @@ const REFUSAL_BRANCHES = {
   sibling: 'binding.gate-sibling',
   'runner-up': 'binding.runner-up',
 } as const satisfies Record<CandidateRefusal, string>;
-type RefusalBranch = (typeof REFUSAL_BRANCHES)[CandidateRefusal];
 
 /** Whether the row a disposition settles is on the review queue (`contested`, `collision`) or was settled by the derivation. */
 export const DISPOSITION_QUEUES = ['queued', 'settled'] as const;
@@ -206,9 +207,9 @@ const RETIRED_LABEL_ADDED: Readonly<Record<RetiredLabelDisposition, IsoDate>> = 
   'extra-alias': '2026-10-29', 'extra-sibling-rendered': '2026-10-29', 'extra-dropped': '2026-10-29',
 };
 
-const RETIRED_LABEL_CODES = Object.fromEntries((Object.keys(RETIRED_LABEL_ADDED) as RetiredLabelDisposition[]).map(
-  (d) => [`label.${d}`, outcomeCode(RETIRED_LABEL_ADDED[d], LABEL_DESCRIPTIONS[d], 'none', retired('2026-11-12'))],
-)) as Record<`label.${RetiredLabelDisposition}`, CodeDeclaration<Retired>>;
+const RETIRED_LABEL_CODES = codeEntries((Object.keys(RETIRED_LABEL_ADDED) as RetiredLabelDisposition[]).map(
+  (d) => [`label.${d}`, outcomeCode(RETIRED_LABEL_ADDED[d], LABEL_DESCRIPTIONS[d], 'none', retired('2026-11-12'))] as const,
+));
 
 const LABEL_ADDED: Readonly<Record<FirstLabelBranch, IsoDate>> = {
   'label.added.gl': '2026-11-12', 'label.added.hd': '2026-11-12', 'label.added.hip': '2026-11-12',
@@ -225,21 +226,21 @@ const LABEL_ADDED: Readonly<Record<FirstLabelBranch, IsoDate>> = {
 };
 
 const RETIRED_FLAM_DISPOSITIONS = ['added', 'overlay-wins', 'override-spine', 'override-value', 'suppressed-collision', 'extra-dropped'] as const;
-const LABEL_FLIP_PARAMS = { label: textParam(), spine: textParam(), overlay: textParam(), applied: textParam() };
+const LABEL_FLIP_PARAMS = textParams('label', 'spine', 'overlay', 'applied');
 
 const labelCode = (f: LabelField, added: IsoDate, description: string) => withParams(
   outcomeCode(added, `${description} Identifier: ${f}.`), LABEL_FLIP_PARAMS);
-const LABEL_CODES = Object.fromEntries(LABEL_DISPOSITIONS.flatMap((d) => dispositionFields(d).map((f) => [
+const LABEL_CODES = codeEntries(LABEL_DISPOSITIONS.flatMap((d) => dispositionFields(d).map((f) => [
   labelBranch(d, f), isRestated(d) ? labelCode(f, '2027-01-01', RESTATED_LABELS[d][1]) : labelCode(f, LABEL_ADDED[`label.${d}.${f}` as FirstLabelBranch], LABEL_DESCRIPTIONS[d]),
-]))) as unknown as Record<LabelBranch, CodeDeclaration<typeof LIVE>>;
+] as const)));
 
-const RETIRED_RESTATED_CODES = Object.fromEntries(LABEL_DISPOSITIONS.filter(isRestated).flatMap((d) => LABEL_FIELDS.map((f) => [
+const RETIRED_RESTATED_CODES = codeEntries(LABEL_DISPOSITIONS.filter(isRestated).flatMap((d) => LABEL_FIELDS.map((f) => [
   `label.${d}.${f}`, withParams(outcomeCode(LABEL_ADDED[`label.${d}.${f}`], `${LABEL_DESCRIPTIONS[d]} Identifier: ${f}.`, 'none', retired('2027-01-01')), LABEL_FLIP_PARAMS),
-]))) as unknown as Record<RetiredLabelBranch, CodeDeclaration<Retired>>;
+] as const)));
 
-const RETIRED_FLAM_LABEL_CODES = Object.fromEntries(RETIRED_FLAM_DISPOSITIONS.map((d) => [
+const RETIRED_FLAM_LABEL_CODES = codeEntries(RETIRED_FLAM_DISPOSITIONS.map((d) => [
   `label.${d}.flam`, withParams(outcomeCode('2026-11-12', `${LABEL_DESCRIPTIONS[d]} Identifier: flam.`, 'none', retired('2027-01-01')), LABEL_FLIP_PARAMS),
-])) as unknown as Record<`label.${(typeof RETIRED_FLAM_DISPOSITIONS)[number]}.flam`, CodeDeclaration<Retired>>;
+] as const));
 
 const ADMIT_MAGNITUDE = 'A Gaia DR3 source at or brighter than the V floor that no primaries record binds is admitted.';
 
@@ -261,7 +262,10 @@ const SIBLING_OVERRULED_BY_POSITION = 'SIMBAD\'s component letters would refuse 
 const PLACED = 'The HIP\'s own Hipparcos position names one Gaia source, at most half as far off as any other, and the binding gates pass it, so the record binds it over the catalogue links\' choice.';
 const PLACEMENT = 'The Gaia source the HIP\'s position names, its separation, and the source the catalogue links would have bound instead.';
 const PLACEMENT_REFUSED = 'The Gaia source the HIP\'s position names, which a binding gate refuses, so the position does not decide the binding.';
-const PLACED_PARAMS = { derived_source_id: textParam(), derived_via: textParam(), source_letters: textParam(), hip_letters: textParam() } as const;
+const DERIVED_PARAMS = textParams('derived_source_id', 'derived_via', 'source_letters', 'hip_letters');
+const CANDIDATE_PARAMS = textParams('source_id', 'via');
+/** Text, not decimals: each measure is empty where the witness has none. */
+const IDENTITY_WITNESS_PARAMS = textParams('source_id', 'separation_arcsec', 'g_mag', 'v_mag');
 const PLACEMENT_PARAMS = {
   source_id: textParam(), separation_arcsec: decimalParam(3),
   g_mag: optional(decimalParam(3)), v_mag: optional(decimalParam(3)), over: optional(textParam()),
@@ -306,8 +310,6 @@ const PAIR_REVIEW_BRANCHES = {
   gate_refused: 'seed.hip.queued.gate-refused',
 } as const satisfies Record<PairReviewReason, string>;
 
-type PairReviewBranch = (typeof PAIR_REVIEW_BRANCHES)[PairReviewReason];
-
 const HIP_SEED_BRANCHES = { position: 'seed.hip.hip2-position', gaia: 'seed.hip.gaia', disposed: 'seed.hip.disposed', ruled: 'seed.hip.ruled', 'same-source': 'seed.hip.same-source' } as const;
 const HIP_SEED_PARAMS = { entry: textParam(), evidence: textParam() } as const;
 const glSeedBranch = (r: GlRung): `seed.gl.${GlRung}` => `seed.gl.${r}`;
@@ -341,7 +343,6 @@ const COMPONENT_BRANCHES = {
   same_hip: 'on-record.same-hip',
   companion: 'on-record.companion',
 } as const satisfies Record<ComponentReason, string>;
-type ComponentBranch = (typeof COMPONENT_BRANCHES)[ComponentReason];
 const COMPONENT_DESCRIPTIONS = {
   every_hd: 'every HD IV/25 gives the Tycho-2 entry ships on the named record',
   same_number: 'an earlier CNS5 row of its number founds the named record',
@@ -349,9 +350,9 @@ const COMPONENT_DESCRIPTIONS = {
   same_hip: 'the HIP the CNS5 row prints is the named record\'s, and the binding gives the row no Gaia source',
   companion: 'the CNS5 row prints the named record\'s HIP and binds another Gaia source, so its star is a companion of that record\'s',
 } as const satisfies Record<ComponentReason, string>;
-const COMPONENT_CODES = Object.fromEntries(COMPONENT_REASONS.map((r) => [
+const COMPONENT_CODES = codeEntries(COMPONENT_REASONS.map((r) => [
   COMPONENT_BRANCHES[r], withParams(outcomeCode('2027-01-01', `The catalogue row founds no record: ${COMPONENT_DESCRIPTIONS[r]}.`), { designation: textParam() }),
-])) as unknown as Record<ComponentBranch, CodeDeclaration<typeof LIVE>>;
+] as const));
 
 const V70A_LISTED_BRANCHES = {
   component: 'v70a-listed.component',
@@ -360,7 +361,6 @@ const V70A_LISTED_BRANCHES = {
   cns5_components: 'v70a-listed.cns5-components',
   unidentified: 'v70a-listed.unidentified',
 } as const satisfies Record<V70aListedReason, string>;
-type V70aListedBranch = (typeof V70A_LISTED_BRANCHES)[V70aListedReason];
 const V70A_LISTED_DESCRIPTIONS = {
   component: 'another component of its system, or another number of its star, is on a record, which the evidence names',
   hd_on_record: 'it prints the HD of a star seeded from a Tycho-2 entry or a HIP',
@@ -369,9 +369,9 @@ const V70A_LISTED_DESCRIPTIONS = {
   unidentified: 'no held table says which star the number is',
 } as const satisfies Record<V70aListedReason, string>;
 const V70A_LISTED_PARAMS = { name: textParam(), comp: textParam(), evidence: textParam() } as const;
-const V70A_LISTED_CODES = Object.fromEntries(V70A_LISTED_REASONS.map((r) => [
+const V70A_LISTED_CODES = codeEntries(V70A_LISTED_REASONS.map((r) => [
   V70A_LISTED_BRANCHES[r], withParams(outcomeCode('2027-01-01', `The V/70A row founds no record, and none answers to its number: ${V70A_LISTED_DESCRIPTIONS[r]}.`), V70A_LISTED_PARAMS),
-])) as unknown as Record<V70aListedBranch, CodeDeclaration<typeof LIVE>>;
+] as const));
 
 const CNS5_COVERED_PARAMS = { gl: textParam(), seeded: textParam(), source_id: optional(textParam()) } as const;
 
@@ -391,25 +391,27 @@ const SEED_CODES = {
   'seed.hip.queued.several-match': pairReviewCode('several_match'),
   'seed.hip.queued.gate-refused': pairReviewCode('gate_refused'),
   'seed.gl.v70a-row': withParams(outcomeCode('2026-12-31', 'The record\'s Gliese number before the label merge: V/70A alone names the star, and the inherited roster lists the number.', 'none', retired('2027-01-01')), { gl: textParam() }),
-  ...Object.fromEntries(GL_RUNGS.map((r) => [
+  ...codeEntries(GL_RUNGS.map((r) => [
     glSeedBranch(r), withParams(outcomeCode(r === 'v70a-cohort' || r === 'cns5-census' ? '2027-01-01' : '2026-12-31', `The record's Gliese number before the label merge: ${GL_SEED_DESCRIPTIONS[r]}.`), { gl: textParam() }),
-  ])) as unknown as Record<`seed.gl.${GlRung}`, CodeDeclaration<typeof LIVE>>,
-  ...Object.fromEntries(HD_SEED_REASONS.map((w) => [
+  ] as const)),
+  ...codeEntries(HD_SEED_REASONS.map((w) => [
     hdSeedBranch(w), withParams(outcomeCode(w === 'held-elsewhere' || w === 'unasked' ? '2027-01-01' : '2026-12-31', `The record's HD before the label merge: ${HD_SEED_DESCRIPTIONS[w]}.`), { hd: textParam(), holder: textParam() }),
-  ])) as unknown as Record<`seed.hd.${SeededHd['why']}`, CodeDeclaration<typeof LIVE>>,
+  ] as const)),
 };
 
-function ledCodes<P extends string, O extends string, S extends BindingSource>(
-  prefix: P, added: Readonly<Record<O, Readonly<Record<S, IsoDate>>>>, descriptions: Readonly<Record<O, string>>, leads: readonly S[],
-): Record<`${P}.${O}.${S}`, CodeDeclaration<typeof LIVE>> {
-  return Object.fromEntries((Object.entries(descriptions) as [O, string][]).flatMap(([outcome, d]) => leads.map(
-    (lead) => [`${prefix}.${outcome}.${lead}`, outcomeCode(added[outcome][lead], `${d} ${LEAD_DESCRIPTIONS[lead]}`)],
-  ))) as Record<`${P}.${O}.${S}`, CodeDeclaration<typeof LIVE>>;
+function ledCodes<P extends string, O extends string, S extends BindingSource, D extends ParamDeclarations>(
+  prefix: P, added: Readonly<Record<O, Readonly<Record<S, IsoDate>>>>, descriptions: Readonly<Record<O, string>>, leads: readonly S[], params: D,
+) {
+  return codeEntries((Object.entries(descriptions) as [O, string][]).flatMap(([outcome, d]) => leads.map(
+    (lead) => [`${prefix}.${outcome}.${lead}`, withParams(outcomeCode(added[outcome][lead], `${d} ${LEAD_DESCRIPTIONS[lead]}`), params)] as const,
+  )));
 }
 
-const QUEUED_PARAMS = Object.fromEntries(
-  [...BINDING_REVIEW_COLUMNS.filter((c) => c !== 'verdict'), 'source_letters', 'hip_letters'].map((c) => [c, textParam()]),
-);
+const isReviewCell = (c: (typeof BINDING_REVIEW_COLUMNS)[number]): c is keyof BindingReviewCells => c !== 'verdict';
+const REVIEW_CELL_PARAMS = textParams(...BINDING_REVIEW_COLUMNS.filter(isReviewCell));
+const QUEUED_PARAMS = { ...REVIEW_CELL_PARAMS, ...textParams('source_letters', 'hip_letters') };
+const ASSERTED_PARAMS = textParams('keep_source_id', 'basis');
+const DISPOSED_PARAMS = { ...REVIEW_CELL_PARAMS, ...ASSERTED_PARAMS };
 
 export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
   ...RETIRED_SPLIT_CODES,
@@ -419,12 +421,12 @@ export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
   component: outcomeCode('2026-10-29', 'Every designation the primaries give this star already names another record, so it is ledgered onto that record instead of admitted.', 'none', retired('2027-01-01')),
   ...COMPONENT_CODES,
   'admit.magnitude': outcomeCode('2026-10-29', ADMIT_MAGNITUDE, 'none', retired('2026-11-12')),
-  'admit.magnitude.no-own-candidate': outcomeCode('2026-11-12', `${ADMIT_MAGNITUDE} No primaries row weighed it as a binding candidate.`),
-  'admit.magnitude.refused-mag': outcomeCode('2026-11-12', `${ADMIT_MAGNITUDE} A primaries row's derivation weighed it, and the magnitude gate refused it.`),
-  'admit.magnitude.refused-sibling': outcomeCode('2026-11-12', `${ADMIT_MAGNITUDE} A primaries row's derivation weighed it, and the sibling gate refused it.`),
-  'admit.magnitude.withheld': outcomeCode('2026-11-12', `${ADMIT_MAGNITUDE} A primaries row's derivation won it, and the row was withheld from it.`),
-  'admit.magnitude.runner-up': outcomeCode('2026-11-12', `${ADMIT_MAGNITUDE} A primaries row's derivation passed it, and a higher-ranked candidate won.`),
-  'admit.magnitude.component': outcomeCode('2026-11-12', `${ADMIT_MAGNITUDE} A primaries row's derivation won it, and review names it the other star of the row's pair.`),
+  'admit.magnitude.no-own-candidate': withParams(outcomeCode('2026-11-12', `${ADMIT_MAGNITUDE} No primaries row weighed it as a binding candidate.`), {}),
+  'admit.magnitude.refused-mag': withParams(outcomeCode('2026-11-12', `${ADMIT_MAGNITUDE} A primaries row's derivation weighed it, and the magnitude gate refused it.`), {}),
+  'admit.magnitude.refused-sibling': withParams(outcomeCode('2026-11-12', `${ADMIT_MAGNITUDE} A primaries row's derivation weighed it, and the sibling gate refused it.`), {}),
+  'admit.magnitude.withheld': withParams(outcomeCode('2026-11-12', `${ADMIT_MAGNITUDE} A primaries row's derivation won it, and the row was withheld from it.`), {}),
+  'admit.magnitude.runner-up': withParams(outcomeCode('2026-11-12', `${ADMIT_MAGNITUDE} A primaries row's derivation passed it, and a higher-ranked candidate won.`), {}),
+  'admit.magnitude.component': withParams(outcomeCode('2026-11-12', `${ADMIT_MAGNITUDE} A primaries row's derivation won it, and review names it the other star of the row's pair.`), {}),
   'binding.bound': outcomeCode('2026-10-29', LED_DESCRIPTIONS.bound, 'none', retired('2026-11-12')),
   'binding.rescued': outcomeCode('2026-10-29', LED_DESCRIPTIONS.rescued, 'none', retired('2026-11-12')),
   'binding.contested': outcomeCode('2026-10-29', LED_DESCRIPTIONS.contested, 'none', retired('2026-11-12')),
@@ -434,62 +436,62 @@ export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
     identified: { tyc: '2026-11-17', hip: '2026-11-17', cns5: '2026-11-17', simbad: '2026-11-17' },
   }, {
     bound: LED_DESCRIPTIONS.bound, rescued: LED_DESCRIPTIONS.rescued, identified: LED_DESCRIPTIONS.identified,
-  }, BINDING_SOURCES),
-  'binding.unconfirmed': outcomeCode('2026-11-17', UNCONFIRMED),
-  'binding.identity-witness': outcomeCode('2026-11-17', IDENTITY_WITNESS),
+  }, BINDING_SOURCES, DERIVED_PARAMS),
+  'binding.unconfirmed': withParams(outcomeCode('2026-11-17', UNCONFIRMED), QUEUED_PARAMS),
+  'binding.identity-witness': withParams(outcomeCode('2026-11-17', IDENTITY_WITNESS), IDENTITY_WITNESS_PARAMS),
   'binding.sibling-measured': withParams(outcomeCode('2026-12-26', SIBLING_MEASURED, 'none', retired('2026-12-29')), { source_id: textParam() }),
   'binding.sibling-overruled': withParams(outcomeCode('2026-12-29', SIBLING_OVERRULED, 'none', retired('2026-12-30')), { source_id: textParam() }),
   'binding.sibling-overruled-by-position': withParams(outcomeCode('2026-12-30', `${SIBLING_OVERRULED_BY_POSITION} ${MET}`), { source_id: textParam() }),
-  'binding.placed': withParams(outcomeCode('2026-12-29', PLACED, 'none', retired('2026-12-30')), PLACED_PARAMS),
-  'binding.position-placed': withParams(outcomeCode('2026-12-30', `${PLACED} ${MET}`), PLACED_PARAMS),
+  'binding.placed': withParams(outcomeCode('2026-12-29', PLACED, 'none', retired('2026-12-30')), DERIVED_PARAMS),
+  'binding.position-placed': withParams(outcomeCode('2026-12-30', `${PLACED} ${MET}`), DERIVED_PARAMS),
   'binding.placement': withParams(outcomeCode('2026-12-29', PLACEMENT, 'none', retired('2026-12-30')), PLACEMENT_PARAMS),
   'binding.position-placement': withParams(outcomeCode('2026-12-30', `${PLACEMENT} ${MET}`), PLACEMENT_PARAMS),
   'binding.placement-refused': withParams(outcomeCode('2026-12-29', PLACEMENT_REFUSED, 'none', retired('2026-12-30')), PLACEMENT_REFUSED_PARAMS),
   'binding.position-placement-refused': withParams(outcomeCode('2026-12-30', `${PLACEMENT_REFUSED} ${MET}`), PLACEMENT_REFUSED_PARAMS),
   'binding.positioned': outcomeCode('2026-11-18', POSITIONED, 'none', retired('2026-12-29')),
-  'binding.position-bound': withParams(outcomeCode('2026-12-29', POSITION_BOUND, 'none', retired('2026-12-30')), PLACED_PARAMS),
-  'binding.position-nearest': withParams(outcomeCode('2026-12-30', `${POSITION_NEAREST} ${MET}`), PLACED_PARAMS),
+  'binding.position-bound': withParams(outcomeCode('2026-12-29', POSITION_BOUND, 'none', retired('2026-12-30')), DERIVED_PARAMS),
+  'binding.position-nearest': withParams(outcomeCode('2026-12-30', `${POSITION_NEAREST} ${MET}`), DERIVED_PARAMS),
   'binding.position-witness': outcomeCode('2026-11-18', POSITION_WITNESS, 'none', retired('2026-12-30')),
   'binding.position-nearest-witness': withParams(outcomeCode('2026-12-30', `${POSITION_NEAREST_WITNESS} ${MET}`), POSITION_NEAREST_PARAMS),
-  'binding.position-disputed': outcomeCode('2026-11-18', POSITION_DISPUTED),
-  ...ledCodes('binding', { contested: { tyc: '2026-11-12', hip: '2026-11-12', cns5: '2026-11-12' } }, { contested: LED_DESCRIPTIONS.contested }, CONTESTED_LEADS),
-  'binding.refused': outcomeCode('2026-10-29', 'No Gaia source survives the binding gates; the record ships unbound.'),
+  'binding.position-disputed': withParams(outcomeCode('2026-11-18', POSITION_DISPUTED), QUEUED_PARAMS),
+  ...ledCodes('binding', { contested: { tyc: '2026-11-12', hip: '2026-11-12', cns5: '2026-11-12' } }, { contested: LED_DESCRIPTIONS.contested }, CONTESTED_LEADS, QUEUED_PARAMS),
+  'binding.refused': withParams(outcomeCode('2026-10-29', 'No Gaia source survives the binding gates; the record ships unbound.'), DERIVED_PARAMS),
   'binding.collision': outcomeCode('2026-10-29', 'Another spine row derives the same Gaia source, so both are withheld and queued for review.', 'none', retired('2027-01-01')),
   'binding.no-owner': withParams(outcomeCode('2027-01-01', 'Another record derives the same Gaia source and no HIP says whose it is, so both are withheld and queued for review.'), QUEUED_PARAMS),
   'binding.yielded': withParams(outcomeCode('2027-01-01', 'The record\'s links name this Gaia source, and the HIP of the record the evidence cites names it, so that record takes it and this one the next its links name.'), { source_id: textParam() }),
-  'binding.sol': outcomeCode('2026-10-29', 'The Sun takes no Gaia binding.'),
-  'binding.gate-mag': refusalCode('2026-10-29', 'A binding candidate refused because its Gaia G is more than a magnitude fainter than the record\'s printed V.'),
-  'binding.gate-sibling': refusalCode('2026-10-29', 'A binding candidate refused because SIMBAD gives that Gaia source to a different component of the record\'s system.'),
-  'binding.runner-up': refusalCode('2026-10-29', 'A binding candidate that passed both gates but lost to a higher-ranked one.'),
-  'binding.consensus': outcomeCode('2026-11-12', 'The record ships the derived winner, and two or more sources proposed it.'),
-  'binding.ungateable': outcomeCode('2026-11-12', 'The record reached a binding candidate with no printed V under any tier, so only the sibling gate weighs its candidates.'),
-  'binding.weighed-null-g': outcomeCode('2026-11-12', 'A binding candidate weighed on an astrometry row publishing no Gaia G, so the magnitude gate passed it unweighed.'),
+  'binding.sol': withParams(outcomeCode('2026-10-29', 'The Sun takes no Gaia binding.'), DERIVED_PARAMS),
+  'binding.gate-mag': withParams(refusalCode('2026-10-29', 'A binding candidate refused because its Gaia G is more than a magnitude fainter than the record\'s printed V.'), CANDIDATE_PARAMS),
+  'binding.gate-sibling': withParams(refusalCode('2026-10-29', 'A binding candidate refused because SIMBAD gives that Gaia source to a different component of the record\'s system.'), CANDIDATE_PARAMS),
+  'binding.runner-up': withParams(refusalCode('2026-10-29', 'A binding candidate that passed both gates but lost to a higher-ranked one.'), CANDIDATE_PARAMS),
+  'binding.consensus': withParams(outcomeCode('2026-11-12', 'The record ships the derived winner, and two or more sources proposed it.'), {}),
+  'binding.ungateable': withParams(outcomeCode('2026-11-12', 'The record reached a binding candidate with no printed V under any tier, so only the sibling gate weighs its candidates.'), {}),
+  'binding.weighed-null-g': withParams(outcomeCode('2026-11-12', 'A binding candidate weighed on an astrometry row publishing no Gaia G, so the magnitude gate passed it unweighed.'), CANDIDATE_PARAMS),
   'binding.ships-none': outcomeCode('2026-11-12', 'The spine row ships no Gaia source, so no classic-ID overlay entry can reach its labels.', 'none', retired('2027-01-01')),
   'binding.unbound': withParams(outcomeCode('2027-01-01', 'The record ships no Gaia source, so no classic-ID overlay entry can reach its labels.'), {}),
   'overlay.bright.entry': outcomeCode('2026-11-12', `The spine row is at V <= ${BRIGHT_TIER_MAG_CEILING}, and the classic-ID overlay has a row for the source it ships.`, 'none', retired('2027-01-01')),
   'overlay.bright.no-entry': outcomeCode('2026-11-12', `The spine row is at V <= ${BRIGHT_TIER_MAG_CEILING}, and the classic-ID overlay has no row for the source it ships, or it ships none.`, 'none', retired('2027-01-01')),
   'overlay.bright.with-row': withParams(outcomeCode('2027-01-01', `The record is at V <= ${BRIGHT_TIER_MAG_CEILING}, and the classic-ID overlay has a row for the source it ships.`), {}),
   'overlay.bright.without-row': withParams(outcomeCode('2027-01-01', `The record is at V <= ${BRIGHT_TIER_MAG_CEILING}, and the classic-ID overlay has no row for the source it ships, or it ships none.`), {}),
-  'binding.unweighed-no-pulled-row': outcomeCode('2026-11-01', 'A binding candidate the magnitude gate passed unweighed, because the astrometry pull holds no row for it.'),
+  'binding.unweighed-no-pulled-row': withParams(outcomeCode('2026-11-01', 'A binding candidate the magnitude gate passed unweighed, because the astrometry pull holds no row for it.'), CANDIDATE_PARAMS),
   'disposition.derived': outcomeCode('2026-10-29', DISPOSITION_DESCRIPTIONS.derived, 'none', retired('2026-11-12')),
   'disposition.other': outcomeCode('2026-10-29', DISPOSITION_DESCRIPTIONS.other, 'none', retired('2026-11-12')),
   'disposition.none': outcomeCode('2026-10-29', DISPOSITION_DESCRIPTIONS.none, 'none', retired('2026-11-12')),
-  'disposition.asserted': outcomeCode('2026-11-12', 'A committed review disposition keeps a Gaia source no committed source proposes, on its stated basis alone.'),
-  'disposition.derived.queued': outcomeCode('2026-11-12', `${DISPOSITION_DESCRIPTIONS.derived} ${DISPOSITION_QUEUE_DESCRIPTIONS.queued}`),
-  'disposition.derived.settled': outcomeCode('2026-11-12', `${DISPOSITION_DESCRIPTIONS.derived} ${DISPOSITION_QUEUE_DESCRIPTIONS.settled}`),
-  'disposition.other.queued': outcomeCode('2026-11-12', `${DISPOSITION_DESCRIPTIONS.other} ${DISPOSITION_QUEUE_DESCRIPTIONS.queued}`),
-  'disposition.other.settled': outcomeCode('2026-11-12', `${DISPOSITION_DESCRIPTIONS.other} ${DISPOSITION_QUEUE_DESCRIPTIONS.settled}`),
-  'disposition.none.queued': outcomeCode('2026-11-12', `${DISPOSITION_DESCRIPTIONS.none} ${DISPOSITION_QUEUE_DESCRIPTIONS.queued}`),
-  'disposition.none.settled': outcomeCode('2026-11-12', `${DISPOSITION_DESCRIPTIONS.none} ${DISPOSITION_QUEUE_DESCRIPTIONS.settled}`),
+  'disposition.asserted': withParams(outcomeCode('2026-11-12', 'A committed review disposition keeps a Gaia source no committed source proposes, on its stated basis alone.'), ASSERTED_PARAMS),
+  'disposition.derived.queued': withParams(outcomeCode('2026-11-12', `${DISPOSITION_DESCRIPTIONS.derived} ${DISPOSITION_QUEUE_DESCRIPTIONS.queued}`), DISPOSED_PARAMS),
+  'disposition.derived.settled': withParams(outcomeCode('2026-11-12', `${DISPOSITION_DESCRIPTIONS.derived} ${DISPOSITION_QUEUE_DESCRIPTIONS.settled}`), DISPOSED_PARAMS),
+  'disposition.other.queued': withParams(outcomeCode('2026-11-12', `${DISPOSITION_DESCRIPTIONS.other} ${DISPOSITION_QUEUE_DESCRIPTIONS.queued}`), DISPOSED_PARAMS),
+  'disposition.other.settled': withParams(outcomeCode('2026-11-12', `${DISPOSITION_DESCRIPTIONS.other} ${DISPOSITION_QUEUE_DESCRIPTIONS.settled}`), DISPOSED_PARAMS),
+  'disposition.none.queued': withParams(outcomeCode('2026-11-12', `${DISPOSITION_DESCRIPTIONS.none} ${DISPOSITION_QUEUE_DESCRIPTIONS.queued}`), DISPOSED_PARAMS),
+  'disposition.none.settled': withParams(outcomeCode('2026-11-12', `${DISPOSITION_DESCRIPTIONS.none} ${DISPOSITION_QUEUE_DESCRIPTIONS.settled}`), DISPOSED_PARAMS),
   ...RETIRED_LABEL_CODES,
   ...RETIRED_FLAM_LABEL_CODES,
   ...RETIRED_RESTATED_CODES,
   ...LABEL_CODES,
   ...FLAMSTEED_CODES,
-  'unattested.hip': outcomeCode('2026-11-12', 'The record ships a HIP no primary attests for it.'),
-  'unattested.hr': outcomeCode('2026-11-12', 'The record ships an HR number no primary attests for it.'),
+  'unattested.hip': withParams(outcomeCode('2026-11-12', 'The record ships a HIP no primary attests for it.'), textParams('value')),
+  'unattested.hr': withParams(outcomeCode('2026-11-12', 'The record ships an HR number no primary attests for it.'), textParams('value')),
   'unattested.bayer': outcomeCode('2026-11-12', 'The record ships a Bayer designation no primary attests for it.', 'none', retired('2026-11-16')),
-  'unattested.gl': outcomeCode('2026-11-12', 'The record ships a GJ designation no primary attests for it.'),
+  'unattested.gl': withParams(outcomeCode('2026-11-12', 'The record ships a GJ designation no primary attests for it.'), textParams('value')),
   'unattested.proper': outcomeCode('2026-11-12', 'The record ships a proper name no primary publishes; its disposition is the IAU-WGSN authority\'s.', 'none', retired('2026-12-30')),
   'label-drop.flamsteed-unattested': outcomeCode('2026-10-29', 'No primary publishes this Flamsteed number for the star, so it leaves the record.', 'none', retired('2027-01-01')),
   'label-drop.hd-unattested': outcomeCode('2026-10-29', 'No HD primary publishes this HD number for the star, so it leaves the record.', 'none', retired('2026-12-31')),
@@ -596,7 +598,7 @@ export interface KeyedOutcome {
   readonly outcome: MembershipOutcome;
 }
 
-type Branch = Parameters<typeof MEMBERSHIP_CODES.code>[0];
+type Branch = LiveBranchOf<typeof MEMBERSHIP_CODES>;
 
 /** The codes of the rows that admit a record into the manifest: what a new SID's mint event carries. */
 const SEED_ADMISSION: readonly SeedAdmitBranch[] = [...STAR_ADMITTERS.flatMap((by) => PRIMARIES_BINDING_CLASSES.map((c) => seedAdmitBranch(by, c))), 'admit.sun'];
@@ -607,60 +609,25 @@ export const MEMBERSHIP_ADMISSION_CODES: ReadonlySet<string> = new Set(
     .map((b) => MEMBERSHIP_CODES.code(b)),
 );
 
-type Letters = { source_letters: string; hip_letters: string };
-type Candidate = { source_id: string; via: string };
-
-/** Each code's params, the one declaration its writer and its views share. */
-type ParamsOf<B extends Branch> =
-  B extends ComponentBranch ? { designation: string }
-  : B extends QueuedBranch ? BindingReviewCells & Letters
-  : B extends 'binding.identity-witness' ? { source_id: string; separation_arcsec: string; g_mag: string; v_mag: string }
-  : B extends 'binding.sibling-overruled-by-position' ? { source_id: string }
-  : B extends 'binding.position-placement' ? ParamValues<typeof PLACEMENT_PARAMS>
-  : B extends 'binding.position-placement-refused' ? ParamValues<typeof PLACEMENT_REFUSED_PARAMS>
-  : B extends 'binding.position-nearest-witness' ? ParamValues<typeof POSITION_NEAREST_PARAMS>
-  : B extends `binding.${'bound' | 'rescued' | 'identified'}.${BindingSource}` | `binding.${SettledBindingOutcome}` ? { derived_source_id: string; derived_via: string } & Letters
-  : B extends RefusalBranch | 'binding.unweighed-no-pulled-row' | 'binding.weighed-null-g' ? Candidate
-  : B extends 'disposition.asserted' ? { keep_source_id: string; basis: string }
-  : B extends DispositionBranch ? BindingReviewCells & { keep_source_id: string; basis: string }
-  : B extends 'binding.yielded' ? { source_id: string }
-  : B extends `flamsteed.${FlamsteedSource}` ? { designation: string }
-  : B extends `unattested.${UnattestedCell}` ? { value: string }
-  : B extends PairReviewBranch ? { entries: string; evidence: string }
-  : B extends (typeof HIP_SEED_BRANCHES)[keyof typeof HIP_SEED_BRANCHES] ? { entry: string; evidence: string }
-  : B extends `seed.gl.${GlRung}` ? { gl: string }
-  : B extends `seed.hd.${SeededHd['why']}` ? { hd: string; holder: string }
-  : B extends 'cns5-covered' ? ParamValues<typeof CNS5_COVERED_PARAMS>
-  : B extends V70aListedBranch ? Omit<V70aListedRow, 'reason'>
-  : B extends LabelBranch ? Pick<LabelFlip, 'label' | 'spine' | 'overlay' | 'applied'>
-  : Record<string, never>;
-
-function membershipInvariant<B extends Branch>(
-  branch: B, holds: string, allows: (params: ParamsOf<B>) => boolean,
-): LineageInvariant {
-  return lineageInvariant(MEMBERSHIP_CODES, branch, holds, (p) => allows(p as ParamsOf<B>));
-}
-
 export const MEMBERSHIP_INVARIANTS: readonly LineageInvariant[] = [
-  membershipInvariant(
+  lineageInvariant(
+    MEMBERSHIP_CODES,
     'admit.magnitude.withheld',
     'no magnitude-term record is a source a primaries row\'s derivation won and was withheld from (magnitude-term/README.md#a-primaries-rows-unshipped-candidate)',
     NO_EXCEPTIONS,
   ),
-  membershipInvariant(
+  lineageInvariant(
+    MEMBERSHIP_CODES,
     'binding.unweighed-no-pulled-row',
     'every binding candidate is weighed on a row the astrometry pull carries (binding/README.md#the-candidates-have-to-be-in-the-astrometry-pull)',
     NO_EXCEPTIONS,
   ),
 ];
 
-function row<B extends Branch>(key: string, branch: B, params: ParamsOf<B>, evidence: readonly string[] = []): LineageRow {
-  return stageRow(MEMBERSHIP_CODES, key, branch, params as LineageParams, evidence);
-}
-
-function paramsAs<B extends Branch>(r: LineageRow, branch: B): ParamsOf<B> {
-  if (r.code !== MEMBERSHIP_CODES.code(branch)) throw new Error(`${r.key}: ${r.code} read as ${branch}`);
-  return paramsOf(r) as ParamsOf<B>;
+function row<B extends Branch>(
+  key: string, branch: B, params: CodeParams<typeof MEMBERSHIP_CODES, B>, evidence: readonly string[] = [],
+): LineageRow {
+  return stageRow(MEMBERSHIP_CODES, key, branch, params, evidence);
 }
 
 export function membershipLineageRow({ key, outcome: o }: KeyedOutcome): LineageRow {
@@ -796,20 +763,20 @@ export function membershipLedgers(
     const component = componentRows.get(r.code);
     const listing = v70aListings.get(r.code);
     if (pairReview !== undefined) {
-      const { entries } = paramsAs(r, pairReview[1]);
+      const { entries } = rowParamsAs(MEMBERSHIP_CODES, r, pairReview[1]);
       out.pairReview.push({ ...tuple(of(r.key)), entries: entries.split('|'), reason: pairReview[0] });
-    } else if (listing !== undefined) out.v70aListed.push({ ...paramsAs(r, listing[1]), reason: listing[0] });
+    } else if (listing !== undefined) out.v70aListed.push({ ...rowParamsAs(MEMBERSHIP_CODES, r, listing[1]), reason: listing[0] });
     else if (component !== undefined) {
-      const { designation } = paramsAs(r, component[1]);
+      const { designation } = rowParamsAs(MEMBERSHIP_CODES, r, component[1]);
       out.components.push({ ...tuple(of(r.key)), componentOf: designation, reason: component[0] });
     } else if (flip !== undefined) {
       out.flips.push({
-        sourceId: of(r.key).gaia_source_id, field: flip.field, ...paramsAs(r, flip.branch), disposition: flip.disposition,
+        sourceId: of(r.key).gaia_source_id, field: flip.field, ...rowParamsAs(MEMBERSHIP_CODES, r, flip.branch), disposition: flip.disposition,
       });
     } else if (queue !== undefined) {
-      review.set(r.key, reviewRow(queue[0], paramsAs(r, queue[1])));
+      review.set(r.key, reviewRow(queue[0], rowParamsAs(MEMBERSHIP_CODES, r, queue[1])));
     } else if (disposal !== undefined && !review.has(r.key)) {
-      review.set(r.key, reviewRow('disposed', paramsAs(r, disposal[1])));
+      review.set(r.key, reviewRow('disposed', rowParamsAs(MEMBERSHIP_CODES, r, disposal[1])));
     }
   }
   out.bindingReview.push(...review.values());
@@ -832,14 +799,12 @@ export type MembershipDerivedCounts = Readonly<Record<
   number
 >>;
 
-type LiveBranch = typeof MEMBERSHIP_CODES extends StageCodes<string, string, infer L> ? L : never;
-
 const DERIVATION_OUTCOMES = [
   'bound', 'rescued', 'identified', 'position-placed', 'position-nearest', 'refused', 'contested', 'position-disputed', 'collision', 'sol',
 ] as const;
 const STAGE_PREFIX = `${MEMBERSHIP_CODES.stage}.` as const;
-const countOf = (counts: MembershipCounts) => (branch: LiveBranch): number => counts[MEMBERSHIP_CODES.liveCode(branch)];
-const sumOver = (counts: MembershipCounts) => (branches: readonly LiveBranch[]): number => sumOf(counts, STAGE_PREFIX, branches);
+const countOf = (counts: MembershipCounts) => (branch: Branch): number => counts[MEMBERSHIP_CODES.liveCode(branch)];
+const sumOver = (counts: MembershipCounts) => (branches: readonly Branch[]): number => sumOf(counts, STAGE_PREFIX, branches);
 
 /** The totals the ledgers and logs read: sums of membership's codes, never snapshot keys. */
 export function membershipTotals(counts: MembershipCounts) {
@@ -859,15 +824,15 @@ export function membershipTotals(counts: MembershipCounts) {
     gaia_native: magnitudeRows,
     none: admittedAs('none'),
   };
-  const disposed = (q: DispositionQueue) => sum(BINDING_DISPOSITIONS.map((d): LiveBranch => `disposition.${d}.${q}`));
+  const disposed = (q: DispositionQueue) => sum(BINDING_DISPOSITIONS.map((d): Branch => `disposition.${d}.${q}`));
   const reviewByVerdict: Record<BindingReviewVerdict, number> = {
-    contested: sum(CONTESTED_LEADS.map((l): LiveBranch => `binding.contested.${l}`)) + n('binding.position-disputed'),
+    contested: sum(CONTESTED_LEADS.map((l): Branch => `binding.contested.${l}`)) + n('binding.position-disputed'),
     collision: n('binding.no-owner'),
     unconfirmed: n('binding.unconfirmed'),
     disposed: disposed('settled'),
   };
   const isContestedLead = (l: BindingSource): l is ContestedLead => (CONTESTED_LEADS as readonly string[]).includes(l);
-  const led = (o: 'bound' | 'rescued' | 'identified'): number => sum(BINDING_SOURCES.map((l): LiveBranch => `binding.${o}.${l}`));
+  const led = (o: 'bound' | 'rescued' | 'identified'): number => sum(BINDING_SOURCES.map((l): Branch => `binding.${o}.${l}`));
   const derivation = {
     bound: led('bound'),
     rescued: led('rescued'),
@@ -875,7 +840,7 @@ export function membershipTotals(counts: MembershipCounts) {
     'position-placed': n('binding.position-placed'),
     'position-nearest': n('binding.position-nearest'),
     refused: n('binding.refused'),
-    contested: sum(CONTESTED_LEADS.map((l): LiveBranch => `binding.contested.${l}`)),
+    contested: sum(CONTESTED_LEADS.map((l): Branch => `binding.contested.${l}`)),
     'position-disputed': n('binding.position-disputed'),
     collision: n('binding.no-owner'),
     sol: n('binding.sol'),
@@ -896,7 +861,7 @@ export function membershipTotals(counts: MembershipCounts) {
     reviewByVerdict,
     reviewRows: BINDING_REVIEW_VERDICTS.reduce((total, v) => total + reviewByVerdict[v], 0),
     dispositions: Object.fromEntries(BINDING_DISPOSITIONS.map(
-      (d) => [d, sum(DISPOSITION_QUEUES.map((q): LiveBranch => `disposition.${d}.${q}`))],
+      (d) => [d, sum(DISPOSITION_QUEUES.map((q): Branch => `disposition.${d}.${q}`))],
     )) as Record<BindingDisposition, number>,
   };
 }
