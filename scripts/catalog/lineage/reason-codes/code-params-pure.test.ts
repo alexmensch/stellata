@@ -37,6 +37,11 @@ describe('declaredParams', () => {
     }
   });
 
+  it('refuses an empty text, required or optional', () => {
+    expect(() => declaredParams(textParams('note'), { note: '' }, () => 'w')).toThrow('w: param "note" = ""');
+    expect(() => declaredParams(DECLARED, { absmag: '1.00', kind: 'a', note: '' }, () => 'w')).toThrow('w: param "note" = ""');
+  });
+
   it('holds no params for a code declaring none', () => {
     expect(declaredParams({}, {}, () => 'w')).toEqual({});
   });

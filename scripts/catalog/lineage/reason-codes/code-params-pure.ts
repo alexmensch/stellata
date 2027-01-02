@@ -13,6 +13,7 @@ export interface ParamDeclaration<T extends ParamType = ParamType, Opt extends b
 /** A code's params in the order its rows write them. */
 export type ParamDeclarations = Readonly<Record<string, ParamDeclaration>>;
 
+/** Free text, never empty: a param with no value is declared optional and left out. */
 export function textParam(): ParamDeclaration<{ readonly kind: 'text' }, false> {
   return { type: { kind: 'text' }, optional: false };
 }
@@ -68,7 +69,7 @@ interface CompiledParam {
 
 function checker(type: ParamType): (value: string) => boolean {
   switch (type.kind) {
-    case 'text': return () => true;
+    case 'text': return (value) => value !== '';
     case 'decimal': {
       const pattern = new RegExp(`^-?\\d+\\.\\d{${type.places}}$`);
       return (value) => pattern.test(value);

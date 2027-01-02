@@ -56,8 +56,10 @@ scripts/catalog/lineage/reason-codes/
 A code declares its `params` at runtime beside its description
 (`withParams(outcomeCode(…), { absmag: decimalParam(4), clamp:
 optional(enumParam(RADIUS_CLAMPS)) })`): each param's name, its type — free
-`text`, a `decimal` written to a fixed number of places, or an `enum` over a
-value list — and whether it is optional. A param name is lowercase
+`text`, never empty, a `decimal` written to a fixed number of places, or an
+`enum` over a value list — and whether it is optional. **A param with no value
+is left out, never written `''`**, so the build store holds it as NULL
+([Physical layout](/src/catalogue-interface/format/README.md#physical-layout)). A param name is lowercase
 snake_case, which `withParams` checks. That declaration is the one owner:
 
 - **The TypeScript type derives from it.** `CodeParams<typeof CODES, B>` is
