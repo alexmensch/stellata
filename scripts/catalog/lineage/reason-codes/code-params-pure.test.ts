@@ -1,6 +1,6 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import {
-  declaredParams, decimalParam, enumParam, optional, textParam, textParams, type ParamValues,
+  declaredParams, decimalParam, enumParam, optional, optionalTexts, textParam, textParams, type ParamValues,
 } from './code-params-pure';
 import { outcomeCode, retired, stageCodes, taggedCodes, withParams, type CodeParams } from './reason-codes-pure';
 import { rowParamsAs, stageRow, type LineageParams, type RowParams } from '../lineage-row-pure';
@@ -37,6 +37,11 @@ describe('declaredParams', () => {
     }
   });
 
+  it('refuses an empty text, required or optional', () => {
+    expect(() => declaredParams(textParams('note'), { note: '' }, () => 'w')).toThrow('w: param "note" = ""');
+    expect(() => declaredParams(DECLARED, { absmag: '1.00', kind: 'a', note: '' }, () => 'w')).toThrow('w: param "note" = ""');
+  });
+
   it('holds no params for a code declaring none', () => {
     expect(declaredParams({}, {}, () => 'w')).toEqual({});
   });
@@ -46,6 +51,11 @@ describe('the declaration constructors', () => {
   it('declares a required text param per name, in order', () => {
     expect(Object.entries(textParams('b', 'a'))).toEqual([['b', textParam()], ['a', textParam()]]);
     expectTypeOf<ParamValues<ReturnType<typeof textParams<'a' | 'b'>>>>().toEqualTypeOf<{ readonly a: string; readonly b: string }>();
+  });
+
+  it('declares an optional text param per name, in order', () => {
+    expect(Object.entries(optionalTexts('b', 'a'))).toEqual([['b', optional(textParam())], ['a', optional(textParam())]]);
+    expectTypeOf<ParamValues<ReturnType<typeof optionalTexts<'a' | 'b'>>>>().toEqualTypeOf<{ readonly a?: string; readonly b?: string }>();
   });
 
   it('refuses a decimal with no places and an enum with no values', () => {

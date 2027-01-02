@@ -500,7 +500,7 @@ describe('buildMembership — the records and their bindings', () => {
 
     it('records the blend the gate refused on beside the witness', () => {
       const [witness] = buildMembership(unconfirmedInput).lineage.filter((r) => r.code === 'membership.binding.identity-witness');
-      expect(JSON.parse(witness.params)).toEqual({ source_id: '6062', separation_arcsec: '', g_mag: '8.000', v_mag: '5.000' });
+      expect(JSON.parse(witness.params)).toEqual({ source_id: '6062', g_mag: '8.000', v_mag: '5.000' });
     });
 
     it("letters the queue row from the named source's WDS cross-ID", () => {
