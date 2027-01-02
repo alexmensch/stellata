@@ -70,6 +70,12 @@ describe('the param type derives from the declaration', () => {
     expectTypeOf<RowParams<typeof mixed, 'declared'>>().toEqualTypeOf<LineageParams>();
   });
 
+  it('admits no param of a code declaring none', () => {
+    const codes = stageCodes('demo', { bare: withParams(outcomeCode('2026-01-01', 'A code with no params.'), {}) });
+    // @ts-expect-error the code declares no params
+    expect(() => stageRow(codes, 'k', 'bare', { extra: 'x' }, [])).toThrow('param "extra" is not declared');
+  });
+
   it('asks no params of a retired code, which no live row carries', () => {
     const codes = stageCodes('demo', {
       declared: withParams(outcomeCode('2026-01-01', 'A declared code.'), DECLARED),
