@@ -54,7 +54,7 @@ const shipped = (
   placement: { ...PLACED, ...placement },
   brightness: BRIGHTNESS,
   size: {
-    key: 'i259:1', radius: physicalRadius(4.83, SPECTRAL_UNKNOWN), apsis: null, classEvidence: [], publishedTeff: null,
+    key: 'i259:1', radius: physicalRadius(4.83, SPECTRAL_UNKNOWN, null), apsis: null, classEvidence: [], publishedTeff: null,
   },
   star: makeStar({ hip: 1, spectral: SPECTRAL_UNKNOWN }),
   facts: { distPc: 100, speedKmS: 30, ...facts },

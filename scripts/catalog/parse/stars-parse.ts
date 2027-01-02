@@ -27,7 +27,6 @@ import {
 } from '../spectral/spectral-resolve';
 import {
   physicalRadius,
-  publishedTeffRadius,
   resolveApsisTeff,
   spectralClassCi,
   spectralClassColorIsDerivable,
@@ -578,8 +577,7 @@ export function rowResolver({
       dust = { av, ciDereddened };
     }
 
-    const radius = publishedTeff === null
-      ? physicalRadius(absmag, spectInfo, apsisTeff.teff) : publishedTeffRadius(absmag, publishedTeff.value, apsisTeff.teff);
+    const radius = physicalRadius(absmag, spectInfo, publishedTeff?.value ?? null, apsisTeff.teff);
 
     // Byte 34 is positional: the IAU boundaries partition the whole sphere,
     // so it resolves for any direction, catalogued or not.

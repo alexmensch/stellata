@@ -242,9 +242,10 @@ never a membership decision — so the walk throws, naming the row.
    three measured tiers and the two intrinsic outcomes part company here
    rather than at the dust integral.
 9. **Physical radius** (`physicalRadius`). Stefan-Boltzmann from absmag
-   and the resolved Teff — the measured Apsis Teff (gspphot → gspspec
+   and the resolved Teff — a dust-dimmed star's published Teff, else the
+   measured Apsis Teff (gspphot → gspspec
    via `resolveApsisTeff`, 2–60 kK sanity window) when present, else
-   the class-table value; BC always class-table. White dwarfs
+   the class-table value; BC class-table, or a published Teff's own. White dwarfs
    special-cased to 0.013 R☉; Wolf-Rayets keep their own ramps (Apsis
    models neither). Clamped to [0.08, 2500] R☉. It returns the route it took
    ([The radius chain](../../../src/catalog-format/spectral/README.md#the-radius-chain)),

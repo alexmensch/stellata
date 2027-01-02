@@ -53,7 +53,7 @@ import { SystemIndex, type PairCursor, type SystemAnchor } from './identity/syst
 import { copiesAnchor, isRowStar, MintedIds, resolveRowIdentity } from './identity/row-identity';
 import type { RefusalIndex } from './identity/refusal-index';
 import type { DeferredIdentity, RowDesignations } from '../parse/stars-parse';
-import { heldRadius, recordSpectralInfo, starDistPc } from './post-passes/held-record';
+import { recordSpectralInfo, starDistPc } from './post-passes/held-record';
 import { splitBlends, type BlendSplitCandidate } from './post-passes/blend-split';
 import { SystemicGroups } from './post-passes/systemic-velocity';
 import { lendSystemMotion, type SystemMember } from './post-passes/system-motion';
@@ -443,7 +443,7 @@ function recurateExistingMember(
       pass: 'recurated', source: 'held', absmag: member.absmag, fromPc: dOld, toPc: dNew, avFrom: avOld, avTo: avNew,
     };
   }
-  const radius = heldRadius(member, spectral);
+  const radius = physicalRadius(member.absmag, spectral, member.publishedTeffK);
   member.physicalRadius = radius.rSun;
   recordRewrite(state, member, 'recurated', radius, change);
   state.recuratedMembers.set(memberIdx, change.source);
@@ -513,7 +513,7 @@ function litPhotometry(
     && isOwnBrightnessSource(imputed.source);
   const spectral = spectMsFromOwnAbsmag ? { info: spectralFromAbsmag(absmag), display: null } : rowSpectral;
   const ci = companionCi(row, spectral.info, av);
-  const radius = physicalRadius(absmag, spectral.info);
+  const radius = physicalRadius(absmag, spectral.info, null);
   return {
     kind: 'lit', absmag, ci: ci.value, physicalRadius: radius.rSun, spectral, radius, av,
     brightness: { source: imputed.source, spectMsFromOwnAbsmag, ci: ci.via, av, adjustment: null },

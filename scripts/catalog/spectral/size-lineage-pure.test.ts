@@ -9,7 +9,7 @@ import { GAIA_APSIS } from '../record/gaia-apsis-source';
 import { decodeLineageLine, paramsOf } from '../lineage/lineage-row-pure';
 import { sourceRowRef, sourceRowRefText } from '../../util/sources/row-ref-pure';
 import {
-  physicalRadius, publishedTeffRadius, resolveApsisTeff,
+  physicalRadius, resolveApsisTeff,
 } from '../../../src/catalog-format/spectral/physical-radius';
 import { classifyFromGspspec, classifyFromSimbad, SPECTRAL_UNKNOWN } from '../../../src/catalog-format/spectral/spectral-classify';
 import type { ApsisRow } from '../../../src/catalog-format/record/catalog-pure';
@@ -40,7 +40,7 @@ describe('SIZE_CODES', () => {
 describe('sizeLineageRows', () => {
   it('writes the class-table route with the absmag, the class-index reading and the class\'s rows', () => {
     const info = classifyFromSimbad('G2V')!;
-    expect(summary({ key: KEY, radius: physicalRadius(4.83, info), apsis: null, classEvidence: [SIMBAD_REF], publishedTeff: null })).toEqual([{
+    expect(summary({ key: KEY, radius: physicalRadius(4.83, info, null), apsis: null, classEvidence: [SIMBAD_REF], publishedTeff: null })).toEqual([{
       role: 'outcome', code: 'class-teff', params: { absmag: (4.83).toFixed(ABSMAG_PARAM_DECIMALS), class_index: 'stated' },
       evidence: [sourceRowRefText(SIMBAD_REF)],
     }]);
@@ -49,7 +49,7 @@ describe('sizeLineageRows', () => {
   it('writes the Apsis route naming its solution, after each solution refused as out of window', () => {
     const a = apsis({ teffGspphot: 1500, teffGspspec: 5150 });
     const info = classifyFromGspspec('K')!;
-    const radius = physicalRadius(5.9, info, a.teff);
+    const radius = physicalRadius(5.9, info, null, a.teff);
     expect(summary({ key: KEY, radius, apsis: a.size, classEvidence: [APSIS_REF], publishedTeff: null })).toEqual([
       {
         role: 'refused', code: 'refused.apsis-teff-out-of-window', params: { solution: 'gspphot' },
@@ -65,12 +65,12 @@ describe('sizeLineageRows', () => {
 
   it('refuses an Apsis Teff a Wolf-Rayet or white dwarf overrides, naming the solution', () => {
     const a = apsis({ teffGspphot: 5000 });
-    const wr = physicalRadius(-4, classifyFromSimbad('WN5')!, a.teff);
+    const wr = physicalRadius(-4, classifyFromSimbad('WN5')!, null, a.teff);
     expect(summary({ key: KEY, radius: wr, apsis: a.size, classEvidence: [SIMBAD_REF], publishedTeff: null }).map((r) => [r.code, r.params])).toEqual([
       ['refused.apsis-teff-wolf-rayet', { solution: 'gspphot' }],
       ['class-teff', { absmag: '-4.0000', class_index: 'stated' }],
     ]);
-    const wd = physicalRadius(11, classifyFromSimbad('DA2')!, a.teff);
+    const wd = physicalRadius(11, classifyFromSimbad('DA2')!, null, a.teff);
     expect(summary({ key: KEY, radius: wd, apsis: a.size, classEvidence: [SIMBAD_REF], publishedTeff: null }).map((r) => [r.code, r.params])).toEqual([
       ['refused.apsis-teff-white-dwarf', { solution: 'gspphot' }],
       ['white-dwarf', {}],
@@ -80,7 +80,7 @@ describe('sizeLineageRows', () => {
   it('writes a published temperature\'s route, citing its row, after the Apsis solution it displaces', () => {
     const a = apsis({ teffGspphot: 5700 });
     const ref = sourceRowRef(DUST_DIMMED_PUBLISHED, { name: 'Y Mus', quantity: 'teff_k' });
-    expect(summary({ key: KEY, radius: publishedTeffRadius(-3.79, 7250, a.teff), apsis: a.size, classEvidence: [SIMBAD_REF], publishedTeff: ref })).toEqual([
+    expect(summary({ key: KEY, radius: physicalRadius(-3.79, SPECTRAL_UNKNOWN, 7250, a.teff), apsis: a.size, classEvidence: [SIMBAD_REF], publishedTeff: ref })).toEqual([
       { role: 'refused', code: 'refused.apsis-teff-published-stated', params: { solution: 'gspphot' }, evidence: [sourceRowRefText(APSIS_REF)] },
       { role: 'outcome', code: 'published-teff', params: { absmag: '-3.7900', teff_k: '7250.0' }, evidence: ['dust-dimmed:Y Mus/teff_k'] },
     ]);
@@ -88,16 +88,16 @@ describe('sizeLineageRows', () => {
 
   it('names the clamp, the unknown class, and the non-finite stand-in', () => {
     const codeParams = (s: Size) => summary(s).map((r) => [r.code, r.params]);
-    expect(codeParams({ key: KEY, radius: physicalRadius(30, classifyFromSimbad('M9V')!), apsis: null, classEvidence: [], publishedTeff: null }))
+    expect(codeParams({ key: KEY, radius: physicalRadius(30, classifyFromSimbad('M9V')!, null), apsis: null, classEvidence: [], publishedTeff: null }))
       .toEqual([['class-teff', { absmag: '30.0000', class_index: 'stated', clamp: 'floor' }]]);
-    expect(codeParams({ key: KEY, radius: physicalRadius(4, SPECTRAL_UNKNOWN), apsis: null, classEvidence: [], publishedTeff: null }))
+    expect(codeParams({ key: KEY, radius: physicalRadius(4, SPECTRAL_UNKNOWN, null), apsis: null, classEvidence: [], publishedTeff: null }))
       .toEqual([['class-teff', { absmag: '4.0000', class_index: 'unknown-class' }]]);
-    expect(codeParams({ key: KEY, radius: physicalRadius(-2000, SPECTRAL_UNKNOWN), apsis: null, classEvidence: [], publishedTeff: null }))
+    expect(codeParams({ key: KEY, radius: physicalRadius(-2000, SPECTRAL_UNKNOWN, null), apsis: null, classEvidence: [], publishedTeff: null }))
       .toEqual([['non-finite-luminosity', { absmag: '-2000.0000' }]]);
   });
 
   it('round-trips through its lines', () => {
-    const size: Size = { key: KEY, radius: physicalRadius(4.83, classifyFromSimbad('G2V')!), apsis: null, classEvidence: [SIMBAD_REF], publishedTeff: null };
+    const size: Size = { key: KEY, radius: physicalRadius(4.83, classifyFromSimbad('G2V')!, null), apsis: null, classEvidence: [SIMBAD_REF], publishedTeff: null };
     expect(sizeLineageLines(size).map(decodeLineageLine)).toEqual(sizeLineageRows(size));
   });
 });

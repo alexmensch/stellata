@@ -267,20 +267,21 @@ function radiusOf(absmag: number, bc: number, teffK: number): { readonly rSun: n
 
 const standIn = (absmag: number): RadiusResolution => ({ route: 'non-finite-luminosity', rSun: NON_FINITE_LUMINOSITY_RADIUS_R_SUN, absmag });
 
-/** The radius of a star whose temperature a paper states, whatever its class: README.md#the-radius-chain. */
-export function publishedTeffRadius(absmag: number, teffK: number, refusedTeff: ApsisTeff | null = null): RadiusResolution {
+function publishedTeffRadius(absmag: number, teffK: number, refusedTeff: ApsisTeff | null): RadiusResolution {
   const radius = radiusOf(absmag, boloCorrAtTeff(teffK), teffK);
   return radius === null ? standIn(absmag) : { route: 'published-teff', ...radius, absmag, teffK, refusedTeff };
 }
 
-// A measured Teff replaces the class-table Teff when present; BC stays
+// A published Teff decides alone, whatever the class: README.md#the-radius-chain.
+// A measured one replaces the class-table Teff when present; BC stays
 // class-table (class-table BC against a measured T still beats class-table
 // both). White dwarfs and Wolf-Rayets keep their dedicated treatments —
 // gspphot doesn't model either atmosphere, so a published value there is
 // the companion's or a misfit.
 export function physicalRadius(
-  absmag: number, info: SpectralInfo, measuredTeff: ApsisTeff | null = null,
+  absmag: number, info: SpectralInfo, publishedTeffK: number | null, measuredTeff: ApsisTeff | null = null,
 ): RadiusResolution {
+  if (publishedTeffK !== null) return publishedTeffRadius(absmag, publishedTeffK, measuredTeff);
   if (info.kind === 'white-dwarf') {
     // White dwarfs cluster tightly around 0.01 R☉; absmag doesn't translate
     // reliably into a radius for them.
