@@ -95,11 +95,13 @@ The fake matches the same way (`simbadMatchKey`).
 Looking ids up by their text (`id IN ('Gaia DR3 …', …)`, the resolve phase)
 carries `IDENT_LOOKUP_BATCH_SIZE` (200) per query; every query by integer oid
 carries `SIMBAD_OID_BATCH_SIZE` (1,000). SIMBAD-Harvard answers 200 text ids in
-about 0.3 s and returns its proxy's 504 after 60 s on 300 or more, while 1,000
-oids take 0.5 s (2026-12-30). It answered 1,000 text ids per query on
-2026-11-08, so the limit moves with the service: measure it again before
-changing the size. A batch size is no part of a pull's describe, so
-changing one stales no record.
+about 0.3 s and 1,000 oids in 0.5 s, and returns its proxy's 504 after 60 s on
+300 text ids or more (2026-12-30). Some sets of fewer ids take it past 60 s
+too: one of 190 timed out on every try while each half of it took 0.4 s
+(2027-01-02). The pull asks such a batch as its halves
+([A batch that times out](../pull/README.md#a-batch-that-times-out)), so the
+size sets how fast a pull runs, never whether it finishes. A batch size is no
+part of a pull's describe, so changing one stales no record.
 
 ## An unbibcoded value never reaches the file
 

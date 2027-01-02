@@ -94,6 +94,17 @@ parameters and the request, covers every query the run can send. `runPhasedPull`
 as `runPull` does, plus whatever checks `run` returns; `runPull` is a phased
 pull of one phase per table.
 
+### A batch that times out
+
+How long a service takes over an `IN (…)` list can depend on the ids in it, so
+a batch of any size can pass the service's own time limit on every try. A batch
+of more than one id that a mirror answers 504, and no other mirror answers, is
+asked as its two halves, each split again if it times out. It is not retried
+whole first: its halves are the retry. A single id that times out is retried
+as any query is, and ends the pull. Each half is checkpointed under its own
+text; the whole batch is not, so a re-run asks it once more before its halves
+replay.
+
 ### How big a table may be
 
 `runPull` holds every row of a table at once — its parsed cells, their sorted

@@ -127,7 +127,7 @@ those 34: measured on the pull that introduced it, 280,676 of
 objects. That ratio is what the union is for; the rebase onto the manifest
 re-ran it over a larger request without changing the rule, and the pull's
 own report is where its figures come from. `simbad_sptype.tsv` is now
-**966,840 rows** (2026-12-31, the whole manifest, magnitude term included)
+**966,872 rows** (2027-01-02, the whole manifest, magnitude term included)
 and reads 48.5% `sp_type`-filled
 (`awk -F'\t' 'NR>1{t++; if($3!="") f++} END{print f/t}'`): 90.6% over the
 primaries' objects, 21.4% over the magnitude term's fainter stars.

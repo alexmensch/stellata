@@ -14,10 +14,10 @@ import { bandCheck, coverageCheck, spotRowCheck, type Coverage, type RowBand, ty
 import { incrementalAsk } from './incremental';
 import { sliceConditions, type SliceEdges } from './slices-pure';
 import { reportRefusedMirrors } from './tap/refused-mirrors';
-import { askedWait, fatal, spreadWait } from './retry/retry-pure';
+import { TapTimedOut, askedWait, fatal, spreadWait } from './retry/retry-pure';
 import {
   isRefused, mirrorForms, pullArchive, readCsv, tapClient,
-  type ArchiveQuery, type AsuQuery, type FixedArchive, type TapAnswer, type TapArchive, type TapResult, type TapClientDeps, type Transport,
+  type ArchiveQuery, type AsuQuery, type FixedArchive, type TapAnswer, type TapArchive, type TapClientDeps, type Transport,
 } from './tap/tap-pure';
 
 /** A whole table in one query; `asu` is that query as an ASU mirror asks it, required where the archive has one. */
@@ -237,6 +237,12 @@ function archiveQueries(phase: Phase, ids: readonly string[] | undefined, quote:
   return phaseQueries(phase, ids, quote).map((adql) => ({ adql, ...(asu && { asu }), ...(stored.length > 0 && { stored }) }));
 }
 
+interface Answered {
+  readonly rows: readonly Row[];
+  /** Every reply behind it came from the checkpoint. */
+  readonly replayed: boolean;
+}
+
 /** What the checkpoint keys an answer on: the text sent, and any columns read as stored, whose cached cells differ. */
 const cacheKey = (sent: string, stored: readonly string[] = []): string => (stored.length > 0 ? `${sent}\nstored: ${stored.join(', ')}` : sent);
 
@@ -411,37 +417,57 @@ export async function runPhasedPull<K extends string>(
   const client = tapClient(archive, { ...deps, report });
   const refused = new Set(pull.archive.mirrors.filter(isRefused).map((m) => m.name));
 
-  const askClient = async (query: ArchiveQuery, limit: number): Promise<TapAnswer> => {
+  const askClient = async (query: ArchiveQuery, limit: number, splittable: boolean): Promise<TapAnswer> => {
     try {
-      return await client.query(query, limit);
+      return await client.query(query, limit, splittable);
     } catch (err) {
-      if (!fatal(err)) await reportRefusedMirrors(pull.archive, deps);
+      if (!fatal(err) && !(splittable && err instanceof TapTimedOut)) await reportRefusedMirrors(pull.archive, deps);
       throw err;
+    }
+  };
+
+  const askQuery = async (phase: Phase, name: string, query: ArchiveQuery, splittable: boolean): Promise<Answered> => {
+    const limit = phaseLimit(phase);
+    const forms = [query.adql, ...Object.values(mirrorForms(pull.archive, query.adql))];
+    const cached = forms.map((text) => cache.load(cacheKey(text, query.stored))).find((c) => c !== null && !refused.has(c.service ?? '')) ?? null;
+    if (cached !== null) {
+      if (cached.service) report(cached.service);
+      return { rows: checkedRows(phase.columns, readCsv(cached.body, limit, name), name), replayed: true };
+    }
+    const answer = await askClient(query, limit, splittable);
+    const rows = checkedRows(phase.columns, answer.result, name);
+    cache.save(cacheKey(answer.sent, query.stored), answer);
+    return { rows, replayed: false };
+  };
+
+  /** One query's rows; a batch of ids a service times out on is asked as its halves, down to one id. README.md#a-batch-that-times-out */
+  const askBatch = async (phase: Phase, name: string, query: ArchiveQuery, ids: readonly string[]): Promise<Answered> => {
+    const splittable = ids.length > 1;
+    try {
+      return await askQuery(phase, name, query, splittable);
+    } catch (err) {
+      if (!splittable || !(err instanceof TapTimedOut)) throw err;
+      const middle = Math.ceil(ids.length / 2);
+      deps.log(`  ${name}: timed out on ${ids.length} ids, asking them as ${middle} and ${ids.length - middle}`);
+      const halves: Answered[] = [];
+      for (const half of [ids.slice(0, middle), ids.slice(middle)]) {
+        const [halfQuery] = archiveQueries(phase, half, pull.archive.quote);
+        halves.push(await askBatch(phase, name, halfQuery, half));
+      }
+      return { rows: halves.flatMap((h) => h.rows), replayed: halves.every((h) => h.replayed) };
     }
   };
 
   const askArchive: Ask = async (phase, ids) => {
     const name = named.get(phase);
     if (name === undefined) throw new Error('a phase the pull does not declare cannot be asked: its describe would not state it');
-    const limit = phaseLimit(phase);
     const queries = archiveQueries(phase, ids, pull.archive.quote);
+    const batchSize = phase.scope.kind === 'request' ? phase.scope.batchSize : 0;
     const rows: Row[] = [];
     for (const [i, query] of queries.entries()) {
-      const forms = [query.adql, ...Object.values(mirrorForms(pull.archive, query.adql))];
-      const cached = forms.map((text) => cache.load(cacheKey(text, query.stored))).find((c) => c !== null && !refused.has(c.service ?? '')) ?? null;
-      let answer: TapAnswer | null = null;
-      let result: TapResult;
-      if (cached === null) {
-        answer = await askClient(query, limit);
-        result = answer.result;
-      } else {
-        if (cached.service) report(cached.service);
-        result = readCsv(cached.body, limit, name);
-      }
-      const checked = checkedRows(phase.columns, result, name);
-      if (answer !== null) cache.save(cacheKey(answer.sent, query.stored), answer);
-      for (const row of checked) rows.push(row);
-      deps.log(`  ${name} batch ${i + 1}/${queries.length}: ${result.rows.length} rows${cached === null ? '' : ' from checkpoint'} (total ${rows.length})`);
+      const batch = await askBatch(phase, name, query, ids?.slice(i * batchSize, (i + 1) * batchSize) ?? []);
+      for (const row of batch.rows) rows.push(row);
+      deps.log(`  ${name} batch ${i + 1}/${queries.length}: ${batch.rows.length} rows${batch.replayed ? ' from checkpoint' : ''} (total ${rows.length})`);
       if (phase.scope.kind !== 'request' && rows.length > phase.scope.maxRows) {
         throw new Error(`${name}: ${rows.length} rows after query ${i + 1} of ${queries.length}, past the ${phase.scope.maxRows} it may hold; the upstream table or the query moved`);
       }

@@ -93,6 +93,7 @@ const TYC2_HD_EVIDENCE: Record<Authority, ((c: Tyc2HdCorrection) => string) | nu
   v50_colour: (c) => `V/50 prints B-V ${c.printed} for the number, which fits this entry of the pair`,
   hd_spectral_type: (c) => `the HD catalogue types the number ${c.printed}, which fits this entry of the pair`,
   v70a_position: (c) => `V/70A prints the number for ${c.printed}, whose own position is this entry's`,
+  hd_extension_remark: (c) => `the HD extension charts' own remark on the number is that it is probably ${c.printed}, which the GCVS puts on this entry's HIP`,
   simbad: null,
   hd_combined_light: null,
   hd_extension: null,

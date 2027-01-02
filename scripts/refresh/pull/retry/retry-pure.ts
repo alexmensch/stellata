@@ -46,6 +46,11 @@ export class TapQueueFull extends TapTransient {
   override name = 'TapQueueFull';
 }
 
+/** The service gave up on a query it took: one of fewer ids may still answer. */
+export class TapTimedOut extends TapTransient {
+  override name = 'TapTimedOut';
+}
+
 export const TOO_MANY_REQUESTS = 429;
 
 /** A plain file's reply unless it is a 200: a 5xx or a 429 is transient, any other status refused. */

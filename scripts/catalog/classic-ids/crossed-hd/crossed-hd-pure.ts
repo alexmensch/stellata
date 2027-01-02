@@ -9,7 +9,7 @@ import type { Tyc2HdRow } from '../classic-ids-parse';
 
 /** Who settles each operation's HD. Meanings: README.md#crossed-hd-numbers, README.md#a-number-on-the-wrong-entry. */
 const EXCHANGE_AUTHORITIES = ['simbad', 'bsc5_wgsn', 'hd_magnitude', 'v50_colour', 'hd_spectral_type'] as const;
-const REKEY_AUTHORITIES = ['hd_magnitude', 'hd_spectral_type', 'hd_combined_light', 'hd_extension', 'v70a_position'] as const;
+const REKEY_AUTHORITIES = ['hd_magnitude', 'hd_spectral_type', 'hd_combined_light', 'hd_extension', 'hd_extension_remark', 'v70a_position'] as const;
 /** The authorities that rest on no printed value. */
 const UNPRINTED_AUTHORITIES: readonly (typeof EXCHANGE_AUTHORITIES)[number][] = ['simbad', 'bsc5_wgsn'];
 export type RekeyAuthority = (typeof REKEY_AUTHORITIES)[number];

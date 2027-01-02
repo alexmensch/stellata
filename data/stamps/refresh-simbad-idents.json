@@ -1,13 +1,13 @@
 {
   "inputs": {},
   "outputs": {
-    "data/simbad/simbad_idents.tsv": "e8225d26ea0376d3910349ea00c8eb50b9e25c98"
+    "data/simbad/simbad_idents.tsv": "b5c940b388d80b0502f24178cbfa664adafea96f"
   },
   "query": "2e477980db12616f9bb5b1c82b754d6cafe465aa",
   "answeredBy": [
     "SIMBAD-Harvard"
   ],
-  "request": "161cd54fbc1fe199b93f558ebfd591fc9b272d16",
+  "request": "1464115db8e8465953ed56fb7372811801bcc439",
   "requestFrom": [
     "data/simbad/simbad_sptype.tsv"
   ]

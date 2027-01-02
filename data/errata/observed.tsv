@@ -18,3 +18,4 @@ simbad/TYC 7167-1508-1/HD		83231	83232	HIP 47108: the HD catalogue types HD 8323
 i239/HIP 90265/HD		336187	336196	Ross 709 is HD 336196: its proper motion carries it past both positions the HD extension charts list for the number (HEASARC hdec), and HD 336187 is TYC 2110-1815-1, 12' away
 wgsn/NEC 6339/Designation		If[StringTake["ρ2", 3] == "HIP", "", name]	ρ2 Ara	HIP 83057: the Bayer/other cell prints the spreadsheet formula that should have filled it, with the letter inside
 orb6/22347-0336 GAA 24 Aa,Ab GaA2023/P	LL Aqr period	21.17845 d	20.17845 d	LL Aqr (HIP 111454): the orbit ORB6 cites, Gallenne 2023 (/data/papers/index.md#gallenne2023), prints 20.17845(4) d in Table 6, and GCVS gives 20.1784 d
+i239/HIP 68588/Vmag		13.090	9.16	HIP 68588 is Gl 537 AB: the Hipparcos Input Catalogue (I/196) lists BD+47 2112 AB at V 9.16, the two stars' combined light, but at a position 44 arcsec off, and I/239 prints the 13.09 measured there, with no astrometric solution

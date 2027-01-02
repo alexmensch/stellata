@@ -7,8 +7,9 @@ fetches. The archives' delays are in `GAIA`, `VIZIER` and `SIMBAD`
 (`../tap/tap-pure.ts`).
 
 - `retry-pure.ts` (+ test) — the error classes (`TapRefused` and
-  `TapOverflow` end a pull; `TapTransient`, and `TapQueueFull` under it, are
-  retried), `assertFileAnswered`, `withRetry` and the waits. The schedules are
+  `TapOverflow` end a pull; `TapTransient`, and `TapQueueFull` and `TapTimedOut`
+  under it, are retried, a timed-out batch as
+  [its halves](../README.md#a-batch-that-times-out)), `assertFileAnswered`, `withRetry` and the waits. The schedules are
   tested through `tapClient`, in `../tap/tap-pure.test.ts`.
 
 A pull sends one request at a time, and sends a refused one again only after a
