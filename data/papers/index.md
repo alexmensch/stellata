@@ -77,6 +77,20 @@ Celest Mech Dyn Astr 130:22 · [doi:10.1007/s10569-017-9805-5](https://doi.org/1
 | 17 non-lunar major moons' linear pole/W terms (Galilean, Saturnian, Uranian, Triton) | e.g. Io 268.05 -0.009T, 64.50 +0.003T, W 200.39 + 203.4889538d; Titan 39.4827/83.4279/186.5855 + 22.5769768d; Iapetus 318.16 -3.949T, 75.03 -1.143T, 355.2 + 4.5379572d; Triton W 296.53 - 61.2572637d | verified | pp. 10-13, Table 2 | “II Europa α0 = 268.08 − 0.009T + 1.086 sin J4 + 0.060 sin J5” |
 | Moon periodic terms kept (Europa J4, Ganymede J5, Callisto J6, Mimas S3/S5, Tethys S4/S5, Rhea S6, Triton N7 series) | e.g. Mimas 13.56/-1.53/-13.48 on S3 = 177.40 - 36505.5T, W -44.85 sin S5; Triton -32.35/22.55/22.25 ... on N7 = 177.85 + 52.316T | verified | pp. 11-14, Table 2 | “W = 333.46 + 381.9945550d − 13.48 sin S3 − 44.85 sin S5” |
 
+<a id="arkhipova2022"></a>
+### Arkhipova 2022 — FG Sge: new multicolor photometry and short-term dust shell clearing in 2019
+
+Astronomy Letters 48, 329-344 (2022) · [doi:10.1134/S1063773722060019](https://doi.org/10.1134/S1063773722060019) · [arXiv:2206.02493](https://arxiv.org/abs/2206.02493)
+
+- **Copy:** `submittedVersion`
+
+| Claim | Value | Status | Page | Passage |
+|---|---|---|---|---|
+| FG Sge began ejecting dust as R CrB stars do | 1992 | verified | p. 1 | “entered the R CrB phase with powerful dust ejections in 1992, which is still lasting nowadays” |
+| Mean V of FG Sge the year before the dust | 9.2 | verified | p. 11 | “if the mean value for FG Sge in 1991 V = 9.m 2 (Arkhipova et al. 2003)” |
+| V of FG Sge behind its dust, 2010–2018 | fainter than 16 | verified | p. 10 | “The star was fainter than 16m in V in 2010–2018 and invisible in B till 2019” |
+| Distance adopted for FG Sge, from Bailer-Jones et al. (2021) | 2278 +1475 −748 pc | verified | p. 11 | “Bailer-Jones et al. (2021) derived D = 2278+1475” |
+
 <a id="arzoumanian2011"></a>
 ### Arzoumanian 2011 — Characterizing interstellar filaments with Herschel in IC 5146
 
@@ -858,6 +872,18 @@ Gaia Data Release 3 Documentation, Chapter 5 (Photometric data), ESA · [gea.esa
 |---|---|---|---|---|
 | G − B quartic in BP − RP (with the G − V cubic gives B − V) | 0.01448, −0.6874, −0.3604, 0.06718, −0.006061; σ 0.0633 | verified | Table 5.9, Johnson-Cousins block | “G − B 0.01448 −0.6874 −0.3604 0.06718 −0.006061 0.0633” |
 | G − B validity range and M-giant-only branch | −0.5 < BP−RP < 4.0; M giants only above BP−RP 1.75 | verified | Table 5.10, note k | “G − B = f(GBP − GRP) is only valid for M giants when GBP − GRP > 1.75” |
+
+<a id="gehrz2005"></a>
+### Gehrz 2005 — The Development of a Steady State, Asymptotic Giant Branch Type, Circumstellar Wind around the “Born Again” Star FG Sagittae
+
+ApJ 623, 1105-1114 (2005) · [doi:10.1086/428569](https://doi.org/10.1086/428569) · [2005ApJ...623.1105G](https://ui.adsabs.harvard.edu/abs/2005ApJ...623.1105G)
+
+- **Copy:** `publishedVersion` — PDF page n is printed page 1104 + n
+
+| Claim | Value | Status | Page | Passage |
+|---|---|---|---|---|
+| V of FG Sge before its dust | roughly constant for 10 years before JD 2,448,800 | verified | p. 1113, Fig. 5 | “The visual light remained roughly constant for 10 years before JD 2,448,800, when the thermal IR emission became prominent” |
+| FG Sge's wind hides the star in visible light |  | verified | p. 1105 | “The wind appears to be optically thick in the visual” |
 
 <a id="gieren2013"></a>
 ### Gieren 2013 — THE ARAUCARIA PROJECT. A DISTANCE DETERMINATION TO THE LOCAL GROUP SPIRAL M33 FROM NEAR-INFRARED PHOTOMETRY OF CEPHEID VARIABLES
@@ -1756,6 +1782,18 @@ North J. R., Tuthill P. G., Tango W. J. & Davis J.; MNRAS 377, 415-424 (2007) ·
 | Claim | Value | Status | Page | Passage |
 |---|---|---|---|---|
 | γ² Vel distance from the interferometric orbit | 336 +8/−7 pc | verified | p. 1, Abstract; p. 10, Table 4 | “our orbital solution produces a distance of 336+8 −7 pc, significantly more distant than the Hipparcos estimation” |
+
+<a id="ohnaka2022"></a>
+### Ohnaka 2022 — Spatially resolved mid-infrared observations of the circumstellar environment of the born-again object FG Sge
+
+A&A 668, A119 (2022) · [doi:10.1051/0004-6361/202244921](https://doi.org/10.1051/0004-6361/202244921) · [arXiv:2212.07448](https://arxiv.org/abs/2212.07448)
+
+- **Copy:** `submittedVersion`
+
+| Claim | Value | Status | Page | Passage |
+|---|---|---|---|---|
+| FG Sge's light curve resembles an R CrB star's |  | verified | p. 2 | “is similar to those of R CrB stars – a class of F–G supergiants in which optically thick dust clouds are ejected in random directions” |
+| Distance adopted for FG Sge | 3.0 +1.2 −1.0 kpc | verified | p. 4, Sect. 4 | “In the present work, we adopted a distance of 3.0+1.2” |
 
 <a id="osterbrock2006"></a>
 ### Osterbrock 2006 — Astrophysics of Gaseous Nebulae and Active Galactic Nuclei, 2nd ed.

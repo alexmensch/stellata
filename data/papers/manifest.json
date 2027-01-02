@@ -23,6 +23,14 @@
       "bytes": 938181
     }
   ],
+  "arkhipova2022": [
+    {
+      "file": "arkhipova2022.pdf",
+      "source_url": "https://arxiv.org/pdf/2206.02493",
+      "sha256": "913a9d6a7fd190a5a58e35739eecd649e2e94e3ab629dea8a0a946c2f6c56760",
+      "bytes": 702921
+    }
+  ],
   "arzoumanian2011": [
     {
       "file": "arzoumanian2011.pdf",
@@ -485,6 +493,14 @@
       "source_url": "https://gea.esac.esa.int/archive/documentation/GDR3/Data_processing/chap_cu5pho/cu5pho_sec_photSystem/cu5pho_ssec_photRelations.html",
       "sha256": "6cb95bdbb601bdfcf315f11014a999bd971634087cdc2579f286771982e41f11",
       "bytes": 21901
+    }
+  ],
+  "gehrz2005": [
+    {
+      "file": "gehrz2005.pdf",
+      "source_url": "https://iopscience.iop.org/article/10.1086/428569/pdf",
+      "sha256": "909d3e817384659d311b17fe537ef55bb4feea50bd8c3c6e132075589a5cab5b",
+      "bytes": 800810
     }
   ],
   "gieren2013": [
@@ -1043,6 +1059,14 @@
       "source_url": "https://arxiv.org/pdf/astro-ph/0702375",
       "sha256": "698a1d287963e1091a0a5952e7ffb0ec0f2269672b7a6c7d719fe091ec422cc7",
       "bytes": 369501
+    }
+  ],
+  "ohnaka2022": [
+    {
+      "file": "ohnaka2022.pdf",
+      "source_url": "https://arxiv.org/pdf/2212.07448",
+      "sha256": "052338cba9a12320213b6c4e70652cccd0bd186d4eecbc22965f11b2c088d442",
+      "bytes": 254416
     }
   ],
   "pace2025": [
