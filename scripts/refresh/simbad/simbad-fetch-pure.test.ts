@@ -58,7 +58,7 @@ describe('the phases', () => {
   it('ask ids by their text in batches Harvard answers', () => {
     const ids = Array.from({ length: IDENT_LOOKUP_BATCH_SIZE + 1 }, (_, i) => `'HIP ${i + 1}'`);
     const queries = phaseQueries(PHASES.resolve, ids, SIMBAD.quote);
-    expect(IDENT_LOOKUP_BATCH_SIZE).toBe(200);
+    expect(IDENT_LOOKUP_BATCH_SIZE).toBe(100);
     expect(queries).toHaveLength(2);
     expect(queries[1]).toBe(`SELECT oidref, id FROM ident WHERE id IN ('HIP ${ids.length}')`);
   });
