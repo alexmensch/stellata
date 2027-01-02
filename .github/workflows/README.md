@@ -126,7 +126,7 @@ fan-out of jobs beyond the bare checks:
   (`.github/actions/lfs-cache`) once so the data-consuming jobs below
   restore from it instead of each pulling 1.9 GB (`git lfs ls-files -s`,
   2027-01-01) from the LFS store, whose downloads are paid for. Each entry is
-  keyed on the exact set of objects. Where no scope holds that set, a second
+  keyed on the exact set of objects HEAD lists. Where no scope holds that set, a second
   step restores the newest older entry and `git lfs pull` downloads only what
   it lacks. It is a step of its own because GitHub tries `restore-keys` in the
   pull request's scope before the exact key in main's, so a PR's stale entry
@@ -134,7 +134,9 @@ fan-out of jobs beyond the bare checks:
   also hold the objects HEAD's first parent lists (`first-parent`), because the
   lineage verdict compares a changed table with its merge-base copy
   ([The verdict](/scripts/catalog/lineage/baseline/README.md#the-verdict--one-map-comparison));
-  the older entry normally has them, so they cost no download. Objects neither
+  the older entry normally has them, so they cost no download. They are not in
+  the key, which every job shares: an exact hit that lacks them downloads them in
+  both jobs on every run, and never saves them. Objects neither
   commit lists are deleted before the entry is saved, or each would carry every
   older table.
 - `typecheck` / `test` — `pnpm run typecheck` and `pnpm test`. The bare
