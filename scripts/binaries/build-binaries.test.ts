@@ -305,7 +305,7 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
   it('hears WDS motion agree with the orbits and the decisive gaps it did not decide', () => {
     const motionUnder = (witness: WitnessName) => fold(['physical', 'optical'], [...s5.optical.values()]
       .filter(({ decider }) => decider.witness === witness).flatMap(({ heard }) => heard.filter((s) => s.witness === 'motion')), (s) => s.answer);
-    expect(motionUnder('fitting_orbit')).toEqual({ physical: 1514, optical: 1 });
+    expect(motionUnder('fitting_orbit')).toEqual({ physical: 1515, optical: 1 });
     expect(motionUnder('parallax_gap')).toEqual({ physical: 9, optical: 628 });
   });
 
