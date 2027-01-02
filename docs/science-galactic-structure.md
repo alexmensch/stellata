@@ -750,9 +750,7 @@ Classical asterism lines come from Stellarium's modern sky culture
 (MIT-licensed, HIP-indexed). Each Stellarium polyline references stars
 by HIP number, which is resolved against the membership manifest's `hip` column at build
 time. Any unresolved HIP is a hard build error unless explicitly listed
-(with rationale) in `KNOWN_MISSING_HIPS` — currently β Phe (HIP 5165)
-and μ Sgr (HIP 89341), both on the manifest and both parked with no defensible
-parallax.
+(with rationale) in `KNOWN_MISSING_HIPS`.
 
 Implementation: `scripts/catalog/build-catalog.ts`; see
 [Stick figures from Stellarium](/scripts/catalog/parse/constellations/README.md#stick-figures-from-stellarium) for
