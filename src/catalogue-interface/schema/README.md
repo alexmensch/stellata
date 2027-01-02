@@ -374,7 +374,7 @@ every package, which stays at the root through stellata-hhaw.51.
 
 | Destination | Folders |
 | --- | --- |
-| catalogue | `athyg` (leaves with stellata-hooj.17.7), `bailer-jones`, `binaries`, `classic-ids`, `distance-validation`, `gaia`, `gcvs`, `gliese`, `hipparcos`, `iau-wgsn`, `lineage`, `local-group`, `membership`, `molecular-clouds`, `msc`, `naming`, `sid`, `simbad`, `tycho2`, `wds`, `stellarium` (boundaries; the stick figures are viewer data, read by its exporter, stellata-hhaw.62.17) |
+| catalogue | `bailer-jones`, `binaries`, `classic-ids`, `distance-validation`, `gaia`, `gcvs`, `gliese`, `hipparcos`, `iau-wgsn`, `lineage`, `local-group`, `membership`, `molecular-clouds`, `msc`, `naming`, `sid`, `simbad`, `tycho2`, `wds`, `stellarium` (boundaries; the stick figures are viewer data, read by its exporter, stellata-hhaw.62.17) |
 | viewer | `ephemerides`, `probes`, `horizons`, `eclipse-canon` (the last two test references) |
 | bakers | `dust` (the catalogue reads the grid as an input file), `local-bubble`, `textures` |
 | astro-core | `bc03` |
@@ -422,6 +422,5 @@ correctly: an unknown table is ignored, an unknown enum value reads as the
 unknown variant. A new column is `NULL`, or `NOT NULL` with every existing
 row filled. The major is `0` until the switchover, every change moving the
 minor, so a minor under `0` promises nothing and the reader opens its own
-exact version only; source-tag values naming the inherited spine leave with
-stellata-hooj.17.12 and stellata-hooj.17.7 under `0` (owner, 2026-12-11).
+exact version only.
 `1.0` is the schema the switchover ships.

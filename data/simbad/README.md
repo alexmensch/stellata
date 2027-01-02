@@ -5,8 +5,8 @@ top-priority spectral classifier, the bibcoded bottom tier of the
 per-field value cascades, and the principled WDS-component
 cross-identification path. SIMBAD's strength is curated per-source
 identifier and classification metadata across the literature —
-exactly the gap AT-HYG (system-level spectra) and Gaia DR3
-(saturation-prone bright primaries) leave open.
+exactly the gap Gaia DR3
+(saturation-prone bright primaries) leaves open.
 
 ```
 simbad_sample.tsv          ~5.7 MB, LFS. Stratified random 50k stars.
@@ -252,7 +252,7 @@ which is exactly what `tests/artifact-freshness.test.ts` fails on.
   record ships ([The HD of a seed](/scripts/catalog/membership/seeding/README.md#the-hd-of-a-seed)),
   and `scripts/catalog/simbad/simbad-tyc-hd-parse.test.ts`'s adjudication.
 - `simbad_wds_sptype.tsv` → `scripts/binaries/build-binaries.ts` Stage 6
-  (per-component sp_type, beats AT-HYG's system-inherited string).
+  (per-component sp_type).
 - `sptype_overrides.tsv` → `scripts/catalog/spectral/sptype-overrides-source.ts`,
   the spectral resolver's curated tier.
 - `simbad_wds_xids.tsv` → `scripts/binaries/build-binaries.ts`

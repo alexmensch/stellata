@@ -1,4 +1,4 @@
-// The classic-ID overlay's label merge: overlay ∪ spine per identifier, with
+// The classic-ID overlay's label merge: overlay ∪ seed per identifier, with
 // the collision guard, the close-pair rule and the curated overrides. See README.md#the-label-merge--overlay--seeded-cells-per-identifier
 // and /docs/catalog-driver.md#4-how-hd-reaches-gaia.
 import type { Declared } from '../../../util/sources/source';
@@ -27,8 +27,8 @@ export function emptyLabelPartition(): LabelPartition {
 
 /** The mutable identifier subset of a catalog record the merge writes. `Star`
  *  satisfies it structurally, so the merge stays free of the stars-parse
- *  import. `bayer` is deliberately absent: IV/27A spells Bayer letters "alf"
- *  where the spine spells them "Alp", and choosing between the two is the
+ *  import. `bayer` is deliberately absent: IV/27A spells a Bayer letter "alf"
+ *  where the IAU list prints the glyph, and choosing between the two is the
  *  naming ladder's gate (docs/star-naming.md), not this join's. */
 export interface LabelMergeRecord {
   readonly tyc: string | null;
@@ -127,7 +127,7 @@ export function emptyLabelMergeCounts(): LabelMergeCounts {
 
 /** CNS5's `gj` cell as the record's display string. CNS5 *is* the GJ
  *  catalogue, so its numbers print with its own prefix; wherever the two agree
- *  the record keeps whatever the spine printed, and search dispatch accepts
+ *  the record keeps whatever the seed states, and search dispatch accepts
  *  either spelling. */
 export function formatGlieseDisplay(cell: string): string {
   return `GJ ${cell}`;
@@ -151,7 +151,7 @@ interface FieldSpec {
    *  a value would key. `gl` states it because two components of one system
    *  share a number: the collision guard has to weigh `GJ 9490B` against its
    *  sibling's `GJ 9490A`, or a flipped component letter landing on the
-   *  sibling's own spelling reads as an ambiguity the spine already had and
+   *  sibling's own spelling reads as an ambiguity the seed already had and
    *  the guard waves it through. */
   identity?: (value: string) => string;
   /** Whether an overlay candidate CONFIRMS the record's own value, where key
@@ -218,7 +218,7 @@ export const LABEL_FIELD_SPECS: readonly FieldSpec[] = [
 const specOf = (field: LabelField): FieldSpec => LABEL_FIELD_SPECS.find((s) => s.field === field)!;
 
 /** A curated decision for one record's one identifier: an explicit value, or
- *  an empty value meaning "keep the spine's". Same escape-hatch shape as
+ *  an empty value meaning "keep the seed's". Same escape-hatch shape as
  *  `data/simbad/wds_xids_overrides.tsv` — a mechanical rule with a reviewed
  *  exception list beats a rule with the exceptions written into it. */
 export type LabelOverrides = Map<string, string | null>;
@@ -303,10 +303,10 @@ interface Proposal {
   spec: FieldSpec;
   spine: string | null;
   candidates: string[];
-  /** The overlay value the merge intends to write; null where the spine's own
+  /** The overlay value the merge intends to write; null where the seed's own
    *  value stands (it agreed, or the guard withheld the proposal). */
   value: string | null;
-  /** What settled the cell over the overlay and the spine; such a value is exempt from the guard and leaves no extras. */
+  /** What settled the cell over the overlay and the seed; such a value is exempt from the guard and leaves no extras. */
   decidedBy: 'curated' | 'close-pair' | null;
   suppressed: boolean;
   /** Set by `partitionExtras`: the candidates the field cannot display, split
@@ -316,7 +316,7 @@ interface Proposal {
   droppedExtras: string[];
 }
 
-/** What the overlay alone would make of one cell: `value` is null where the spine's own stands. */
+/** What the overlay alone would make of one cell: `value` is null where the seed's own stands. */
 function overlayProposal(
   spec: FieldSpec, r: LabelMergeRecord, entry: OverlayEntry | undefined,
 ): Pick<Proposal, 'spine' | 'candidates' | 'value'> {
@@ -481,17 +481,17 @@ const tally = (values: Iterable<string>): Map<string, number> => {
   return out;
 };
 
-/** Withhold any proposal that would turn an unambiguous spine designation into
+/** Withhold any proposal that would turn an unambiguous seeded designation into
  *  an ambiguous one.
  *
  *  A designation covering more than one record names a catalogue granularity,
  *  so `/docs/sid.md#41-same-as-equivalence-graph` drops it from the same-as graph entirely — it keys no
  *  ledger row. Attaching an identifier a DIFFERENT record already holds off the
- *  spine therefore deletes a working SID key from both records and buys
+ *  seed therefore deletes a working SID key from both records and buys
  *  nothing: the star stays findable under that identifier through the record
  *  that holds it. p Eridani (HIP 7751) is today's case.
  *
- *  Withholding moves the assignment back toward the spine's, which is
+ *  Withholding moves the assignment back toward the seed's, which is
  *  collision-free by construction, so the fixpoint converges — but one
  *  withheld proposal can re-expose a value its partner had proposed to vacate
  *  (the four HD mutual swaps), which is why this iterates instead of scoring
@@ -514,7 +514,7 @@ function applyCollisionGuard<R extends LabelMergeRecord>(
       if (p.value === null) continue;
       const target = cellKey(p.spec, p.value);
       if ((owners.get(target) ?? 0) <= 1) continue;
-      // Already ambiguous in the spine: attaching it costs nothing that was
+      // Already ambiguous in the seed: attaching it costs nothing that was
       // not already lost, and the ambiguity policy owns the outcome.
       if ((spineOwners.get(target) ?? 0) > 1) continue;
       p.value = null;
@@ -551,7 +551,7 @@ function requireUnheldMoves<R extends LabelMergeRecord>(
   }
 }
 
-/** Where the guard withheld the overlay's HD the record ships the spine's, which the rule has not judged: README.md#the-close-pair-rule. */
+/** Where the guard withheld the overlay's HD the record ships the seed's, which the rule has not judged: README.md#the-close-pair-rule. */
 function requireSettledHds<R extends LabelMergeRecord>(
   records: readonly R[], labels: readonly string[], proposals: readonly Proposal[], witnesses: ClosePairWitnesses,
 ): void {

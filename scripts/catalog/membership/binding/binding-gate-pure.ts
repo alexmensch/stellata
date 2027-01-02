@@ -32,7 +32,7 @@ export interface WdsComponentAttribution {
  *  blend-suffixed HIPs, multi-system membership), so values are arrays.
  *  `primarySourceLetterByWds` is each system's lexicographically-first
  *  component letter among those carrying their own Gaia source — the
- *  letter a system-level (blend-HIP) AT-HYG row should key on. */
+ *  letter a system-level (blend-HIP) row should key on. */
 export interface SimbadWdsXidIndex {
   bySource: Map<string, WdsComponentAttribution[]>;
   byHip: Map<number, WdsComponentAttribution[]>;
@@ -96,8 +96,8 @@ function wdsComponentsDisjoint(a: string, b: string): boolean {
 /** Sibling-letter attribution gate: true
  *  when SIMBAD's WDS cross-IDs give one component letter sole ownership
  *  of `sourceId` while the row's own identity points at a different
- *  letter of the same system. Gaia's HIP best-neighbour cross-walk (and
- *  AT-HYG's `gaia` cell, which ingests it) lands a saturated primary's
+ *  letter of the same system. Gaia's HIP best-neighbour cross-walk
+ *  lands a saturated primary's
  *  HIP on the resolvable sibling's source when both are similar
  *  brightness, so the G−V gate misses it (HIP 83608 = μ Dra A carries
  *  μ Dra B's source; HIP 41098 carries HD 70492 B's).
@@ -109,7 +109,7 @@ function wdsComponentsDisjoint(a: string, b: string): boolean {
  *    different star; scrubbed.
  *  - attributed to both (blend-suffixed `HIP nA`/`HIP nB`), or absent
  *    from the system's per-component xids (Hipparcos blend entries live
- *    on SIMBAD system-level objects) → the AT-HYG row is the system
+ *    on SIMBAD system-level objects) → the row is the system
  *    record and must key on the primary lineage: scrubbed when the
  *    system's source-bearing primary letter is disjoint from X, unless
  *    `rowNamesSource` (/scripts/catalog/membership/binding/README.md#both-gates-weigh-every-candidate). */

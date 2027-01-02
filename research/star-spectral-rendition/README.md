@@ -296,8 +296,18 @@ Integration points:
 | `p3_swatches.png` | Display-P3-tagged comparison image (open in Preview/Safari on a P3 monitor) |
 | `README.md` | this file |
 
+## Reproducing
+
 Every script is re-runnable from this directory with
-`.venv/bin/python <script>.py`. The Apsis probe is deterministic for
+`.venv/bin/python <script>.py`. `coverage.py` and `apsis_sample.py` read
+AT-HYG v3.3's classic-ID rows from `athyg_33_classic_ids.csv` beside them;
+release tag `v7.5.20` holds the file, in Git LFS:
+
+```bash
+git show v7.5.20:data/athyg/athyg_33_classic_ids.csv | git lfs smudge > athyg_33_classic_ids.csv
+```
+
+ The Apsis probe is deterministic for
 the same `RANDOM_SEED` constant.
 
 ## FAQ / Terminology

@@ -97,11 +97,9 @@ core; that folder's own README carries the roster.
 
 ### Request sets are membership-derived
 
-**No refresh script reads `data/athyg/`** — neither AT-HYG's own CSV
-(`athyg_33_classic_ids.csv`) nor the inherited spine.
 Every catalog-scoped request set
 traces to the membership term
-([§ 3.1](/docs/catalog-driver.md#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries)) by one of two routes: directly off
+([§ 3.1](/docs/catalog-driver.md#31-the-membership-rule)) by one of two routes: directly off
 `data/membership/membership-manifest.tsv`, through its codec
 `MEMBERSHIP_MANIFEST` (the SIMBAD and Tycho-2 pulls), or off the committed inputs `build:membership` derives the
 manifest from, through the request file `export-astrometry-request.ts`
@@ -315,12 +313,11 @@ See [Catalogue refresh policy](/RELEASING.md#catalogue-refresh-policy) for the c
 (event-driven, not scheduled) and the version-bump policy for a
 catalogue-refresh PR.
 
-## Refreshing data when DR4 / new AT-HYG lands
+## Refreshing data when DR4 lands
 
 The full Gaia data-release transition takes coordinated refreshes
 because the source_id space changes; partial refreshes leave the
-catalogue inconsistent. A new AT-HYG CSV takes no part in it
-([Catalogue refresh policy](/RELEASING.md#catalogue-refresh-policy)). Order matters:
+catalogue inconsistent. Order matters:
 
 1. **Refresh the Gaia DR4-keyed side-files** — `refresh:gaia-hip`,
    `refresh:gaia-tyc`, `refresh:gaia-nss`, `refresh:gaia-magnitude`,

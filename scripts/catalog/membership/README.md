@@ -8,7 +8,7 @@ count snapshot holds each part as its admission codes
 ([Membership lineage](#membership-lineage)). **`readStars` walks it, and
 membership is exactly these rows less the [§ 6.1](/docs/catalog-driver.md#61-record-parity) parks**
 ([Per-row pipeline](../parse/README.md#per-row-pipeline)). The contract is
-[§ 3.1](/docs/catalog-driver.md#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries).
+[§ 3.1](/docs/catalog-driver.md#31-the-membership-rule).
 
 The manifest is a **pure function of committed inputs**, so it takes the
 ordinary regenerate-and-diff gate: CI runs `pnpm run build:membership`

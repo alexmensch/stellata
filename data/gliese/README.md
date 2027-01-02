@@ -2,7 +2,7 @@
 
 One TSV from VizieR `V/70A`, the whole catalogue.
 [Gliese 1991](/data/papers/index.md#gliese1991) is the first-order source behind
-every spine cell marked `mag_src=GJ`: [§ 5](/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers)
+every AT-HYG cell marked `mag_src=GJ`: [§ 5](/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers)
 routes the V cascade's bottom tier here for the GJ-bearing records
 Tycho-2 does not carry.
 
@@ -25,7 +25,7 @@ the precision they are written at: at most 1.8″ from the computed degrees,
 inside the printing's own grain. No cascade reads the place. `pm_arcsec_yr` and
 `pm_pa_deg` are the total proper motion and its position angle. They
 are the frozen witness the
-binding review is measured against — a spine `gaia_source_id` only AT-HYG asserts, on a
+binding review is measured against — a `gaia_source_id` no cross-walk proposes, on a
 GJ-keyed record, is kept where V/70A's position propagated to Gaia's epoch
 and its proper motion match the Gaia source
 (`data/membership/README.md`). The motion alone is also a value: the
@@ -48,17 +48,14 @@ pull carry fluxes in `B`, `J`, `H`, `K`, `R`, `g`, `r`, `i` and `G` and no `V`
 at all, so this is not the bibcode policy biting and no re-pull would fix it.
 
 Without this tier those rows lose their V, and V is a membership gate
-(`spineDroppedNoVMagnitude`, pinned at 0) — so retiring the spine's printed
-`mag` cell without it would drop 16 records rather than re-source them.
+: the 16 would park.
 
-## The printed cell IS this table
+## AT-HYG's printed cell was this table
 
-Over all 16 rows the tier serves, `vmag` reproduces the spine's printed `mag`
+Over all 16 rows the tier serves, `vmag` reproduces AT-HYG's printed `mag`
 cell **exactly** — zero rows differ at the printed precision. That is the
 measurement saying `mag_src=GJ` was a transcription of this catalogue all
-along, so the swap re-sources the value first-hand without moving it. The
-same reduction covers the whole spine: all **<!-- count:inherited-spine/nonEmpty.gl -->3,147<!-- /count -->** `gl`-bearing spine cells
-resolve here.
+along, so the swap re-sources the value first-hand without moving it.
 
 ## The join key
 
@@ -76,9 +73,8 @@ Where the catalogue resolved a system into components and a record's cell
 names none of them, the bare number answers with the **alphabetically first**
 component, which the pull's sort (name, then component, by code unit) makes
 stable across re-pulls rather than a function of row order. 403 numbers are in that shape;
-no spine cell reaches one today (measured over all <!-- count:inherited-spine/nonEmpty.gl -->3,147<!-- /count --> `gl` cells, 2,566 of
-them bare), so this decides nothing yet and would need revisiting if the
-magnitude pull widens the cohort.
+none of AT-HYG's `gl` cells, 2,566 of them bare, reached one (measured
+2026-08-27), so re-measure before leaning on it.
 
 A record naming a component the catalogue never resolved falls back to the
 system entry — `Gl 165A` reads the `Gl 165 AB` row — which is why a V from
@@ -163,9 +159,6 @@ the newer catalogue does not retire this one.
 - `scripts/catalog/membership/seeding/v70a-cohort-pure.ts` → the records of the
   stars no Tycho-2 entry or HIP is, and the list of every row that founds none
   ([The V/70A cohort](/scripts/catalog/membership/seeding/README.md#the-v70a-cohort)).
-- `scripts/catalog/primaries/link-tables-pure.ts` → the GJ↔HD link of the
-  spine's association audit ([The association audit](/scripts/catalog/spine/README.md#the-association-audit)),
-  which is what `hd` is on the parsed row for.
 
 ## Refresh
 

@@ -4,7 +4,7 @@ Pipeline-derived, like `../binaries/multiples.tsv`: written by
 `pnpm run build:membership` (`scripts/catalog/membership/`; `parked-ledger.tsv`
 and `simbad_sourced_distances.tsv` by `build:catalog`), regenerated and diffed in CI, never hand-edited — except
 the files marked hand-curated below, which the build reads as input, and the two
-`release-manifest*` files, which `pnpm run advance:release-baseline` writes. Contract: [§ 3.1](/docs/catalog-driver.md#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries).
+`release-manifest*` files, which `pnpm run advance:release-baseline` writes. Contract: [§ 3.1](/docs/catalog-driver.md#31-the-membership-rule).
 
 ```
 membership-manifest.tsv  LFS. One row per admitted record: final

@@ -210,7 +210,8 @@ first match wins:
 2. **Gaia DR3 Apsis `teff_gspspec`** — covers some gspphot gaps;
    combined Apsis coverage (gspphot ∪ gspspec) ≈ 84.6% of records.
    Shader tier (via `iTeffApsis`).
-3. **Observed AT-HYG B-V** — the row's own `ci` cell (de-reddened at
+3. **Measured or transformed B-V** — the
+   [ci cascade](/scripts/catalog/photometry/README.md#the-ci-cascade)'s value (de-reddened at
    build), baked into `iCi`.
 4. **Spectral-class T_TABLE** — when a no-Apsis star has no B-V but a
    parseable class, `spectralClassCi`

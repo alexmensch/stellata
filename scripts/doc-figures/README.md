@@ -95,7 +95,7 @@ with the snapshot, so it is the shipped catalogue's size. Three surfaces:
 
 `scanCatalogueSize` enforces all three. It reads every tracked text file
 (test fixtures, `research/` and the paper index excluded) for an unmarked
-figure in the catalogue's size range — `SMALLEST_CATALOGUE` less 5% up to
+figure in the catalogue's size range — `SIZE_FLOOR` less 5% up to
 `recordCount` plus 5%, the smallest and largest the catalogue has been — on a
 line about stars, records, instances, positions or the catalogue. Markdown code
 is masked as for markers. A hit is an offender unless

@@ -231,8 +231,8 @@ them are under: [The built catalogue files](README.md#the-built-catalogue-files)
   of Visual Binary Stars (ORB6)**: [Mason 2001](/data/papers/index.md#mason2001) (WDS);
   [Hartkopf 2001](/data/papers/index.md#hartkopf2001) (ORB6).
   Maintained continuously at the U.S. Naval Observatory and Georgia
-  State University. Used to recover binary-pair geometry that AT-HYG
-  collapses to a single row: visually-resolved separations ρ and
+  State University. Used to recover binary-pair geometry that other catalogues
+  collapse to a single row: visually-resolved separations ρ and
   position angles θ from WDS, full orbital element fits (P, T, e,
   a, i, ω, Ω) from ORB6 for ~4k systems. Raw fixed-width text files
   committed under `data/wds/`, downloaded directly from
@@ -458,8 +458,7 @@ project-wide non-goals list. Per-subsystem physics, formulas, and
 modelling decisions split out into `docs/`:
 
 ```
-docs/science-catalog-ingestion.md      The merge AT-HYG performed,
-                                        Bailer-Jones + LMC-kinematic
+docs/science-catalog-ingestion.md      Bailer-Jones + LMC-kinematic
                                         distance overrides, driver
                                         astrometry, current-epoch
                                         space-motion propagation.

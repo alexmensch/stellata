@@ -1,6 +1,6 @@
 # Star population shards
 
-A star population (the AT-HYG catalog today; an LMC/SMC field later) is
+A star population (the built catalog today; an LMC/SMC field later) is
 a **shard of the star kind, never a new kind**
 ([Tier 3](/docs/architecture-modularity.md#tier-3--populations-shards-within-a-kind)). This folder is the format
 + mapping contract, specified and exercised with the catalog as shard 0

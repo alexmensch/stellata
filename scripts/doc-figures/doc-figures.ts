@@ -19,7 +19,7 @@ import {
 
 export const RECORD_COUNT_KEY = 'build-catalog/recordCount';
 /** The fewest records a released catalogue has held; today's `recordCount` is the most. */
-const SMALLEST_CATALOGUE = 313_257;
+const SIZE_FLOOR = 313_257;
 /** Either side of the range, so a rounding of either end is caught. */
 const SIZE_RANGE_SLACK = 0.05;
 
@@ -81,7 +81,7 @@ export function scanCatalogueSize(root: string): CatalogueSizeScan {
   const snapshots = loadSnapshots(root);
   const recordCount = snapshotNumber(snapshots, RECORD_COUNT_KEY);
   const range = [
-    SMALLEST_CATALOGUE * (1 - SIZE_RANGE_SLACK),
+    SIZE_FLOOR * (1 - SIZE_RANGE_SLACK),
     recordCount * (1 + SIZE_RANGE_SLACK),
   ] as const;
   const allowed = new Set(markerlessSizeForms(recordCount));

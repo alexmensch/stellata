@@ -100,7 +100,7 @@ export function formatVariability(
  *  are populated — "Known from: Gaia DR3 · Hipparcos · HD". A synthetic
  *  promoted companion carries no ids by construction — its record was
  *  minted from a WDS measurement, so that IS its provenance. A real
- *  catalog row with no ids at all is an AT-HYG Tycho-2-only star. Rich
+ *  catalog row with no ids at all is a Tycho-2-only star. Rich
  *  per-field provenance is a tier-3 concern. */
 export function coarseProvenance(ids: {
   gaiaSourceId?: bigint;

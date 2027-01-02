@@ -5,12 +5,12 @@ The engineering side (layered strategies, file roster) lives in
 `scripts/catalog/README.md` and `scripts/binaries/README.md`. Spans
 `scripts/catalog/`, `scripts/binaries/`, `data/wds/`.
 
-AT-HYG's classic-IDs subset is a single-row-per-system table. Bright
+The catalogues that name bright stars mostly carry one row per system. Bright
 multi-component systems collapse into one row — the brighter primary's
 HIP / HD entry — and the visually-distinguishable secondaries
 (Sirius B's white dwarf, α Cen B, Procyon B, Algol B/C, every
 component of Castor, η Cas, ξ UMa, ζ Cnc, the Trapezium) are absent.
-Recovering binary-pair geometry on top of AT-HYG therefore needs an
+Recovering binary-pair geometry therefore needs an
 external pipeline keyed off catalogues that resolve every component
 individually.
 
@@ -77,7 +77,7 @@ freshness policy in [Frozen external data](/data/README.md#frozen-external-data)
   MK sp_type strings free of variability-type contamination (the
   schema separates sp_type from object-type `otype`), so a
   mixed-class pair like Sirius A0V + DA1.9 surfaces both spectra
-  rather than AT-HYG's single inherited "A0V+DA" string.
+  rather than one inherited "A0V+DA" string.
 - **Multiple Star Catalog (MSC)** — [Tokovinin 2018](/data/papers/index.md#tokovinin2018) (author-updated
   VizieR copy, `J/ApJS/235/6`), committed as `data/msc/`. Curated
   ≥3-component hierarchies: compiled orbits for spectroscopic
@@ -354,13 +354,12 @@ pairs) is tracked as its own follow-up.
   masses. The M0.5Ve type has no recorded source, and which type and
   masses to ship is an open decision (`stellata-uadc.69.18`). All six components render, three inner pairs animate,
   and YY Gem's eclipses come from real orbital geometry.
-- **HIP 25733 — a [Bailer-Jones 2021](/data/papers/index.md#bailerjones2021) refinement case.** AT-HYG's `dist_src`
-  marks this row's catalogued 14.3 kpc as a Gaia DR3 inverse-parallax
-  estimate (`G_R3`) with low S/N; [Bailer-Jones 2021](/data/papers/index.md#bailerjones2021)'s photogeometric
+- **HIP 25733 — a [Bailer-Jones 2021](/data/papers/index.md#bailerjones2021) refinement case.** Its
+  low-S/N Gaia DR3 parallax inverts to 14.3 kpc; [Bailer-Jones 2021](/data/papers/index.md#bailerjones2021)'s photogeometric
   posterior pulls it back to ~5–7 kpc. This is the dominant failure
   mode the B-J Layer 1 override is designed to rescue.
 - **An LMC supergiant — e.g. HDE 268743 / R 90, S Dor analogue.**
-  AT-HYG's `dist_src = G_R3` plus a low-S/N Gaia parallax routes it
+  A low-S/N Gaia parallax routes it
   through B-J first, which lands somewhere intermediate (5–20 kpc;
   B-J's smooth Galactic-density prior has no LMC). The LMC kinematic
   override fires on the second pass — sky-cone match + PM within

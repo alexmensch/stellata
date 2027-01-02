@@ -1,4 +1,4 @@
-// decideMembership wires the membership phases in order — the seeds, their bindings, their rows, the magnitude term — and membershipRecords writes up what they decided. Contract: /docs/catalog-driver.md#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries.
+// decideMembership wires the membership phases in order — the seeds, their bindings, their rows, the magnitude term — and membershipRecords writes up what they decided. Contract: /docs/catalog-driver.md#31-the-membership-rule.
 
 import type { ClassicIdOverlay } from '../classic-ids/classic-id-overlay-pure';
 import type { LabelMergeCounts, LabelOverrides } from '../classic-ids/label-merge/label-merge-pure';
