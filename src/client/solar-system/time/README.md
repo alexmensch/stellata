@@ -43,7 +43,7 @@ wall-clock is sampled for the simulation `t`.
 
 `getT()` samples wall time on every call, and at the rate ceiling one
 millisecond between two reads is ~50 sim days — so inside one frame the
-epoch step, `FrameCtx.t`, the shader's `uModelDays`, every layer's own
+epoch step, `FrameCtx.t`, the shader's `uPulsationClock`, every layer's own
 `getT` closure and the `'frame'` handlers would each describe a different
 instant. The frame loop therefore runs every tick inside
 `VirtualClock.inFrame`, which samples once on entry and closes the frame in
@@ -268,13 +268,9 @@ lines legitimately name different calendar days (the JD is ΔT later);
 that is the point, not a defect. Six JD decimals (0.086 s) so the lines
 agree at the seconds resolution displayed.
 
-**Variable-star pulsation runs on `t`.** It was once driven by a separate
-cosmetic `uTime` real-seconds clock, deliberately decoupled from `t`; that
-decision is now reversed. Pulsation phase reads the model clock through
-`uModelDays` (= days since J2000 from `getT()`) at real GCVS periods, so it
-responds to the time-warp exactly like binary orbital motion — see
-`../../star-pipeline/pulsation/README.md`. The old `uTime` /
-`uSecondsPerDay` uniforms are gone.
+**Variable-star pulsation runs on `t`**, through `uPulsationClock`, at real
+GCVS periods, so it responds to the time-warp exactly like binary orbital
+motion — see `../../star-pipeline/pulsation/README.md`.
 
 ## Time scrubber widget
 

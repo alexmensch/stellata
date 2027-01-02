@@ -31,8 +31,8 @@ scripts/catalog/record/
                                   count block. Pure.
   records-stage-pure.ts (+ test)  recordsCounts — RecordsCounts, the
                                   snapshot's records count block, over the
-                                  sorted records — and variabilityUnits,
-                                  the quantised period and amplitude each
+                                  sorted records — and wireVariability,
+                                  the period and amplitude each
                                   record writes. Pure.
   encode-catalog-pure.ts (+ test) encodeCatalog — the finalised records
                                   (their SIDs and display names), their

@@ -640,11 +640,11 @@ describe('the cache gate', () => {
     expect(refill.arm.value).toBe(0);
   });
 
-  // uModelDays is deliberately absent above: the gate credits every star
+  // uPulsationClock is deliberately absent above: the gate credits every star
   // its whole brightward pulsation swing rather than its live phase, so
   // the running clock moves nothing it reads.
   it('the model clock is not one of them', () => {
-    expect(STAR_VISIBILITY_BOUND_KEYS).not.toContain('uModelDays');
+    expect(STAR_VISIBILITY_BOUND_KEYS).not.toContain('uPulsationClock');
   });
 
   it('every bound is a slot of the shared map the shell writes', () => {

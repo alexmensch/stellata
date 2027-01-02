@@ -31,7 +31,7 @@ exempt='calibration|debug|focus-card|format|hover|kinds|loaders|modals|overlays|
 
 # Bracketed rather than escaped: awk -v expands escapes, and a \| there reads
 # as alternation.
-row_key='^[A-Za-z0-9-]+[|](webgpu|webgl2)([|]compute)?$'
+row_key='^[A-Za-z0-9-]+[|](webgpu|webgl2)([|](compute|cpu))?$'
 
 touched=()
 while IFS= read -r f; do
@@ -100,7 +100,7 @@ fi
 # A ✗ anywhere on a line marks that line, not only one in the first field: a
 # mark reported inline in prose escapes a line-start match and passes a body
 # that accepted nothing. Every row key on a marked line (scenario|backend, with
-# an optional |compute, emphasis and punctuation stripped) owes an accepted:
+# an optional |compute or |cpu, emphasis and punctuation stripped) owes an accepted:
 # line, and a marked line naming no row fails on its own text — there is no
 # row an accepted: line could name for it. A ✗ alone in an inline code span
 # names the glyph rather than marking a row, so it is dropped before the scan.

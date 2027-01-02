@@ -398,8 +398,8 @@ term floored at the vantage's own constant plus half a clock step, on a `|cpu`
 row ([The CPU floor](scripts/perf/floors/README.md#the-cpu-floor)) — or when it
 crosses the
 ceiling — 33.4 ms at any canon vantage, two 60 Hz intervals of hardware
-time — whatever the band says and whether or not the vantage is gated. mw50's throughput mean at 13.308 is the
-nearest row today, 20.09 ms under. `✓` is cheaper, `~` is not resolved — not "no
+time — whatever the band says and whether or not the vantage is gated. mw50 is the nearest
+row; the pin holds its value. `✓` is cheaper, `~` is not resolved — not "no
 change". The `floor` column beside `delta` — how far the 10th-percentile
 frame moved — never marks; it says whether a `✗` lifted every frame or
 only the slow half ([Reading](scripts/perf/pins/README.md#reading---against-pin) `--against-pin`).
@@ -472,9 +472,8 @@ the membership term's own committed record and cannot move without a
 deliberate `UPDATE_SNAPSHOTS` refresh. A membership change lands in
 `scripts/` and `public/`, so no path rule above reaches it, yet it moves
 how many instanced quads every star pass draws. Under 1 % the trigger
-stands down, because 1 % is ~3,900 records against a measured 0.39–0.59 ms
-for 54,458 — pro rata ~0.03–0.04 ms, an order of magnitude under the
-smallest delta a row can be marked for. That bound is
+stands down: the step is under what a row can be marked for
+([The refusals](scripts/perf/pins/README.md#record-count)). That bound is
 `RECORD_COUNT_TOLERANCE`, shared with the refusal, and the two have to
 agree: a change under the trigger ships with no fresh pin, so a stricter
 refusal would leave that pin refusing every row of the next render-path PR.
@@ -502,7 +501,7 @@ change that costs nothing says why, or shows a table of `~`.
 
 **The character is the mark, wherever it sits on the line.** The guard
 takes every row key a marked line names — `<scenario>|<backend>`, an
-optional `|compute`, emphasis and punctuation stripped — and demands an
+optional `|compute` or `|cpu`, emphasis and punctuation stripped — and demands an
 `accepted:` line for each, so reporting one inline (`all ~ except
 **lg|webgpu|compute +0.44 ✗** (compaction, not refill)`) is as binding as a
 pasted table row. A marked line naming no key fails on its own text: there

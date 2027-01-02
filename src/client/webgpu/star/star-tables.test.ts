@@ -15,12 +15,12 @@ describe('StarTables statics', () => {
     const { sources } = makeStarLayerSources(4);
     sources.catalog.absmag[2] = 5.5;
     sources.distSol[1] = 42;
-    sources.catalog.pulsColorSwing[3] = 0.25;
+    sources.catalog.phasePerBlock[3] = 0.25;
     const { statics } = new StarTables(sources);
     const table = statics.array as Float32Array;
     expect(table[staticElement(2, 'iAbsmag')]).toBe(5.5);
     expect(table[staticElement(1, 'iDistSol')]).toBe(42);
-    expect(table[staticElement(3, 'iPulsColorSwing')]).toBe(0.25);
+    expect(table[staticElement(3, 'iPhasePerBlock')]).toBe(0.25);
     expect(statics.isStorageBufferAttribute).toBe(true);
     expect(statics.itemSize).toBe(1);
   });

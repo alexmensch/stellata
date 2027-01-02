@@ -20,7 +20,7 @@ import {
   type ApsisRow,
 } from '../../../src/catalog-format/record/catalog-pure';
 import { encodeSpectralBytes } from '../../../src/catalog-format/spectral/spectral-record-bytes';
-import { variabilityUnits } from './records-stage-pure';
+import { wireVariability } from './records-stage-pure';
 import type { Finalised } from './record-phase';
 
 export interface CatalogEncodeInputs {
@@ -81,7 +81,7 @@ export function encodeCatalog({ catalog, apsisMap, multiplicityStatus, binaryPri
         | (displayNames[i] !== null ? FLAG_HAS_NAME : 0)
         | (s.bayer ? FLAG_HAS_BAYER : 0)
         | (binaryPrimaries.has(i) ? FLAG_BINARY_PRIMARY : 0),
-      ...variabilityUnits(s),
+      ...wireVariability(s),
       varType: s.varType,
       hip: s.hip ?? 0,
       // Gaia DR3 source_ids exceed Number.MAX_SAFE_INTEGER: BigInt off the string, never through a number.

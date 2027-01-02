@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { RECORD_COUNT_TOLERANCE } from './diff/diff-pure';
+import { SUB_ROWS } from './dwell/dwell-pure';
 
 const SCRIPT = resolve(__dirname, 'perf-section-check.sh');
 const RELEASING = resolve(__dirname, '../../RELEASING.md');
@@ -199,18 +200,16 @@ describe('perf-section-check', () => {
       expect(r.stdout).toContain('unnamed row');
     });
 
-    it('fails a named row without its accepted: line, naming the row', () => {
-      const r = check(inline('**lg|webgpu|compute +0.44 ✗**'), ['src/client/milkyway/band.ts']);
-      expect(r.code, r.stdout).toBe(1);
-      expect(r.stdout).toContain('lg|webgpu|compute');
-    });
+    it.each(SUB_ROWS)('reads a |%s row key: fails without its accepted: line, passes with it', (row) => {
+      const files = ['src/client/milkyway/band.ts'];
+      const marked = `**lg|webgpu|${row} +0.44 ✗**`;
+      const refused = check(inline(marked), files);
+      expect(refused.code, refused.stdout).toBe(1);
+      expect(refused.stdout).toContain(`lg|webgpu|${row}`);
 
-    it('passes a named row whose accepted: line is present', () => {
-      const r = check(
-        inline('**lg|webgpu|compute +0.44 ✗**', 'accepted: lg|webgpu|compute compaction got dearer at 1.28M (bead-9)'),
-        ['src/client/milkyway/band.ts']);
-      expect(r.code, r.stdout).toBe(0);
-      expect(r.stdout).toContain('every ✗ accepted');
+      const accepted = check(inline(marked, `accepted: lg|webgpu|${row} dearer at 1.28M (bead-9)`), files);
+      expect(accepted.code, accepted.stdout).toBe(0);
+      expect(accepted.stdout).toContain('every ✗ accepted');
     });
 
     it('strips the emphasis around a key, so **key** and `key` read as the row', () => {

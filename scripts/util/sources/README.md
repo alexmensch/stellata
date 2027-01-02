@@ -68,7 +68,8 @@ mirrors' data folders. Its presence check is that the folder exists; its
 members are the listing (`include` over `dir` and each `subDirs` folder),
 each presence-checked, and `files()` is that listing alone — no README or
 other anchor file joins the input set, and a file added to the folder
-changes it.
+changes it. `takesIn(file)` is the same rule asked of one path, present or
+deleted.
 
 `source.read(...)` and `readArtifact(artifact)` / `artifactRows(artifact)`
 (a generator) / `streamArtifact(artifact, onRecord)` are the reads;

@@ -112,7 +112,7 @@ band keyed on where Sol is:
    which eases the cut, which brings the emitter back — so the skip is
    admissible only under two rules: the emitter must be invisible at the
    exposure that will obtain *without* it, and that exposure shift must
-   be under `CADENCE_JND_MAG`. [§ 3.5](/docs/science-hdr-pipeline.md#35-skipping-a-diffuse-emitter-the-display-cannot-show--the-share-bound) is
+   be under `VISIBLE_STEP_FLOOR_MAG`. [§ 3.5](/docs/science-hdr-pipeline.md#35-skipping-a-diffuse-emitter-the-display-cannot-show--the-share-bound) is
    the derivation; `hdr/exposure/visibility/emitter-visibility-pure.ts`
    (`brightnessSkip`) is the one implementation, and the Milky Way band
    and the Local Group pair are its two users. Unlike the geometric
