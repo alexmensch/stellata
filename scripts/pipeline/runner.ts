@@ -16,7 +16,7 @@ import { pipelineTree, type PipelineTree } from './pipeline-tree';
 import { runTs } from './processes';
 import { recordStep, type RecordOptions } from './record-step';
 import {
-  claims, isBuild, isRerunBake, selectSteps,
+  claims, isBuild, isRerunBake, runnerRuns, selectSteps,
   type BuildStep, type OutputClaims, type ResolvedStep, type StepGraph,
 } from './step-table/step-table-pure';
 
@@ -109,20 +109,16 @@ class Run {
     const { step } = resolved;
     const held = await holdStepLocks(this.tree.locks, this.loaded, step.name, isBuild(step), this.options.log);
     try {
-      const verdict = isBuild(step)
-        ? await this.buildVerified(resolved, step, held)
+      const judged = isBuild(step)
+        ? await this.build(resolved, step, held)
         : manualFreshness(step, resolved.outputs, this.tree, manualDescription(step, this.tree));
+      const verdict = this.options.verifyCommitted && runnerRuns(step) && !blocks(judged) ? this.verifyCommitted(resolved, judged) : judged;
       return verdict.kind === 'failed' || await held.stillHeld() ? verdict : LOCKS_LOST;
     } catch (err) {
       return thrown(err);
     } finally {
       await held.release();
     }
-  }
-
-  private async buildVerified(resolved: ResolvedStep, step: BuildStep, held: HeldLocks): Promise<Verdict> {
-    const verdict = await this.build(resolved, step, held);
-    return this.options.verifyCommitted && !blocks(verdict) ? this.verifyCommitted(step.name, resolved.outputs, verdict) : verdict;
   }
 
   private async build(resolved: ResolvedStep, step: BuildStep, held: HeldLocks): Promise<Verdict> {
@@ -146,11 +142,12 @@ class Run {
     return this.land(held, stampFile, resolved, rehashed(inputs, this.options.updateSnapshots ? 'all' : resolved.outputs.files, tree));
   }
 
-  private verifyCommitted(name: string, outputs: OutputClaims, verdict: Verdict): Verdict {
-    const moved = movedCommittedOutputs(this.tree, outputs, 'index');
+  private verifyCommitted({ step, outputs }: ResolvedStep, verdict: Verdict): Verdict {
+    const committed = isBuild(step) ? outputs : { ...outputs, files: [...outputs.files, this.tree.manualStamp(step.name)] };
+    const moved = movedCommittedOutputs(this.tree, committed, 'index');
     return moved.length === 0 ? verdict : {
       kind: 'failed',
-      reason: `its committed outputs differ from this build (${moved.join(', ')}): run ${rerunCommand(name)} and commit them`,
+      reason: `its committed outputs differ from this build (${moved.join(', ')}): run ${rerunCommand(step.name)} and commit them`,
     };
   }
 

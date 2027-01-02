@@ -252,8 +252,8 @@ steps and each `rerunAfter` bake.
   still checks counts. Every step it runs also gets `PIPELINE_STEP` set to
   its name, so a drift message names this flag rather than the variable.
 - **`--verify-committed`**, which `run.ts` sets itself whenever the `CI`
-  variable is set, fails a step, fresh or built, whose declared
-  outputs git tracks and whose working copy differs from the index, naming
+  variable is set, fails a step the runner runs, fresh or built, when a declared
+  output git tracks (or a bake's record) differs from the index, naming
   the files and the command; its readers are skipped as behind any failure.
   Git decides which outputs are committed; the declaration carries no
   committed mark. It does not force: a fresh step's stamp already vouches

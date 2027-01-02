@@ -778,6 +778,17 @@ export const OUT = declareOutputs({ out: ${JSON.stringify(at('table.txt'))} });
     },
   );
 
+  it('under --verify-committed fails one a local run re-recorded and nobody committed, naming the record', async () => {
+    write('cat.in', 'two x');
+    await run(table(['cat.out']), TARGETS);
+    expect((await run(table(['cat.out']), TARGETS, { verifyCommitted: true })).verdicts.get('measure')).toEqual({
+      kind: 'failed',
+      reason: `its committed outputs differ from this build (${MEASURE_RECORD}): run pnpm run measure and commit them`,
+    } satisfies Verdict);
+    commit(MEASURE_RECORD);
+    expect((await run(table(['cat.out']), TARGETS, { verifyCommitted: true })).status).toBe(0);
+  });
+
   it('fails one whose run fails, skips its readers, and leaves its record as it was', async () => {
     const before = record();
     write('cat.in', 'three x');
