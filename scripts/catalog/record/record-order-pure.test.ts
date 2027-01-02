@@ -31,6 +31,9 @@ describe('sortByApparentV', () => {
     const [sol, bright, faintFigure, figure] = [record(0, 4.83, FLAG_IS_SOL), record(10, 1), record(10, 9), record(10, 3)];
     const { sorted } = sortByApparentV(enterPhase('promoted', [bright, faintFigure, figure, sol]), () => 0, (r) => r === figure || r === faintFigure);
     expect([...sorted]).toEqual([sol, figure, faintFigure, bright]);
+
+    const dark = record(1, NaN, FLAG_NO_LIGHT);
+    expect([...sortByApparentV(enterPhase('promoted', [dark, bright, sol]), () => 0, (r) => r === dark).sorted]).toEqual([sol, bright, dark]);
   });
 
   it('throws on a non-finite key before sorting, and unless Sol sorts first', () => {

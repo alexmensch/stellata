@@ -292,7 +292,7 @@ export function assertFigureVerticesInFirstChunk(
   if (late.length) {
     throw new Error(
       `Constellation figure vertices past the first transport chunk (${recordsInFirstChunk} records): `
-        + `${late.join(', ')}. A figure star must be bright enough to decode at first paint.`,
+        + `${late.join(', ')}. Either a figure star has no light, which sorts it last, or the chunk holds fewer records than the figures have stars.`,
     );
   }
 }
