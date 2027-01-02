@@ -84,11 +84,25 @@ did.
 
 ### build:binaries
 
-`build:binaries` completes at `--max-old-space-size=3200` and runs out of heap
-at 2,900 (Node 26.15, 2026-12-23), 8% to 17% under the budget. Its brightness
+`build:binaries` completes at `--max-old-space-size=2900` and runs out of heap
+at 2,800 (Node 26.15, 2027-01-02, run with `--any-baseline`), 17% under the
+budget. It runs out while Stage 1 loads the reference tables. Its brightness
 and spectral tables are read after Stage 3 and cut to the bound components
-([The light tables](../../binaries/components/README.md#the-light-tables)): held
-whole from Stage 1 on, they took the step past the budget.
+([The light tables](../../binaries/components/README.md#the-light-tables)), and
+its Gaia rows are calibrated as they are read
+([One calibrated Gaia map](../../catalog/membership/magnitude-term/README.md#one-calibrated-gaia-map)):
+with the published rows held beside them it ran out at 3,200.
+
+### build:classic-ids
+
+`build:classic-ids` completes at `--max-old-space-size=1100` and runs out of
+heap at 1,000 (Node 26.15, 2027-01-02, run with `--any-baseline`), 68% under the
+budget.
+
+### build:astrometry-request
+
+`build:astrometry-request` completes at `--max-old-space-size=1900` and runs out
+of heap at 1,800 (Node 26.15, 2027-01-02), 45% under the budget.
 
 ### build:catalog
 
@@ -127,13 +141,12 @@ PIPELINE_STEP_INPUTS=build/catalog-inputs.json PIPELINE_STEP=build:catalog \
 
 ### build:membership
 
-`build:membership` completes at `--max-old-space-size=2800` and runs out of
-heap at 2,700 (Node 26.15, 2027-01-01, the step run with `--any-baseline` so its
-lineage diff ran against a baseline from the same inputs, and against a
-[release baseline](../../catalog/membership/release-baseline/README.md) whose
-every roster record was under another key): 20% under the
-budget. The peak is the end of the membership phases, before the release
-baseline is read, the input tables and the
+`build:membership` completes at `--max-old-space-size=2700` and runs out of
+heap at 2,600 (Node 26.15, 2027-01-02, the step run with `--any-baseline` so its
+lineage diff ran against a baseline from the same inputs): 22% under the
+budget. The peak is the end of the membership phases, before the
+[release baseline](../../catalog/membership/release-baseline/README.md) is
+read, the input tables and the
 phases' indexes still held; both are released before the identity rows, lineage
 and ledgers are built ([Heap](../../catalog/membership/README.md#heap)). Held
 through that step, the build ran out at 3,300, and intermittently at the 3,481
