@@ -130,12 +130,11 @@ enough to see it.
       red rows the relation's colour bound excludes
       ([The ci cascade](scripts/catalog/photometry/README.md#the-ci-cascade)).
 - **AT-HYG v3.3** (stellar catalogue): https://codeberg.org/astronexus/athyg
-  — maintained by David Nash. The build's one AT-HYG-derived input is the
-  frozen `data/athyg/inherited-spine.tsv`, read for its record of AT-HYG's
-  merge decisions — which designations name one star, and which Gaia source
-  it bound — that no primary supplies. The upstream
-  `data/athyg/athyg_33_classic_ids.csv` stays committed as provenance and is
-  **not** a build input; nothing on the `build:catalog` path may read it.
+  — maintained by David Nash. No build input is
+  AT-HYG's or derived from it. The frozen `data/athyg/inherited-spine.tsv`, its
+  record of which designations name one star, and the upstream
+  `data/athyg/athyg_33_classic_ids.csv` stay committed as provenance, read by two
+  audits and a guard.
   Membership is the primaries-derived manifest at
   `data/membership/membership-manifest.tsv`, which the record build walks;
   every field on a record is sourced from a first-order catalogue this build
@@ -191,16 +190,16 @@ enough to see it.
   [CC BY 4.0](http://dc.g-vo.org/tableinfo/gedr3dist.main)
   ([terms](/data/README.md#licences-of-catalogue-tables)).
 - **Tycho-2** (`I/259` `tyc2` + `suppl_1`, filtered to the mentioned TYCs
-  at `data/tycho2/`): [Høg 2000](/data/papers/index.md#hog2000). Retrieved
-  2026-08-25. CC BY-NC 3.0 IGO, credit ESA
+  at `data/tycho2/`): [Høg 2000](/data/papers/index.md#hog2000).
+  CC BY-NC 3.0 IGO, credit ESA
   ([terms](/data/README.md#licences-of-catalogue-tables)). The first-order source for the
   TYC-bearing rows Gaia does not reach — mean positions at **J2000.0**
   (each fit centred on per-star, per-coordinate mean observation epochs),
   proper motions, and BT/VT photometry, so
   the direction, PM and V cascades of [§ 5](docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers) route
-  here rather than to any printed cell. It reaches every one of the
-  TYC-bearing membership rows; propagating from those J2000.0 positions is
-  what fixes the printed cells' unpropagated staleness (~27″ worst case).
+  here rather than to any printed cell. Which
+  TYC-bearing membership rows it reaches:
+  [The request set](/data/tycho2/README.md#the-request-set--manifest--iv25).
 - **El-Badry wide binaries** (the author's release,
   [Zenodo 4435257](https://zenodo.org/records/4435257), at
   `data/wide-binaries/`):

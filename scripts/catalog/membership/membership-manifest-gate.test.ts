@@ -1,5 +1,3 @@
-// The replacement parity gate over the committed membership artifacts:
-// spine → manifest (i), additions ledger (ii), built catalogue (iii).
 // See README.md#the-parity-gate.
 
 import { existsSync, readFileSync } from 'node:fs';
@@ -7,7 +5,7 @@ import { resolve } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import { REPO_ROOT, lfsContentReadable, publicFile } from '../../util/paths';
-import { readArtifact } from '../../util/sources/source';
+import { isReadable, readArtifact } from '../../util/sources/source';
 import { BAYER_DROPS } from '../naming/bayer-drops-source';
 import { normaliseIv27aBayer } from '../naming/wgsn-normalise-pure';
 import { BSC5 } from '../classic-ids/bsc5-source';
@@ -24,7 +22,9 @@ import { buildWgsnIndex } from '../naming/wgsn-index-pure';
 import { SAMEAS_OVERRIDES } from '../../sid/sameas-source';
 import { catalogRecordDesignations } from '../../sid/catalog-designations';
 import {
+  glDesignation,
   SYNTH_RUNTIME_PREFIX,
+  hdSyntheticBridges,
   syntheticGaiaBridges,
 } from '../../sid/sid-pure';
 import { loadStoredEdges } from '../../sid/stored-edges';
@@ -34,11 +34,6 @@ import {
 } from '../../../src/catalog-format/record/catalog-pure';
 import { recordKey } from '../lineage/identity/identity-pure';
 import { PARKED_LEDGER, parseParkedRecordsTsv } from '../distance/parallax/parked-ledger-tsv';
-import {
-  spineDesignations,
-  type SpineRow,
-} from '../spine/inherited-spine-pure';
-import { INHERITED_SPINE, spineLine } from '../spine/inherited-spine-tsv';
 import { ASTROMETRY_REQUEST_OUTPUTS } from '../astrometry-request/astrometry-request-outputs';
 import { readSourceIdRequest, unrequestedBindings } from '../astrometry-request/export-astrometry-request-pure';
 import { BINDING_REVIEW_DISPOSITIONS } from './binding/binding-review-dispositions-source';
@@ -59,14 +54,20 @@ import type { NearSource } from './positional-witness/positional-witness-pure';
 import { SIMBAD_SPTYPE } from '../spectral/simbad-sptype-source';
 import { MEMBERSHIP_COUNTS } from './membership-manifest-expected-json';
 import { committedSnapshot } from '../../util/sources/source';
-import { matchSpineToManifest, withSpineDiffs, type SpineMatch } from './spine-match-pure';
-import { MERGE_DIVERGENCE } from './merge-divergence-tsv';
+import { unaccounted } from './release-baseline/release-changes-pure';
+import { RELEASE_CHANGE_LIST } from './release-baseline/release-changes-tsv';
+import { RELEASE_REKEYS } from './release-baseline/release-rekeys-tsv';
+import { RELEASE_MANIFEST } from './release-baseline/release-manifest-source';
 import {
-  MEMBERSHIP_CODES, membershipTotals, type MembershipCounts, type MembershipDerivedCounts,
+  membershipTotals, type MembershipCounts, type MembershipDerivedCounts,
 } from './membership-lineage-pure';
 import { flattenStages } from '../../util/counts/count-stages-pure';
-import { ADDITIONS_LEDGER } from './additions-ledger-tsv';
-import { ADDITION_REASONS, COMPONENT_REASON_PREFIX } from './ledger-rows-pure';
+import { TYC2_HD } from '../classic-ids/tyc2-hd-source';
+import { HIP_PHOTOMETRY } from '../photometry/hip-photometry-source';
+import { CNS5 } from '../classic-ids/cns5-source';
+import { cns5Gl } from '../classic-ids/classic-ids-parse';
+import { COMPONENT_LEDGER } from './component-ledger-tsv';
+import type { ComponentLedgerRow } from './ledger-rows-pure';
 import { confirmsLabel } from '../classic-ids/label-merge/label-merge-pure';
 import { BINDING_REVIEW } from './binding-review-tsv';
 import { bindingReviewKey } from './ledger-rows-pure';
@@ -80,13 +81,17 @@ import {
   manifestDesignations,
   type ManifestRecord,
 } from './membership-manifest-tsv';
+import { GLIESE } from '../gliese-source';
+import { lookupGlieseOwnRow } from '../gliese-parse-pure';
+import { V70A_LISTED } from './v70a-listed-tsv';
+import { ORIGIN_KEYS } from './origin-keys';
+import { v70aRowsByNumber } from './seeding/seed-records-pure';
 import { PUBLIC_FILES } from '../../../src/catalog-format/public-artifacts/public-artifacts';
 import { BUILD_FILES } from '../../../src/catalog-format/pipeline-outputs/build-files';
 import { ascending, compareCodeUnits } from '../../../src/astro-core/order-pure';
 
-const SPINE_PATH = resolve(REPO_ROOT, INHERITED_SPINE.file);
 const MANIFEST_PATH = resolve(REPO_ROOT, MEMBERSHIP_MANIFEST.file);
-const LEDGER_PATH = resolve(REPO_ROOT, ADDITIONS_LEDGER.file);
+const LEDGER_PATH = resolve(REPO_ROOT, COMPONENT_LEDGER.file);
 const REQUEST_PATH = ASTROMETRY_REQUEST_OUTPUTS.files.request;
 const committedRequest = (): Set<string> => new Set(readSourceIdRequest(
   readFileSync(REQUEST_PATH, 'utf-8'), { file: REQUEST_PATH, hint: 'Run `pnpm run build:astrometry-request`.' },
@@ -103,7 +108,7 @@ const WGSN_HIP_HR_SPLIT = ['Guniibuu', 'Tegmine'];
 const queue = BINDING_REVIEW.parse(readFileSync(resolve(REPO_ROOT, BINDING_REVIEW.file), 'utf-8'));
 const dispositions = BINDING_REVIEW_DISPOSITIONS.read();
 
-const inputsReadable = [SPINE_PATH, MANIFEST_PATH, LEDGER_PATH].every(lfsContentReadable);
+const inputsReadable = [MANIFEST_PATH, LEDGER_PATH].every(lfsContentReadable);
 const built = [
   publicFile(CATALOG_MANIFEST_FILENAME),
   publicFile(PUBLIC_FILES.searchIndex),
@@ -152,12 +157,8 @@ describe('binding review dispositions', () => {
 const MOTIONLESS_NAMED_HIPS = 1806;
 const MOTIONLESS_DISPUTED_HIPS = 49;
 
-describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () => {
-  let spine: SpineRow[];
+describe.skipIf(!inputsReadable)('membership manifest', () => {
   let manifest: ManifestRecord[];
-  /** The spine with every cell its record ships otherwise, off merge-divergence.tsv. */
-  let shipped: SpineRow[];
-  let match: SpineMatch;
   /** SIMBAD's one source per HIP, as the identity witness reads it. */
   let simbadByHip: Map<number, string | null>;
   let positions: MeasuredPositions;
@@ -169,15 +170,7 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
     positions = measuredPositions(GAIA_ASTROMETRY.read(), hip2, readings, GAIA_HIP_XMATCH.read().sources);
     const sptype = SIMBAD_SPTYPE.read();
     simbadByHip = indexSimbadSources(sptype.xids, sptype.sourcelessXids).byHip;
-    spine = INHERITED_SPINE.parse(readFileSync(SPINE_PATH, 'utf-8'));
     manifest = MEMBERSHIP_MANIFEST.parse(readFileSync(MANIFEST_PATH, 'utf-8'));
-    const lineOf = new Map(manifest.flatMap((r) => (r.originKey.startsWith('spine:') ? [[recordKey(r), Number(r.originKey.slice('spine:'.length)) - spineLine(0)]] : [])));
-    shipped = withSpineDiffs(spine, readArtifact(MERGE_DIVERGENCE), (d) => lineOf.get(recordKey(d)) ?? -1);
-    match = matchSpineToManifest(
-      shipped.map(spineDesignations),
-      manifest,
-      SAMEAS_OVERRIDES.read(),
-    );
   });
 
   // see binding/README.md#identity-outranks-a-blended-magnitude
@@ -294,8 +287,7 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
     });
 
     it('queues the rows Gaia\'s HIP cross-match disputes', () => {
-      expect(snapshot['membership.binding.position-disputed'] + snapshot['membership.addition-binding.position-disputed'])
-        .toBe(POSITION_DISPUTED_ROWS);
+      expect(snapshot['membership.binding.position-disputed']).toBe(POSITION_DISPUTED_ROWS);
     });
   });
 
@@ -315,7 +307,7 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
       .map((r) => [r.tyc, r.hip, r.hd, r.hr, r.gl])
       .sort(([a], [b]) => compareCodeUnits(String(a), String(b)))).toEqual([
       ['6820-326-1', null, 155886, 6402, 'Gl 663A'],
-      ['6820-326-2', 84405, 155885, 6401, null],
+      ['6820-326-2', 84405, 155885, 6401, 'Gl 663B'],
     ]);
   });
 
@@ -332,11 +324,11 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
     const placedOn = new Set([...pairEntries(TYCHO2.read()), ...cells.flatMap((d) => (d.divergence === 'unlinked' && d.cell === 'hip' ? [d.tyc] : []))]);
     const disposed = new Set(cells.flatMap((d) => (d.divergence === 'differs' ? [d.tyc] : [])));
     const simbad = SIMBAD_TYC_HD.read();
-    const contradicted = manifest.flatMap(({ tyc, hip, hd }) => {
-      if (tyc === null || hip === null || hd === null || !placedOn.has(tyc) || disposed.has(tyc)) return [];
-      const answer = simbad.get(tyc);
-      return answer === undefined || hdNumbers(answer).includes(hd) ? [] : [hip];
-    });
+    const placed = manifest.flatMap(({ tyc, hip, hd }) => (
+      tyc === null || hip === null || hd === null || !placedOn.has(tyc) || disposed.has(tyc) ? [] : [{ tyc, hip, hd, answer: simbad.get(tyc) }]));
+    expect(placed.filter(({ answer }) => answer === undefined).map(({ tyc }) => tyc)).toEqual([]);
+    const contradicted = placed.flatMap(({ hip, hd, answer }) => (
+      answer === undefined || answer === 'no-hd' || hdNumbers(answer).includes(hd) ? [] : [hip]));
     expect(contradicted.sort(ascending)).toEqual(PAIR_HDS_SIMBAD_CONTRADICTS);
   });
 
@@ -346,60 +338,46 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
 
   it('matches the pinned row counts', () => {
     expect(manifest).toHaveLength(expected.manifestRows);
-    expect(spine).toHaveLength(expected.spineRows);
   });
 
-  // (i) Every spine row resolves through its designation class to exactly one
-  // manifest row — the same SID by construction. The retirement drops no
-  // record (/docs/catalog-driver.md#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries: the residual is zero), so there is
-  // no drop list for a spine row to land on instead.
-  //
-  // A FOLD is the one way two spine rows may share a manifest row: AT-HYG carried
-  // VV Lyn twice, once as a GJ alone. The pair is named, so no other can arrive.
-  it('(i) maps every spine row to exactly one manifest row', () => {
-    expect(match.unmatched.slice(0, 20).map((i) => spine[i])).toEqual([]);
-    expect(match.multiple.slice(0, 20).map((i) => spine[i])).toEqual([]);
-    const targets = match.manifestIndex.filter((i): i is number => i !== null);
-    expect(targets.length - new Set(targets).size).toBe(snapshot[MEMBERSHIP_CODES.liveCode('fold')]);
-    const byTarget = new Map<number, number[]>();
-    match.manifestIndex.forEach((target, line) => { if (target !== null) byTarget.set(target, [...(byTarget.get(target) ?? []), line]); });
-    expect([...byTarget.values()].filter((lines) => lines.length > 1).map((lines) => lines.map((l) => spine[l].gl))).toEqual([['Gl 277A', 'Gl 277A']]);
+  // release-baseline/README.md#the-gate
+  it.skipIf(!isReadable(RELEASE_MANIFEST) || !isReadable(RELEASE_REKEYS))('(i) lists every difference from the last release, and no other', () => {
+    const problems = unaccounted(RELEASE_MANIFEST.read(), manifest, {
+      changes: readArtifact(RELEASE_CHANGE_LIST), rekeys: readArtifact(RELEASE_REKEYS),
+    }, SAMEAS_OVERRIDES.read());
+    expect(problems.slice(0, 20)).toEqual([]);
+    expect(problems).toHaveLength(0);
   });
 
-  // (ii) Every manifest row no spine row reaches is on the additions ledger
-  // under a closed reason, and every ledger row is one of those — or a
-  // `component:` row naming the manifest record it resolved onto.
-  it('(ii) ledgers every addition, and nothing else, under the record-parity enum', () => {
-    const ledger = ADDITIONS_LEDGER.parse(readFileSync(LEDGER_PATH, 'utf-8'));
-    const admitted = ledger.filter((l) => !l.reason.startsWith(COMPONENT_REASON_PREFIX));
-    const components = ledger.filter((l) => l.reason.startsWith(COMPONENT_REASON_PREFIX));
-
-    // The magnitude term is unreached by construction and carries no ledger
-    // row: its `term` column is the whole ledger for that cohort, since every
-    // row of it has the same admission reason
-    // (magnitude-term/README.md#the-column-is-the-ledger).
-    const unreachedKeys = match.unreached
-      .filter((i) => manifest[i].term === 'primaries')
-      .map((i) => recordKey(manifest[i]))
-      .sort();
-    expect(admitted.map(recordKey).sort()).toEqual(unreachedKeys);
-    for (const l of admitted) {
-      expect((ADDITION_REASONS as readonly string[]).includes(l.reason), l.reason).toBe(true);
-    }
-    const byReason = new Map<string, number>();
-    for (const l of admitted) byReason.set(l.reason, (byReason.get(l.reason) ?? 0) + 1);
-    expect(Object.fromEntries(byReason)).toEqual(expected.additionsByReason);
-
+  it('(ii) puts every star IV/25 and I/239 list on a record, or on the component ledger and the record that holds it', () => {
+    const components = COMPONENT_LEDGER.parse(readFileSync(LEDGER_PATH, 'utf-8'));
     const manifestKeys = new Set(manifest.map(recordKey));
-    const manifestTycs = new Set(manifest.map((r) => r.tyc).filter((t) => t !== null));
+    const tycs = new Set(manifest.map((r) => r.tyc));
+    const hips = new Set(manifest.map((r) => r.hip));
     const designations = new Set(manifest.flatMap(manifestDesignations));
-    expect(components).toHaveLength(snapshot[MEMBERSHIP_CODES.liveCode('component')]);
-    for (const c of components) {
-      expect(manifestKeys.has(recordKey(c)), `component row is a manifest row: ${c.tyc}`).toBe(false);
-      if (c.tyc !== null) expect(manifestTycs.has(c.tyc), `component TYC admitted: ${c.tyc}`).toBe(false);
-      const anchor = c.reason.slice(COMPONENT_REASON_PREFIX.length);
-      expect(designations.has(anchor), `anchor ${anchor} is a manifest designation`).toBe(true);
-    }
+    expect(components).toHaveLength(expected.components);
+    expect(components.filter((c) => manifestKeys.has(recordKey(c)) || (c.tyc !== null && tycs.has(c.tyc)))).toEqual([]);
+    expect(components.filter((c) => !designations.has(c.componentOf))).toEqual([]);
+    expect(components.filter((c) => c.gl !== null && glDesignation(c.gl) === c.componentOf)).toEqual([]);
+    const ledgered = new Set(components.map((c) => c.tyc));
+    const holderOf = new Map(manifest.flatMap((r) => manifestDesignations(r).map((d) => [d, r] as const)));
+    const printed = new Map(CNS5.read().map((r) => [cns5Gl(r), r.gaiaSourceId]));
+    const sharesSource = (c: ComponentLedgerRow) => printed.get(c.gl!) === holderOf.get(c.componentOf)!.gaiaSourceId;
+    expect(components.filter((c) => (c.reason === 'same_source' && !sharesSource(c)) || (c.reason === 'companion' && sharesSource(c)))).toEqual([]);
+    expect([...new Set(TYC2_HD.read().map((r) => r.tyc))].filter((tyc) => !tycs.has(tyc) && !ledgered.has(tyc))).toEqual([]);
+    expect([...HIP_PHOTOMETRY.read().hips].filter((hip) => !hips.has(hip))).toEqual([]);
+  });
+
+  // seeding/README.md#the-rows-it-lists
+  it.skipIf(!isReadable(GLIESE))('puts every V/70A row on a record or on the coded list, never both', () => {
+    const gliese = GLIESE.read();
+    const answered = new Set(manifest.flatMap(({ gl }) => lookupGlieseOwnRow(gliese, gl)?.ref.row ?? []));
+    const founding = new Set(manifest.map(({ originKey }) => originKey));
+    const listed = new Set(readArtifact(V70A_LISTED).map((r) => `${r.name}|${r.comp}`));
+    const stars = [...v70aRowsByNumber(gliese).values()].flat();
+    const misfiled = stars.filter((r) => (answered.has(r.ref.row) || founding.has(ORIGIN_KEYS.v70a(r.ref.row))) === listed.has(`${r.name}|${r.comp}`));
+    expect(misfiled.map((r) => `${r.name}${r.comp}`)).toEqual([]);
+    expect(stars.filter((r) => listed.has(`${r.name}|${r.comp}`))).toHaveLength(listed.size);
   });
 
   it('keys every row on a designation and carries no duplicate source_id', () => {
@@ -475,26 +453,12 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
     expect(manifest.map((r) => r.gl).filter((gl) => gl !== null && /[^A-Za-z0-9.]$/.test(gl))).toEqual([]);
   });
 
-  // A designation two rows carry keys neither of them (/docs/sid.md#41-same-as-equivalence-graph), so
-  // the row it would have keyed falls to its next rung — the Gaia id, or
-  // nothing. Admission refuses one an existing record answers to, which leaves
-  // the spine's own pairs: those key on a HIP the merge left alone, and the
-  // count pins them so a label change that makes a new one is visible.
-  it('admits no designation another record already answers to', () => {
-    const owners = new Map<string, number[]>();
-    manifest.forEach((row, i) => {
-      for (const d of new Set(manifestDesignations(row))) {
-        const list = owners.get(d);
-        if (list) list.push(i);
-        else owners.set(d, [i]);
-      }
-    });
-    const additions = new Set(match.unreached);
+  // see README.md#the-parity-gate
+  it('shares a designation only between records with a HIP each', () => {
+    const owners = new Map<string, ManifestRecord[]>();
+    for (const row of manifest) for (const d of new Set(manifestDesignations(row))) pushTo(owners, d, row);
     const shared = [...owners].filter(([, rows]) => rows.length > 1);
-    const reachingAnAddition = shared
-      .filter(([, rows]) => rows.some((i) => additions.has(i)))
-      .map(([d, rows]) => `${d}: ${rows.map((i) => manifest[i].tyc || '(no tyc)').join(', ')}`);
-    expect(reachingAnAddition.slice(0, 20)).toEqual([]);
+    expect(shared.filter(([, rows]) => rows.some((r) => r.hip === null)).map(([d]) => d)).toEqual([]);
     expect(shared).toHaveLength(snapshot.sharedDesignations);
   });
 
@@ -502,9 +466,13 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
   // `reviewed`, or none — and no `reviewed` binding exists without one.
   it('carries every disposed binding as reviewed, and no other', () => {
     // Keyed on the seeded cells, whose GJ the label merge can still replace and whose HD may be an alias since.
-    const bySeed = (r: { tyc: string; hip: string; hd: string; gl: string }) => manifest.filter((m) => m.term === 'primaries'
-      && (r.tyc === '' ? m.tyc === null : m.tyc === r.tyc) && (r.hip === '' || m.hip === Number(r.hip))
-      && (r.tyc !== '' || r.hip !== '' || (m.gl !== null && confirmsLabel('gl', r.gl, m.gl))));
+    const bySeed = (r: { tyc: string; hip: string; hd: string; gl: string }) => {
+      const placed = manifest.filter((m) => m.term === 'primaries'
+        && (r.tyc === '' ? m.tyc === null : m.tyc === r.tyc) && (r.hip === '' || m.hip === Number(r.hip)));
+      if (r.tyc !== '' || r.hip !== '') return placed;
+      const exact = placed.filter((m) => m.gl === r.gl);
+      return exact.length > 0 ? exact : placed.filter((m) => m.gl !== null && confirmsLabel('gl', r.gl, m.gl));
+    };
     for (const [key, d] of dispositions) {
       const [row, ...others] = bySeed(d);
       expect([row === undefined, others.length], key).toEqual([false, 0]);
@@ -556,10 +524,11 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
       // A row placement defers ships as the companion promotion mints for its Gaia source (/scripts/catalog/parse/README.md#per-row-pipeline).
       const manifestGaia = new Set(manifest.filter((row) => !parked.has(recordKey(row)))
         .flatMap(manifestDesignations).filter((d) => d.startsWith('gaia_dr3:')));
+      const deferredByHd = new Set([...hdSyntheticBridges(loadStoredEdges()).keys()].map((hd) => `hd:${hd}`));
       const fromBuild = tally(
         catalogRecordDesignations(catalog, searchIndex, bySynth).flatMap((r) => {
           if ((r.flags & FLAG_BINARY_COMPANION_ONLY) === 0) return [r.designations];
-          return r.designations.some((d) => manifestGaia.has(d))
+          return r.designations.some((d) => manifestGaia.has(d) || deferredByHd.has(d))
             ? [r.designations.filter((d) => !d.startsWith('synth:') || bridgedSynth.has(d))] : [];
         }),
       );

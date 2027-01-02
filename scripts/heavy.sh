@@ -22,10 +22,9 @@ load() {
 
 mkdir -p "$queue"
 me=
-child=
 cleanup() {
-  [ -n "$child" ] && stop_group "$child"
-  [ -n "$me" ] && rm -f "$me"
+  stop_jobs
+  if [ -n "$me" ]; then rm -f "$me"; fi
 }
 trap 'cleanup; exit 143' TERM
 trap 'cleanup; exit 130' INT
@@ -113,12 +112,10 @@ while :; do
 done
 
 echo "heavy: running $*" >&2
-# Job control gives the command its own process group, so stop_group reaches every descendant.
+# Job control gives the command its own process group, which stop_group needs to signal it without signalling this script.
 set -m
 "$@" &
-child=$!
 status=0
-wait "$child" || status=$?
-child=
+wait $! || status=$?
 rm -f "$me"
 exit "$status"

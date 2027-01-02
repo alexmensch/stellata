@@ -22,7 +22,7 @@ describe('LineSpill', () => {
 
   it('gives back every line in push order, across batch boundaries', () => {
     const s = spill(2);
-    const lines = ['spine:3', 'spine:1', 'spine:2', 'spine:5', 'spine:4'].map((k) => line(k, { av: '0.0123' }));
+    const lines = ['i259:3', 'i259:1', 'i259:2', 'i259:5', 'i259:4'].map((k) => line(k, { av: '0.0123' }));
     for (const l of lines) s.push(l);
     expect(s.lines()).toEqual(lines);
   });
@@ -41,7 +41,7 @@ describe('LineSpill', () => {
   it('refuses a line pushed after its lines were read', () => {
     const s = spill();
     s.lines();
-    expect(() => s.push(line('spine:1'))).toThrow(/pushed after its lines were read/);
+    expect(() => s.push(line('i259:1'))).toThrow(/pushed after its lines were read/);
   });
 
   it('dispose deletes its file and may be called again', () => {

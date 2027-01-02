@@ -54,13 +54,13 @@ Masses' (`MASSES_INVARIANTS`): named rows alone for `read.unreadable-type`
 ([Masses lineage](/scripts/binaries/multiples/README.md#masses-lineage)).
 Runtime-pairs' (`RUNTIME_PAIRS_INVARIANTS`): named rows alone for
 `dropped.duplicate-relation`
-([Runtime-pairs lineage](/scripts/binaries/README.md#runtime-pairs-lineage)).
+([Runtime-pairs lineage](/scripts/binaries/runtime/README.md#runtime-pairs-lineage)).
 Promotion's (`PROMOTION_INVARIANTS`): no `brightness.anchor-collocated` row,
 and named rows alone for two codes
 ([Promotion's invariants](../../companions/promotion-lineage/README.md#promotions-invariants)).
 Overlap's (`OVERLAP_INVARIANTS`): named pairs alone, by key and params
 ([Overlap lineage](../../overlap/README.md#overlap-lineage)).
 Membership's (`MEMBERSHIP_INVARIANTS`): no `admit.magnitude.withheld` row
-([The additions](../../membership/additions/README.md#grouping-and-admission)), and no
+([A primaries row's unshipped candidate](../../membership/magnitude-term/README.md#a-primaries-rows-unshipped-candidate)), and no
 `binding.unweighed-no-pulled-row` row
 ([The candidates have to be in the astrometry pull](../../membership/binding/README.md#the-candidates-have-to-be-in-the-astrometry-pull)).

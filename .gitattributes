@@ -14,6 +14,7 @@ data/binaries/spot_check_ground_truth.tsv !filter !diff !merge text=auto
 data/binaries/component_sptype_overrides.tsv !filter !diff !merge text=auto
 data/binaries/orb6_component_overrides.tsv !filter !diff !merge text=auto
 data/binaries/optical_pair_rejections.tsv !filter !diff !merge text=auto
+data/binaries/coincident_companions.tsv !filter !diff !merge text=auto
 data/msc/*.tsv filter=lfs diff=lfs merge=lfs -text
 data/tycho2/*.tsv filter=lfs diff=lfs merge=lfs -text
 data/dust/*.bin filter=lfs diff=lfs merge=lfs -text
@@ -36,6 +37,7 @@ data/classic-ids/label_flips.tsv !filter !diff !merge text=auto
 data/gliese/*.tsv filter=lfs diff=lfs merge=lfs -text
 data/wide-binaries/*.tsv filter=lfs diff=lfs merge=lfs -text
 data/membership/membership-manifest.tsv filter=lfs diff=lfs merge=lfs -text
-data/membership/additions-ledger.tsv filter=lfs diff=lfs merge=lfs -text
+data/membership/release-manifest.tsv filter=lfs diff=lfs merge=lfs -text
+data/membership/release-rekeys.tsv filter=lfs diff=lfs merge=lfs -text
 public/site/*.mp4 filter=lfs diff=lfs merge=lfs -text
 scripts/refresh/*/*.cfa.fits binary

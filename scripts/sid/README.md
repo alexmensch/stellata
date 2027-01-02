@@ -110,7 +110,7 @@ stored-edges.ts           loadStoredEdges: overrides plus bridges, the
                           registry file.
 catalog-designations.ts   Designation set per BUILT catalog record, from
                           catalog.bin + the two public/ sidecars (README.md#designation-extraction--where-each-namespace-comes-from). Shared by trace and
-                          the inherited spine's parity gate.
+                          the membership parity gate.
 registry-partitions-pure.ts  partitionOf / inPartition (a namespace's
                           owner, and the scope its allocation runs
                           under) and registryHint. The partitions
@@ -282,7 +282,8 @@ Allocation is the sole writer of each partition's events file, apart from the
 one-time migration of the legacy retirement files
 ([Committed ledgers become views](/scripts/catalog/lineage/README.md#committed-ledgers-become-views)) — `sid`, date, event
 (`mint`|`retire`|`reinstate`|`merge`), code, params (`{"key": <origin>}`,
-the decision's or the admitted record's), successor, and a
+the decision's or the admitted record's, as keyed on that date: `spine:<line>`
+is a line of `data/athyg/inherited-spine.tsv`), successor, and a
 build version only older rows state — append-only and guarded like the
 ledger. Events follow from the declared effect of the upstream code:
 
@@ -376,7 +377,8 @@ orphan, by the stage whose identity rows carry it:
   Stage 5 rejected as optical: the rejection never reaches
   `multiples.tsv`, so the pairs stage's identity row carries that
   component's key and it retires under the `pairs.rejected.*` code. One
-  whose kept pair has no distance parks under `pairs.unplaced`
+  whose kept pair has no distance parks under `pairs.unplaced`, and one WDS
+  entered twice merges into the star under `pairs.one-star`
   ([Pairs lineage](/scripts/binaries/README.md#pairs-lineage)).
 
 A key no stage carries has no decision, so the build fails closed,

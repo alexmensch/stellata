@@ -6,7 +6,7 @@ import type { Reuse } from '../../util/answered-by';
 import { cellReader, type Row } from './columns-pure';
 import { askedText, readHeld, withoutEmpty, type HeldRows } from './held-pure';
 import type { Ask, IncrementalPull, RequestPhase } from './pull';
-import type { TapClientDeps } from './tap-pure';
+import type { TapClientDeps } from './tap/tap-pure';
 
 export interface IncrementalAsk {
   readonly ask: Ask;

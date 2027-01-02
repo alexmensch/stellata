@@ -53,10 +53,7 @@ label_flips.tsv                    Pipeline-derived, and by
                                    folder's build — that is where the merge
                                    runs. EVERY change the merge makes to
                                    the seeded labels, with a disposition
-                                   each; what the records ship otherwise than
-                                   the spine printed is
-                                   data/membership/merge-divergence.tsv
-                                   (/scripts/catalog/membership/spine-comparison/README.md).
+                                   each.
 classic_id_overrides.tsv           Hand-curated. The escape
                                    hatch for a CDS join review finds wrong
                                    (/scripts/catalog/classic-ids/label-merge/README.md#curated-overrides-and-what-does-not-belong-in-them).
@@ -185,10 +182,10 @@ HD→TYC→source_id and HIP→source_id routes land on different sources
 (every pair differs only in its low digits — resolved close pairs where
 the two walks pick different components). The HD route is the authority;
 these are a review queue for the parity ledger, not a mechanical
-resolution. All <!-- count:classic-id-overlay/classic-ids.route.disagree -->18<!-- /count --> are disposed `no-identity-event` in
-`hd_hip_route_disagreements_review.tsv`: in every row one spine record
-holds both designations, so the disagreement is over which component's
-source the walks bound, never over which record the star is
+resolution. Each is disposed in `hd_hip_route_disagreements_review.tsv`:
+`no-identity-event` where one record holds both designations, so the
+disagreement is over which component's source the walks bound; `split`
+where the pair is two records, the HIP on one and the HD on the other
 ([The swap parity ledger](/scripts/catalog/spine/README.md#the-swap-parity-ledger)).
 
 ## The binding gate
@@ -268,22 +265,22 @@ evidence.
 
 ## Coverage — the overlay is a union term, not the label authority
 
-Against the inherited spine's <!-- count:inherited-spine/rows -->313,257<!-- /count --> rows — the
-membership term itself, so these are the records the labels actually land on.
+Against every primaries record of the membership manifest, so these are the
+records the labels actually land on.
 Coverage is the label merge's own routing (counts pinned in
-`scripts/catalog/membership/membership-manifest-expected.json`): `keyed` is
-every spine row carrying the identifier, `reproduces` the subset the overlay
-confirms. The remainder is the overlay disagreeing (a flip, [§ 4](/docs/catalog-driver.md#4-how-hd-reaches-gaia) precedence) or
+`scripts/catalog/membership/membership-manifest-expected.json`): `seeded` is
+every record the primaries' own links give the identifier, `reproduces` the subset
+the overlay confirms. The remainder is the overlay disagreeing (a flip, [§ 4](/docs/catalog-driver.md#4-how-hd-reaches-gaia) precedence) or
 asserting nothing:
 
-| Identifier | Spine rows keyed | Overlay reproduces | Flips |
+| Identifier | Records seeded with it | Overlay reproduces | Flips |
 |---|---|---|---|
-| hd | <!-- count:inherited-spine/nonEmpty.hd -->293,328<!-- /count --> | <!-- count:membership-manifest/labelAgree.hd -->280,700<!-- /count --> | <!-- count:membership-manifest/membership.label.overlay-wins.hd -->5<!-- /count --> |
-| hip | <!-- count:inherited-spine/nonEmpty.hip -->117,652<!-- /count --> | <!-- count:membership-manifest/labelAgree.hip -->99,193<!-- /count --> | <!-- count:membership-manifest/membership.label.overlay-wins.hip -->0<!-- /count --> |
-| hr | <!-- count:inherited-spine/nonEmpty.hr -->9,013<!-- /count --> | <!-- count:membership-manifest/labelAgree.hr -->7,312<!-- /count --> | <!-- count:membership-manifest/membership.label.overlay-wins.hr -->1<!-- /count --> |
-| gl | <!-- count:inherited-spine/nonEmpty.gl -->3,147<!-- /count --> | <!-- count:membership-manifest/labelAgree.gl -->2,125<!-- /count --> | <!-- count:membership-manifest/membership.label.overlay-wins.gl -->7<!-- /count --> |
+| hd | <!-- count:membership-manifest/labelSeeded.hd -->353,381<!-- /count --> | <!-- count:membership-manifest/labelAgree.hd -->336,045<!-- /count --> | <!-- count:membership-manifest/membership.label.replaced.hd -->0<!-- /count --> |
+| hip | <!-- count:membership-manifest/labelSeeded.hip -->118,218<!-- /count --> | <!-- count:membership-manifest/labelAgree.hip -->99,440<!-- /count --> | <!-- count:membership-manifest/membership.label.replaced.hip -->0<!-- /count --> |
+| hr | <!-- count:membership-manifest/labelSeeded.hr -->9,106<!-- /count --> | <!-- count:membership-manifest/labelAgree.hr -->7,371<!-- /count --> | <!-- count:membership-manifest/membership.label.replaced.hr -->0<!-- /count --> |
+| gl | <!-- count:membership-manifest/labelSeeded.gl -->6,813<!-- /count --> | <!-- count:membership-manifest/labelAgree.gl -->5,013<!-- /count --> | <!-- count:membership-manifest/membership.label.replaced.gl -->9<!-- /count --> |
 
-Additions the spine had no value for: hd <!-- count:membership-manifest/membership.label.added.hd -->0<!-- /count -->, hr <!-- count:membership-manifest/membership.label.added.hr -->0<!-- /count -->, gl <!-- count:membership-manifest/membership.label.added.gl -->0<!-- /count -->.
+Values the overlay adds where a record was seeded with none: hd <!-- count:membership-manifest/membership.label.filled.hd -->0<!-- /count -->, hr <!-- count:membership-manifest/membership.label.filled.hr -->0<!-- /count -->, gl <!-- count:membership-manifest/membership.label.filled.gl -->0<!-- /count -->.
 
 Measured after the merge moved onto the DERIVED binding
 ([The four sources, in precedence order](/scripts/catalog/membership/binding/README.md#the-four-sources-in-precedence-order)).
@@ -298,10 +295,10 @@ disagreement). `bayer` is no longer scored: the two catalogues' spellings
 (`alf` vs `Alp`) are the naming ladder's gate, so the merge never touches that
 cell.
 
-**<!-- count:membership-manifest/labelNoOverlayEntry -->14,916<!-- /count --> spine rows get no overlay entry at all** — <!-- count:membership-manifest/membership.binding.ships-none -->140<!-- /count --> bind no source, and the
+**<!-- count:membership-manifest/labelNoOverlayEntry -->20,254<!-- /count --> primaries records get no overlay entry at all** — <!-- count:membership-manifest/membership.binding.unbound -->1,493<!-- /count --> bind no source, and the
 rest bind one that neither best-neighbour walk carries. That population is
 concentrated at the bright end exactly as [§ 5](/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers)'s bright
-tier predicts: **<!-- count:membership-manifest/membership.overlay.bright.no-entry -->114<!-- /count --> rows at V ≤ 3 have no overlay row**, against <!-- count:membership-manifest/membership.overlay.bright.entry -->64<!-- /count --> that do, Vega,
+tier predicts: **<!-- count:membership-manifest/membership.overlay.bright.without-row -->116<!-- /count --> rows at V ≤ 3 have no overlay row**, against <!-- count:membership-manifest/membership.overlay.bright.with-row -->64<!-- /count --> that do, Vega,
 Sirius, Procyon and Betelgeuse among them.
 Gaia saturates near G ≈ 3, so the most famous stars in the catalogue are absent
 from a source_id-keyed table by construction, not by a join defect.

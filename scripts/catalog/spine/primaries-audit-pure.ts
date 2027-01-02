@@ -26,7 +26,7 @@ import { ascending, compareCodeUnits } from '../../../src/astro-core/order-pure'
 export const ATHYG_HD_LINK_FLOOR = 100_000;
 
 /** `cns5 = 0` is the Sun, a spine row by its proper name rather than a GJ. */
-const CNS5_SUN = 0;
+export const CNS5_SUN = 0;
 
 /** Strip an already-normalised Gliese key to its bare catalogue number.
  *
@@ -505,7 +505,7 @@ export interface SpineKeys {
   gaia: ReadonlySet<string>;
 }
 
-export function spineKeys(rows: Iterable<Pick<SpineRow, 'tyc' | 'hip' | 'hd' | 'hr' | 'gl'> & Partial<Pick<SpineRow, 'gaia_source_id'>>>): SpineKeys {
+export function spineKeys(rows: Iterable<SpineRow>): SpineKeys {
   const tyc = new Set<string>();
   const hd = new Set<number>();
   const hr = new Set<number>();

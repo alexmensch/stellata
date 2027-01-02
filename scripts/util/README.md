@@ -186,6 +186,8 @@ same thing — single-use helpers stay with their consumer.
   local object its pointer names, never fetched, so no network call and no
   `GIT_LFS_SKIP_SMUDGE` pointer read as content: `lfsHeld`), `unknown` where
   git holds no copy — a git-ignored input, or LFS content not stored locally;
+  `lfsPointerOid(blob)`, the object id an LFS pointer names; `lfsOidOf(bytes)`,
+  the id of a pointer or of the content itself;
   `onDiskHashes(paths, hashed)`, a map over `paths` taking what it is handed
   and hashing the rest from disk. Kept out
   of `git-provenance.ts` so the perf instruments reading that do not load the
@@ -308,7 +310,7 @@ same thing — single-use helpers stay with their consumer.
   nothing** — the input-set walk (`sources/declared-inputs.ts`) can import
   whatever its name matches. A script no `package.json` command names
   (CI's `pnpm exec tsx` calls, the commit-sweep figure check,
-  `binaries/golden/cut-fixture.ts`) is neither, and no step's closure
+  `binaries/runtime/golden/cut-fixture.ts`) is neither, and no step's closure
   reaches one. `runStep` imports the entry, hands it `process.argv` as
   `tsx` would have, and runs `main`: a number it returns is the exit
   status; a refused emission has already printed its failed checks, so it
@@ -438,5 +440,5 @@ Quote the `identical` line in the PR body. `data/binaries/multiples.tsv` is
 also committed, so `git diff` shows it field by field; for the catalogue,
 `pnpm run validate:record-parity` gives the field diff keyed by SID.
 `public/binaries.bin` has a golden test besides
-([binaries.bin golden](../binaries/golden/README.md)), which runs in
+([binaries.bin golden](../binaries/runtime/golden/README.md)), which runs in
 `pnpm test` with no build.

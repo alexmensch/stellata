@@ -1,15 +1,15 @@
 # Retry — how often a service is asked
 
 How a pull's requests fail and when a failed one is sent again: shared by the
-TAP backend ([The TAP backend](../README.md#the-tap-backend), which decides
+TAP backend ([The TAP backend](../tap/README.md#the-tap-backend), which decides
 which failure a reply is) and by the WGSN and wide-binaries pulls' plain
 fetches. The archives' delays are in `GAIA`, `VIZIER` and `SIMBAD`
-(`../tap-pure.ts`).
+(`../tap/tap-pure.ts`).
 
 - `retry-pure.ts` (+ test) — the error classes (`TapRefused` and
   `TapOverflow` end a pull; `TapTransient`, and `TapQueueFull` under it, are
   retried), `assertFileAnswered`, `withRetry` and the waits. The schedules are
-  tested through `tapClient`, in `../tap-pure.test.ts`.
+  tested through `tapClient`, in `../tap/tap-pure.test.ts`.
 
 A pull sends one request at a time, and sends a refused one again only after a
 pause.

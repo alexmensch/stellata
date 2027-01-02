@@ -72,7 +72,7 @@ export function requestLines(keys: MembershipKeys): string[] {
   return lines;
 }
 
-/** The binding a raw cross-walk reproduces (../../catalog/membership/README.md#the-spine-side). */
+/** The binding a raw cross-walk reproduces (../../catalog/membership/README.md#the-primaries-rows). */
 export const GATE_REPRODUCED_BINDING = 'crosswalk_gated';
 /** The magnitude term's binding: the row is Gaia's own source. */
 export const GAIA_NATIVE_BINDING = 'gaia_native';

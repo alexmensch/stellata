@@ -1,9 +1,11 @@
 // heavy.sh against a private queue folder, a stub command that logs overlap, and a load read from a file.
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+import { logLines, OUTLASTS_ANY_STOP_S, queueEntries, signalSelf, until } from './run-queue-fixture';
 
 const HEAVY = join(__dirname, 'heavy.sh');
 
@@ -37,10 +39,11 @@ interface Opts {
   loadWaitS?: number;
   landing?: boolean;
   loadFile?: string;
+  script?: string;
 }
 
 function heavy(label: string, seconds: number | 'hold', opts: Opts = {}) {
-  const child = spawn('bash', [HEAVY, ...(opts.landing ? ['--landing'] : []), 'sh', 'stub.sh', label, String(seconds), String(opts.exit ?? 0)], {
+  const child = spawn('bash', [opts.script ?? HEAVY, ...(opts.landing ? ['--landing'] : []), 'sh', 'stub.sh', label, String(seconds), String(opts.exit ?? 0)], {
     cwd: dir,
     env: {
       ...process.env,
@@ -58,24 +61,14 @@ function heavy(label: string, seconds: number | 'hold', opts: Opts = {}) {
   return { child, done };
 }
 
-const log = (): string[] => {
-  try {
-    return readFileSync(join(dir, 'log'), 'utf8').trim().split('\n');
-  } catch {
-    return [];
-  }
-};
+const log = (): string[] => logLines(dir);
 const peak = (): number => {
   let live = 0;
   return Math.max(...log().map((l) => (live += l.startsWith('start') ? 1 : -1)));
 };
-const tickets = (): string[] => readdirSync(queue).filter((name) => name !== '.lock');
+const tickets = (): string[] => queueEntries(queue);
 const release = (label: string) => writeFileSync(join(dir, `release-${label}`), '');
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-async function until(pred: () => boolean): Promise<void> {
-  while (!pred()) await pause(50);
-}
 
 describe('heavy.sh', () => {
   it("returns the command's exit status and frees its slot", async () => {
@@ -149,6 +142,16 @@ describe('heavy.sh', () => {
     expect((await a.done).code).toBe(code);
     expect(tickets()).toEqual([]);
     expect(spawnSync('pgrep', ['-f', `sleep ${marker}`]).status).toBe(1);
+  });
+
+  it('a holder stopped the moment it launches its command leaves nothing running', async () => {
+    const script = join(dir, 'heavy.sh');
+    copyFileSync(HEAVY, script);
+    copyFileSync(join(__dirname, 'run-queue.sh'), join(dir, 'run-queue.sh'));
+    signalSelf(script, 'after', /^"\$@" &$/m);
+    expect((await heavy('a', OUTLASTS_ANY_STOP_S, { script }).done).code).toBe(143);
+    expect(log()).not.toContain('done a');
+    expect(tickets()).toEqual([]);
   });
 
   it('a waiter stopped by TERM leaves the queue', async () => {

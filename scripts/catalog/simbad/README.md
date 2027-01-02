@@ -101,8 +101,9 @@ Every count in this section is pinned against the committed tables by
 `simbad-tyc-hd-parse.test.ts`'s *adjudication over the committed tables*, so a
 re-pull that moves one fails the suite rather than ageing this prose.
 
-A consumer therefore has three verdicts to handle, not two — agrees, dissents,
-and silent, the last being the rows the pull answers for at all ([Which
+A consumer therefore has four verdicts to handle, not two — agrees, dissents,
+silent, and never asked, which the index's type holds it to (`SimbadTycHdAnswer`).
+Silent is the rows SIMBAD gives no HD for ([Which
 witness decides a close pair's HD](#which-witness-decides-a-close-pairs-hd), Silence is silence).
 
 **`build:membership` reads it twice.** A seed's HD is the one IV/25 or this pull
@@ -137,6 +138,22 @@ SIMBAD's HD for that same TYC               ┤ agree on an HD the row does not 
 SIMBAD's object for that TYC                ┤ names the same component as
 SIMBAD's object for the record's SOURCE     ┘ the record's own binding
 ```
+
+### The verdicts
+
+`ClosePairVerdict`, of a record with a TYC and the HD it would ship:
+
+- `unanswered` — IV/25 or SIMBAD gives its entry no HD, so there is nothing to
+  hold the cell to.
+- `unasked` — IV/25 prints another HD for the entry, and SIMBAD was never asked
+  about it.
+- `split` — the two share no HD.
+- `uncontested` — they share one, and either names the HD the record ships.
+- The rest are contested, and SIMBAD's object for the record's source settles
+  them: `move`, with the HD; `ambiguous`, where the two share several; `refuse`,
+  where the TYC cell is the crossed one; `source-silent`, where there is none.
+
+### The measured split
 
 Measured over the manifest, 2026-09-09. 23 rows have both TYC witnesses
 against the shipped HD ([The TYC → HD pull](/data/simbad/README.md#the-tyc--hd-pull)); the
@@ -175,7 +192,7 @@ whichever component the blended entry printed; it backs the shipped cell on 18
 of the 23 and agrees with the TYC on 5, and neither reading is component
 evidence.
 
-**Silence is silence.** 21,598 manifest rows carrying both a TYC and an HD get
+**Silence is silence.** 21,600 manifest rows carrying both a TYC and an HD get
 no answer from the pull at all, f Pup among them, and a rule must leave a row
 whose source has no object alone rather than treat absence as agreement. The
 two of these 23 that were silent (TYC 8568-3121-1 / HD 72737, 2604-1777-1 /

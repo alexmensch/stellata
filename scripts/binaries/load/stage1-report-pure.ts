@@ -11,7 +11,7 @@ import { ORB6_GRADE_OUTCOMES, WDS_DEDUP_OUTCOMES } from '../../wds/wds-pure';
 
 export function stage1Report(c: ReferenceCatalogs): string[] {
   const { indices } = c;
-  const wdsRows = c.pairs.length - c.synthesizedOrb6Pairs.length - c.synthesizedMscPairs.length;
+  const wdsRows = c.pairs.length + c.mergedEntries.length - c.synthesizedOrb6Pairs.length - c.synthesizedMscPairs.length;
   const dedup = fold(WDS_DEDUP_OUTCOMES, c.wdsDedup, (d) => d.outcome);
   const grades = fold(ORB6_GRADE_OUTCOMES, c.orb6Grades, (o) => o);
   const overrides = fold(ORB6_OVERRIDE_OUTCOMES, c.orb6Overrides, (o) => o);
@@ -20,6 +20,7 @@ export function stage1Report(c: ReferenceCatalogs): string[] {
   const { synthesized, ...mscSkips } = fold(MSC_SYNTHESIS_OUTCOMES, c.mscSynthesis, (o) => o);
   return [
     `loaded ${count(wdsRows)} WDS pair rows (dropped ${count(dedup.dropped)} duplicates, kept most-observed)`,
+    `merged ${count(c.mergedEntries.length)} WDS pair rows into another entry of the same star`,
     `loaded ${count(c.orb6.length)} ORB6 orbit rows; ${count(overrides.applied)} curated component overrides applied`
       + (grades.fallback > 0 ? `; ${count(grades.fallback)} non-numeric grades read as 5` : ''),
     `synthesized ${count(c.synthesizedOrb6Pairs.length)} sub-pairs for ORB6 orbits with no WDS pair row`,

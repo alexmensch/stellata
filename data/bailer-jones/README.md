@@ -64,7 +64,7 @@ VizieR's `I/352/gedr3dis` carries no magnitude column, so there the same scope
 is 250 id batches and about five and a half hours against minutes of sliced
 join. Both Gaia mirrors host both tables, the Bailer-Jones one under different
 names with the same eight columns, so the pull asks ESA and falls back to ARI
-([The TAP backend](/scripts/refresh/pull/README.md#the-tap-backend));
+([The TAP backend](/scripts/refresh/pull/tap/README.md#the-tap-backend));
 [The deep population](/scripts/refresh/magnitude/README.md#the-deep-population--a-bounded-leg-plus-a-request-leg)
 records the two Gaia copies' agreement.
 

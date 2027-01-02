@@ -25,7 +25,7 @@ The CSV is frozen **external** data under the policy in
 must stay exempt.** `data/athyg/*.tsv` is a blanket LFS rule written for the 40 MB spine,
 so a new file here is LFS by default — which for a review queue defeats the
 point twice over: `git diff` shows an oid instead of the rows a reviewer is
-meant to check, and a checkout without LFS hands the parity gate a pointer
+meant to check, and a checkout without LFS hands the spine's guard a pointer
 where it expects a header. Any further small file added here needs its own
 `!filter` line.
 
@@ -97,22 +97,12 @@ bibcoded coordinates, PM and parallax ([The widening ladder, and its corroborati
 
 ## Consumed by
 
-`inherited-spine.tsv` → **`pnpm run build:membership`**, which reads it as the
-frozen record of AT-HYG's merge decisions — which designations name one
-star — that the primaries-derived manifest re-keys, plus the label cells the
-merge starts from. Its `gaia_source_id` and `mag` columns it reads not at all:
-the binding is derived from committed evidence alone
-([The four sources, in precedence order](/scripts/catalog/membership/binding/README.md#the-four-sources-in-precedence-order)).
-The manifest's parity gate reads it as the baseline every manifest row must
-account for; `scripts/catalog/classic-ids/parity-ledger.test.ts` backs two
-dispositions against its cells; `pnpm run build:astrometry-request` reads its
-TYCs and rows for the cross-walk narrowing and the derivation's candidates;
-the two `audit:spine-*` instruments measure it; `build:classic-ids` does not
-read it at all. `scripts/catalog/spine/inherited-spine-guard.test.ts` pins its
+**No build reads `inherited-spine.tsv`.**
+The two `audit:spine-*` instruments measure it. `scripts/catalog/spine/inherited-spine-guard.test.ts` pins its
 bytes, committed counts and the queue above. The order those readers leave
 in: [§ 3.2](/docs/catalog-driver.md#32-retiring-the-spines-consumers--per-column-per-consumer-in-order).
 
-**`build:catalog` does not read it.** `readStars` walks
+`readStars` walks
 `../membership/membership-manifest.tsv`; membership is that file less the
 [§ 6.1](/docs/catalog-driver.md#61-record-parity) parks. Reference epoch J2000.0.
 

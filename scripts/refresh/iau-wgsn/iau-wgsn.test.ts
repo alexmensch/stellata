@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { DATA_FILES } from '../../../src/catalog-format/pipeline-outputs/data-files';
 import { REPO_ROOT } from '../../util/paths';
 import { TapRefused, TapTransient, type AskedWait } from '../pull/retry/retry-pure';
-import { textReply } from '../pull/tap-pure';
+import { textReply } from '../pull/tap/tap-pure';
 import { describeWgsn, fetchedText, wgsnChecks } from './iau-wgsn-pure';
 
 const committed = (file: string): string => readFileSync(join(REPO_ROOT, file), 'utf8');

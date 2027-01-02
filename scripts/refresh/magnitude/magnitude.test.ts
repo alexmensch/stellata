@@ -6,7 +6,7 @@ import { DATA_FILES } from '../../../src/catalog-format/pipeline-outputs/data-fi
 import { REPO_ROOT, lfsContentReadable } from '../../util/paths';
 import { assertTablesFit, batchQueries, queryLimit } from '../pull/pull';
 import { committedRows, oversizedSlices, recordedTableCases } from '../pull/recorded-reply';
-import { GAIA, GAIA_SLICE_ROWS } from '../pull/tap-pure';
+import { GAIA, GAIA_SLICE_ROWS } from '../pull/tap/tap-pure';
 import { MAGNITUDE_EDGES } from './magnitude-edges';
 import { G_MAG_FLOOR, MAGNITUDE_TABLE } from './magnitude-pure';
 import { MAGNITUDE_PULL } from './refresh-gaia-magnitude';

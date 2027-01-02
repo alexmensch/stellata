@@ -13,7 +13,7 @@ import { mscPairKey } from './load/msc-pure';
 import { secondaryShare } from './masses/mass-estimate-pure';
 import { mscMassEvidence } from './masses/msc-mass-evidence-pure';
 import type { QVia } from './multiples-record-pure';
-import { runStages, type StageResults } from './build-binaries';
+import { runStages, shippedCoincidences, type StageResults } from './build-binaries';
 import { BUILD_BINARIES_INPUTS } from './build-binaries-inputs-fixture';
 import type { Stage3Result } from './astrometry/attach-astrometry';
 import { binariesCounts } from './counts/binaries-counts';
@@ -106,6 +106,14 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
 
   it('passes every row-band check', () => {
     expect(c.checks.filter((check) => check.kind === 'fail')).toEqual([]);
+  });
+
+  it('merges the six WDS entries curated as one star, and accounts for every other companion at one place', () => {
+    expect(c.mergedEntries.map(({ kept, dropped }) => `${kept.wdsId} ${kept.components} ${dropped.components} ${kept.magSec}`)).toEqual([
+      '00321+3538 AB AD 11.9', '03459+2552 AB AC 15.6', '06012+3516 AC AD 11.2', '08480+0308 AB AC 12.3',
+      '21291+1211 AB AC 13.02', '21379+2743 AC AD 15',
+    ]);
+    expect(shippedCoincidences(results)).toEqual({ unaccounted: [], stale: [] });
   });
 
   it('is frozen', () => {
@@ -297,7 +305,7 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
   it('hears WDS motion agree with the orbits and the decisive gaps it did not decide', () => {
     const motionUnder = (witness: WitnessName) => fold(['physical', 'optical'], [...s5.optical.values()]
       .filter(({ decider }) => decider.witness === witness).flatMap(({ heard }) => heard.filter((s) => s.witness === 'motion')), (s) => s.answer);
-    expect(motionUnder('fitting_orbit')).toEqual({ physical: 1513, optical: 1 });
+    expect(motionUnder('fitting_orbit')).toEqual({ physical: 1514, optical: 1 });
     expect(motionUnder('parallax_gap')).toEqual({ physical: 9, optical: 628 });
   });
 
@@ -309,7 +317,7 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
       return Math.abs(a - b) <= SAME_DISTANCE_FRACTION * Math.max(a, b) ? [gap.sigma] : [];
     });
     const past = (sigma: number) => gaps.filter((s) => s >= sigma).length;
-    expect([gaps.length, past(RADIAL_SEPARATION_SIGMA), past(DECISIVE_GAP_SIGMA)]).toEqual([1229, 59, 2]);
+    expect([gaps.length, past(RADIAL_SEPARATION_SIGMA), past(DECISIVE_GAP_SIGMA)]).toEqual([1232, 59, 2]);
   });
 
   it('measures how often the radial velocities are wrong, and right, on the pairs that reach them', () => {
@@ -324,7 +332,7 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
       seen[kind].weighed++;
       if (radialVelocityTestimony(e) === 'optical') seen[kind].rejected++;
     }
-    expect(seen).toEqual({ real: { weighed: 172, rejected: 5 }, slipped: { weighed: 19, rejected: 13 } });
+    expect(seen).toEqual({ real: { weighed: 173, rejected: 5 }, slipped: { weighed: 19, rejected: 13 } });
   });
 
   it('measures how often a gap a disturbed fit shows is wrong, and right, where a measured witness knows the pair', () => {
@@ -337,7 +345,7 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
       if (kind === null || gap === null || gap.sound || gap.sigma < RADIAL_SEPARATION_SIGMA || !separationExceedsLimit(gap.primary, gap.secondary, e.pair.pair.rhoLast)) continue;
       bands[kind][gap.sigma >= DECISIVE_GAP_SIGMA ? 'decisive' : 'weak']++;
     }
-    expect(bands).toEqual({ real: { weak: 348, decisive: 32 }, slipped: { weak: 19, decisive: 318 } });
+    expect(bands).toEqual({ real: { weak: 349, decisive: 32 }, slipped: { weak: 19, decisive: 319 } });
   });
 
   it('keeps no pair on weak evidence whose two parallaxes, as the placement reads them, are 10σ and over 1 pc apart', () => {
@@ -350,7 +358,7 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
 
   it('holds the companion match to the scatter the companions SIMBAD identifies have today', () => {
     const { misses, magnitudeDifferences } = fitSample(r.pairs, c.indices);
-    expect([misses.primary_star.length, misses.wds_coordinate.length, magnitudeDifferences.length]).toEqual([11_803, 11_803, 11_731]);
+    expect([misses.primary_star.length, misses.wds_coordinate.length, magnitudeDifferences.length]).toEqual([11_804, 11_804, 11_732]);
     for (const from of ['primary_star', 'wds_coordinate'] as const) {
       const fitted = fitMissScatter(misses[from]);
       expect([from, twoFigures(fitted.baseArcsec), twoFigures(fitted.perArcsec)]).toEqual([from, MISS_SCATTER[from].baseArcsec, MISS_SCATTER[from].perArcsec]);
@@ -364,11 +372,11 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
     const catalogue = { stars, grid: buildStarGrid(stars), magnitudeShare: catalogueMagnitudes(stars) };
     const { bands, foundAt } = calibration(r.pairs, c.indices, catalogue);
     expect(bands.map(({ chance, matched, wrong }) => [...chance, matched, wrong])).toEqual([
-      [0, 0.001, 4391, 16], [0.001, 0.01, 113, 1], [0.01, 0.03, 41, 6], [0.03, 0.1, 20, 5], [0.1, 0.3, 17, 4], [0.3, 1, 26, 13],
+      [0, 0.001, 4402, 16], [0.001, 0.01, 113, 1], [0.01, 0.03, 41, 7], [0.03, 0.1, 20, 5], [0.1, 0.3, 16, 3], [0.3, 1, 26, 13],
     ]);
     expect([0.03, CHANCE_MAX, 0.001].map((limit) => Number((100 * foundAt(limit)).toFixed(1)))).toEqual([98.4, 97.6, 95.2]);
     expect(turnedMatches(r.pairs, c.indices, catalogue, 10, [CHANCE_MAX])).toEqual([
-      { turnedDeg: 0, matched: [1152] }, { turnedDeg: 90, matched: [1] }, { turnedDeg: 270, matched: [0] },
+      { turnedDeg: 0, matched: [1153] }, { turnedDeg: 90, matched: [1] }, { turnedDeg: 270, matched: [0] },
     ]);
   });
 

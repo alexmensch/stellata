@@ -69,7 +69,7 @@ type ManifestRow = Partial<Record<ManifestColumn, string>>;
 // Emitted through the shipped codec, so a column added or renamed in
 // MANIFEST_COLUMNS fails here rather than silently shifting every cell.
 function manifestRows(rows: readonly ManifestRow[]): ManifestRecord[] {
-  const defaults: ManifestRow = { binding: 'none', term: 'primaries', origin_key: 'spine:1' };
+  const defaults: ManifestRow = { binding: 'none', term: 'primaries', origin_key: 'i259:1' };
   return MEMBERSHIP_MANIFEST.parse(MEMBERSHIP_MANIFEST.serialize(rows.map((row) => manifestRecord(
     (c) => row[c] ?? defaults[c] ?? '', (m) => { throw new Error(m); },
   ))));
@@ -246,8 +246,28 @@ describe('readStars defers a companion no parallax places to promotion', () => {
     );
     expect(stats.parked).toHaveLength(0);
     expect(counts[placement('deferred.binary-component')]).toBe(1);
-    expect(stats.deferred.get(sourceId)?.hd).toBe(129988);
-    expect(stats.refused).toEqual([{ gaiaSourceId: sourceId, hip: null, refusedPlxMas: [5], originKey: 'spine:1' }]);
+    expect(stats.deferred.get(sourceId)?.designations.hd).toBe(129988);
+    expect(stats.refused).toEqual([{ gaiaSourceId: sourceId, hip: null, refusedPlxMas: [5], originKey: 'i259:1' }]);
+  });
+});
+
+describe('readStars defers a record a same-as edge names as a companion', () => {
+  const walk = (row: object, hd: number) => readStarsDiscarding(
+    manifestRows([{ ...AT_ORIGIN_SIGHTLINE, hd: '137108', ...row }]),
+    { ...BASE_OPTIONS, directions: AT_ORIGIN_DIRECTIONS(), bridgedCompanions: (of) => (of === hd ? 'synth-15232+3017-B' : undefined) },
+  );
+
+  it('whatever parallax reaches it, and hands on its identifiers under the synthetic key', () => {
+    const { stars, stats, counts } = walk({}, 137108);
+    expect(stars).toHaveLength(0);
+    expect(stats.parked).toHaveLength(0);
+    expect(counts[placement('deferred.bridged-component')]).toBe(1);
+    expect(stats.deferred.get('synth-15232+3017-B')).toMatchObject({ designations: { hd: 137108 }, gaiaSourceId: null });
+  });
+
+  it('but not one no edge names, nor one with a Gaia source', () => {
+    expect(walk({}, 1).counts[placement('deferred.bridged-component')]).toBe(0);
+    expect(walk({ gaia_source_id: '5' }, 137108).counts[placement('deferred.bridged-component')]).toBe(0);
   });
 });
 
@@ -299,7 +319,7 @@ describe('readStars manifest labels', () => {
     expect(stars).toHaveLength(0);
     expect(stats.parked).toEqual([{
       tyc: ORIGIN_TYC, hip: null, hd: 55, gl: ORIGIN_GL, gaiaSourceId: null,
-      reason: 'no_v_magnitude', originKey: 'spine:1',
+      reason: 'no_v_magnitude', originKey: 'i259:1',
     }]);
     expect(counts[placement('park.no-v-magnitude')]).toBe(1);
     expect(stats.placementDerived.distGliesePlx).toBe(0);
@@ -320,7 +340,7 @@ describe('readStars manifest labels', () => {
     expect(stars).toHaveLength(0);
     expect(stats.parked).toEqual([{
       tyc: null, hip: 4242, hd: null, gl: ORIGIN_GL, gaiaSourceId: null,
-      reason: 'no_position', originKey: 'spine:1',
+      reason: 'no_position', originKey: 'i259:1',
     }]);
     expect(counts[placement('park.no-position')]).toBe(1);
   });
@@ -417,13 +437,13 @@ describe('readStars manifest labels', () => {
 
   it('fails the walk on a row the overrides leave past MAX_DIST_PC, naming it', () => {
     expect(() => readStarsDiscarding(
-      manifestRows([{ ...AT_ORIGIN_SIGHTLINE, origin_key: 'spine:77' }]),
+      manifestRows([{ ...AT_ORIGIN_SIGHTLINE, origin_key: 'i259:77' }]),
       {
         ...BASE_OPTIONS,
         directions: AT_ORIGIN_DIRECTIONS(),
         gliese: glieseParallaxes([{ gl: ORIGIN_GL, distPc: MAX_DIST_PC + 1 }]),
       },
-    )).toThrow(/spine:77 .* via gliese_plx, past MAX_DIST_PC/);
+    )).toThrow(/i259:77 .* via gliese_plx, past MAX_DIST_PC/);
   });
 });
 

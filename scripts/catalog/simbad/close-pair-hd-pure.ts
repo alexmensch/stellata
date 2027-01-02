@@ -1,11 +1,11 @@
 // The four-witness rule: which HD a record on a close pair ships. See README.md#which-witness-decides-a-close-pairs-hd.
 
-import { hdNumbers, type SimbadTycHdRow } from './simbad-tyc-hd-parse';
+import { hdNumbers, type SimbadTycHdIndex } from './simbad-tyc-hd-parse';
 
 export interface ClosePairWitnesses {
   /** IV/25's HD set for a Tycho entry, every row of an `n_hd=2` entry. */
   iv25Hds: (tyc: string) => ReadonlySet<number> | undefined;
-  simbadTycHd: ReadonlyMap<string, SimbadTycHdRow>;
+  simbadTycHd: SimbadTycHdIndex;
   /** SIMBAD's object (oid) for a Gaia DR3 source. */
   simbadObjectOf: (sourceId: string) => number | undefined;
 }
@@ -21,14 +21,9 @@ export function iv25HdSets(rows: Iterable<{ readonly tyc: string; readonly hd: n
   return sets;
 }
 
-/** `split`: the two TYC witnesses share no HD. `uncontested`: they share one,
- *  and either names the HD the record ships. Otherwise the row is contested,
- *  and the fourth witness — SIMBAD's object for the record's own source — says
- *  whether that HD is the record's (`move`, carrying it; `ambiguous` where they
- *  share several), the TYC cell is the crossed one (`refuse`), or nothing
- *  (`source-silent`). */
+/** see README.md#the-verdicts */
 export type ClosePairVerdict =
-  | { readonly kind: 'unanswered' | 'split' | 'uncontested' | 'refuse' | 'source-silent' | 'ambiguous' }
+  | { readonly kind: 'unanswered' | 'unasked' | 'split' | 'uncontested' | 'refuse' | 'source-silent' | 'ambiguous' }
   | { readonly kind: 'move'; readonly hd: number };
 
 export function closePairHdVerdict(
@@ -37,7 +32,9 @@ export function closePairHdVerdict(
 ): ClosePairVerdict {
   const answer = record.tyc === null ? undefined : w.simbadTycHd.get(record.tyc);
   const printed = record.tyc === null ? undefined : w.iv25Hds(record.tyc);
-  if (answer === undefined || printed === undefined) return { kind: 'unanswered' };
+  if (printed === undefined) return { kind: 'unanswered' };
+  if (answer === undefined) return { kind: record.hd === null || printed.has(record.hd) ? 'unanswered' : 'unasked' };
+  if (answer === 'no-hd') return { kind: 'unanswered' };
   const named = hdNumbers(answer);
   const shared = named.filter((hd) => printed.has(hd));
   if (shared.length === 0) return { kind: 'split' };

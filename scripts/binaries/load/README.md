@@ -28,7 +28,7 @@ scripts/binaries/load/
                                and K2, as Gaia and the MSC both state them.
   msc-source.ts                MSC_SYSTEMS, MSC_ORBITS with its velocity
                                corrections applied, MSC_COMPONENTS.
-  curated-pure.ts              The four hand-curated tables.
+  curated-pure.ts              Four of the hand-curated tables.
   curated-source.ts            ORB6_COMPONENT_OVERRIDES,
                                COMPONENT_SPTYPE_OVERRIDES,
                                OPTICAL_PAIR_REJECTIONS (Stage 5's
@@ -62,6 +62,8 @@ scripts/binaries/load/
                                NSS inner pairs included.
   blank-rescue-pure.ts         The blank-components rescue.
     (+ test)
+  coincident/                  Two WDS entries naming one star, merged, and
+                               the check on the rest. Own README.
   load-fixture.ts              Test-only row builders (the WDS and ORB6
                                ones are ../../wds/wds-fixture.ts).
 ```
@@ -93,16 +95,18 @@ one before:
 
 1. Collapse duplicate WDS rows; stamp the curated ORB6 letters.
 2. Synthesize the ORB6 orphan pairs, from the curated ORB6.
-3. Drop the curated astrometry exclusions; place the manifest's stars; the
+3. Merge the WDS entries curated as one star, and move SIMBAD's objects to
+   the letters kept ([The merge](coincident/README.md#the-merge)).
+4. Drop the curated astrometry exclusions; place the manifest's stars; the
    indices are built from the manifest's HIP → source map and the HIP
    cross-walk, less what the magnitude gate refuses. Every
    kept Gaia row enters `srcToAstrometry` calibrated
    ([Gaia DR3 parallax calibration](/scripts/catalog/distance/gaia-calibration/README.md)):
    its `parallaxMas` and `parallaxErrorMas` are the corrected pair, the
    published one kept on `parallaxCalibration`.
-4. Rescue blank-components rows, over the WDS rows and the orphans (an orphan's
+5. Rescue blank-components rows, over the WDS rows and the orphans (an orphan's
    donor row is not rescued), and align blank ORB6 rows to AB.
-5. Synthesize the MSC inner pairs, which see the rescued AB rows.
+6. Synthesize the MSC inner pairs, which see the rescued AB rows.
 
 `pairs` is the WDS rows, then the orphans, then the MSC inner pairs — the
 list Stage 2 walks. Each carries its founding rows as `origin`
@@ -215,7 +219,7 @@ source, since its `gaia-dr3-nss:` key names them all.
 multiples.tsv, so a truncated input fails before any write. An ORB6 row whose
 grade cell is not a digit reads as grade 5 (outcome `fallback`).
 
-Each pass returns one outcome per row it weighed — duplicate collapse, ORB6
+Each pass returns one outcome per row it weighed — duplicate collapse, the one-star merge, ORB6
 grades, curated ORB6 letters, astrometry exclusions, the rescue, MSC synthesis
 — and every count, in `stage1Counts` and in the build log, folds from those
 through the one tally helper ([The tally](../../util/counts/README.md#the-tally));
@@ -277,7 +281,7 @@ four points in the pipeline:
   inner pair per `(wds_id, source_id)`, named one hierarchy level
   down from the deepest carrier token that has a deeper WDS convention
   (`A` → `Aa,Ab`, `Aa` → `Aa1,Aa2`; a compound `AB` never outranks
-  `A`) — ~<!-- count:build-binaries/synthesized_nss_inner_pairs -->504<!-- /count --> pairs. Skipped when the carrier token has no
+  `A`) — ~<!-- count:build-binaries/synthesized_nss_inner_pairs -->506<!-- /count --> pairs. Skipped when the carrier token has no
   deeper WDS convention (compound / digit-bearing), the child tokens
   already exist in the system, the NSS row is outside the
   detectability regime, or the elements can never render (missing

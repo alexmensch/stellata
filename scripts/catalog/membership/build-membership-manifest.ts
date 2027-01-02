@@ -1,10 +1,10 @@
 // `pnpm run build:membership` — emit data/membership/: the membership manifest,
-// the record-parity additions ledger (/docs/catalog-driver.md#61-record-parity) and the binding review queue, plus the label
+// the component ledger and the binding review queue, plus the label
 // merge's review queue. See README.md.
 
 import { emitArtifacts, type Check } from '../../util/emit-artifacts';
 import { stepInputHashes } from '../../util/step-input-hashes';
-import { artifactRows, readArtifact } from '../../util/sources/source';
+import { artifactRows } from '../../util/sources/source';
 import { MEMBERSHIP_OUTPUTS } from './membership-manifest-outputs';
 import { identityText } from '../lineage/identity/identity-pure';
 import { KEY_CHANGE_KINDS } from '../lineage/lineage-diff-pure';
@@ -34,7 +34,6 @@ import {
 import { readFloorSelection } from './magnitude-term/magnitude-selection';
 import { hipReadings } from './positional-witness/positional-witness-pure';
 import { magnitudeTermBlock, magnitudeTermSummary } from './magnitude-term/magnitude-term-pure';
-import { INHERITED_SPINE } from '../spine/inherited-spine-tsv';
 import { ORIGIN_KEYS } from './origin-keys';
 import { loadPrimaryTables } from '../spine/primaries-tables';
 import {
@@ -43,11 +42,16 @@ import {
   membershipRecords,
   type MembershipDecisions,
 } from './membership-manifest-pure';
-import { ADDITIONS_LEDGER } from './additions-ledger-tsv';
+import { COMPONENT_LEDGER } from './component-ledger-tsv';
 import { BINDING_REVIEW } from './binding-review-tsv';
 import { FLAMSTEED_REFUSAL_LEDGER } from '../flamsteed/flamsteed-refusals-tsv';
-import { MERGE_DIVERGENCE } from './merge-divergence-tsv';
+import { releaseDiff, releaseDiffCounts } from './release-baseline/release-changes-pure';
+import { RELEASE_CHANGE_LIST } from './release-baseline/release-changes-tsv';
+import { RELEASE_REKEYS } from './release-baseline/release-rekeys-tsv';
+import { RELEASE_MANIFEST } from './release-baseline/release-manifest-source';
+import { SAMEAS_OVERRIDES } from '../../sid/sameas-source';
 import { PAIR_REVIEW } from './pair-review-tsv';
+import { V70A_LISTED } from './v70a-listed-tsv';
 import { MEMBERSHIP_MANIFEST } from './membership-manifest-tsv';
 import { BINDING_REVIEW_DISPOSITIONS } from './binding/binding-review-dispositions-source';
 import { SIMBAD_TYC_HD } from '../simbad/simbad-tyc-hd-source';
@@ -67,7 +71,6 @@ function baselineBindingRows(baselineDir: string): Iterable<LineageRow> {
 export async function loadAndDecide(): Promise<{
   decisions: MembershipDecisions; tycho2Check: Check; magnitudeBlock: ReturnType<typeof magnitudeTermBlock>;
 }> {
-  const spine = readArtifact(INHERITED_SPINE);
   const tables = await loadPrimaryTables();
   const { evidence, gaiaAstrometry, wdsXids } = loadBindingEvidence(
     printedVLookups(loadHipVMag(), tables.tycho2, tables.gliese),
@@ -76,7 +79,6 @@ export async function loadAndDecide(): Promise<{
   const readings = hipReadings(hip2, tables.tycho2);
   const magnitudeTerm = await readFloorSelection(readings);
   const decisions = decideMembership({
-    spine,
     tables,
     overlay: overlayMap(artifactRows(CLASSIC_ID_OVERLAY)),
     overrides: CLASSIC_ID_OVERRIDES.read(),
@@ -121,11 +123,14 @@ export async function main(): Promise<void> {
       identityLookup(result.identity, () => readIdentity(stageFile(baselineDir, MEMBERSHIP_LINEAGE.identity!))),
       componentsOfBindingLineage(baselineBindingRows(baselineDir)),
     )],
+    membershipIdentity: () => result.identity,
     budget: MEMBERSHIP_LINEAGE_BUDGET,
     invariants: MEMBERSHIP_INVARIANTS,
     argv: process.argv.slice(2),
   }, MEMBERSHIP_CODES);
   console.log(membershipSummary(lineage.counts, result.derived));
+  const sinceRelease = releaseDiff(RELEASE_MANIFEST.read(), result.rows, SAMEAS_OVERRIDES.read());
+  console.log(`since the last release's manifest: ${sinceRelease.changes.length} changes, ${sinceRelease.rekeys.length} re-keyed`);
   if (lineage.changes !== null) {
     const tally = lineage.changes;
     console.log(`lineage diff: ${KEY_CHANGE_KINDS.map((k) => `${tally[k]} ${k}`).join(', ')} keys`);
@@ -136,11 +141,13 @@ export async function main(): Promise<void> {
     files: {
       labelFlips: LABEL_FLIPS.serialize(result.flips),
       manifest: MEMBERSHIP_MANIFEST.serialize(result.rows),
-      additions: ADDITIONS_LEDGER.serialize(result.ledger),
+      components: COMPONENT_LEDGER.serialize(result.components),
       bindingReview: BINDING_REVIEW.serialize(result.bindingReview),
       flamsteedRefusals: FLAMSTEED_REFUSAL_LEDGER.serialize(result.flamsteedRefusals),
-      mergeDivergence: MERGE_DIVERGENCE.serialize(result.mergeDivergence),
+      releaseChanges: RELEASE_CHANGE_LIST.serialize(sinceRelease.changes),
+      releaseRekeys: RELEASE_REKEYS.serialize(sinceRelease.rekeys),
       pairReview: PAIR_REVIEW.serialize(result.pairReview),
+      v70aListed: V70A_LISTED.serialize(result.v70aListed),
       ...lineage.files,
     },
     members: lineage.members,
@@ -148,7 +155,7 @@ export async function main(): Promise<void> {
       actual: nestByStage(MEMBERSHIP_COUNT_STAGES, [
         { stage: 'magnitude-term', block: magnitudeBlock },
         { stage: 'membership', block: { kind: 'counted', counts: lineage.counts } },
-        { stage: derivedStage('membership'), block: { kind: 'counted', counts: result.derived } },
+        { stage: derivedStage('membership'), block: { kind: 'counted', counts: { ...result.derived, ...releaseDiffCounts(sinceRelease) } } },
       ]),
       failureLabel: 'membership-manifest count',
     })],
