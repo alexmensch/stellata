@@ -139,7 +139,7 @@ fan-out of jobs beyond the bare checks:
 - `python-tests` — every `scripts/**/*.test.py`, failing on any skip
   ([Python suites](/scripts/ci/README.md#python-suites)). Every job that
   runs Python — this one, `test` (the runner and code-identity suites spawn
-  `python3`), `spotcheck`, `data-build`, both vitest groups and
+  `python3`), `data-build`, both vitest groups and
   `deploy.yml`'s — sets it up from the repo-root `.python-version`,
   never the runner image's `python3`, so an image upgrade cannot move it.
 - `spotcheck` — resolves Stage 2 against the curated ground-truth corpus.
