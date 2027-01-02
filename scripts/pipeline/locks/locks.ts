@@ -11,8 +11,6 @@ import { claims, isBuild, writersOf, type ResolvedStep, type StepGraph } from '.
 const HOLDER = resolve(REPO_ROOT, 'scripts/pipeline/locks/lock_holder.py');
 const WAIT_NOTICE_MS = 1000;
 
-/** A running step holds its own lock exclusive; a checked manual step holds
- *  only the shared ones. */
 export interface StepLocks {
   readonly step: string;
   readonly exclusive: boolean;
