@@ -120,7 +120,7 @@ An unchanged input invalidates nothing, so a rebuilt `multiples.tsv` with
 identical content leaves the catalogue skipped. Forcing a rebuild:
 `run.ts <step> --force`, which reaches every build step the run selects, or
 delete the stamp. `--update-snapshots` reruns each named step even when fresh and rewrites
-the count snapshots of every step it runs. `build:data` is `run.ts data`, every step on the table,
+the count snapshots of every step it runs. `build:data` is `run.ts data`, every step [the runner runs](pipeline/README.md#the-runner--runts),
 so a stale catalogue is rebuilt before the binaries read its row-index map.
 
 ## Building in a worktree
@@ -206,8 +206,8 @@ and the process-group stop are `run-queue.sh`'s, sourced by `heavy.sh` and
 ## Seeding builds — `build:seed`
 
 `pnpm run build:seed` (`build-seed.sh`) runs `bd dolt push`, writes `.worktreeinclude`, then runs `build:data` through
-[`heavy.sh`](#heavy-commands--heavysh) — every build step
-on the table, exactly the steps whose outputs seed a new worktree
+[`heavy.sh`](#heavy-commands--heavysh) — every step [the runner runs](pipeline/README.md#the-runner--runts), whose untracked
+outputs seed a new worktree
 ([Building in a worktree](#building-in-a-worktree)) — with one build per
 checkout. `build:membership` is among them, which keeps the main checkout holding the
 lineage baseline a worktree diffs against.
