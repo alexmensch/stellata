@@ -5,7 +5,7 @@ import {
 } from '../../src/catalog-format/binaries/binaries-format';
 import { canonicalCompLetter, wdsRootOf } from './component-tokens-pure';
 import { ownStarGaia, ownStarHip, rowIdentifierStars, type IdentifiedRow } from './identifier-stars/identifier-stars-pure';
-import type { MultiplesRecordFields } from './multiples-record-pure';
+import type { MultiplesRecordFields, PairSource, RoleFields } from './multiples-record-pure';
 import { MULTIPLES_ROW_KEY } from './multiples-row-key-pure';
 import { rowKeyText } from '../util/sources/row-ref-pure';
 
@@ -15,6 +15,8 @@ export interface MultiplesPair {
   readonly wdsId: string;
   /** Its secondary row's key, the row that founds its companion: /scripts/catalog/companions/relations/README.md#runtime-pairs-lineage. */
   readonly origin: string;
+  /** The catalogue that first listed it. */
+  readonly source: PairSource;
   readonly primaryComp: string;
   /** Canonical (`canonicalCompLetter`), so `Aa1,2`'s secondary is `Aa2`. */
   readonly secondaryComp: string;
@@ -31,12 +33,14 @@ export interface MultiplesPair {
 }
 
 /** The cells of a multiples.tsv row a pair is built from. */
-export type PairRow = IdentifiedRow & Pick<MultiplesRecordFields, BinaryElementKey>;
+export type PairRow = IdentifiedRow & RoleFields & Pick<MultiplesRecordFields, BinaryElementKey>;
+/** A row that is one side of a pair. */
+type SideRow = PairRow & { orbitRole: 'primary' | 'secondary' };
 
-function rowsInRole(rows: readonly PairRow[], role: 'primary' | 'secondary'): Map<string, PairRow> {
-  const out = new Map<string, PairRow>();
+function rowsInRole(rows: readonly PairRow[], role: SideRow['orbitRole']): Map<string, SideRow> {
+  const out = new Map<string, SideRow>();
   for (const row of rows) {
-    if (row.orbitRole !== role) continue;
+    if (row.pairSource === null || row.orbitRole !== role) continue;
     if (out.has(row.systemId)) throw new Error(`multiples.tsv: system ${row.systemId} has two ${role} rows`);
     out.set(row.systemId, row);
   }
@@ -44,7 +48,7 @@ function rowsInRole(rows: readonly PairRow[], role: 'primary' | 'secondary'): Ma
 }
 
 /** Each pair's primary row, the one its elements are read off, by system_id. */
-export function primaryRows(rows: readonly PairRow[]): ReadonlyMap<string, PairRow> {
+export function primaryRows(rows: readonly PairRow[]): ReadonlyMap<string, SideRow> {
   return rowsInRole(rows, 'primary');
 }
 
@@ -66,6 +70,7 @@ export function pairsFromRows(rows: readonly PairRow[]): MultiplesPair[] {
       systemId,
       wdsId,
       origin: rowKeyText(MULTIPLES_ROW_KEY, s),
+      source: p.pairSource,
       primaryComp,
       secondaryComp,
       primaryGaia: p.gaiaSourceId,

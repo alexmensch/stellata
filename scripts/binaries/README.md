@@ -129,8 +129,9 @@ scripts/binaries/
   multiples-record-pure.ts        MultiplesRecord, the closed value sets
                                   and the properties a set's members
                                   carry (each orbit route's elements,
-                                  regime and Stage 6 estimates), and
-                                  IdOrigin. The stages
+                                  regime and Stage 6 estimates),
+                                  IdOrigin, and RoleFields, a row's role
+                                  with its pair's catalogue. The stages
                                   import these from here, so a step that
                                   runs a stage without reading the file
                                   never reaches the codec
@@ -222,7 +223,9 @@ scripts/binaries/
                                   doubled, or no WDS id, throws; a companion's
                                   copy of another star's id left out), and
                                   primaryRows, the row each pair's elements
-                                  are read off, which the writer takes. Read by
+                                  are read off, which the writer takes. Its
+                                  `source` is the catalogue that first listed
+                                  the pair. Read by
                                   the catalogue's pair resolution
                                   (../catalog/companions/record-index/).
   pair-fixture.ts                 Test-only: one MultiplesPair from its
