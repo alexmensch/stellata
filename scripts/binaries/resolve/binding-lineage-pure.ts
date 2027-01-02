@@ -55,10 +55,15 @@ export const BINDING_CODES = stageCodes(BINDING_LINEAGE.stage, {
 /** Binding's count block: its lines folded per live code. */
 export type BindingCounts = StageCounts<typeof BINDING_CODES>;
 
+const VALUE_PARAMS = {
+  gaia: (gaia: string) => ({ gaia }),
+  hip: (hip: string) => ({ hip }),
+} as const satisfies Record<Identifier, (value: string) => object>;
+
 function identifierRow(key: string, id: Identifier, bound: IdentifierWithOrigin<string> | null): LineageRow {
   if (bound === null) return stageRow(BINDING_CODES, key, `${id}.unbound`, {}, []);
   const { value, origin } = bound;
-  const params = id === 'gaia' ? { gaia: value } : { hip: value };
+  const params = VALUE_PARAMS[id](value);
   if (origin.kind === 'own') return stageRow(BINDING_CODES, key, `${id}.own`, params, []);
   return stageRow(BINDING_CODES, key, `${id}.inherited.${origin.how}`, { ...params, from: origin.from }, []);
 }
