@@ -5,7 +5,7 @@ import {
   hasRenderableOrbit, pickBinaryElements, type BinaryRecord,
 } from '../../../src/catalog-format/binaries/binaries-format';
 import type { CatalogPairEnds } from '../../catalog/companions/record-index/pair-ends-pure';
-import type { PairRow } from '../pairs-pure';
+import { primaryRows, type PairRow } from '../pairs-pure';
 import type { Check } from '../../util/emit-artifacts';
 
 /** The snapshot `build-runtime-binaries-expected.json` pins, as its `encode` stage. */
@@ -37,7 +37,7 @@ export interface RuntimeBinaries {
 export function encodeRuntimeBinaries(
   rows: readonly PairRow[], { relations, eclipsing }: Pick<CatalogPairEnds, 'relations' | 'eclipsing'>,
 ): RuntimeBinaries {
-  const primaryRows = new Map(rows.filter((r) => r.orbitRole === 'primary').map((r) => [r.systemId, r]));
+  const primaries = primaryRows(rows);
   const position = new Map(relations.map((r, i) => [r.systemId, i]));
   const counts: RuntimeBinariesCounts = {
     pairs_with_orbit: 0, pairs_with_inclination: 0, pairs_inner_of_hierarchy: 0, pairs_eclipsing: 0,
@@ -48,7 +48,7 @@ export function encodeRuntimeBinaries(
     return at;
   };
   const records = relations.map(({ systemId, primary, secondary, parent }): BinaryRecord => {
-    const row = primaryRows.get(systemId);
+    const row = primaries.get(systemId);
     if (row === undefined) throw new Error(`encodeRuntimeBinaries: multiples.tsv has no primary row for ${systemId}`);
     const elements = pickBinaryElements(row);
     let flags = 0;

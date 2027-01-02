@@ -274,8 +274,9 @@ A change to the old path is made twice, so pipeline work landing before the
 switch keeps to four rules:
 
 - A new lineage stage or code declares its parameters at runtime.
-- A judgement about which relations exist goes in the catalogue's pair
-  resolution, never in the `binaries.bin` writer.
+- A judgement about which relations exist goes in the catalogue's
+  [relation decision](/scripts/catalog/companions/relations/README.md), never in
+  the `binaries.bin` writer.
 - A new record field is a domain value with an explicit absent state. No
   generator reads a wire flag or a placeholder as a fact.
 - No new emitter, public artefact or `build/` hand-off file is added to the
@@ -283,9 +284,10 @@ switch keeps to four rules:
 
 `scripts/catalog/lineage/reason-codes/reason-codes.test.ts` enforces the
 first: a code its merge-base list does not hold fails unless it declares its
-params. The comparison's pinned roster enforces the last. The middle two are
-conventions until the relation move and the domain-record cleanup each
-replace one with a type.
+params. The writer's input type holds the second: it is handed the relations
+alone, never the pairs they were chosen from. The comparison's pinned roster
+enforces the last. The third is a convention until the domain-record cleanup
+(stellata-hhaw.62.8) replaces it with a type.
 
 ## Extension points
 

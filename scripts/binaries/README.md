@@ -220,14 +220,15 @@ scripts/binaries/
   pairs-pure.ts (+ test)          The pair model: pairs joined from the
                                   rows (a system with a role missing or
                                   doubled, or no WDS id, throws; a companion's
-                                  copy of another star's id left out). Read by
+                                  copy of another star's id left out), and
+                                  primaryRows, the row each pair's elements
+                                  are read off, which the writer takes. Read by
                                   the catalogue's pair resolution
                                   (../catalog/companions/record-index/).
   pair-fixture.ts                 Test-only: one MultiplesPair from its
                                   system_id and the cells a test names.
   runtime/                        build:binaries-runtime: the binaries.bin
-                                  writer, its lineage stage and its golden
-                                  test. Own README.
+                                  writer and its golden test. Own README.
   build-binaries-expected.json    The count snapshot (per-strategy /
                                   per-tier counts), refreshed with
                                   --update-snapshots, staged by pipeline

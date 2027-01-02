@@ -29,20 +29,8 @@ equal duplicates is kept. A relation whose outer pair was dropped has no parent.
 
 ## Shared slots and duplicate relations
 
-An inner pair's primary
-must resolve to its parent component's catalog slot — the shared-slot
-invariant the runtime walk + focal-frame ride depend on (see
-[Hierarchical walk](/src/client/binaries/README.md#hierarchical-walk)). When a sibling
-shares its identifier with the system primary (Castor A & B blend to one
-Gaia source; A & B of 02398-4254 share a HIP Gaia later split), the inner
-pair's own id-first resolve lands on the wrong sibling. Two coupled
-corrections: `assignParentRelations` (`../record-index/parent-relations-pure.ts`)
-picks the *bound* parent (has-orbit, then tightest sep) over a
-coincidental element-less wide pair, and the pair resolution re-homes
-each inner pair's primary onto that parent's member slot
+An inner pair shares its parent component's record
 ([The parent re-home](../record-index/README.md#the-parent-re-home)).
-`companion-promotion.ts`'s post-pass makes the baked catalog placement
-agree (see [Companion promotion](../README.md#companion-promotion)).
 
 A blended primary the synth re-home can't reach (its component was dropped
 by promotion, or it's a compound / secondary-side collapse) still resolves
@@ -59,9 +47,8 @@ name the SAME physical link at different granularity (18025+4414 `AB` vs
 two DISTINCT stars collapsed onto one record — each a missing minted slot.
 Those rows are `runtime-pairs.dropped.duplicate-relation`, and the stage's
 invariant allows only the row it names: 07096+3828's
-`A,BD`, whose `BD` shares one Gaia source with `BC` and `B` — two compounds
-overlapping on a letter, which the token test cannot call one link
-(stellata-hooj.17.9.6 classifies them by evidence)
+`A,BD`, whose `BD` is bound to B's Gaia source although its measurement fits
+C's, so it lands on `A,BC`'s records (stellata-hooj.17.9.18)
 ([Runtime-pairs lineage](#runtime-pairs-lineage)).
 
 ## Runtime-pairs lineage
@@ -75,7 +62,7 @@ carry), so trace joins it to promotion and component-binding on the key.
 
 | Code | Written for |
 | --- | --- |
-| `runtime-pairs.emitted` | a pair kept as a relation, so `binaries.bin` carries it |
+| `runtime-pairs.emitted` | a pair kept as a relation between two records, so `binaries.bin` carries it |
 | `runtime-pairs.dropped.primary-unresolved` / `.secondary-unresolved` | a pair with an end the catalogue holds no record for |
 | `runtime-pairs.dropped.degenerate-idx` | a pair whose two ends are one record |
 | `runtime-pairs.dropped.same-relation-alias` / `.duplicate-relation` | a pair whose relation another pair won ([Shared slots and duplicate relations](#shared-slots-and-duplicate-relations)); its evidence is the kept pair's row |
