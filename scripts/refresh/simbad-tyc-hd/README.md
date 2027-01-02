@@ -64,7 +64,7 @@ Rows are written in `tyc` text order.
 
 ## Gates
 
-- **Band** 340,000–420,000 rows, one per requested TYC: 378,305 at the committed
+- **Band** 340,000–420,000 rows, one per requested TYC: 378,304 at the committed
   pull.
 - **Named band** 300,000–380,000 rows carrying an HD (`NAMED_BAND`): 336,357. A
   short reply would otherwise be written as SIMBAD naming no HD.

@@ -127,7 +127,7 @@ that one number, on that one entry, for the pair. SIMBAD's pull is read as it
 stands: it names each of these numbers on `tyc`, and on some pairs its lettered
 form on the companion too.
 
-Sixteen numbers today, one per pair, each checked against the value its
+Seventeen numbers today, one per pair, each checked against the value its
 authority names:
 
 - `hd_magnitude` (10): `tyc` is the brighter entry, by at least the pair test's
@@ -139,6 +139,11 @@ authority names:
   ([a blend keeps its number](/docs/catalog-driver.md#9-settling-a-disputed-fact-and-testing-a-rule-before-building-it))
   and stays on the entry SIMBAD letters WDS A.
 - `hd_extension` (1): HD 318327's charts put it on HIP 86961's entry.
+- `hd_extension_remark` (1): the charts' own remarks file (HEASARC `hdec`) says
+  of HD 348058 "Probably XZ HER", a red variable, as the printed type M0 is.
+  The position the charts give lies 0.6″ from TYC 1571-96-1, 233″ off, where
+  IV/25 puts the number: a star of BT−VT 1.46, too blue for M0. I/239 and
+  SIMBAD give XZ Her the number too.
 - `v70a_position` (1): V/70A prints HD 66020 for Gl 296, whose own position and
   motion fall on `7663-2861-1`; IV/25 prints it on a star of VT 12.75, 126″ north.
 

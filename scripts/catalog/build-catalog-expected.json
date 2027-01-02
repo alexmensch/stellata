@@ -3,7 +3,7 @@
     "inputs": {
       "bjEntries": 1277724,
       "apsisEntries": 1288710,
-      "gspcEntries": 346971,
+      "gspcEntries": 346970,
       "simbadSptypeEntries": 957283,
       "simbadValuesEntries": 115661,
       "gaiaAstrometryEntries": 982686,
@@ -414,7 +414,7 @@
       "recordCount": 980862,
       "recordsInFirstChunk": 10012,
       "apsisSourcesUnpulled": 551,
-      "gspcSourcesUnpulled": 628454,
+      "gspcSourcesUnpulled": 628455,
       "variableCount": 4563,
       "pulsatingCount": 3042,
       "distinctPeriods": {

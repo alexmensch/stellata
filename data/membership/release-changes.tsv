@@ -1,7 +1,7 @@
 change	origin_key	tyc	hip	hd	gl	gaia_source_id	cell	was	now
 added	gaia-dr3:4526447792534349824					4526447792534349824			
 cell	i259:1571-704-1	1571-704-1	89018	348058		4526441470342242304	hd		348058
-cell	i259:1571-704-1	1571-704-1	89018	348058		4526441470342242304	routes	hip:i239|tyc:tycho2	hd:iv25|hip:i239|tyc:tycho2
+cell	i259:1571-704-1	1571-704-1	89018	348058		4526441470342242304	routes	hip:i239|tyc:tycho2	hd:hd_rekeyed|hip:i239|tyc:tycho2
 cell	v70a:3226				GJ 3226	12828899810152704	binding	simbad_corroborated	reviewed
 designation-moved							gaia_dr3:4526447792534349824	i259:1571-96-1	gaia-dr3:4526447792534349824
 designation-moved							hd:348058	i259:1571-96-1	i259:1571-704-1

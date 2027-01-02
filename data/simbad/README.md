@@ -26,7 +26,7 @@ simbad_wds_xids.tsv        ~1.2 MB, LFS. Per-WDS-component (Gaia DR3,
 simbad_wds_sptype.tsv      ~0.25 MB, LFS. 23,604 rows. sp_type per WDS
                            component oid, the rows build:binaries reads —
                            see README.md#the-wds-keyed-sp_type-pull.
-simbad_tyc_hd.tsv          ~12 MB, LFS. 378,305 rows. SIMBAD's own HD
+simbad_tyc_hd.tsv          ~12 MB, LFS. 378,304 rows. SIMBAD's own HD
                            attribution per Tycho-2 entry, keyed on TYC —
                            see README.md#the-tyc--hd-pull. Read through
                            SIMBAD_TYC_HD, with data/classic-ids/
@@ -138,7 +138,7 @@ A Tycho entry SIMBAD gives no HD is a row with its **key alone**, and an entry
 **absent from the file was never asked about** (`SimbadTycHdAnswer`). The request
 covers every TYC IV/25 or the manifest mentions, and every entry of a Tycho-2
 pair, so only a build on an [owed](/scripts/pipeline/README.md#an-owed-re-pull)
-request meets one. The 2027-01-02 pull asked 378,305 and resolved 378,292;
+request meets one. The 2027-01-02 pull asked 378,304 and resolved 378,291;
 336,357 carry an HD, 2,896 of them more than one.
 
 Measured at the 2026-09-09 pull (8.6 min):

@@ -232,7 +232,7 @@ route agreements, not the <!-- count:classic-id-overlay/classic-ids.route.disagr
 
 **The gate reads the V cascade's three printed tiers**, keyed on designations
 the overlay row itself carries. `gateableVia` partitions what it reaches: **printed_hip <!-- count:classic-id-overlay/gateableVia.printed_hip -->99,799<!-- /count -->**
-(`data/hipparcos/hip_main_vmag.tsv`), **tycho2 <!-- count:classic-id-overlay/gateableVia.tycho2 -->254,135<!-- /count -->** (`VT − 0.090(BT − VT)`
+(`data/hipparcos/hip_main_vmag.tsv`), **tycho2 <!-- count:classic-id-overlay/gateableVia.tycho2 -->254,134<!-- /count -->** (`VT − 0.090(BT − VT)`
 on a TYC that IV/25 routes to that very source), **gliese <!-- count:classic-id-overlay/gateableVia.gliese -->1,052<!-- /count -->**. Only
 `gateSkippedNoPrintedV` — **<!-- count:classic-id-overlay/gateSkippedNoPrintedV -->2,737<!-- /count -->** rows — has no V to hold G against;
 the sibling arm, which keys on a HIP, still weighs it, as it does on the
@@ -292,7 +292,7 @@ from a source_id-keyed table by construction, not by a join defect.
 
 Three structural bounds behind the shortfalls:
 
-1. **<!-- count:classic-id-overlay/tycUnresolved -->16,631<!-- /count --> of IV/25's <!-- count:classic-id-overlay/tyc2HdDistinctTyc -->353,330<!-- /count --> Tycho ids are absent from
+1. **<!-- count:classic-id-overlay/tycUnresolved -->16,632<!-- /count --> of IV/25's <!-- count:classic-id-overlay/tyc2HdDistinctTyc -->353,330<!-- /count --> Tycho ids are absent from
    `gaiadr3.tycho2tdsc_merge_best_neighbour`.** Any HD whose only route
    is one of those TYCs cannot be keyed.
 2. **The HIP cross-walk holds <!-- count:classic-id-overlay/hipXmatchEntries -->99,525<!-- /count --> entries against the

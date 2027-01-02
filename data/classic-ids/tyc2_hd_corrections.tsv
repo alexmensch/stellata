@@ -18,7 +18,8 @@ tyc	hd	printed_on	authority	printed
 # `hd_spectral_type` (the colour nearer the type) and `hd_combined_light` (the
 # printed V is nearer the pair's combined light than either star's, so the number
 # is the pair's and stays on WDS's primary); `v70a_position` names the V/70A
-# entry whose own HD and position are `tyc`'s. `hd_extension` without a
+# entry whose own HD and position are `tyc`'s; `hd_extension_remark` names the
+# variable the HD extension's own remark says the number is. `hd_extension` without a
 # `printed_on` adds an entry and an HD IV/25 prints nowhere, by the HD extension's own position
 # for the number, SIMBAD naming the same HD for the entry. `#` in the first column
 # comments a line; the header stays the first line.
@@ -58,9 +59,10 @@ tyc	hd	printed_on	authority	printed
 #   (0.45"/yr) puts it 6" from the first in 1895.5 and within 1" of the second
 #   in 1980. I/239 prints HD 336187 for the HIP, which is 2110-1815-1, 12' away.
 #
-#   The fifteen `printed_on` rows (HD catalogue III/135A from GAVO's copy, HD
-#   318327 from HEASARC's hdec, all read 2026-12-30).
-#   Each pair is two HIPs sharing one HD. HD 153432 is T Ara, a carbon star the
+#   The `printed_on` rows (HD catalogue III/135A from GAVO's copy, HD 318327
+#   and the remark on HD 348058 from HEASARC's hdec, read 2026-12-30 and
+#   2027-01-02).
+#   Each pair but HD 348058's is two HIPs sharing one HD. HD 153432 is T Ara, a carbon star the
 #   catalogue types Nb. HD 318327's charts give it components A and B, 7381-585-1
 #   and 7381-559-1: the number is the primary's.
 #
@@ -107,3 +109,4 @@ tyc	hd	printed_on	authority	printed
 8961-2282-1	93796	8961-2172-1	hd_magnitude	8.9
 7381-585-1	318327	7381-559-1	hd_extension	266.5553 -32.0961 1914.59
 7663-2861-1	66020	7663-2713-1	v70a_position	Gl 296
+1571-704-1	348058	1571-96-1	hd_extension_remark	XZ Her

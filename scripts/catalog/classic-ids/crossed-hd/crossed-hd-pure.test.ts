@@ -10,6 +10,7 @@ import { wdsPrimaryHips } from '../../membership/binding/simbad-wds-xids-source'
 import { hipparcosAstrometry, witnessHipparcos, witnessV70a } from '../../membership/positional-witness/positional-witness-pure';
 import { lookupGliese } from '../../gliese-parse-pure';
 import { GLIESE } from '../../gliese-source';
+import { GCVS_CROSSID } from '../../parse/gcvs/gcvs-source';
 import { WGSN_NAMES } from '../../naming/wgsn-names-tsv';
 import { iv25HdSets } from '../../simbad/close-pair-hd-pure';
 import { hdNumbers, parseSimbadTycHdTsv, type SimbadTycHdAnswer, type SimbadTycHdIndex } from '../../simbad/simbad-tyc-hd-parse';
@@ -180,9 +181,9 @@ describe.skipIf(![TYC2_HD_SOURCE.file, SIMBAD_TYC_HD.file, TYCHO2.file].every((f
       const tycho2 = TYCHO2.read();
       const evidence = { tycho2, wdsPrimaryHips: wdsPrimaryHips() };
       const rekeyed = committed.flatMap((c) => (c.op === 'rekey' ? [c] : []));
-      expect(rekeyed).toHaveLength(16);
+      expect(rekeyed).toHaveLength(17);
       const misfits = rekeyed.flatMap(({ tyc: to, printedOn: off, authority, printed }) => {
-        const misfit = authority === 'hd_extension' || authority === 'v70a_position' ? null : printedMisfit({ authority, printed, to, off }, evidence);
+        const misfit = authority === 'hd_extension' || authority === 'hd_extension_remark' || authority === 'v70a_position' ? null : printedMisfit({ authority, printed, to, off }, evidence);
         return misfit === null ? [] : [`${to}: ${misfit}`];
       });
       expect(misfits).toEqual([]);
@@ -210,6 +211,18 @@ describe.skipIf(![TYC2_HD_SOURCE.file, SIMBAD_TYC_HD.file, TYCHO2.file].every((f
         const row = lookupGliese(gliese, c.printed)!;
         expect(row.hd, c.printed).toBe(c.hd);
         expect(witnessV70a(row.astrometryB1950!, [tycho2.get(c.tyc)!, tycho2.get(c.printedOn)!])).toMatchObject({ kind: 'match', tyc: c.tyc });
+      }
+    });
+
+    it('each `hd_extension_remark` row: the GCVS puts the variable the remark names on the entry\'s HIP, not the other\'s', () => {
+      const tycho2 = TYCHO2.read();
+      const { byHip } = GCVS_CROSSID.read();
+      const variableOn = (tyc: string) => byHip.get(tycho2.get(tyc)!.hip ?? -1);
+      const rows = committed.flatMap((c) => (c.op === 'rekey' && c.authority === 'hd_extension_remark' ? [c] : []));
+      expect(rows).toHaveLength(1);
+      for (const c of rows) {
+        expect(variableOn(c.tyc), c.tyc).toBe(c.printed);
+        expect(variableOn(c.printedOn), c.printedOn).not.toBe(c.printed);
       }
     });
 
