@@ -71,10 +71,14 @@ rate on the built catalogue:
 ## The double check
 
 Every verdict carries `byPeriod`, what the period alone answers, beside what
-settled it, so the catalogues' flags test the period rule. On the 62 stars
-with a drawn orbit the two never disagree: 24 companions named by the MSC, 2 by
-Gaia and 11 by period; 20 unnamed because the MSC flags another pair of
-the system; 5 with no companion near the eclipse period.
+settled it, so the catalogues' flags test the period rule. On the stars
+with a drawn orbit they disagree on <!-- count:build-catalog/eclipsingPeriodDisagrees -->0<!-- /count -->:
+<!-- count:build-catalog/eclipsingNamedByMsc -->24<!-- /count --> companions named by the MSC,
+<!-- count:build-catalog/eclipsingNamedByGaia -->2<!-- /count --> by Gaia and
+<!-- count:build-catalog/eclipsingNamedByPeriod -->11<!-- /count --> by period;
+<!-- count:build-catalog/eclipsingFlaggedElsewhere -->20<!-- /count --> unnamed because the MSC flags another pair of
+the system; <!-- count:build-catalog/eclipsingUnknown -->5<!-- /count --> with no companion near the eclipse
+period.
 
 The `eclipsing*` counts of the catalogue's `multiplicity` block pin each of
 those, `eclipsingPeriodDisagrees` the disagreements, which the build log names.
