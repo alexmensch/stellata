@@ -30,11 +30,14 @@ scripts/catalog/companions/record-index/
                              files' sha1 check.
   catalog-row-index-map-source.ts
                              CATALOG_ROW_INDEX_MAP, the sidecar declared.
-  pair-ends-pure.ts (+ test) PairEnds, and catalog-pair-ends.json's
-                             serializer and parse, which throws on a
-                             missing section or sha1, a malformed cell or
-                             an eclipsing pair it does not list or that
-                             names no end.
+  pair-ends-pure.ts (+ test) PairEnds, distinctEnds, PairRelation, and
+                             catalog-pair-ends.json's serializer and parse,
+                             which throws on a missing section or sha1, a
+                             malformed cell or an eclipsing pair that names
+                             no end; both throw on a relation that is no
+                             pair of two records, is repeated or comes
+                             before its parent, and on an eclipsing pair
+                             that is no relation.
   catalog-pair-ends-source.ts
                              CATALOG_PAIR_ENDS, that file declared.
   pair-ends-gate.test.ts     The built file: no companion end reached
@@ -44,8 +47,12 @@ scripts/catalog/companions/record-index/
                              resolvePairs: each multiples.tsv pair's two
                              ends as records — `own`, each end through its
                              own row, and `rendered`, after the parent
-                             re-home — the one resolution every reader of a
-                             pair takes; distinctEnds.
+                             re-home — and its parent pair: the one
+                             resolution every reader of a pair takes.
+  parent-relations-pure.ts (+ test)
+                             assignParentRelations: each pair's parent, by
+                             component-letter prefix;
+                             topologicalWalkOrder, outer before inner.
 ```
 
 ## The parent re-home
@@ -54,12 +61,14 @@ An inner pair's primary with no record under its own synth key, or an identifier
 of its own, is forced onto
 its PARENT component's record: the
 parent pair is `assignParentRelations`' pick
-(`/scripts/binaries/pairs-pure.ts`), and the slot is whichever end of that
+(`parent-relations-pure.ts`: the bound one, on an orbit and then at the
+tightest separation, over an element-less wide pair that names the same
+component), and the slot is whichever end of that
 pair carries the parent token, walked outer-first so a deeper nest takes its
 parent's re-homed slot. This is the shared-slot invariant the runtime walk
-rides ([Hierarchical walk](/src/client/binaries/README.md#hierarchical-walk)).
+and the focal-frame ride depend on ([Hierarchical walk](/src/client/binaries/README.md#hierarchical-walk)).
 Castor Ba carries A's blended source, so its own resolve lands on A's record;
-AB already resolved B. Where a component carries no identifier of its own
+AB already resolved B. A and B of 02398-4254 share a HIP that Gaia later split. Where a component carries no identifier of its own
 AND its parent does, the re-home is the only thing that resolves the pair at
 all: WDS 02536-6420's Ba resolves to nothing while B (HD 18341)
 and synth Bb both ship, and `binaries.bin` renders the pair through B. A
@@ -81,10 +90,13 @@ build consumed, taken from the runner's handed input map:
 - `build/catalog-pair-ends.json`, each pair's `rendered` ends keyed by
   system_id (`[primary, secondary]`, `null` where an end addresses no
   record; `pair-ends-pure.ts`, declared as `CATALOG_PAIR_ENDS` in
-  `catalog-pair-ends-source.ts`), and `eclipsing`, the pairs that eclipse a
-  GCVS star and which ends are that star
+  `catalog-pair-ends-source.ts`); `relations`, the pairs that are relations,
+  outer before inner, each with the relation it nests inside
+  (`[system_id, parent system_id or null]`, [Pair relations](../relations/README.md));
+  and `eclipsing`, the relations that eclipse a GCVS star and which ends are that star
   ([Which companion eclipses](../eclipsing-pair/README.md)).
-  `build:binaries-runtime` reads this file alone and resolves nothing.
+  `build:binaries-runtime` reads this file and `multiples.tsv`, and resolves
+  nothing.
 
 Record indices are only true for that copy of `multiples.tsv`, so
 `build:binaries-runtime` refuses to emit unless the one it reads has the
@@ -100,8 +112,7 @@ file through.
 
 `resolvePairs` is the one walk over the pairs, and every reader takes its
 answer: the wings pass, the overlap gate's exemption, the multiplicity member
-set, the component designations, and — through `catalog-pair-ends.json` —
-the `binaries.bin` writer (`/scripts/binaries/runtime/runtime-binaries-pure.ts`).
+set, the component designations, and [the relation decision](../relations/README.md).
 `/tests/integration/multi-star-regression.test.ts`
 still pins the baked catalogue against the real artifact.
 
@@ -124,7 +135,7 @@ letter, no search entry and no `binaries.bin` pairing. A record that owns the
 key outright wins over a bridge. Addressing only: the record's own
 designations stay the manifest's.
 
-The writer's relation-winner dedup stays the writer's: it changes only which
+The relation decision's [dedup](../relations/README.md#shared-slots-and-duplicate-relations) changes only which
 of several rows wins one relation, never whether two distinct records face
 each other.
 

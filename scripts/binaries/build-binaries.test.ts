@@ -13,7 +13,7 @@ import { mscPairKey } from './load/msc-pure';
 import { secondaryShare } from './masses/mass-estimate-pure';
 import { mscMassEvidence } from './masses/msc-mass-evidence-pure';
 import type { QVia } from './multiples-record-pure';
-import { runStages, shippedCoincidences, type StageResults } from './build-binaries';
+import { binariesDecisions, runStages, shippedCoincidences, type StageResults } from './build-binaries';
 import { BUILD_BINARIES_INPUTS } from './build-binaries-inputs-fixture';
 import type { Stage3Result } from './astrometry/attach-astrometry';
 import { binariesCounts } from './counts/binaries-counts';
@@ -457,12 +457,15 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
   });
 
   it('counts the committed count snapshot, byte for byte as a refresh writes it', () => {
-    const binding = foldStageLines(BINDING_CODES, bindingLineageLines(results.multiples.rows));
-    const resolve = resolveCounts(resolveLineageLines(results.resolved));
-    const astrometry = astrometryCounts(astrometryLineageLines(results.astrometry, results.reference.indices.srcToAstrometry));
-    const orbits = orbitsCounts(orbitsLineageLines(results.orbits));
-    const placement = foldStageLines(SYSTEM_PLACEMENT_CODES, placementLineageLines(results));
-    const pairs = foldStageLines(PAIRS_CODES, pairsLineageLines(results));
-    expect(asWritten(binariesCounts(results, { binding, resolve, astrometry, orbits, placement, pairs })) === readRepoFile(BUILD_BINARIES_COUNTS.file)).toBe(true);
+    const d = binariesDecisions(results);
+    const binding = foldStageLines(BINDING_CODES, bindingLineageLines(d.multiples.rows));
+    const resolve = resolveCounts(resolveLineageLines(d.resolved));
+    const astrometryLines = astrometryLineageLines(d.astrometry, d.boundGaiaRows);
+    expect(astrometryLines).toEqual(astrometryLineageLines(results.astrometry, results.reference.indices.srcToAstrometry));
+    const astrometry = astrometryCounts(astrometryLines);
+    const orbits = orbitsCounts(orbitsLineageLines(d.orbits));
+    const placement = foldStageLines(SYSTEM_PLACEMENT_CODES, placementLineageLines(d));
+    const pairs = foldStageLines(PAIRS_CODES, pairsLineageLines(d));
+    expect(asWritten(binariesCounts(d.tallies, { binding, resolve, astrometry, orbits, placement, pairs })) === readRepoFile(BUILD_BINARIES_COUNTS.file)).toBe(true);
   });
 });

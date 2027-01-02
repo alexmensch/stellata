@@ -20,8 +20,10 @@ scripts/catalog/astrometry-request/
                                   emitArtifacts. Streams the ~220 MB magnitude
                                   pull and reads HIP2 for every source of it
                                   near a HIP. Reads no build:membership or
-                                  build:binaries output. Runs under the CI
-                                  heap cap (../../util/heap-budget/).
+                                  build:binaries output. A chain of stages,
+                                  each contribution's tables released before
+                                  the next loads, under the CI heap cap
+                                  (../../util/heap-budget/).
   astrometry-request-outputs.ts   ASTROMETRY_REQUEST_OUTPUTS — the request
                                   file as the generator's emitArtifacts
                                   declaration (../../util/README.md).

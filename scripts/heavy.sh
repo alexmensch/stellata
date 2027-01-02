@@ -41,31 +41,9 @@ load_high=11
 
 state() { tail -n 1 "$1" 2>/dev/null; }
 
-must_join_in_arrival_order() {
-  local entry
-  for entry in "$queue"/*; do
-    case $(state "$entry") in
-      "$waiting" | "$running") continue ;;
-      "$waiting_landing") case ${entry##*/} in "$landing_prefix"*) continue ;; esac ;;
-    esac
-    queue_live "$entry" heavy.sh && return 0
-  done
-  return 1
-}
-
 enter() {
   local prefix= state=$waiting
-  if [ -n "$landing" ]; then
-    state=$waiting_landing
-    # A ticket with no state is from a heavy.sh that counts only the names before its own:
-    # one sorting in ahead of it could start while it runs unseen. A landing job that joined
-    # behind one keeps its place, so later landing jobs join behind it in turn.
-    if must_join_in_arrival_order; then
-      echo 'heavy: --landing joins in arrival order: an older heavy.sh is queued, or a landing job that joined behind one' >&2
-    else
-      prefix=$landing_prefix
-    fi
-  fi
+  [ -n "$landing" ] && { prefix=$landing_prefix; state=$waiting_landing; }
   queue_add "$queue" "$command_line"$'\n'"$state" "$prefix"
 }
 

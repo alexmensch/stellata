@@ -1,11 +1,10 @@
 // Stage 7: every stage's counts, filed under the stage of the snapshot that pins them. See README.md.
 
 import { nestByStage, type StageBlock, type StagedCounts } from '../../util/counts/count-stages-pure';
-import { stage3Counts } from '../astrometry/attach-astrometry';
+import type { Stage3Counts } from '../astrometry/attach-astrometry';
 import type { AstrometryCounts } from '../astrometry/astrometry-lineage-pure';
-import type { StageResults } from '../build-binaries';
-import { stage1Counts } from '../load/reference-catalogs';
-import { stage6Counts } from '../multiples/attach-multiples';
+import type { stage1Counts } from '../load/reference-catalogs';
+import type { stage6Counts } from '../multiples/attach-multiples';
 import type { OrbitsCounts } from '../orbits/orbits-lineage-pure';
 import type { PairsCounts } from '../pairs-lineage-pure';
 import type { BindingCounts } from '../resolve/binding-lineage-pure';
@@ -13,9 +12,15 @@ import type { ResolveCounts } from '../resolve/resolve-lineage-pure';
 import type { SystemPlacementCounts } from '../placement/placement-lineage-pure';
 import { BINDING_LINEAGE, PAIRS_LINEAGE, SYSTEM_PLACEMENT_LINEAGE } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
 
+/** The counts taken off the stages' results themselves, not folded from a lineage stage's lines. */
+export interface StageTallies {
+  readonly stage1: ReturnType<typeof stage1Counts>;
+  readonly stage3: Stage3Counts;
+  readonly stage6: ReturnType<typeof stage6Counts>;
+}
+
 type StageCountKey = keyof (
-  ReturnType<typeof stage1Counts> & ResolveCounts & ReturnType<typeof stage3Counts> & AstrometryCounts
-  & OrbitsCounts & ReturnType<typeof stage6Counts>
+  StageTallies['stage1'] & ResolveCounts & StageTallies['stage3'] & AstrometryCounts & OrbitsCounts & StageTallies['stage6']
 );
 const BINARIES_STAGES = ['ingest', 'subdivide', 'resolve', 'astrometry', 'orbits', 'multiples'] as const;
 type BinariesStage = (typeof BINARIES_STAGES)[number];
@@ -50,12 +55,10 @@ export interface LineageCounts {
   readonly pairs: PairsCounts;
 }
 
-export function binariesCounts(r: StageResults, lineage: LineageCounts): StagedCounts<number> {
-  const s1 = stage1Counts(r.reference);
+export function binariesCounts({ stage1: s1, stage3: s3, stage6 }: StageTallies, lineage: LineageCounts): StagedCounts<number> {
   const {
     star_of_other_letter_rejected, position_held_where_measured, hip_hipparcos_letter_unconfirmed, ...bindingIntegrity
   } = lineage.resolve;
-  const s3 = stage3Counts(r.reference, r.astrometry);
   const stages = filed({
     ingest: {
       wds_pairs_total: s3.wds_pairs_total,
@@ -80,7 +83,7 @@ export function binariesCounts(r: StageResults, lineage: LineageCounts): StagedC
     },
     astrometry: lineage.astrometry,
     orbits: lineage.orbits,
-    multiples: stage6Counts(r.multiples),
+    multiples: stage6,
   }, true);
   return nestByStage<SnapshotStage, number>(SNAPSHOT_STAGES, [
     ...stages,

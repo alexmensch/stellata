@@ -19,25 +19,31 @@ scripts/catalog/stages/
   promotion-stage.ts       promotionStage: named to promoted — the minted
                            companions, promotion's lines, identity and
                            counts, and the records moved onto an anchor's
-                           distance.
+                           distance; promotionEmission, its lineage, which
+                           waits for allocation to read the same lines.
   sorted-stage.ts          sortedPasses: every index-keyed pass over the
                            sorted records — figures, geometric binaries,
-                           GCVS, pulsation anchors, the CCDM evidence, pair resolution, the
+                           GCVS, pulsation anchors, the CCDM evidence, pair
+                           resolution, which pairs are relations, the
                            four binary-primary claimants in their one
                            combine, which companion eclipses, overlaps,
                            component designations, multiplicity statuses and
-                           system membership, with overlap's and
-                           multiplicity's lineage.
+                           system membership, with runtime-pairs',
+                           overlap's and multiplicity's lineage.
   allocation-stage.ts      allocationStage: SID allocation, throwing before
                            anything is staged when it fails
-                           (../README.md#sid-allocation).
+                           (../README.md#sid-allocation), to the SIDs, the
+                           registry's files and the SID successors.
   finalise-stage.ts        finaliseStage: sorted to finalised — display
                            names, keyed on the allocated SIDs, with naming's
                            lineage.
-  catalog-emission.ts      catalogEmission: promotion's lineage, the
-                           encoded binary and every CATALOG_OUTPUTS file,
-                           family member and check, for emitArtifacts, the
-                           stages' lineage merged by mergedEmissions; and
+  hand-offs.ts             PreAllocation, AllocatedBuild and FinalisedBuild:
+                           what each stage of the chain hands the next
+                           (#heap).
+  catalog-emission.ts      catalogEmission: the encoded binary and every
+                           CATALOG_OUTPUTS file, family member and check,
+                           for emitArtifacts, the stages' lineage merged
+                           by mergedEmissions; and
                            startCatalogBuild, the staged-output sweep and
                            the input hashes taken before any stage runs.
   catalog-stage-lineage.ts The lineage stages' shared declaration against
@@ -54,22 +60,34 @@ holds, is [Record phases](../record/README.md#record-phases).
 
 ## Heap
 
+`main` is a chain of four stages
+([A step is a chain of stages](../../util/heap-budget/README.md#a-step-is-a-chain-of-stages)),
+and `hand-offs.ts` lists what is live between them:
+
+| Hand-off | Left behind by the stage that returns it |
+| --- | --- |
+| `PreAllocation` | the reference tables `loadReadStarsInputs` reads, every earlier phase's records, and the sets only the walk, naming and promotion read |
+| `AllocatedBuild` | the registry, the SID objects and the allocation, `multiples.tsv`'s rows, and promotion's lines and identity (`forAllocation`) |
+| `FinalisedBuild` | the display-name records, and the sorted list's own handle and its SIDs': both are in `final.finalised` |
+
+A value a later stage needs is a field there, and one no later stage reads is
+not. `../build-catalog.ts` builds each hand-off as a literal, its nested groups
+included, so a stage's new result reaches the next only by being listed.
+
 Every stage that builds lineage lines builds them in a function of its own
 (`walkManifest`, `coherenceLineage`, `namingLineage`), so the lines are
 unreachable once it returns. The promotion stage releases its rows and
-rewrites the same way and keeps its lines, which the emission writes. And
-`preAllocationStages` in `../build-catalog.ts` holds the reference tables
-`loadReadStarsInputs` reads, returning only the few the emission needs, so
-they are released before SID allocation. Held longer, either runs the build
-out of heap (`../../util/heap-budget/README.md`).
+rewrites the same way and keeps its lines, which allocation and then
+`promotionEmission` read. Held longer, the lines or the reference tables run
+the build out of heap (`../../util/heap-budget/README.md`).
 
 ## The wiring ratchet
 
 `../build-catalog.test.ts` parses `../build-catalog.ts` and fails on any
 loop, `throw` or arithmetic anywhere in it, on any top-level statement but
 an import or a function, and on any function statement but a `const`
-initialised by a call, `preAllocationStages`' closing `return` and `main`'s
-closing `emitArtifacts` call: logic lands in a stage, never in the wiring.
+initialised by a call, a closing `return` and `main`'s closing
+`emitArtifacts` call: logic lands in a stage, never in the wiring.
 Each handle to a superseded phase (`walked`, `named`, `promoted`) must be
 read exactly once, by the stage that supersedes it: the phase tags refuse a
 pass given the wrong phase, but only this check refuses an old handle

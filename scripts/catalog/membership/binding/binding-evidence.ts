@@ -29,7 +29,7 @@ export function loadBindingEvidence(printedV: PrintedVLookups): {
   gaiaAstrometry: Map<string, GaiaAstrometryRow>;
   wdsXids: SimbadWdsXidIndex;
 } {
-  const gaiaAstrometry = GAIA_ASTROMETRY.read();
+  const gaiaAstrometry = new Map(GAIA_ASTROMETRY.read());
   const wdsXids = parseSimbadWdsXidsTsv(SIMBAD_WDS_XIDS.read());
   const sourceGMag = new Map<string, number>();
   for (const [sourceId, row] of gaiaAstrometry) {

@@ -9,7 +9,8 @@ import {
 } from '../../sid/allocation-lineage-pure';
 import { catalogSidObjects } from '../../sid/catalog-objects';
 import { catalogUpstream, type CatalogLineage } from '../../sid/catalog-upstream';
-import { allocationDate, loadRegistry } from '../../sid/registry-io';
+import { sidSuccessorPairs } from '../../sid/events-pure';
+import { allocationDate, loadRegistry, registryTexts } from '../../sid/registry-io';
 import { inPartition } from '../../sid/registry-partitions-pure';
 import { synthChurnReport } from '../../sid/synth-churn-pure';
 import { CATALOG_PARTITION } from '../../../src/catalog-format/pipeline-outputs/data-files';
@@ -20,13 +21,15 @@ import { allocatedSids, type AllocatedSids, type Sorted } from '../record/record
 import type { Star } from '../parse/stars-parse';
 import { catalogCountedStageLineage } from './catalog-stage-lineage';
 
-export type Allocated = Extract<Allocation, { kind: 'allocated' }>;
+type Allocated = Extract<Allocation, { kind: 'allocated' }>;
 
-/** A successful allocation over the catalogue: the display names key on `recordSids`. */
+/** What a successful allocation settled, holding neither the registry nor the objects: the display names key on `recordSids`. */
 export interface AllocatedCatalog {
-  readonly allocation: Allocated;
   readonly recordSids: AllocatedSids;
-  readonly registry: ReturnType<typeof loadRegistry>;
+  /** The registry's files, this run's minted SIDs and events appended. */
+  readonly registryTexts: ReturnType<typeof registryTexts<typeof CATALOG_PARTITION>>;
+  /** Over the registry's events and this run's. */
+  readonly sidSuccessors: ReturnType<typeof sidSuccessorPairs>;
   readonly emission: ReturnType<typeof allocationLineage>;
 }
 
@@ -54,7 +57,9 @@ export function allocationStage(
   const emission = allocationLineage(sidObjects, allocation, stepInputs);
   console.log(allocationSummary(emission.counts, allocation.events.length));
   return {
-    allocation, registry, emission,
+    emission,
+    registryTexts: registryTexts(CATALOG_PARTITION, allocation.minted, allocation.events),
+    sidSuccessors: sidSuccessorPairs([...registry.events, ...allocation.events]),
     recordSids: allocatedSids(allocation.outcomes.slice(0, sorted.length).map((o) => o.sid)),
   };
 }

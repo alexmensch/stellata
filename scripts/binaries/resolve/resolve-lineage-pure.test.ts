@@ -8,7 +8,7 @@ import type { Stage2Refusal } from './components-pure';
 import { BI_WDS, astrometryMap, biAstro, biSystem, binderOver, indices, type BiRow, xid } from './resolve-fixture';
 import type { UnconfirmedHip } from './resolve-pairs';
 import {
-  RESOLVE_CODES, RESOLVE_INVARIANTS, resolveCounts, resolveLineageLines, resolveLineageRows,
+  RESOLVE_CODES, RESOLVE_INVARIANTS, resolveCounts, resolveDecisions, resolveLineageLines, resolveLineageRows,
 } from './resolve-lineage-pure';
 
 const SA = '100';
@@ -21,10 +21,11 @@ function stage2(
   const idx = indices({ srcToAstrometry: astrometryMap(astro) });
   const run = binderOver();
   const audit = auditBindingIntegrity(biSystem(rows), idx, run.assignment);
-  return {
+  const decisions = resolveDecisions({
     pairs: enforceBindingVerdicts(audit, idx, run.binder, new Set()), refusals, touches: verdictTouches(audit),
-    verdicts: audit.verdicts, unconfirmedHips, heldSources: new Set<string>(), splitCopies: [], simbad: { displaced: [], xids: new Map() },
-  };
+    unconfirmedHips, heldSources: new Set<string>(), splitCopies: [], simbad: { displaced: [], xids: new Map() },
+  });
+  return { ...decisions, verdicts: audit.verdicts };
 }
 
 const geometric = (refusals: Stage2Refusal[] = [], unconfirmedHips: UnconfirmedHip[] = []) => stage2(
@@ -73,7 +74,7 @@ describe('resolveLineageRows', () => {
   });
 
   it('codes a SIMBAD object whose star no component binds, displaced or on a pair row, never one a standalone row carries', () => {
-    const r = { ...geometric(), simbad: { displaced: [xid(BI_WDS, 'D', SX), xid(BI_WDS, 'E', '900', 7)], xids: new Map([[componentKey(BI_WDS, 'B'), xid(BI_WDS, 'B', '901')], [componentKey(BI_WDS, 'Z'), xid(BI_WDS, 'Z', '902')]]) } };
+    const r = resolveDecisions({ ...geometric(), simbad: { displaced: [xid(BI_WDS, 'D', SX), xid(BI_WDS, 'E', '900', 7)], xids: new Map([[componentKey(BI_WDS, 'B'), xid(BI_WDS, 'B', '901')], [componentKey(BI_WDS, 'Z'), xid(BI_WDS, 'Z', '902')]]) } });
     expect([...resolveLineageRows(r)].filter((row) => row.code.startsWith('resolve.simbad.')).map((row) => [row.key, row.code, row.params])).toEqual([
       [`multiples:${BI_WDS}-_D/D`, 'resolve.simbad.displaced', `{"gaia":"${SX}"}`],
       [`multiples:${BI_WDS}-_E/E`, 'resolve.simbad.unheld', '{"gaia":"900","hip":"hip:7"}'],
