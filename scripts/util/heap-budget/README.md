@@ -13,6 +13,9 @@ out on every machine.
   pinned one.
 - `heap-budget.test.ts` — `heapCappedEnv` under real `tsx` processes holding
   a known live heap: one above a small cap fails, one below passes.
+- `stage-chain.ts` (+ test) — `stageChain`, how a capped step's `main` runs
+  its stages (#a-step-is-a-chain-of-stages).
+- `capped-mains.test.ts` — every capped step's `main` runs through it.
 
 The runner (`../../pipeline/runner.ts`) applies it to every build step whose
 entry in `steps.ts` carries `heap: 'ci-budget'`
@@ -54,6 +57,23 @@ placement lineage keeps lines, not objects
 ([Storage and cost](../../catalog/lineage/storage/README.md)). Raising
 the runner's heap (`--max-old-space-size` in CI) is the owner's call, and
 moves `CI_HEAP_LIMIT_MIB` with it.
+
+## A step is a chain of stages
+
+A local stays reachable until its function returns, so a table a `main` holds
+counts against the heap through every later stage. A capped step's `main` is
+therefore `emitArtifacts(await stageChain(first, …, emission))`: each stage
+takes what the one before it returned and nothing else, and that hand-off is
+unreachable once the stage reading it returns. What a later stage needs goes
+into the hand-off's type, so what stays live is the list of its fields.
+
+- The types refuse a hand-off with a field the next stage does not declare,
+  and one missing a field it does. They see the hand-off's own fields: a
+  closure over a table, or a table inside a field, is still held.
+- `capped-mains.test.ts` fails a capped step whose `main` binds a value or has
+  no chain.
+- Inside a stage the same rule is a matter of functions: a stage that reads a
+  table early and builds something large after is two stages.
 
 ## Measured need
 
