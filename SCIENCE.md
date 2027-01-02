@@ -97,8 +97,9 @@ enough to see it.
 
 ## Data sources
 
-Each source keeps its own terms, stated with it below. What the files built from
-them are under: [The built catalogue files](README.md#the-built-catalogue-files).
+Each source keeps its own terms: [The source data](README.md#the-source-data),
+[Licences of catalogue tables](/data/README.md#licences-of-catalogue-tables).
+What the files built from them are under: [The built catalogue files](README.md#the-built-catalogue-files).
 
 - **Gaia DR3** (astrometry, photometry, astrophysical parameters,
   non-single-star orbits): ESA / DPAC, https://gea.esac.esa.int/archive/ —
