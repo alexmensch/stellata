@@ -11,13 +11,14 @@ const DEFAULTS: Cells = {
 
 export const MULTIPLES_HEADER = MULTIPLES_COLUMNS.join('\t');
 
-/** A Gaia source or HIP given without its origin is the row's own; a Gaia source without
+/** A pair's row is WDS's unless `cells` says otherwise. A Gaia source or HIP given without its origin is the row's own; a Gaia source without
  *  its tier is `simbad_xid`, none `unresolved`. */
 export function multiplesLine(cells: Cells): string {
   const own = (id: string | undefined): string => (id === undefined || id === '' ? '' : 'own');
   const via = own(cells.gaia_source_id) === '' ? 'unresolved' : 'simbad_xid';
+  const pairSource = cells.orbit_role === 'standalone' ? '' : 'wds';
   const row: Cells = {
-    ...DEFAULTS, gaia_origin: own(cells.gaia_source_id), hip_origin: own(cells.hip), resolve_via: via, ...cells,
+    ...DEFAULTS, pair_source: pairSource, gaia_origin: own(cells.gaia_source_id), hip_origin: own(cells.hip), resolve_via: via, ...cells,
   };
   return MULTIPLES_COLUMNS.map((c) => row[c] ?? '').join('\t');
 }

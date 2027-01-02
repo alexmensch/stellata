@@ -37,6 +37,9 @@ scripts/binaries/multiples/
                                     two cascades (#photometry).
   pair-photometry-pure.ts (+ test)  pairMagnitudes (WDS's, else the MSC's)
                                     and wdsDmag.
+  pair-source-pure.ts (+ test)      pairSourceOf: the catalogue a pair's
+                                    founding row belongs to, its
+                                    pair_source.
   stage6-report-pure.ts             The build-log lines, read off the result.
   stage6-fixture.ts                 Test-only: runStage6 over hand-built
                                     pairs.
@@ -212,7 +215,7 @@ regime,
 resolve_via, gaia_origin, hip_origin,
 astrometry_via, orbit_via, gaia_solution, spect_via,
 photometry_via, a_via, q_via,
-orbit_role,
+orbit_role, pair_source,
 P_days, T_jd, e, a_AU, i_rad, omega_rad, Omega_rad, q, dist_pc,
 sep_arcsec, pa_deg, sep_pa_epoch_jd, dmag,
 anchor_sep_arcsec, anchor_pa_deg, anchor_comp, mag_pri, mag_sec
@@ -233,6 +236,16 @@ relative sep/PA is the pair's true J2016.0 geometry, not corrupted by
 blank unless `orbit_via` is `gaia_nss`: the catalogue reads from it which
 orbits were fitted to eclipses
 ([Which companion eclipses](/scripts/catalog/companions/eclipsing-pair/README.md)).
+
+`pair_source` is the catalogue that first listed the pair — `wds`, `orb6`, `msc`
+or `gaia_nss`, `PAIR_SOURCES`, which the store's `relations.source` admits
+([`relations`](/src/catalogue-interface/schema/README.md#relations)) — on both
+its rows, and blank exactly on a standalone row: `RoleFields` carries it with
+`orbit_role` as one value, and the codec refuses either other pairing.
+`pairSourceOf` reads it off the pair's founding row, its `origin`
+([Pairs lineage](../README.md#pairs-lineage)), never off `orbit_via`: a pair the
+MSC first listed can take a Gaia orbit. The snapshot's `pair_source_*` keys count
+pairs, not rows.
 
 `gaia_origin` / `hip_origin` say where the row's Gaia source and HIP came
 from, blank exactly when the identifier is: `own`, or `<kind>:<token>` for one

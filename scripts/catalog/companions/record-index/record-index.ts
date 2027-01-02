@@ -6,7 +6,8 @@ import type { MultiplicityDerivedCounts } from '../../multiplicity/multiplicity-
 import { isMoreCanonicalAnchor, tokenLetters } from '../../../binaries/component-tokens-pure';
 import { hasRenderableOrbit } from '../../../../src/catalog-format/binaries/binaries-format';
 import type { CatalogRowIndexMap } from './catalog-row-index-map-pure';
-import { distinctEnds, type ResolvedPair } from './pair-resolution-pure';
+import { distinctEnds } from './pair-ends-pure';
+import type { ResolvedPair } from './pair-resolution-pure';
 import type { Sorted } from '../../record/record-phase';
 
 export function buildCatalogRowIndexMap(

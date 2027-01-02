@@ -56,7 +56,7 @@ describe.skipIf(![TYCHO2, GAIA_TYC_XMATCH, GAIA_ASTROMETRY, MAGNITUDE_PULL].ever
     const tycho2 = TYCHO2.read();
     const separated = separatedEntries(tycho2);
     const matched = matchedEntries(separated, [], await GAIA_TYC_XMATCH.read(separated), GAIA_TYC_XMATCH);
-    const pulled = GAIA_ASTROMETRY.read();
+    const pulled = new Map(GAIA_ASTROMETRY.read());
     const deep = await readMagnitudeTermAstrometry(new Set(matched.keys()));
     pairs = [...matched].flatMap(([source, { tyc }]) => {
       const star = calibratedPhotometry(pulled.get(source) ?? deep.get(source) ?? null);

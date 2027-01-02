@@ -132,8 +132,8 @@ export const SAMPLE_ROWS: FixtureRows<Omit<PublishedTables, 'meta'>> = {
     },
   ],
   relations: [
-    { relation_id: 1, kind: { tag: 'pair', parent_relation_id: null }, a_sid: 1, b_sid: 2, source: 'wds' },
-    { relation_id: 2, kind: { tag: 'geometric-neighbour-j2016' }, a_sid: 2, b_sid: 1, source: 'geometry' },
+    { relation_id: 1, kind: { tag: 'pair', parent_relation_id: null }, a_sid: 1, b_sid: 2, source: { tag: 'wds' } },
+    { relation_id: 2, kind: { tag: 'geometric-neighbour-j2016' }, a_sid: 2, b_sid: 1, source: { tag: 'geometric' } },
   ],
   pair_orbit: [{ relation_id: 1, ...NO_GEOMETRY, q: 0.22 }],
 };

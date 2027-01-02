@@ -10,7 +10,7 @@ import { subResolutionPair } from './load/subdivide-pure';
 import { codeEffects } from '../catalog/lineage/reason-codes/reason-codes-pure';
 import { judged } from './optical/evidence-fixture';
 import { DISAGREE_TAGS, OPTICAL_VIA, type Judgement } from './optical/witnesses-pure';
-import { PAIRS_CODES, pairsIdentity, pairsLineageLines, pairsLineageRows, type PairDecisions } from './pairs-lineage-pure';
+import { PAIRS_CODES, pairParams, pairsIdentity, pairsLineageLines, pairsLineageRows, type PairDecisions } from './pairs-lineage-pure';
 import type { DecomposedPair } from './resolve/components-pure';
 import { decomposed } from './resolve/resolve-fixture';
 
@@ -36,7 +36,7 @@ const oneStar = {
 const donor = blankPair('00003+0003', 'HO    3');
 
 const decisions: PairDecisions = {
-  reference: {
+  wdsRowFates: {
     wdsDedup: [{ row: duplicate, outcome: 'dropped' }, { row: kept.pair, outcome: 'kept' }],
     mergedEntries: [oneStar],
     blankRescue: [
@@ -51,6 +51,15 @@ const decisions: PairDecisions = {
   },
   multiples: { placed: [kept, msc], droppedNoPosition: [placeless], rows: [] },
 };
+
+describe('pairParams', () => {
+  it('names each side\'s letter and both its ids', () => {
+    const both = decomposed(kept.pair, { primary: { gaiaSourceId: GAIA, hip: 1 }, secondary: { gaiaSourceId: '5', hip: 2 } });
+    expect(JSON.stringify(pairParams(both))).toBe(
+      `{"primary":"A","primary_gaia":"${GAIA}","primary_hip":"hip:1","secondary":"B","secondary_gaia":"5","secondary_hip":"hip:2"}`,
+    );
+  });
+});
 
 describe('pairsLineageRows', () => {
   it('writes a row per decided pair row, keyed on the row that founded it', () => {
@@ -122,7 +131,7 @@ describe('pairsIdentity', () => {
   const truncated = pairIn('00009+0009', 'STF   9', 'Aa1,2');
   type Row = PairDecisions['multiples']['rows'][number];
   const identityOf = (rows: readonly Row[], optical: ReadonlyMap<DecomposedPair, Judgement>, placed: readonly DecomposedPair[] = []) => (
-    pairsIdentity({ reference: { mergedEntries: [] }, optical: { optical }, multiples: { placed, droppedNoPosition: [], rows } }).map((r) => [r.key, r.designations])
+    pairsIdentity({ wdsRowFates: { mergedEntries: [] }, optical: { optical }, multiples: { placed, droppedNoPosition: [], rows } }).map((r) => [r.key, r.designations])
   );
 
   it('names each side of a rejected pair no multiples.tsv row composes, keyed on the pair', () => {
@@ -141,8 +150,8 @@ describe('pairsIdentity', () => {
   });
 
   it('names a merged entry\'s dropped letter alone, unless a row still composes it', () => {
-    const reference = { mergedEntries: [oneStar] };
-    const identity = (rows: readonly Row[]) => pairsIdentity({ reference, optical: { optical: new Map() }, multiples: { placed: [], droppedNoPosition: [], rows } });
+    const wdsRowFates = { mergedEntries: [oneStar] };
+    const identity = (rows: readonly Row[]) => pairsIdentity({ wdsRowFates, optical: { optical: new Map() }, multiples: { placed: [], droppedNoPosition: [], rows } });
     expect(identity([]).map((r) => [r.key, r.designations])).toEqual([['wds:00010+0010/DAM   1/AC', ['synth:00010+0010-C']]]);
     expect(identity([{ systemId: '00010+0010-_C', comp: 'C', orbitRole: 'standalone' }])).toEqual([]);
     expect(PAIRS_CODES.declarations['one-star'].effect).toBe('merge');

@@ -56,7 +56,7 @@ export type SystemPlacementCounts = StageCounts<typeof SYSTEM_PLACEMENT_CODES>;
 export interface PlacementDecisions {
   readonly astrometry: Pick<Stage3Result, 'pairs' | 'astrometry'>;
   readonly optical: Stage5Result;
-  readonly placement: SystemPlacement;
+  readonly placement: Pick<SystemPlacement, 'groups'>;
 }
 
 const masText = (mas: number): string => mas.toFixed(PARALLAX_PARAM_DECIMALS);
