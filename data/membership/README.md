@@ -4,7 +4,7 @@ Pipeline-derived, like `../binaries/multiples.tsv`: written by
 `pnpm run build:membership` (`scripts/catalog/membership/`; `parked-ledger.tsv`
 and `simbad_sourced_distances.tsv` by `build:catalog`), regenerated and diffed in CI, never hand-edited — except
 the files marked hand-curated below, which the build reads as input, and the two
-`release-manifest*` files, which `pnpm run advance:release-baseline` writes. Contract: [§ 3.1](/docs/catalog-driver.md#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries).
+`release-manifest*` files, which `pnpm run advance:release-baseline` writes. Contract: [§ 3.1](/docs/catalog-driver.md#31-the-membership-rule).
 
 ```
 membership-manifest.tsv  LFS. One row per admitted record: final
@@ -147,7 +147,7 @@ A new large file needs a line of its own.
 ## Inputs
 
 The last release's manifest (`release-manifest.tsv`, read once the records are
-decided), the primaries the audit reads
+decided), the primaries
 (`../classic-ids/`, `../gliese/`, `../hipparcos/` with I/239's `hd` column,
 `../tycho2/`, `../iau-wgsn/`, the two `../gaia/` cross-walks,
 `../simbad/simbad_sptype.tsv`), `../simbad/simbad_tyc_hd.tsv` for the HD of
@@ -163,8 +163,12 @@ overlay `../classic-ids/classic_id_overlay.tsv`,
 this folder's own `binding-review-dispositions.tsv`,
 `pair-review-dispositions.tsv`, `cell-dispositions.tsv`,
 `sibling-rendered.tsv` and `sibling-unrendered.tsv`. It reads no
-`../binaries/multiples.tsv`: `build:binaries` reads the manifest. Licence follows the inputs: CC-BY-SA-4.0 through the
-spine.
+`../binaries/multiples.tsv`: `build:binaries` reads the manifest.
+
+Each input keeps the terms of its own folder's README, by
+[Licences of catalogue tables](/data/README.md#licences-of-catalogue-tables);
+the files built from them are under
+[The built catalogue files](/README.md#the-built-catalogue-files).
 
 ## Consumed by
 

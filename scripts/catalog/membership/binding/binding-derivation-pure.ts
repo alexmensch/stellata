@@ -23,7 +23,7 @@ import {
   glKeyForms,
   glKeyVariants,
   type BindingTables,
-} from '../../spine/primaries-audit-pure';
+} from '../../primaries/primaries-index-pure';
 import { separationArcsec } from '../../measured-position/measured-position-pure';
 import type { SimbadXids } from '../../spectral/spectral-resolve';
 import {

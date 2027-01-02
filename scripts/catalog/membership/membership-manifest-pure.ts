@@ -1,4 +1,4 @@
-// decideMembership wires the membership phases in order — the seeds, their bindings, their rows, the magnitude term — and membershipRecords writes up what they decided. Contract: /docs/catalog-driver.md#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries.
+// decideMembership wires the membership phases in order — the seeds, their bindings, their rows, the magnitude term — and membershipRecords writes up what they decided. Contract: /docs/catalog-driver.md#31-the-membership-rule.
 
 import type { ClassicIdOverlay } from '../classic-ids/classic-id-overlay-pure';
 import type { LabelMergeCounts, LabelOverrides } from '../classic-ids/label-merge/label-merge-pure';
@@ -6,7 +6,7 @@ import { prefixed } from '../../util/counts/tally-pure';
 import type { IdentityRow } from '../lineage/identity/identity-pure';
 import { identityRow } from '../lineage/identity/identity-pure';
 import type { LineageRow } from '../lineage/lineage-row-pure';
-import { indexPrimaries, type PrimaryTables } from '../spine/primaries-audit-pure';
+import { indexPrimaries, type PrimaryTables } from '../primaries/primaries-index-pure';
 import type { BindingEvidence } from './binding/binding-gate-pure';
 import { heldMoreThanOnce, ownCandidates, queuedIdentities, rowDeriver } from './binding/binding-outcomes-pure';
 import type { PositionEvidence } from './binding/binding-derivation-pure';

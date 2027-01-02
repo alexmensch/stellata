@@ -1,4 +1,4 @@
-// The classic-ID overlay's label merge: overlay ∪ spine per identifier, with
+// The classic-ID overlay's label merge: overlay ∪ seed per identifier, with
 // the collision guard, the close-pair rule and the curated overrides. See README.md#the-label-merge--overlay--seeded-cells-per-identifier
 // and /docs/catalog-driver.md#4-how-hd-reaches-gaia.
 import type { Declared } from '../../../util/sources/source';
@@ -27,8 +27,8 @@ export function emptyLabelPartition(): LabelPartition {
 
 /** The mutable identifier subset of a catalog record the merge writes. `Star`
  *  satisfies it structurally, so the merge stays free of the stars-parse
- *  import. `bayer` is deliberately absent: IV/27A spells Bayer letters "alf"
- *  where the spine spells them "Alp", and choosing between the two is the
+ *  import. `bayer` is deliberately absent: IV/27A spells a Bayer letter "alf"
+ *  where the IAU list prints the glyph, and choosing between the two is the
  *  naming ladder's gate (docs/star-naming.md), not this join's. */
 export interface LabelMergeRecord {
   readonly tyc: string | null;
@@ -127,7 +127,7 @@ export function emptyLabelMergeCounts(): LabelMergeCounts {
 
 /** CNS5's `gj` cell as the record's display string. CNS5 *is* the GJ
  *  catalogue, so its numbers print with its own prefix; wherever the two agree
- *  the record keeps whatever the spine printed, and search dispatch accepts
+ *  the record keeps whatever the seed states, and search dispatch accepts
  *  either spelling. */
 export function formatGlieseDisplay(cell: string): string {
   return `GJ ${cell}`;
@@ -151,7 +151,7 @@ interface FieldSpec {
    *  a value would key. `gl` states it because two components of one system
    *  share a number: the collision guard has to weigh `GJ 9490B` against its
    *  sibling's `GJ 9490A`, or a flipped component letter landing on the
-   *  sibling's own spelling reads as an ambiguity the spine already had and
+   *  sibling's own spelling reads as an ambiguity the seed already had and
    *  the guard waves it through. */
   identity?: (value: string) => string;
   /** Whether an overlay candidate CONFIRMS the record's own value, where key
@@ -160,7 +160,7 @@ interface FieldSpec {
    *  components of one system disagree, and a system-level candidate against a
    *  component cell is neither — it makes no claim the cell can contradict, so
    *  the HD-route precedence (/docs/catalog-driver.md#4-how-hd-reaches-gaia) must not fire on it. */
-  confirms?: (candidate: string, spine: string) => boolean;
+  confirms?: (candidate: string, seed: string) => boolean;
   /** Where the values the single-valued field cannot hold go, or null where
    *  the field has nowhere to put them. Null is what separates the two extra
    *  dispositions: a carried value stays searchable and keys the same-as
@@ -206,10 +206,10 @@ export const LABEL_FIELD_SPECS: readonly FieldSpec[] = [
     candidates: (e) => [...e.gj].sort().map(formatGlieseDisplay),
     same: glieseKey,
     identity: glieseIdentity,
-    confirms: (candidate, spine) => {
-      if (glieseKey(candidate) !== glieseKey(spine)) return false;
+    confirms: (candidate, seed) => {
+      if (glieseKey(candidate) !== glieseKey(seed)) return false;
       const proposed = glieseComponent(candidate);
-      const held = glieseComponent(spine);
+      const held = glieseComponent(seed);
       return proposed === null || held === null || proposed === held;
     },
   },
@@ -218,7 +218,7 @@ export const LABEL_FIELD_SPECS: readonly FieldSpec[] = [
 const specOf = (field: LabelField): FieldSpec => LABEL_FIELD_SPECS.find((s) => s.field === field)!;
 
 /** A curated decision for one record's one identifier: an explicit value, or
- *  an empty value meaning "keep the spine's". Same escape-hatch shape as
+ *  an empty value meaning "keep the seed's". Same escape-hatch shape as
  *  `data/simbad/wds_xids_overrides.tsv` — a mechanical rule with a reviewed
  *  exception list beats a rule with the exceptions written into it. */
 export type LabelOverrides = Map<string, string | null>;
@@ -301,12 +301,12 @@ export interface LabelMergeResult {
 interface Proposal {
   recordIdx: number;
   spec: FieldSpec;
-  spine: string | null;
+  seed: string | null;
   candidates: string[];
-  /** The overlay value the merge intends to write; null where the spine's own
+  /** The overlay value the merge intends to write; null where the seed's own
    *  value stands (it agreed, or the guard withheld the proposal). */
   value: string | null;
-  /** What settled the cell over the overlay and the spine; such a value is exempt from the guard and leaves no extras. */
+  /** What settled the cell over the overlay and the seed; such a value is exempt from the guard and leaves no extras. */
   decidedBy: 'curated' | 'close-pair' | null;
   suppressed: boolean;
   /** Set by `partitionExtras`: the candidates the field cannot display, split
@@ -316,14 +316,14 @@ interface Proposal {
   droppedExtras: string[];
 }
 
-/** What the overlay alone would make of one cell: `value` is null where the spine's own stands. */
+/** What the overlay alone would make of one cell: `value` is null where the seed's own stands. */
 function overlayProposal(
   spec: FieldSpec, r: LabelMergeRecord, entry: OverlayEntry | undefined,
-): Pick<Proposal, 'spine' | 'candidates' | 'value'> {
-  const spine = spec.read(r);
+): Pick<Proposal, 'seed' | 'candidates' | 'value'> {
+  const seed = spec.read(r);
   const candidates = entry === undefined ? [] : spec.candidates(entry);
-  const agrees = spine !== null && candidates.some((c) => confirmsValue(spec, c, spine));
-  return { spine, candidates, value: agrees ? null : candidates[0] ?? null };
+  const agrees = seed !== null && candidates.some((c) => confirmsValue(spec, c, seed));
+  return { seed, candidates, value: agrees ? null : candidates[0] ?? null };
 }
 
 /** The override row that takes a record out of the close-pair rule. */
@@ -346,8 +346,8 @@ function closePairMoves(
   r: LabelMergeRecord, entry: OverlayEntry | undefined, { witnesses, hdHr }: ClosePairRule,
 ): ReadonlyMap<LabelField, string> {
   const wouldShip = (field: 'hd' | 'hr'): number | null => {
-    const { spine, value } = overlayProposal(specOf(field), r, entry);
-    const shown = value ?? spine;
+    const { seed, value } = overlayProposal(specOf(field), r, entry);
+    const shown = value ?? seed;
     return shown === null ? null : Number(shown);
   };
   const hd = wouldShip('hd');
@@ -385,18 +385,18 @@ export function mergeClassicIdLabels<R extends LabelMergeRecord>(
     if (entry === undefined) counts.labelNoOverlayEntry++;
     const moves = curated(r, 'hd') === undefined ? closePairMoves(r, entry, closePair) : NO_MOVES;
     for (const spec of LABEL_FIELD_SPECS) {
-      const { spine, candidates, value } = overlayProposal(spec, r, entry);
-      if (spine !== null) counts.labelSeeded[spec.field]++;
+      const { seed, candidates, value } = overlayProposal(spec, r, entry);
+      if (seed !== null) counts.labelSeeded[spec.field]++;
       const override = curated(r, spec.field);
       const moved = override === undefined ? moves.get(spec.field) : undefined;
       if (override === undefined && moved === undefined && candidates.length === 0) {
-        if (spine !== null) counts.labelOverlaySilent[spec.field]++;
+        if (seed !== null) counts.labelOverlaySilent[spec.field]++;
         continue;
       }
       proposals.push({
         recordIdx,
         spec,
-        spine,
+        seed,
         candidates,
         value: override !== undefined ? override : moved ?? value,
         decidedBy: override !== undefined ? 'curated' : moved !== undefined ? 'close-pair' : null,
@@ -412,7 +412,7 @@ export function mergeClassicIdLabels<R extends LabelMergeRecord>(
   partitionExtras(records, proposals, siblingRenderedSourceIds);
 
   for (const p of proposals) {
-    const { spec, spine, candidates } = p;
+    const { spec, seed, candidates } = p;
     const field = spec.field;
     const record = records[p.recordIdx];
     const sourceId = record.gaiaSourceId ?? '';
@@ -422,7 +422,7 @@ export function mergeClassicIdLabels<R extends LabelMergeRecord>(
         sourceId,
         label: labels[p.recordIdx],
         field,
-        spine: spine ?? '',
+        spine: seed ?? '',
         overlay: overlayCell,
         applied,
         disposition,
@@ -434,12 +434,12 @@ export function mergeClassicIdLabels<R extends LabelMergeRecord>(
     if (p.decidedBy === 'close-pair') {
       pushFlip(p.value!, 'close-pair');
     } else if (p.decidedBy === 'curated') {
-      pushFlip(p.value ?? spine ?? '', p.value === null ? 'override-spine' : 'override-value');
+      pushFlip(p.value ?? seed ?? '', p.value === null ? 'override-spine' : 'override-value');
     } else if (p.suppressed) {
-      pushFlip(spine ?? '', 'suppressed-collision');
+      pushFlip(seed ?? '', 'suppressed-collision');
     } else if (p.value === null) {
       counts.labelAgree[field]++;
-    } else if (spine === null) {
+    } else if (seed === null) {
       pushFlip(p.value, 'added');
     } else {
       pushFlip(p.value, 'overlay-wins');
@@ -465,10 +465,10 @@ export function mergeClassicIdLabels<R extends LabelMergeRecord>(
 const cellKey = (spec: FieldSpec, value: string): string =>
   `${spec.field}:${(spec.identity ?? spec.same)(value)}`;
 
-const confirmsValue = (spec: FieldSpec, candidate: string, spine: string): boolean =>
+const confirmsValue = (spec: FieldSpec, candidate: string, seed: string): boolean =>
   spec.confirms === undefined
-    ? spec.same(candidate) === spec.same(spine)
-    : spec.confirms(candidate, spine);
+    ? spec.same(candidate) === spec.same(seed)
+    : spec.confirms(candidate, seed);
 
 /** Whether `candidate` names what the record's `held` value names, under the rule the merge applies to `field`. */
 export function confirmsLabel(field: LabelField, candidate: string, held: string): boolean {
@@ -481,17 +481,17 @@ const tally = (values: Iterable<string>): Map<string, number> => {
   return out;
 };
 
-/** Withhold any proposal that would turn an unambiguous spine designation into
+/** Withhold any proposal that would turn an unambiguous seeded designation into
  *  an ambiguous one.
  *
  *  A designation covering more than one record names a catalogue granularity,
  *  so `/docs/sid.md#41-same-as-equivalence-graph` drops it from the same-as graph entirely — it keys no
  *  ledger row. Attaching an identifier a DIFFERENT record already holds off the
- *  spine therefore deletes a working SID key from both records and buys
+ *  seed therefore deletes a working SID key from both records and buys
  *  nothing: the star stays findable under that identifier through the record
  *  that holds it. p Eridani (HIP 7751) is today's case.
  *
- *  Withholding moves the assignment back toward the spine's, which is
+ *  Withholding moves the assignment back toward the seed's, which is
  *  collision-free by construction, so the fixpoint converges — but one
  *  withheld proposal can re-expose a value its partner had proposed to vacate
  *  (the four HD mutual swaps), which is why this iterates instead of scoring
@@ -500,7 +500,7 @@ function applyCollisionGuard<R extends LabelMergeRecord>(
   records: readonly R[],
   proposals: readonly Proposal[],
 ): void {
-  const spineOwners = tally(cellsOf(records, (r, spec) => spec.read(r)));
+  const seededOwners = tally(cellsOf(records, (r, spec) => spec.read(r)));
 
   // Assignment as the proposals stand: every record's cells with each pending
   // proposal applied. Rebuilt each pass, since withholding one changes it.
@@ -514,9 +514,9 @@ function applyCollisionGuard<R extends LabelMergeRecord>(
       if (p.value === null) continue;
       const target = cellKey(p.spec, p.value);
       if ((owners.get(target) ?? 0) <= 1) continue;
-      // Already ambiguous in the spine: attaching it costs nothing that was
+      // Already ambiguous in the seed: attaching it costs nothing that was
       // not already lost, and the ambiguity policy owns the outcome.
-      if ((spineOwners.get(target) ?? 0) > 1) continue;
+      if ((seededOwners.get(target) ?? 0) > 1) continue;
       p.value = null;
       p.suppressed = true;
       changed = true;
@@ -538,11 +538,11 @@ function requireUnheldMoves<R extends LabelMergeRecord>(
   const moves = proposals.filter((p) => p.decidedBy === 'close-pair');
   if (moves.length === 0) return;
   const shipped = shippedCell(proposals);
-  const spineOwners = tally(cellsOf(records, (r, spec) => spec.read(r)));
+  const seededOwners = tally(cellsOf(records, (r, spec) => spec.read(r)));
   const owners = tally(cellsOf(records, shipped));
   for (const { recordIdx, spec, value } of moves) {
     const target = cellKey(spec, value!);
-    if (owners.get(target)! <= 1 || (spineOwners.get(target) ?? 0) > 1) continue;
+    if (owners.get(target)! <= 1 || (seededOwners.get(target) ?? 0) > 1) continue;
     const holder = records.findIndex((r, i) => {
       const cell = i === recordIdx ? null : shipped(r, spec, i);
       return cell !== null && cellKey(spec, cell) === target;
@@ -551,7 +551,7 @@ function requireUnheldMoves<R extends LabelMergeRecord>(
   }
 }
 
-/** Where the guard withheld the overlay's HD the record ships the spine's, which the rule has not judged: README.md#the-close-pair-rule. */
+/** Where the guard withheld the overlay's HD the record ships the seed's, which the rule has not judged: README.md#the-close-pair-rule. */
 function requireSettledHds<R extends LabelMergeRecord>(
   records: readonly R[], labels: readonly string[], proposals: readonly Proposal[], witnesses: ClosePairWitnesses,
 ): void {
@@ -579,7 +579,7 @@ function partitionExtras<R extends LabelMergeRecord>(
   /** Candidates the field will not display, deduplicated on the comparison key
    *  so one overlay cell repeating a value cannot propose it twice. */
   const extrasOf = (p: Proposal): string[] => {
-    const applied = p.value ?? p.spine;
+    const applied = p.value ?? p.seed;
     const appliedKey = applied === null ? null : p.spec.same(applied);
     const seen = new Set<string>();
     const out: string[] = [];
@@ -593,7 +593,7 @@ function partitionExtras<R extends LabelMergeRecord>(
   };
 
   const active = proposals.filter((p) => !p.suppressed && p.decidedBy === null);
-  const spineOwners = tally(cellsOf(records, (r, spec) => spec.read(r)));
+  const seededOwners = tally(cellsOf(records, (r, spec) => spec.read(r)));
   const displayOwners = tally(cellsOf(records, shippedCell(proposals)));
   const aliasProposed = tally(
     active.flatMap((p) => (p.spec.writeAlt === null ? [] : extrasOf(p).map((e) => cellKey(p.spec, e)))),
@@ -611,7 +611,7 @@ function partitionExtras<R extends LabelMergeRecord>(
       const claims = (displayOwners.get(key) ?? 0) + (aliasProposed.get(key) ?? 0);
       if (sourceId !== null && siblingRenderedSourceIds.has(sourceId)) {
         p.siblingExtras.push(extra);
-      } else if (claims > 1 && (spineOwners.get(key) ?? 0) <= 1) {
+      } else if (claims > 1 && (seededOwners.get(key) ?? 0) <= 1) {
         p.droppedExtras.push(extra);
       } else {
         p.aliasExtras.push(extra);

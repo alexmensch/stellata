@@ -1,6 +1,6 @@
 // Every identifier a primaries record can bind from. See README.md#every-cell-a-binding-starts-from.
 
-import type { PrimaryIndex, PrimaryTables } from '../../spine/primaries-audit-pure';
+import type { PrimaryIndex, PrimaryTables } from '../../primaries/primaries-index-pure';
 import { cns5Gl } from '../../classic-ids/classic-ids-parse';
 import type { BindingCells } from '../binding/binding-derivation-pure';
 import type { PairLinks } from '../merge-derivation/pair-rule/pair-rule-pure';

@@ -36,7 +36,7 @@ rows in two shapes:
 it.** A 2p fit states neither a parallax nor a proper motion, so the same defect
 that would bring a row here also leaves it with no owned parallax — and a row no
 parallax tier reaches builds no record at all ([Multi-layer distance refinement](../refinement/README.md#multi-layer-distance-refinement)).
-Of the spine's **1,537** 2p rows: **1,219** route
+Of AT-HYG's **1,537** 2p rows: **1,219** route
 `hip2_saturated`, take HIP2's motion and were never static; **282** are parked
 (272 of the 283 `distRefusedNoOwnedParallax` rows are 2p); **36** reach this
 cascade. The cascade did not narrow — the catalogue stopped building the records.
@@ -77,7 +77,7 @@ which for a close pair is the system rather than the component. It does not
 bite here, on either side:
 
 - all **5** Tycho-2 routes key on the full three-part TYC, and no TYC is
-  carried by a second spine row anywhere in the catalogue, so no rescued motion
+  carried by a second primaries row anywhere in the catalogue, so no rescued motion
   is shared across records by the join itself (ξ UMa A and B share a motion
   because Tycho-2 publishes the same photocentre solution under both component
   ids — `2520-2634-1` and `-2` state an identical `ra_mdeg` of 169.54548201 and
@@ -87,8 +87,8 @@ bite here, on either side:
   widening veto has nothing to adjudicate for this cascade.
 
 Both hold today and neither is structural — a re-pull that widens more, or a
-spine that splits a Tycho entry into components, moves them. Re-derive against
-the spine before leaning on either.
+record seeded on one component of a Tycho entry, moves them. Re-derive against
+the manifest before leaning on either.
 
 ## Why an owned PM on a blended row is admissible at all
 

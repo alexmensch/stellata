@@ -9,8 +9,8 @@ what is specific to stellata.
 
 ## What this is
 
-Browser-based interactive 3D star catalog viewer. Loads the star
-catalog derived from AT-HYG v3.3 + GCVS variables, rendered on
+Browser-based interactive 3D star catalog viewer. Loads a star
+catalog built from Gaia DR3, Hipparcos, Tycho-2 and others, rendered on
 **WebGPU (required)** as instanced quads with three-pass shading (depth-mask /
 opaque disc for close stars / additive point-glow for distant).
 Variables pulsate; binaries with Kepler elements orbit live. Ships

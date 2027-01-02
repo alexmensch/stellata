@@ -29,7 +29,7 @@ export interface HipPhotometryTables {
    *  photometry. */
   bv: Map<number, PrintedHipValue>;
   /** Every HIP and HD the slice publishes, and its HIP → HD pairing (the last
-   *  row wins): the primaries audit's I/239 attestation. */
+   *  row wins). */
   hips: Set<number>;
   hds: Set<number>;
   hdByHip: Map<number, number>;

@@ -18,7 +18,7 @@ export const CATALOG_BOUNDING_RADIUS_PC = 60_000;
 /** One star population: its own artifact, chunk origin, and SID column,
  *  mapped into the flat Target.idx space by `StarShardTable`. */
 export interface StarShard {
-  /** Stable shard tag — 'catalog' is shard 0 (the AT-HYG population). */
+  /** Stable shard tag — 'catalog' is shard 0 (the built catalogue). */
   readonly key: string;
   readonly count: number;
   /** xyz triples RELATIVE to `chunkOrigin`, never absolute

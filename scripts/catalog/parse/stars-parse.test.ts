@@ -176,7 +176,7 @@ describe('readStars build-time de-extinction of ci', () => {
 });
 
 describe('readStars Gaia source_id', () => {
-  // The manifest justified each binding (/docs/catalog-driver.md#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries).
+  // The manifest justified each binding (/docs/catalog-driver.md#31-the-membership-rule).
   // Re-applying the G−V gate here would re-decide it against photometry the
   // manifest build already weighed, and a scrubbed source_id changes the
   // record's designation set — so every SID keyed on it moves.
