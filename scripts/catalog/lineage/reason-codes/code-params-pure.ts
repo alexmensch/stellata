@@ -17,9 +17,14 @@ export function textParam(): ParamDeclaration<{ readonly kind: 'text' }, false> 
   return { type: { kind: 'text' }, optional: false };
 }
 
+/** The one declaration under each name, in order. */
+export function paramPerName<const K extends string, D extends ParamDeclaration>(names: readonly K[], param: D): { readonly [N in K]: D } {
+  return Object.fromEntries(names.map((name) => [name, param])) as { readonly [N in K]: D };
+}
+
 /** A required text param per name, in order. */
-export function textParams<const K extends string>(...names: readonly K[]): { readonly [N in K]: ReturnType<typeof textParam> } {
-  return Object.fromEntries(names.map((name) => [name, textParam()])) as { readonly [N in K]: ReturnType<typeof textParam> };
+export function textParams<const K extends string>(...names: readonly K[]) {
+  return paramPerName(names, textParam());
 }
 
 /** A number written with exactly `places` decimal places. */

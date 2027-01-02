@@ -2,7 +2,7 @@
 
 import { identityRow, recordKeyCells, type IdentityRow } from '../catalog/lineage/identity/identity-pure';
 import { stageLines, stageRow, type LineageLine, type LineageRow } from '../catalog/lineage/lineage-row-pure';
-import { enumParam, optional, textParam, type ParamValues } from '../catalog/lineage/reason-codes/code-params-pure';
+import { enumParam, optional, paramPerName, textParam, type ParamValues } from '../catalog/lineage/reason-codes/code-params-pure';
 import { exactDates, kebab, outcomeCode, retired, stageCodes, taggedCodes, withParams, type StageCounts } from '../catalog/lineage/reason-codes/reason-codes-pure';
 import { synthDesignation } from '../sid/sid-pure';
 import { sourceRowRefText } from '../util/sources/row-ref-pure';
@@ -18,7 +18,7 @@ import { ANSWERS, type Answer } from './optical/evidence-pure';
 import {
   DISAGREE_TAGS, DISAGREEMENTS, disagreementOf, HEARD_WITNESSES, isRejectedVia, OPTICAL_KEPT_VIA, OPTICAL_REJECT_VIA,
   OPTICAL_VIA_PROPERTIES, tagOf,
-  type Judgement, type OpticalVia, type RejectedVia, type WitnessName,
+  type Judgement, type OpticalVia, type RejectedVia, type HeardWitness,
 } from './optical/witnesses-pure';
 import type { DecomposedPair, ResolvedComponent } from './resolve/components-pure';
 import { componentIdParams } from './resolve/resolve-lineage-pure';
@@ -76,10 +76,7 @@ function sideDeclarations<S extends Side>(side: S): SideDeclarations<S> {
 }
 
 const PAIR_PARAMS = { ...sideDeclarations('primary'), ...sideDeclarations('secondary') };
-const ANSWER = optional(enumParam(ANSWERS));
-const DISAGREE_PARAMS = {
-  ...PAIR_PARAMS, ...Object.fromEntries(HEARD_WITNESSES.map((name) => [name, ANSWER])) as Readonly<Record<WitnessName, typeof ANSWER>>,
-};
+const DISAGREE_PARAMS = { ...PAIR_PARAMS, ...paramPerName(HEARD_WITNESSES, optional(enumParam(ANSWERS))) };
 
 const DISAGREE_ADDED = exactDates(DISAGREE_TAGS, {
   fitting_orbit_over_motion: '2026-12-28', fitting_orbit_over_parallax_gap: '2026-12-28', fitting_orbit_over_separation: '2026-12-28',
@@ -146,7 +143,7 @@ export function pairParams(p: DecomposedPair): ParamValues<typeof PAIR_PARAMS> {
 }
 
 /** What every witness heard on the pair said, by its name. */
-function answerParams({ decider, heard }: Judgement): Readonly<Partial<Record<WitnessName, Answer>>> {
+function answerParams({ decider, heard }: Judgement): Readonly<Partial<Record<HeardWitness, Answer>>> {
   return Object.fromEntries([decider, ...heard].map(({ witness, answer }) => [witness, answer]));
 }
 

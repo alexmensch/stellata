@@ -26,9 +26,10 @@ scripts/catalog/lineage/reason-codes/
                                  param declarations, and CodeParams, the
                                  param type a branch's rows carry, derived
                                  from them (#declared-params).
-  code-params-pure.ts (+ test)   textParam, textParams (one per name),
-                                 decimalParam, enumParam and
+  code-params-pure.ts (+ test)   textParam, decimalParam, enumParam and
                                  optional, the param declarations;
+                                 paramPerName, one of them under each of
+                                 several names, and textParams, it for text;
                                  ParamValues, the type one derives;
                                  declaredParams, the check and order
                                  stageRow applies.
