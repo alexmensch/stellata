@@ -3,6 +3,7 @@
 import {
   stageLines, type LineageLine, type LineageParams, type LineageRow, stageRow,
 } from '../lineage/lineage-row-pure';
+import { enumParam } from '../lineage/reason-codes/code-params-pure';
 import { codeCount, outcomeCode, refusalCode, stageCodes, retired, withParams, type StageCounts } from '../lineage/reason-codes/reason-codes-pure';
 import { decimalParam } from '../lineage/reason-codes/code-params-pure';
 import { percentOf } from '../../util/counts/tally-pure';
@@ -11,7 +12,7 @@ import type { CascadeRefusal } from '../cascade-result';
 import type { ColourIndexResolution, CiVia } from './colour-index-pure';
 import type { PhotometryRefusal } from './gaia-photometry/gaia-photometry-pure';
 import {
-  TYCHO2_BT_MINUS_VT_MAX, TYCHO2_BT_MINUS_VT_MIN, type VMagnitudeResolution, type VVia,
+  TYCHO2_BT_MINUS_VT_MAX, TYCHO2_BT_MINUS_VT_MIN, V_VIA_VALUES, type VMagnitudeResolution, type VVia,
 } from './v-magnitude-pure';
 import type { SpectralRefusal, SpectralResolution, SpectralVia } from '../spectral/spectral-resolve';
 import { SIMBAD_NAMESPACE_VALUES, type SimbadNamespace } from '../simbad/simbad-namespace-ladder-pure';
@@ -43,6 +44,7 @@ const CI_RELATION_BRANCHES = {
 const V_BRANCHES = {
   printed_hip: 'v.printed-hip',
   gliese: 'v.gliese',
+  gcvs_max: 'v.gcvs-max',
   curated: 'v.curated',
   none: 'v.none',
 } as const satisfies Record<Exclude<VVia, 'tycho2' | 'gaia_riello'>, string>;
@@ -58,12 +60,13 @@ const PHOTOMETRY_REFUSAL_BRANCHES = {
   v: {
     uncalibrated: 'v.refused.uncalibrated',
     colour_out_of_range: 'v.refused.colour-out-of-range',
+    dimmed_by_dust: 'v.refused.dimmed-by-dust',
   },
   ci: {
     uncalibrated: 'ci.refused.uncalibrated',
     colour_out_of_range: 'ci.refused.colour-out-of-range',
   },
-} as const satisfies Record<'v' | 'ci', Record<PhotometryRefusal, string>>;
+} as const satisfies { v: Record<VMagnitudeResolution['refusals'][number]['reason'], string>; ci: Record<PhotometryRefusal, string> };
 
 const CI_BRANCHES = {
   printed_hip_bv: 'ci.printed-hip-bv',
@@ -100,6 +103,8 @@ const TYCHO2_WEIGHT_DECIMALS = 3;
 const COMBINED_PARAMS = { tycho2_weight: decimalParam(TYCHO2_WEIGHT_DECIMALS) };
 const SIMBAD = 'SIMBAD\'s MK sp_type, on the first namespace of the ladder that reaches a typed row for the record';
 
+const DUST_DIMMED = 'a star its own dust dims (GCVS type RCB or RCB:, or FG Sge)';
+
 const SPECTRAL_REFUSAL_BRANCHES = {
   gaia_id_contradicts: 'spectral.refused.gaia-id-contradicts',
   unclassifiable: 'spectral.refused.unclassifiable',
@@ -114,10 +119,15 @@ export const BRIGHTNESS_COLOUR_CODES = stageCodes(BRIGHTNESS_COLOUR_LINEAGE.stag
   'v.tycho2.inside-bt-vt-range': outcomeCode('2026-11-11', `${TYCHO2}; BT−VT lies inside the ${TYCHO2_RANGE} range the reduction is counted against.`),
   'v.tycho2.outside-bt-vt-range': outcomeCode('2026-11-11', `${TYCHO2}; BT−VT lies outside the ${TYCHO2_RANGE} range the reduction is counted against, and the reduction runs anyway since no tier below serves the record.`),
   'v.gliese': outcomeCode('2026-11-08', 'The printed V/70A V of the record\'s own GJ, where no tier above answers.'),
+  'v.gcvs-max': withParams(outcomeCode('2027-01-02', `The V at maximum light GCVS prints for the record\'s own variable, ${DUST_DIMMED}, where no other reading is brighter.`), {}),
   'v.curated': outcomeCode('2026-11-08', 'Sol: the curated record\'s V.'),
   'v.none': outcomeCode('2026-11-08', 'No V tier lights the record.'),
   'v.refused.uncalibrated': refusalCode('2026-11-08', 'The record\'s Gaia photometry has a band missing or non-finite, or G is brighter than the saturation bound, so the Riello relation does not apply.'),
   'v.refused.colour-out-of-range': refusalCode('2026-11-08', 'The record\'s Gaia BP−RP lies outside the range the Riello relation is published over.'),
+  'v.refused.dimmed-by-dust': withParams(
+    refusalCode('2027-01-02', `The record is ${DUST_DIMMED}, and another of its readings (Gaia DR3, the printed Hipparcos V, GCVS\'s V at maximum light) is brighter, so less dust stood before the star.`),
+    { tier: enumParam(V_VIA_VALUES) },
+  ),
   'ci.gaia-relation': outcomeCode('2026-11-08', 'B−V as the difference of the Gaia DR3 Table 5.9 G−V and G−B relations on the record\'s own photometry.', 'none', retired('2027-01-01')),
   'ci.gaia-relation.gaia-colour': withParams(outcomeCode('2027-01-01', `${RELATION_BV}, at the record's own Gaia BP−RP.`), {}),
   'ci.gaia-relation.combined-colour': withParams(outcomeCode('2027-01-01', `${RELATION_BV}, ${COMBINED_COLOUR}.`), COMBINED_PARAMS),

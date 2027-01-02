@@ -3,6 +3,7 @@
 import type { Hip2AstrometryRow } from '../../catalog/sources/hip2-source';
 import { HIP2 } from '../../catalog/sources/hip2-source';
 import { GAIA_HIP_XMATCH } from '../../catalog/parse/gaia-hip-xmatch-source';
+import { dustDimmedStars, NO_GCVS, readGcvsIndex, type GcvsIndex } from '../../catalog/parse/gcvs/gcvs-index';
 import { GAIA_TYC_XMATCH } from '../../catalog/parse/gaia-tyc-xmatch-source';
 import type { TycSources } from '../../catalog/parse/gaia-xmatch';
 import { GAIA_ASTROMETRY } from '../../catalog/sources/gaia-astrometry-source';
@@ -77,7 +78,7 @@ export const ROW_BANDS = {
 export type ManifestInput =
   | {
     readonly kind: 'read'; readonly records: Iterable<ManifestRecord>; readonly tycho2: ReadonlyMap<string, Tycho2Row>;
-    readonly gliese: GlieseIndex; readonly cns5: ReadonlyMap<string, Cns5Astrometry>; readonly simbadValues: SimbadValueIndex;
+    readonly gliese: GlieseIndex; readonly cns5: ReadonlyMap<string, Cns5Astrometry>; readonly simbadValues: SimbadValueIndex; readonly gcvs: GcvsIndex;
   }
   | { readonly kind: 'withheld' };
 
@@ -191,6 +192,7 @@ export function assembleReferenceCatalogs(inputs: Stage1Inputs): ReferenceCatalo
     hipToManifestGaia: manifest.hipToGaia,
     manifestHds: manifest.hds,
     manifestDesignations: manifest.designations,
+    dustDimmed: inputs.manifest.kind === 'withheld' ? dustDimmedStars([], NO_GCVS) : dustDimmedStars(inputs.manifest.records, inputs.manifest.gcvs),
     manifestMotions: manifest.motionless,
     manifestHips: manifest.hips,
     values,
@@ -268,7 +270,7 @@ export async function loadReferenceCatalogs(manifest: ManifestInput['kind']): Pr
     componentSptypeOverrides: COMPONENT_SPTYPE_OVERRIDES.read(),
     msc: { systems: MSC_SYSTEMS.read(), orbits: MSC_ORBITS.read(), components: MSC_COMPONENTS.read() },
     manifest: manifest === 'read'
-      ? { kind: 'read', records, tycho2: TYCHO2.read(), gliese: GLIESE.read(), cns5: cns5AstrometryByGj(CNS5.read()), simbadValues: SIMBAD_VALUES.read() }
+      ? { kind: 'read', records, tycho2: TYCHO2.read(), gliese: GLIESE.read(), cns5: cns5AstrometryByGj(CNS5.read()), simbadValues: SIMBAD_VALUES.read(), gcvs: readGcvsIndex(hipMatch.sources) }
       : { kind: 'withheld' },
   });
 }

@@ -309,11 +309,27 @@ disagreement distribution cannot overturn. It costs 912 no-Apsis rows
 (2% of the population reachable at 4.0), which fall through to the two
 measured tiers below rather than to a derived colour.
 
+## Dust-dimmed stars
+
+A star its own dust hides or dims
+([which ones](../parse/gcvs/README.md#dust-dimmed-stars)) ships the light of the
+star, so the reading through the least dust wins, not the highest tier. Its V
+is the brightest of
+
+- the Gaia-derived V;
+- the printed Hipparcos V;
+- GCVS's V at maximum light (`gcvs_max`), which no other star reads.
+
+R CrB is the case: Gaia's 2014–2017 mean sat inside its 2007–2018 minimum, V
+9.38, where GCVS prints 5.71 at maximum. Each dimmer reading is a
+`dimmed_by_dust` refusal. Where none of the three reads the star, the ordinary
+cascade runs (WX CrA, on Tycho-2).
+
 ## Which tiers give a system blend — `vTierIsSystemBlend`
 
 A printed tier publishes one magnitude per catalogue entry, and a close pair is
 one entry, so `printed_hip`, `tycho2` and `gliese` V all sum every component
-the catalogue failed to split. A Gliese cell naming a component V/70A never
+the catalogue failed to split, and so does `gcvs_max`. A Gliese cell naming a component V/70A never
 resolved also falls back to the system entry (`Gl 165A` reads the `Gl 165 AB`
 row). `gaia_riello` does not: Gaia deblends a large part of
 the sub-arcsec population into per-component sources, and on 2,971 of the pairs

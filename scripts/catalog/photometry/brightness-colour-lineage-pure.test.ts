@@ -11,6 +11,7 @@ import { PHOTOMETRY_REF } from './photometry-fixture';
 import { GAIA_GSPC } from './gspc-source';
 import { HIP_PHOTOMETRY } from './hip-photometry-source';
 import { GAIA_APSIS } from '../record/gaia-apsis-source';
+import { GCVS } from '../parse/gcvs/gcvs-source';
 import { GLIESE } from '../gliese-source';
 import { TYCHO2 } from '../tycho2-source';
 import { SIMBAD_SPTYPE } from '../spectral/simbad-sptype-source';
@@ -26,6 +27,7 @@ const OTHER_SIMBAD_REF = sourceRowRef(SIMBAD_SPTYPE, 43);
 const APSIS_REF = sourceRowRef(GAIA_APSIS, '1000');
 const GSPC_REF = sourceRowRef(GAIA_GSPC, '1000');
 const GLIESE_REF = sourceRowRef(GLIESE, '423A');
+const GCVS_REF = sourceRowRef(GCVS, 'R CrB');
 const TYCHO2_REF = sourceRowRef(TYCHO2, '1-1-1');
 const G2V = curatedSpectralValue('G2V', (m) => { throw new Error(m); });
 
@@ -44,6 +46,19 @@ describe('brightnessColourLineageRows', () => {
         evidence: [sourceRowRefText(PHOTOMETRY_REF)],
       },
       { role: 'outcome', code: 'v.none', params: {}, evidence: [] },
+    ]);
+  });
+
+  it('names the reading a dust-dimmed star took and each one dust had dimmed', () => {
+    expect(summary({
+      kind: 'v-only', key: 'i259:9',
+      v: {
+        via: 'gcvs_max', value: { vMag: 5.71 }, evidence: [GCVS_REF],
+        refusals: [{ tier: 'printed_hip', reason: 'dimmed_by_dust', ref: HIP_REF }],
+      },
+    })).toEqual([
+      { role: 'refused', code: 'v.refused.dimmed-by-dust', params: { tier: 'printed_hip' }, evidence: [sourceRowRefText(HIP_REF)] },
+      { role: 'outcome', code: 'v.gcvs-max', params: {}, evidence: ['gcvs:R CrB'] },
     ]);
   });
 

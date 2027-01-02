@@ -24,7 +24,7 @@ import { cns5AstrometryByGj } from '../classic-ids/classic-ids-parse';
 import { createConstellationAssignment, iauEdgeRecords } from './constellations/constellations';
 import { STELLARIUM } from './constellations/stellarium-source';
 import { GAIA_HIP_XMATCH } from './gaia-hip-xmatch-source';
-import { readGcvsIndex, type GcvsIndex } from './gcvs/gcvs-index';
+import { readGcvsIndex } from './gcvs/gcvs-index';
 import { closestCompanionBySource } from '../distance/closest-companion-pure';
 import { hdSyntheticBridges } from '../../sid/sid-pure';
 import { loadStoredEdges } from '../../sid/stored-edges';
@@ -99,7 +99,6 @@ export type InputsCounts = {
  *  compile error here until this loader supplies it. */
 export interface ReadStarsInputs extends Required<ReadStarsOptions> {
   dustGrid: DustGrid;
-  gcvs: GcvsIndex;
   counts: InputsCounts;
 }
 

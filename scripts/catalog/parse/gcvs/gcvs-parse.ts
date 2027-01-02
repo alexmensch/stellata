@@ -114,6 +114,15 @@ export function isPlanetaryTransitOnly(rawType: string | null | undefined): bool
   return classifyGcvsVarType(rawType) === VAR_TYPE_OTHER;
 }
 
+// GCVS gives FG Sge a type of its own, '*', yet its dust has hidden it since 1992: Arkhipova 2022 (/data/papers/index.md#arkhipova2022).
+const DUST_DIMMED_BY_NAME: ReadonlySet<string> = new Set(['FG Sge']);
+const DUST_DIMMED_TYPE = /^RCB:?$/;
+
+/** Whether the star's own dust hides or dims it, so its faint readings measure the dust: README.md#dust-dimmed-stars. */
+export function isDustDimmed(name: string, rawType: string): boolean {
+  return DUST_DIMMED_TYPE.test(rawType.trim().toUpperCase()) || DUST_DIMMED_BY_NAME.has(name);
+}
+
 export interface VarStarData {
   periodDays: number;
   amplitudeMag: number;
@@ -126,6 +135,9 @@ export interface GcvsEntry {
   readonly variability: VarStarData | null;
   /** Its type names a close pair, with a period or not. */
   readonly closePair: boolean;
+  /** Magnitude at maximum light, null where it is stated in another band. */
+  readonly maxV: number | null;
+  readonly dustDimmed: boolean;
 }
 
 /** Every entry by designation, bare transiting-planet hosts aside. */
@@ -143,6 +155,7 @@ const GCVS_MAIN_COL_NAME = 1;
 const GCVS_MAIN_COL_TYPE = 3;
 const GCVS_MAIN_COL_MAX_MAG = 4;
 const GCVS_MAIN_COL_MIN_MAG = 5;
+const GCVS_MAIN_COL_BAND = 7;
 const GCVS_MAIN_COL_PERIOD = 10;
 
 // crossid.txt column indices (pipe-delimited).
@@ -161,6 +174,8 @@ export function parseGcvsMain(text: string): GcvsMain {
     entries.set(name, {
       variability: variabilityOf(fields),
       closePair: hasPairComponent(fields[GCVS_MAIN_COL_TYPE]),
+      maxV: fields[GCVS_MAIN_COL_BAND] === 'V' ? parseGcvsNumber(fields[GCVS_MAIN_COL_MAX_MAG]) : null,
+      dustDimmed: isDustDimmed(name, fields[GCVS_MAIN_COL_TYPE]),
     });
   }
   return entries;

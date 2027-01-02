@@ -3,7 +3,8 @@
 Parsing `data/gcvs/` and cross-matching it onto catalog records: which
 stars are named as variables, and which of those carry a period the
 renderer can pulsate. `readGcvsIndex` is the one way to a star's entry;
-`../read-stars-inputs.ts` loads it before the walk, and
+`../read-stars-inputs.ts` loads it before the walk, the binaries' Stage 1
+reads it for the dust-dimmed stars alone, and
 `../../stages/sorted-stage.ts` attaches the names and periods from the same
 index. The row walk that owns everything else about a record is `../README.md`.
 
@@ -15,7 +16,8 @@ scripts/catalog/parse/gcvs/
                            declared (../../../util/sources/).
   gcvs-parse.ts (+ test)   parseGcvsMain / parseGcvsCrossref (the two
                            frozen-file readers) with their cell parsers,
-                           classifyGcvsVarType and isPlanetaryTransitOnly,
+                           classifyGcvsVarType, isPlanetaryTransitOnly and
+                           isDustDimmed,
                            bridgeGcvsByGaia, and
                            applyVariability — the post-sort walk that
                            attaches names and pulsation, returning
@@ -24,12 +26,16 @@ scripts/catalog/parse/gcvs/
   gcvs-index.ts            gcvsIndex, the one match of a star to its entry
                            (Gaia source, then HIP, then HD), and
                            readGcvsIndex, which builds it from both files.
+                           dustDimmedOf / dustDimmedStars: what the V, B−V
+                           and distance cascades read off a match, for one
+                           star or for a whole manifest.
 ```
 
 `parseGcvsMain` + `parseGcvsCrossref` read two files from `data/`:
 
 - `gcvs5.txt` — pipe-delimited fixed-width; we pull the GCVS designation,
-  period (days), and magnitude amplitude (from max-mag / min-mag-I).
+  period (days), magnitude amplitude (from max-mag / min-mag-I), and the
+  maximum where the row's band is V: a `p` or `B` maximum is no V.
   A row without a parseable period, or with zero amplitude, keeps its entry
   and states no variability (constant stars, supernovae, irregular variables
   we can't render periodically).
@@ -86,6 +92,20 @@ class, and otherwise a close pair anywhere in the type does. `pairComponent`
 those stars keep their wings. It is read off every named entry,
 with a period or not: alf Tri (`ELL`, no period) has wings and no variability
 line.
+
+<a id="dust-dimmed-stars"></a>**A dust-dimmed star is one whose own dust hides
+or dims it** (`isDustDimmed`): every `RCB` and `RCB:` type, and FG Sge by name,
+because GCVS gives it type `*`, a class of its own. R Coronae Borealis stars
+throw off carbon dust that hides them for months or years, so a faint reading
+measures the dust, and so does a red one. FG Sge was steady for ten years
+([Gehrz 2005](/data/papers/index.md#gehrz2005)), then began to throw off dust in
+1992 ([Arkhipova 2022](/data/papers/index.md#arkhipova2022)), and its light
+curve is like theirs ([Ohnaka 2022](/data/papers/index.md#ohnaka2022)). The test decides three
+fields: V and B−V ([Dust-dimmed stars](../../photometry/README.md#dust-dimmed-stars))
+and the distance
+([Layer 1](../../distance/refinement/README.md#layer-1--bailer-jones-dr3-override)).
+None of the class states a period, so none pulsates and no fade is drawn.
+Dust-dimmed records on main at 2027-01-02: 15 `RCB` / `RCB:` and FG Sge.
 
 A bare
 transiting-planet host (GCVS EP with no superimposed intrinsic

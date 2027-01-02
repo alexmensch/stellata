@@ -1,5 +1,7 @@
 // One star's GCVS entry, by any identifier the star carries. See README.md.
 
+import { sourceRowRef } from '../../../util/sources/row-ref-pure';
+import type { DustDimmed } from '../../photometry/v-magnitude-pure';
 import type { WalkedStar } from '../stars-parse';
 import { bridgeGcvsByGaia, type GcvsCounts, type GcvsEntry, type GcvsMain, type VarStarXref } from './gcvs-parse';
 import { GCVS, GCVS_CROSSID } from './gcvs-source';
@@ -33,6 +35,34 @@ export function gcvsIndex(main: GcvsMain, xref: VarStarXref): GcvsIndex {
       ?? (hd === null ? null : named('hd', xref.byHd.get(hd))),
     sizes: { gcvsEntries, gcvsHipXrefs: xref.byHip.size, gcvsHdXrefs: xref.byHd.size, gcvsGaiaXrefs: xref.byGaia.size },
   };
+}
+
+export const NO_GCVS: GcvsIndex = gcvsIndex(new Map(), { byHip: new Map(), byHd: new Map(), byGaia: new Map() });
+
+/** What a matched star's entry says of the light its own dust hides; null for every other star. */
+export function dustDimmedOf(match: GcvsMatch | null): DustDimmed | null {
+  if (match === null || match.entry === null || !match.entry.dustDimmed) return null;
+  const { maxV } = match.entry;
+  return { maxV: maxV === null ? null : { value: maxV, ref: sourceRowRef(GCVS, match.name) } };
+}
+
+/** The dust-dimmed stars among the manifest's records, by what a component is bound to. */
+export interface DustDimmedStars {
+  readonly bySource: ReadonlyMap<string, DustDimmed>;
+  /** Only the records binding no Gaia source. */
+  readonly bySourcelessHip: ReadonlyMap<number, DustDimmed>;
+}
+
+export function dustDimmedStars(records: Iterable<GcvsKeys>, gcvs: GcvsIndex): DustDimmedStars {
+  const bySource = new Map<string, DustDimmed>();
+  const bySourcelessHip = new Map<number, DustDimmed>();
+  for (const record of records) {
+    const dimmed = dustDimmedOf(gcvs.match(record));
+    if (dimmed === null) continue;
+    if (record.gaiaSourceId !== null) bySource.set(record.gaiaSourceId, dimmed);
+    else if (record.hip !== null) bySourcelessHip.set(record.hip, dimmed);
+  }
+  return { bySource, bySourcelessHip };
 }
 
 /** Both files as one lookup, its HIPs bridged to Gaia sources by the DR3 ↔ HIP cross-walk. */

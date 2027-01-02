@@ -1,6 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
 
-import { gcvsIndex } from './gcvs-index';
+import { sourceRowRef } from '../../../util/sources/row-ref-pure';
+import { dustDimmedStars, gcvsIndex } from './gcvs-index';
+import { GCVS as GCVS_TABLE } from './gcvs-source';
 import {
   applyVariability,
   gcvsSummary,
@@ -39,7 +41,7 @@ import { enterPhase } from '../../record/record-phase';
 const conIndexOf = (code: string): number =>
   CONSTELLATIONS.findIndex((c) => c.code.toLowerCase() === code);
 
-const periodic = (variability: VarStarData): GcvsEntry => ({ variability, closePair: false });
+const periodic = (variability: VarStarData): GcvsEntry => ({ variability, closePair: false, maxV: null, dustDimmed: false });
 const GCVS: GcvsMain = new Map([
   ['R And', periodic({ periodDays: 409.2, amplitudeMag: 9.4, varType: 1 })],
   ['S Aql', periodic({ periodDays: 146.5, amplitudeMag: 3.6, varType: 1 })],
@@ -83,6 +85,31 @@ describe('gcvs-parse / parseGcvsMain amplitude notation', () => {
       '059001 |alf   Aql *|195047.00 +085206.0 |DSCTC     |  0.77   |(  0.004 * )|            |V |            |     |                    |     |',
     ]);
     expect(parseGcvsMain(text).get('alf Aql')?.variability).toBeNull();
+  });
+});
+
+describe('gcvs-parse / dust-dimmed stars', () => {
+  const row = (name: string, type: string, max: string, band: string) =>
+    ['270001', `${name} *`, '', type, max, '14.8', '', band, '', '', '', '', 'C0'].join('|');
+  const main = parseGcvsMain(gcvsMain([
+    row('R     CrB', 'RCB', '5.71', 'V'), row('XX    Cam', 'RCB:', '8.09', 'B'), row('FG    Sge', '*', '9.45', 'B'),
+    row('V0838 Mon', '*', '6.75', 'V'), row('S     Dor', 'SDOR', '8.6', 'V'), row('CK    Car', 'INSA', '7.2', 'V'),
+  ]));
+
+  it('are the RCB types, certain or not, and FG Sge by name', () => {
+    expect([...main].filter(([, e]) => e.dustDimmed).map(([name]) => name)).toEqual(['R CrB', 'XX Cam', 'FG Sge']);
+  });
+
+  it('reads a maximum as V only where GCVS states it in V', () => {
+    expect([main.get('R CrB')?.maxV, main.get('XX Cam')?.maxV, main.get('FG Sge')?.maxV]).toEqual([5.71, null, null]);
+  });
+
+  it('are listed by what a component is bound to', () => {
+    const index = gcvsIndex(main, { byHip: new Map([[1, 'R CrB'], [2, 'FG Sge'], [3, 'S Dor']]), byHd: new Map(), byGaia: new Map() });
+    const at = (gaiaSourceId: string | null, hip: number) => ({ gaiaSourceId, hip, hd: null });
+    const stars = dustDimmedStars([at('11', 1), at(null, 2), at('33', 3)], index);
+    expect(stars.bySource).toEqual(new Map([['11', { maxV: { value: 5.71, ref: sourceRowRef(GCVS_TABLE, 'R CrB') } }]]));
+    expect(stars.bySourcelessHip).toEqual(new Map([[2, { maxV: null }]]));
   });
 });
 
@@ -482,7 +509,7 @@ describe('gcvs-parse / classifyGcvsVarType', () => {
   it('records a close pair whose entry has no period, and attaches it to the star', () => {
     const row = ['020002', 'alf   Tri  ', '', 'ELL        ', '3.52', '3.53', '', 'V', '', '', '', '', 'F6IV'].join('|');
     const main = parseGcvsMain(gcvsMain([row]));
-    expect(main.get('alf Tri')).toEqual({ variability: null, closePair: true });
+    expect(main.get('alf Tri')).toEqual({ variability: null, closePair: true, maxV: 3.52, dustDimmed: false });
 
     const star = makeStar({ hip: 8796 });
     const { records } = applyVariability(enterPhase('sorted', [star]), gcvsIndex(main, {

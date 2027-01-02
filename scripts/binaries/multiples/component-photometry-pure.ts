@@ -42,11 +42,12 @@ interface Light {
 }
 
 /** README.md#photometry */
-function lightOf({ gaia, hip, tyc, gl }: PhotometryKeys, { light: { photometry }, values, matchedTycs }: LitIndices): Light | null {
+function lightOf({ gaia, hip, tyc, gl }: PhotometryKeys, { light: { photometry }, values, matchedTycs, dustDimmed: { bySource, bySourcelessHip } }: LitIndices): Light | null {
   const listed = <T>(key: T | null): T[] => (key === null ? [] : [key]);
   const tycho2Colour = tycho2ColourOf({ sourceId: gaia?.ref.row ?? null, tyc }, { tycho2: values.directions.tycho2, matched: matchedTycs });
+  const dustDimmed = (gaia === null ? null : bySource.get(gaia.ref.row)) ?? (hip === null ? null : bySourcelessHip.get(hip)) ?? null;
   const v = resolveVMagnitude({
-    photometry: gaia, tycho2Colour, printed: printedV({ printed_hip: listed(hip), tycho2: listed(tyc), gliese: listed(gl) }, photometry.printedV), curatedV: null,
+    photometry: gaia, tycho2Colour, printed: printedV({ printed_hip: listed(hip), tycho2: listed(tyc), gliese: listed(gl) }, photometry.printedV), curatedV: null, dustDimmed,
   });
   if (v.via === 'curated') throw new Error('component photometry: the curated tier answered without being offered');
   if (v.via === 'none') return null;

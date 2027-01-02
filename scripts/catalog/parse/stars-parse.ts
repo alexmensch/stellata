@@ -75,6 +75,7 @@ import {
   type GlieseIndex,
 } from '../gliese-parse-pure';
 import { tycho2ColourOf, type MatchedEntries } from '../photometry/gaia-photometry/star-colour-pure';
+import { dustDimmedOf, NO_GCVS, type GcvsIndex } from './gcvs/gcvs-index';
 import { ciIsObserved, resolveColourIndex } from '../photometry/colour-index-pure';
 import type { GspcColour } from '../photometry/gspc-parse';
 import { printedByHip, type PrintedHipValue } from '../photometry/hip-photometry-parse-pure';
@@ -301,6 +302,8 @@ export interface ReadStarsOptions {
   gliese?: GlieseIndex;
   /** Sources whose Gaia fit is curated out (`ASTROMETRY_EXCLUSIONS`), which the proper-motion rule refuses. */
   excludedGaiaFits?: ReadonlySet<string>;
+  /** Absent, no star is known to be dimmed by its own dust. */
+  gcvs?: GcvsIndex;
   /** Anchor-grade parallaxes of each record's own bound siblings — the
    *  cascade's tier below SIMBAD. Absent parks the rows it would have
    *  rescued. */
@@ -356,6 +359,7 @@ export function rowResolver({
   hipBv = new Map(),
   gliese = emptyGlieseIndex(),
   excludedGaiaFits = new Set(),
+  gcvs = NO_GCVS,
   pairMemberParallax = emptyPairMemberParallaxIndex(),
   companionGaiaSources = new Set(),
   bridgedCompanions = () => undefined,
@@ -438,11 +442,13 @@ export function rowResolver({
       gliese: simbadKeys.gl === null ? [] : [simbadKeys.gl],
     }, printedVLookup);
     const tycho2Colour = tycho2ColourOf({ sourceId: gaiaSourceId, tyc: simbadKeys.tyc }, { tycho2: directions.tycho2, matched: matchedTycs });
+    const dustDimmed = dustDimmedOf(gcvs.match(row));
     const vRes = resolveVMagnitude({
       photometry: gaiaRow,
       tycho2Colour,
       printed,
       curatedV: curated?.vMagnitude ?? null,
+      dustDimmed,
     });
     if (vRes.via === 'none') {
       return {
