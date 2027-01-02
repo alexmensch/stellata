@@ -66,5 +66,5 @@ syncBuiltinESMExports();
 
 afterAll(() => {
   const problem = groupProblem(group, [...read], process.env[EVERY_INPUT_ENV] !== undefined);
-  if (problem !== null) throw new Error(`${relative(REPO_ROOT, testPath)} ${problem} (scripts/ci/README.md#test-groups)`);
+  if (problem !== null) throw new Error(`${relative(REPO_ROOT, testPath)} ${problem} (/scripts/ci/README.md#test-groups)`);
 });
