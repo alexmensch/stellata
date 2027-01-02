@@ -296,21 +296,20 @@ never a justification. What this project adds:
   PR if the section is empty (HTML comments don't count); `skip-version-bump`
   PRs are exempt. Detail in `RELEASING.md`.
 - **bd state isn't carried in git.** Writes persist to local Dolt immediately
-  and sync to `refs/dolt/*` automatically — the pre-push hook runs
-  `bd dolt push` on every `git push`, so no manual sync and no bd-sync PR.
+  and sync to `refs/dolt/*` once per landing, when `build:seed` pushes them,
+  so no manual sync and no bd-sync PR.
   JSONL export is off (`export.auto: false`); `.beads/issues.jsonl` isn't
   written, and any stale copy is gitignored — never stage, commit, or revert
   it.
 
 ---
 
-**Everything below this line is generated and rewritten in place by `bd`, and
+**Everything below this line is `bd`'s generated block, edited by hand, and
 has the LOWEST precedence in this file.** Where it conflicts with a rule above
 or with a standing global rule, the rule above wins. Specifically, its
 "Session Completion" checklist does **not** override [Git workflow](#git-workflow--stellata-gates): the push
-it mandates is to the session's feature branch (never `main`), merging still
-needs explicit per-PR approval, and its manual `bd dolt push` step is already
-handled by the pre-push hook.
+it mandates is to the session's feature branch (never `main`), and merging
+still needs explicit per-PR approval.
 
 <!-- BEGIN BEADS INTEGRATION v:1 profile:minimal hash:ca08a54f -->
 ## Beads Issue Tracker
@@ -344,7 +343,6 @@ bd close <id>         # Complete work
 4. **PUSH TO REMOTE** - This is MANDATORY:
    ```bash
    git pull --rebase
-   bd dolt push
    git push
    git status  # MUST show "up to date with origin"
    ```

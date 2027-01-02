@@ -1,12 +1,16 @@
 import { describeCommittedRoundTrip } from '../../util/tsv/committed-round-trip';
 import { ADDITIONS_LEDGER } from './additions-ledger-tsv';
 import { BINDING_REVIEW } from './binding-review-tsv';
-import { MERGE_DIVERGENCE } from './merge-divergence-tsv';
 import { PAIR_REVIEW } from './pair-review-tsv';
+import { V70A_LISTED } from './v70a-listed-tsv';
+import { RELEASE_CHANGE_LIST } from './release-baseline/release-changes-tsv';
+import { RELEASE_REKEYS } from './release-baseline/release-rekeys-tsv';
 import { MEMBERSHIP_MANIFEST } from './membership-manifest-tsv';
 
 describeCommittedRoundTrip(MEMBERSHIP_MANIFEST);
 describeCommittedRoundTrip(ADDITIONS_LEDGER);
 describeCommittedRoundTrip(BINDING_REVIEW);
-describeCommittedRoundTrip(MERGE_DIVERGENCE);
+describeCommittedRoundTrip(RELEASE_CHANGE_LIST);
+describeCommittedRoundTrip(RELEASE_REKEYS);
 describeCommittedRoundTrip(PAIR_REVIEW);
+describeCommittedRoundTrip(V70A_LISTED);

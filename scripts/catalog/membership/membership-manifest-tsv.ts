@@ -50,17 +50,13 @@ export interface ManifestRecord {
   originKey: string;
 }
 
-/** Builds a record from a row's cells as written. Throws, through `fail`, on
- *  any cell the column cannot hold. */
-export function manifestRecord(
-  cell: (c: ManifestColumn) => string,
-  fail: (message: string) => never,
-): ManifestRecord {
-  const text = (c: ManifestColumn): string | null => (cell(c) === '' ? null : cell(c));
-  const oneOf = <T extends string>(c: ManifestColumn, allowed: readonly T[]): T => {
-    const v = cell(c);
-    return (allowed as readonly string[]).includes(v) ? v as T : fail(`${c} "${v}" is not one of ${allowed.join(' | ')}`);
-  };
+/** The cells a record's designations come from. */
+export type ManifestIdentity = Pick<ManifestRecord, 'hip' | 'hd' | 'hdAlt' | 'hr' | 'hrAlt' | 'gl' | 'gaiaSourceId' | 'term'>;
+
+type CellOf = (c: ManifestColumn) => string;
+type Fail = (message: string) => never;
+
+function cellParsers(cell: CellOf, fail: Fail) {
   const parsed = <T>(c: ManifestColumn, parse: (raw: string) => T): T => {
     try {
       return parse(cell(c));
@@ -68,21 +64,50 @@ export function manifestRecord(
       return fail(`${c}: ${(e as Error).message}`);
     }
   };
-  const int = (c: ManifestColumn): number | null => parsed(c, idCell);
+  return {
+    parsed,
+    text: (c: ManifestColumn): string | null => (cell(c) === '' ? null : cell(c)),
+    oneOf: <T extends string>(c: ManifestColumn, allowed: readonly T[]): T => {
+      const v = cell(c);
+      return (allowed as readonly string[]).includes(v) ? v as T : fail(`${c} "${v}" is not one of ${allowed.join(' | ')}`);
+    },
+  };
+}
+
+/** Throws, through `fail`, on any cell the column cannot hold. */
+export function manifestIdentity(cell: CellOf, fail: Fail): ManifestIdentity {
+  const { parsed, text, oneOf } = cellParsers(cell, fail);
   const ints = (c: ManifestColumn): number[] => parsed(c, (raw) => idListCell(raw, MANIFEST_VALUE_SEPARATOR));
   return {
-    tyc: text('tyc'),
-    hip: int('hip'),
-    hd: int('hd'),
+    hip: parsed('hip', idCell),
+    hd: parsed('hd', idCell),
     hdAlt: ints('hd_alt'),
-    hr: int('hr'),
+    hr: parsed('hr', idCell),
     hrAlt: ints('hr_alt'),
     gl: text('gl'),
-    flam: parsed('flam', (raw) => (raw === '' ? null : parseFlamsteed(raw) ?? fail(`flam "${raw}" is not a number and a constellation`))),
     gaiaSourceId: parsed('gaia_source_id', sourceIdCell),
+    term: oneOf('term', MEMBERSHIP_TERMS),
+  };
+}
+
+/** Builds a record from a row's cells as written. Throws, through `fail`, on
+ *  any cell the column cannot hold. */
+export function manifestRecord(cell: CellOf, fail: Fail): ManifestRecord {
+  const { parsed, text, oneOf } = cellParsers(cell, fail);
+  const { hip, hd, hdAlt, hr, hrAlt, gl, gaiaSourceId, term } = manifestIdentity(cell, fail);
+  return {
+    tyc: text('tyc'),
+    hip,
+    hd,
+    hdAlt,
+    hr,
+    hrAlt,
+    gl,
+    flam: parsed('flam', (raw) => (raw === '' ? null : parseFlamsteed(raw) ?? fail(`flam "${raw}" is not a number and a constellation`))),
+    gaiaSourceId,
     binding: oneOf('binding', BINDING_CLASSES),
     routes: cell('routes'),
-    term: oneOf('term', MEMBERSHIP_TERMS),
+    term,
     originKey: cell('origin_key') || fail('origin_key is empty'),
   };
 }
@@ -126,7 +151,7 @@ export function magnitudeManifestRecord(sourceId: string, originKey: string): Ma
 
 /** The `starDesignations` set a manifest row stands in for — the membership
  *  term's half of SID resolution. */
-export function manifestDesignations(r: ManifestRecord): string[] {
+export function manifestDesignations(r: ManifestIdentity): string[] {
   return starDesignations({
     isSol: isSolRecord(r),
     hip: r.hip,

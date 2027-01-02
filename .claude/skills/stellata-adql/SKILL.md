@@ -9,24 +9,26 @@ Three services, three dialects, one query language they only mostly share. A
 rejected query costs a round trip and an opaque error, and the differences
 below are not guessable — every one is verified against the live service.
 
-Plumbing reference: [The TAP backend](/scripts/refresh/pull/README.md#the-tap-backend).
+Plumbing reference: [The TAP backend](/scripts/refresh/pull/tap/README.md#the-tap-backend).
 This file is the query-language layer above it.
 
 ## Reach the services through a client, never a bare POST
 
 Every query goes through the TypeScript backend: `tapClient` in
-`scripts/refresh/pull/tap-pure.ts`, over `GAIA` (ESA, ARI Heidelberg
+`scripts/refresh/pull/tap/tap-pure.ts`, over `GAIA` (ESA, ARI Heidelberg
 fallback), `VIZIER` or `SIMBAD` (each CDS, then its mirrors). It retries,
 refuses overflow by row count and a query fault by the archive's message
-([The TAP backend](/scripts/refresh/pull/README.md#the-tap-backend)). An
+([The TAP backend](/scripts/refresh/pull/tap/README.md#the-tap-backend)). An
 ad-hoc probe is a `tsx` script calling it — cheaper than re-deriving any of
 it, and a probe that works becomes a pull without a rewrite.
 
 **Never report SIMBAD as down from one failed probe, or from one service.**
 Check its status page, then ask the main service and each mirror in order,
 more than once. A `tapClient(SIMBAD, …)` probe asks them all; a raw POST or a
-browser check must repeat the query on each. The page, the list and the test
-for "down": [The TAP backend](/scripts/refresh/pull/README.md#the-tap-backend).
+browser check must repeat the query on each. A mirror may hold an older copy
+than the committed data, and a pull skips one marked refused: read `service` on
+an answer before comparing it with a committed table. The page, the list and the
+test for "down": [The TAP backend](/scripts/refresh/pull/tap/README.md#the-tap-backend).
 
 **Which service hosts what is a property of the table, not a preference** —
 an ESA→CDS fallback on `gaiadr3.*` reports "table not found" and hides the
@@ -110,7 +112,7 @@ INFO; **a `FORMAT=csv` reply carries no status at all**, just MAXREC rows
 
 So every query that cannot read the flag checks its own row count: ask for
 `limit + 1` rows and refuse more than `limit`. The TS backend does this on
-every query ([The TAP backend](/scripts/refresh/pull/README.md#the-tap-backend)).
+every query ([The TAP backend](/scripts/refresh/pull/tap/README.md#the-tap-backend)).
 A raw POST asks with `MAXREC = limit + 1` the same way.
 
 **A mirror also truncates at its own hard output limit**, whatever MAXREC asks:

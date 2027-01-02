@@ -46,8 +46,13 @@ import {
 import { ADDITIONS_LEDGER } from './additions-ledger-tsv';
 import { BINDING_REVIEW } from './binding-review-tsv';
 import { FLAMSTEED_REFUSAL_LEDGER } from '../flamsteed/flamsteed-refusals-tsv';
-import { MERGE_DIVERGENCE } from './merge-divergence-tsv';
+import { releaseDiff, releaseDiffCounts } from './release-baseline/release-changes-pure';
+import { RELEASE_CHANGE_LIST } from './release-baseline/release-changes-tsv';
+import { RELEASE_REKEYS } from './release-baseline/release-rekeys-tsv';
+import { RELEASE_MANIFEST } from './release-baseline/release-manifest-source';
+import { SAMEAS_OVERRIDES } from '../../sid/sameas-source';
 import { PAIR_REVIEW } from './pair-review-tsv';
+import { V70A_LISTED } from './v70a-listed-tsv';
 import { MEMBERSHIP_MANIFEST } from './membership-manifest-tsv';
 import { BINDING_REVIEW_DISPOSITIONS } from './binding/binding-review-dispositions-source';
 import { SIMBAD_TYC_HD } from '../simbad/simbad-tyc-hd-source';
@@ -127,6 +132,8 @@ export async function main(): Promise<void> {
     argv: process.argv.slice(2),
   }, MEMBERSHIP_CODES);
   console.log(membershipSummary(lineage.counts, result.derived));
+  const sinceRelease = releaseDiff(RELEASE_MANIFEST.read(), result.rows, SAMEAS_OVERRIDES.read());
+  console.log(`since the last release's manifest: ${sinceRelease.changes.length} changes, ${sinceRelease.rekeys.length} re-keyed`);
   if (lineage.changes !== null) {
     const tally = lineage.changes;
     console.log(`lineage diff: ${KEY_CHANGE_KINDS.map((k) => `${tally[k]} ${k}`).join(', ')} keys`);
@@ -140,8 +147,10 @@ export async function main(): Promise<void> {
       additions: ADDITIONS_LEDGER.serialize(result.ledger),
       bindingReview: BINDING_REVIEW.serialize(result.bindingReview),
       flamsteedRefusals: FLAMSTEED_REFUSAL_LEDGER.serialize(result.flamsteedRefusals),
-      mergeDivergence: MERGE_DIVERGENCE.serialize(result.mergeDivergence),
+      releaseChanges: RELEASE_CHANGE_LIST.serialize(sinceRelease.changes),
+      releaseRekeys: RELEASE_REKEYS.serialize(sinceRelease.rekeys),
       pairReview: PAIR_REVIEW.serialize(result.pairReview),
+      v70aListed: V70A_LISTED.serialize(result.v70aListed),
       ...lineage.files,
     },
     members: lineage.members,
@@ -149,7 +158,7 @@ export async function main(): Promise<void> {
       actual: nestByStage(MEMBERSHIP_COUNT_STAGES, [
         { stage: 'magnitude-term', block: magnitudeBlock },
         { stage: 'membership', block: { kind: 'counted', counts: lineage.counts } },
-        { stage: derivedStage('membership'), block: { kind: 'counted', counts: result.derived } },
+        { stage: derivedStage('membership'), block: { kind: 'counted', counts: { ...result.derived, ...releaseDiffCounts(sinceRelease) } } },
       ]),
       failureLabel: 'membership-manifest count',
     })],

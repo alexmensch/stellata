@@ -30,6 +30,11 @@ artifact-freshness.test.ts  Every stamp, judged as the runner judges it
                          disk, its `--describe` aside (the runner's check).
                          Self-skips the build cases with nothing built, and
                          a manual record whose files are LFS pointer stubs.
+beads-sync-instructions.test.ts
+                         No line of AGENTS.md or a project skill names
+                         `bd dolt push`: build:seed runs it
+                         (/scripts/README.md#seeding-builds--buildseed), and
+                         a second push beside it can race it.
 bundle-content.test.ts   Deployed-bundle guard: no source-tree file
                          types (.md/.txt/.py/.ts) under public/, no
                          `.staged` output a killed build left in public/

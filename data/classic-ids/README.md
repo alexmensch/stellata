@@ -53,10 +53,7 @@ label_flips.tsv                    Pipeline-derived, and by
                                    folder's build — that is where the merge
                                    runs. EVERY change the merge makes to
                                    the seeded labels, with a disposition
-                                   each; what the records ship otherwise than
-                                   the spine printed is
-                                   data/membership/merge-divergence.tsv
-                                   (/scripts/catalog/membership/spine-comparison/README.md).
+                                   each.
 classic_id_overrides.tsv           Hand-curated. The escape
                                    hatch for a CDS join review finds wrong
                                    (/scripts/catalog/classic-ids/label-merge/README.md#curated-overrides-and-what-does-not-belong-in-them).
@@ -185,10 +182,10 @@ HD→TYC→source_id and HIP→source_id routes land on different sources
 (every pair differs only in its low digits — resolved close pairs where
 the two walks pick different components). The HD route is the authority;
 these are a review queue for the parity ledger, not a mechanical
-resolution. All <!-- count:classic-id-overlay/classic-ids.route.disagree -->18<!-- /count --> are disposed `no-identity-event` in
-`hd_hip_route_disagreements_review.tsv`: in every row one spine record
-holds both designations, so the disagreement is over which component's
-source the walks bound, never over which record the star is
+resolution. Each is disposed in `hd_hip_route_disagreements_review.tsv`:
+`no-identity-event` where one record holds both designations, so the
+disagreement is over which component's source the walks bound; `split`
+where the pair is two records, the HIP on one and the HD on the other
 ([The swap parity ledger](/scripts/catalog/spine/README.md#the-swap-parity-ledger)).
 
 ## The binding gate
@@ -281,7 +278,7 @@ asserting nothing:
 | hd | <!-- count:inherited-spine/nonEmpty.hd -->293,328<!-- /count --> | <!-- count:membership-manifest/labelAgree.hd -->280,700<!-- /count --> | <!-- count:membership-manifest/membership.label.overlay-wins.hd -->5<!-- /count --> |
 | hip | <!-- count:inherited-spine/nonEmpty.hip -->117,652<!-- /count --> | <!-- count:membership-manifest/labelAgree.hip -->99,193<!-- /count --> | <!-- count:membership-manifest/membership.label.overlay-wins.hip -->0<!-- /count --> |
 | hr | <!-- count:inherited-spine/nonEmpty.hr -->9,013<!-- /count --> | <!-- count:membership-manifest/labelAgree.hr -->7,312<!-- /count --> | <!-- count:membership-manifest/membership.label.overlay-wins.hr -->1<!-- /count --> |
-| gl | <!-- count:inherited-spine/nonEmpty.gl -->3,147<!-- /count --> | <!-- count:membership-manifest/labelAgree.gl -->2,125<!-- /count --> | <!-- count:membership-manifest/membership.label.overlay-wins.gl -->7<!-- /count --> |
+| gl | <!-- count:inherited-spine/nonEmpty.gl -->3,147<!-- /count --> | <!-- count:membership-manifest/labelAgree.gl -->2,260<!-- /count --> | <!-- count:membership-manifest/membership.label.overlay-wins.gl -->9<!-- /count --> |
 
 Additions the spine had no value for: hd <!-- count:membership-manifest/membership.label.added.hd -->0<!-- /count -->, hr <!-- count:membership-manifest/membership.label.added.hr -->0<!-- /count -->, gl <!-- count:membership-manifest/membership.label.added.gl -->0<!-- /count -->.
 
@@ -298,7 +295,7 @@ disagreement). `bayer` is no longer scored: the two catalogues' spellings
 (`alf` vs `Alp`) are the naming ladder's gate, so the merge never touches that
 cell.
 
-**<!-- count:membership-manifest/labelNoOverlayEntry -->14,916<!-- /count --> spine rows get no overlay entry at all** — <!-- count:membership-manifest/membership.binding.ships-none -->140<!-- /count --> bind no source, and the
+**<!-- count:membership-manifest/labelNoOverlayEntry -->14,930<!-- /count --> spine rows get no overlay entry at all** — <!-- count:membership-manifest/membership.binding.ships-none -->137<!-- /count --> bind no source, and the
 rest bind one that neither best-neighbour walk carries. That population is
 concentrated at the bright end exactly as [§ 5](/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers)'s bright
 tier predicts: **<!-- count:membership-manifest/membership.overlay.bright.no-entry -->114<!-- /count --> rows at V ≤ 3 have no overlay row**, against <!-- count:membership-manifest/membership.overlay.bright.entry -->64<!-- /count --> that do, Vega,

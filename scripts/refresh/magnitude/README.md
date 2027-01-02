@@ -122,7 +122,7 @@ decision-tree code) `{digits: 5}`. Every spot row is required: a pinned
 
 **Bailer-Jones is asked of ESA, falling back to ARI**, which hosts the same
 eight columns as `gaiaedr3_complements.distances` and is sent the query under
-that name ([The TAP backend](../pull/README.md#the-tap-backend)). The two
+that name ([The TAP backend](../pull/tap/README.md#the-tap-backend)). The two
 copies hold the same data: on 2026-11-18, with ESA down, the whole pull
 answered from ARI wrote all 1,277,736 rows of the committed ESA-answered table
 byte for byte once `flag` is read at its five digits (39 rows of `00099` come

@@ -17,6 +17,9 @@ scripts/binaries/resolve/assignment/
                               positionVerdict, offsetSense.
   hipparcos-reference-pure.ts referenceByGeometry: the WDS letter
                               Hipparcos's own ρ / θ name.
+  visual-orbit-pure.ts        visualOrbit, a pair's published orbit as an
+                              offset at any year, and confirmedOrbitOffset,
+                              the one its last measure bears out.
   star-assignment-pure.ts     buildStarAssignment: hipOwner, sourceOwner,
     (+ test)                  starOf and admit over one run's pair rows,
                               ORB6, Hipparcos reference components, HIP2,
@@ -61,6 +64,14 @@ which outrank any row's coordinate. A row is tried when:
 - ρ > 2″: only where one letter would own several stars and the other none.
   A WDS precise coordinate sits on the secondary, or between the stars, in
   some resolved pairs (ε Boo, μ CMa, β Lep).
+
+A ρ ≤ 2″ row whose last measure no two stars run along is tried once more, on
+its best visual ORB6 orbit at Gaia's epoch: Gl 65 turned from 2.3″ at 10° in
+2016 to 0.5″ at 208° in 2024, and Wolf 424 half a turn. The orbit speaks only
+where it reproduces that last measure at some time in its year, since a
+published orbit is often drawn from the other star, 180° out; and only where no
+HIP and no SIMBAD letter already identifies either star. The second star is
+looked for at the orbit's offset from the first, which can lie past the 2″.
 
 A compound (`AB` in `AB,C`) seats as its primary's letter while its letters
 are one star. SIMBAD's letters and brightness never decide a seat: the WDS

@@ -1,15 +1,17 @@
 // Which letter of a WDS system each HIP and Gaia source is, decided from the catalogues alone before any route binds. See README.md.
 
 import { raDecFromUnitVector } from '../../../../src/astro-core/equatorial-basis';
-import { compareAnchorRank, type ComponentKey } from '../../component-tokens-pure';
+import { compareAnchorRank, pairRowKey, type ComponentKey } from '../../component-tokens-pure';
 import type { IdentifierIndices } from '../../load/indices-pure';
 import type { SimbadWdsXid } from '../../load/simbad-pure';
+import { GAIA_DR3_REF_EPOCH } from '../../../catalog/measured-position/source-positions-pure';
 import { groupOrb6ByPair } from '../../orbits/catalog-elements-pure';
 import { addTo, groupBy, pushTo } from '../../../util/map-buckets-pure';
 import type { Orb6Entry, WdsPair } from '../../../wds/wds-pure';
 import { POSITION_TOLERANCE_ARCSEC, placedHipAt, placedSourceAt } from '../identifier-position-pure';
 import { referenceByGeometry } from './hipparcos-reference-pure';
 import { holdsAsOwn, primaryLetter } from './letters-pure';
+import { confirmedOrbitOffset } from './visual-orbit-pure';
 import {
   blendOf, neighbourSearch, positionVerdict, seatMeasuredPairs, systemGeometry,
   type MeasuredStar, type PlacedSystem, type StarId, type SystemGeometry,
@@ -64,7 +66,7 @@ export interface StarAssignment {
 export interface AssignmentInputs {
   readonly pairs: readonly WdsPair[];
   readonly orb6: readonly Orb6Entry[];
-  readonly indices: Pick<IdentifierIndices, 'hipparcosReference' | 'hipToHip2' | 'hipToGaia' | 'srcToAstrometry' | 'motionlessSources'>;
+  readonly indices: Pick<IdentifierIndices, 'hipparcosReference' | 'hipToHip2' | 'hipToGaia' | 'hipToManifestGaia' | 'srcToAstrometry' | 'motionlessSources'>;
   readonly simbadWdsXids: ReadonlyMap<ComponentKey, SimbadWdsXid>;
 }
 
@@ -109,6 +111,8 @@ export function buildStarAssignment(inputs: AssignmentInputs): StarAssignment {
   }));
   const starBySource = new Map(measuredStars.map((s) => [s.source, s]));
   const starsNear = neighbourSearch(measuredStars);
+  const hipSources = new Set([...indices.hipToGaia.values(), ...indices.hipToManifestGaia.values()]);
+  const measuredNear = neighbourSearch(measuredStars.map((star) => ({ at: star.measuredAt, star })));
 
   const placeSystem = (wdsId: string): PlacedSystem => {
     const rows = rowsBySystem.get(wdsId) ?? [];
@@ -121,7 +125,11 @@ export function buildStarAssignment(inputs: AssignmentInputs): StarAssignment {
       const o = sourceOwnerIn(geo, wdsId, star.source, new Set());
       return { ...star, letter: o.kind === 'owned' ? o.owner.letter : null };
     });
-    const seats = seatMeasuredPairs(geo, stars);
+    const seats = seatMeasuredPairs(geo, stars, {
+      offsetOf: (row) => confirmedOrbitOffset(row, orb6ByRow.get(pairRowKey(row.wdsId, row.components)) ?? [], GAIA_DR3_REF_EPOCH),
+      starsNear: (pos, radius) => measuredNear(pos, radius).map(({ star }) => ({ ...star, letter: null })),
+      identified: (source) => hipSources.has(source) || (simbadSources.get(wdsId)?.has(source) ?? false),
+    });
     const placed = seats.size === 0 ? geo : systemGeometry(rows, seats);
     const starsPerGroup = new Map<string, number>();
     for (const { source } of candidates) {

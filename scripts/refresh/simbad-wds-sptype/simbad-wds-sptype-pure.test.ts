@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { columnTable } from '../../util/tsv/table-pure';
 import { batchQueries } from '../pull/pull';
-import { SIMBAD, SIMBAD_OID_BATCH_SIZE } from '../pull/tap-pure';
+import { SIMBAD, SIMBAD_OID_BATCH_SIZE } from '../pull/tap/tap-pure';
 import { MIN_OID_REACH, wdsOids, wdsSptypeTable } from './simbad-wds-sptype-pure';
 
 const FROM = { file: 'wds.tsv', hint: 'test' };

@@ -186,7 +186,7 @@ checks the Gaia tier.
 
 - **Citation**: [Høg 2000](/data/papers/index.md#hog2000) (Tycho-2).
 - **VizieR**: `I/259` (`tyc2`, `suppl_1` tables), over
-  `scripts/refresh/pull/tap-pure.ts`'s `VIZIER`: CDS, or a mirror of it when
+  `scripts/refresh/pull/tap/tap-pure.ts`'s `VIZIER`: CDS, or a mirror of it when
   CDS is unreachable. The stamp (`data/stamps/refresh-tycho2.json`,
   `answeredBy`) names which answered.
 - **Retrieved**: 2026-08-25; re-pulled from CfA 2026-11-16 with the rows naming a manifest HIP, and from
@@ -205,7 +205,7 @@ republish; a re-pull is warranted only when the request set moves.
   the observed cell and <!-- count:build-catalog/placement.direction.tycho2.photocentre -->4<!-- /count --> on a photocentre, and <!-- count:build-catalog/brightness-colour.v.tycho2.inside-bt-vt-range -->186<!-- /count --> + <!-- count:build-catalog/brightness-colour.v.tycho2.outside-bt-vt-range -->6<!-- /count --> V rows, inside and
   outside the BT/VT transform's range. The rest of the no-Gaia astrometry cohort:
   <!-- count:build-catalog/placement.direction.cns5 -->2<!-- /count --> rows route CNS5 on a GJ
-  number and <!-- count:build-catalog/placement.direction.simbad -->94<!-- /count --> route SIMBAD, none of them carrying a TYC
+  number and <!-- count:build-catalog/placement.direction.simbad -->91<!-- /count --> route SIMBAD, none of them carrying a TYC
   ([§ 5](/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers)).
 - The same parse feeds the **PM rescue cascade**
   (`scripts/catalog/distance/pm-rescue/README.md`) on a further **<!-- count:build-catalog/placement.pm-rescue.tycho2 -->99<!-- /count -->** rows.
