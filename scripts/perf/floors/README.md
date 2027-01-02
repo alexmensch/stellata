@@ -101,17 +101,22 @@ lg          0.1        0.2
 ```
 
 **mw120's main thread holds two modes, near 1.4 and near 3.0 ms, and the
-share between them is set per run.** mw50's holds two as well, near 1.4 and
-3.4. Of the six 2026-11-03/04 runs at mw120, the
+share between them is set per run.** Of the six 2026-11-03/04 runs, the
 `8cg-49-38` pin held the upper mode on 30 % of its frames and the other five
 on 54–68 %, every run's quarters flat. So its
 median, its p10 and its mean all step together with the share, and no
 statistic of that stream holds still across runs of identical code. The
 floor covers the step rather than refusing the row, so mw120's CPU row is
-blind to a move under 1.5 ms — about its whole CPU time in the lower mode —
-and mw50's to one of 0.5. **Uncapped, unlike
-the compute floor**, because capping at 0.25 marks every Tier 1 run on
-unchanged code whenever the pin and the run caught different shares.
+blind to a move under 1.5 ms — about its whole CPU time in the lower mode.
+**Uncapped, unlike the compute floor**, because capping at 0.25 marks every
+Tier 1 run on unchanged code whenever the pin and the run caught different
+shares.
+
+**mw50's floor does not cover its step.** Its main thread holds two modes too,
+near 1.4 and 3.4 ms, and 0.5 is the repeat scatter of pairs that caught similar
+shares. Against the pin's 2.7 ms, 8 of the other 14 archived sweeps mark the
+row, 0.6–0.8 ms away, across trees. So an mw50 `|cpu` mark is the share until
+the samples say otherwise (stellata-8cg.49.53).
 
 ## The compute floor
 
