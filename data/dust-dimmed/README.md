@@ -10,8 +10,8 @@ published_values.tsv   One value per row: the star's GCVS name, the quantity
 ```
 
 Hand-curated, and read by both builds through
-`scripts/catalog/parse/gcvs/dust-dimmed-source.ts`, which refuses a star the
-class test does not name and a quantity stated twice.
+`scripts/catalog/parse/gcvs/dust-dimmed-source.ts`, which refuses a quantity
+stated twice; `gcvsIndex` refuses a star the class test does not name.
 
 ## What each quantity is
 
@@ -36,6 +36,6 @@ class test does not name and a quantity stated twice.
 
 `gcvsIndex` (`scripts/catalog/parse/gcvs/gcvs-index.ts`) attaches them to the
 star's GCVS entry. V: [Dust-dimmed stars](/scripts/catalog/photometry/README.md#dust-dimmed-stars).
-Distance: [Layer 1](/scripts/catalog/distance/refinement/README.md#layer-1--bailer-jones-dr3-override).
+Distance: [A published distance comes first](/scripts/catalog/distance/refinement/README.md#a-published-distance-comes-first).
 Temperature, for the drawn colour and the radius:
 [The radius chain](/src/catalog-format/spectral/README.md#the-radius-chain).
