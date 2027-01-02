@@ -31,7 +31,7 @@ import {
   MEMBERSHIP_MANIFEST,
   manifestDesignations,
 } from './membership-manifest-tsv';
-import { diffLineage, stageDiffText } from '../lineage/lineage-diff-pure';
+import { diffLineage, stageDiff } from '../lineage/lineage-diff-pure';
 import {
   decodeLineageLine, paramsOf, sortLineageLines, stageLineageLine, type LineageLine, type LineageRow,
 } from '../lineage/lineage-row-pure';
@@ -972,7 +972,7 @@ describe('membership lineage', () => {
     const simbad = new Map([...tables.simbadBySourceId, ['2223', { oid: 0, hip: null, tyc: '1-2-1', gj: null }]]);
     simbad.set('222', { oid: 0, hip: null, tyc: '9-9-8', gj: null });
     const after = buildMembership(withXids({ ...tables, simbadBySourceId: simbad }));
-    const changes = diffLineage(sorted(before.lineage), sorted(after.lineage));
+    const changes = [...diffLineage(sorted(before.lineage), sorted(after.lineage))];
     const rebound = changes.find((c) => c.key === 'i259:1-2-1')!;
     expect(rebound.kind).toBe('changed');
     const binding = (lines: readonly LineageLine[]) =>
@@ -981,12 +981,12 @@ describe('membership lineage', () => {
       .toMatchObject({ derived_source_id: '222', source_letters: 'W1:A' });
     expect(paramsOf(binding(rebound.added)))
       .toMatchObject({ derived_source_id: '2223', source_letters: 'W1:B' });
-    expect(Buffer.from(stageDiffText(changes)).toString('utf8'))
+    expect(Buffer.from(stageDiff(changes).text).toString('utf8'))
       .toMatch(/changed\t\+\tmembership\ti259:1-2-1\toutcome\tmembership\.binding\.bound\.[a-z0-9]+\t.*"source_letters":"W1:B"/);
   });
 
   it('writes an empty diff when nothing changed', () => {
-    expect(diffLineage(sorted(result.lineage), sorted(buildMembership(input).lineage))).toEqual([]);
+    expect([...diffLineage(sorted(result.lineage), sorted(buildMembership(input).lineage))]).toEqual([]);
   });
 });
 

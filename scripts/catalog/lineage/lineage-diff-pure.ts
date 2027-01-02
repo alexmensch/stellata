@@ -9,12 +9,6 @@ export type KeyChangeKind = (typeof KEY_CHANGE_KINDS)[number];
 
 export type KeyChangeTally = Readonly<Record<KeyChangeKind, number>>;
 
-export function tallyKeyChanges(changes: readonly KeyChange[]): KeyChangeTally {
-  const tally = { added: 0, removed: 0, changed: 0 };
-  for (const change of changes) tally[change.kind]++;
-  return tally;
-}
-
 export interface KeyChange {
   readonly kind: KeyChangeKind;
   readonly key: string;
@@ -48,20 +42,19 @@ function sameLines(x: readonly LineageLine[], y: readonly LineageLine[]): boolea
   return x.length === y.length && x.every((line, i) => line === y[i]);
 }
 
-/** A key's lines diff as a set: changed means the set under one key differs. */
-export function diffLineage(baseline: Iterable<LineageLine>, current: Iterable<LineageLine>): KeyChange[] {
+/** A key's lines diff as a set: changed means the set under one key differs. One change at a time: held together, a wide diff's lines overrun the heap. */
+export function* diffLineage(baseline: Iterable<LineageLine>, current: Iterable<LineageLine>): Generator<KeyChange> {
   const before = keyGroups(baseline, 'baseline');
   const after = keyGroups(current, 'current');
-  const changes: KeyChange[] = [];
   let b = before.next();
   let a = after.next();
   while (!b.done || !a.done) {
     const order = b.done ? 1 : a.done ? -1 : compareUtf8(b.value.key, a.value.key);
     if (order < 0 && !b.done) {
-      changes.push({ kind: 'removed', key: b.value.key, removed: b.value.lines, added: [] });
+      yield { kind: 'removed', key: b.value.key, removed: b.value.lines, added: [] };
       b = before.next();
     } else if (order > 0 && !a.done) {
-      changes.push({ kind: 'added', key: a.value.key, removed: [], added: a.value.lines });
+      yield { kind: 'added', key: a.value.key, removed: [], added: a.value.lines };
       a = after.next();
     } else if (!b.done && !a.done && sameLines(b.value.lines, a.value.lines)) {
       b = before.next();
@@ -71,14 +64,11 @@ export function diffLineage(baseline: Iterable<LineageLine>, current: Iterable<L
       const now = new Set(a.value.lines);
       const removed = b.value.lines.filter((l) => !now.has(l));
       const added = a.value.lines.filter((l) => !was.has(l));
-      if (removed.length > 0 || added.length > 0) {
-        changes.push({ kind: 'changed', key: b.value.key, removed, added });
-      }
+      if (removed.length > 0 || added.length > 0) yield { kind: 'changed', key: b.value.key, removed, added };
       b = before.next();
       a = after.next();
     }
   }
-  return changes;
 }
 
 /** A column a stage joins onto each changed key from another stage's facts. */
@@ -89,17 +79,25 @@ export interface DiffJoin {
 
 export const DIFF_COLUMNS = ['change', 'side', ...LINEAGE_COLUMNS] as const;
 
+export interface StageDiff {
+  readonly text: Uint8Array;
+  readonly tally: KeyChangeTally;
+}
+
 /** One line per row that differs, `-` from the baseline and `+` from the
- *  current build, under its key's change kind. */
-export function stageDiffText(
-  changes: readonly KeyChange[], joins: readonly DiffJoin[] = [], batch?: number,
-): Uint8Array {
-  return utf8Lines([...DIFF_COLUMNS, ...joins.map((j) => j.name)].join('\t'), (function* () {
+ *  current build, under its key's change kind; and the keys tallied by kind. */
+export function stageDiff(
+  changes: Iterable<KeyChange>, joins: readonly DiffJoin[] = [], batch?: number,
+): StageDiff {
+  const tally = { added: 0, removed: 0, changed: 0 };
+  const text = utf8Lines([...DIFF_COLUMNS, ...joins.map((j) => j.name)].join('\t'), (function* () {
     for (const change of changes) {
+      tally[change.kind]++;
       const joined = joins.map((j) => j.of(change.key));
       for (const [side, lines] of [['-', change.removed], ['+', change.added]] as const) {
         for (const line of lines) yield [change.kind, side, line, ...joined].join('\t');
       }
     }
   })(), batch);
+  return { text, tally };
 }

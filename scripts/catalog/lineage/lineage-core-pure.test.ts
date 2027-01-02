@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { diffLineage, stageDiffText, tallyKeyChanges } from './lineage-diff-pure';
+import { diffLineage, stageDiff } from './lineage-diff-pure';
 import {
   compareUtf8, decodeLineageLine, encodeLineageLine, evidenceTexts, foldStageLines, lineageLineKey, lineageLines, lineageRows, paramsOf,
   paramsText, sortLineageLines, sortUtf8, stageLineageLine, stageLineageText, stageRow, type LineageLine, type LineageRow,
@@ -110,8 +110,8 @@ describe('the lineage order', () => {
       'gaia-dr3:18014398509481985', 'gaia-dr3:4295806720123456789', 'gaia-dr3:9',
       'i259:10', 'i259:2', 'multiples:00057+4549/B',
     ]);
-    expect(diffLineage(written, sorted)).toEqual([]);
-    expect(diffLineage(written.values(), sorted)).toEqual([]);
+    expect([...diffLineage(written, sorted)]).toEqual([]);
+    expect([...diffLineage(written.values(), sorted)]).toEqual([]);
   });
 
   it('sorts a key\'s lines by role, code, params, then evidence, a shorter cell first', () => {
@@ -130,7 +130,7 @@ describe('the lineage order', () => {
   it('the writer refuses lines out of lineage order, as the diff does', () => {
     const outOfOrder = [line(row('i259:3')), line(row('i259:2'))];
     expect(() => stageLineageText(CODES, outOfOrder)).toThrow(/demo file is not in lineage order at key i259:2/);
-    expect(() => diffLineage(outOfOrder, [])).toThrow(/not in lineage order/);
+    expect(() => [...diffLineage(outOfOrder, [])]).toThrow(/not in lineage order/);
   });
 
   it('orders by code point, so an astral character sorts after U+FFFD', () => {
@@ -188,24 +188,25 @@ describe('diffLineage', () => {
     const after = sortLineageLines(
       [row('i259:3'), row('i259:4', 'demo.kept', { source: '2' }), row('i259:5')].map(line),
     );
-    const changes = diffLineage(before, after);
+    const changes = [...diffLineage(before, after)];
     expect(changes.map((c) => [c.kind, c.key])).toEqual([
       ['removed', 'i259:2'], ['changed', 'i259:4'], ['added', 'i259:5'],
     ]);
     expect(changes[1].removed.map((l) => paramsOf(decodeLineageLine(l)))).toEqual([{ source: '1' }]);
     expect(changes[1].added.map((l) => paramsOf(decodeLineageLine(l)))).toEqual([{ source: '2' }]);
     const note = [{ name: 'note', of: (k: string) => `n:${k}` }];
-    const text = Buffer.from(stageDiffText(changes, note)).toString('utf8');
+    const diff = stageDiff(diffLineage(before, after), note);
+    const text = Buffer.from(diff.text).toString('utf8');
     expect(text.split('\n')[2])
       .toBe('changed\t-\tdemo\ti259:4\toutcome\tdemo.kept\t{"source":"1"}\t\tn:i259:4');
-    expect(Buffer.from(stageDiffText(changes, note, 1)).toString('utf8')).toBe(text);
-    expect(tallyKeyChanges(changes)).toEqual({ added: 1, removed: 1, changed: 1 });
+    expect(Buffer.from(stageDiff(changes, note, 1).text).toString('utf8')).toBe(text);
+    expect(diff.tally).toEqual({ added: 1, removed: 1, changed: 1 });
   });
 
   it('diffs a key\'s lines as a set, so a repeated line is no change', () => {
     const once = [line(row('i259:2')), line(row('i259:3'))];
     const twice = [line(row('i259:2')), line(row('i259:2')), line(row('i259:3'))];
-    expect(diffLineage(once, twice)).toEqual([]);
-    expect(diffLineage(twice, once)).toEqual([]);
+    expect([...diffLineage(once, twice)]).toEqual([]);
+    expect([...diffLineage(twice, once)]).toEqual([]);
   });
 });

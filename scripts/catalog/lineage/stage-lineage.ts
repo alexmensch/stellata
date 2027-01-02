@@ -8,7 +8,7 @@ import type { FileHashes } from '../../util/build-stamp';
 import type { ArtifactContents, Check } from '../../util/emit-artifacts';
 import { headCommit, inHeadHistory, mergeBaseWithMain, onMainBranch } from '../../util/git-provenance';
 import { REPO_ROOT } from '../../util/paths';
-import { diffLineage, stageDiffText, tallyKeyChanges, type DiffJoin, type KeyChangeTally } from './lineage-diff-pure';
+import { diffLineage, stageDiff, type DiffJoin, type KeyChangeTally } from './lineage-diff-pure';
 import { inputHashesAt, onDiskHashes, type HashesAt } from '../../util/input-hashes-at';
 import {
   ACCEPT_ANY_BASELINE_FLAG, AGAINST_FLAG, acceptedFiles, baseAt, planBaseline, type BaselineContext, type BaselineSource,
@@ -204,9 +204,7 @@ export function stageLineage<F extends string, S extends string>(
   if (plan.kind === 'diff') {
     const dir = source.kind === 'against' ? source.dir : run.layout[plan.from === 'previous' ? 'previous' : 'current'];
     const file = stageFile(dir, run.diffed);
-    const found = clock.lap('diff', () => diffLineage(streamLineage(file), sorted));
-    changes = tallyKeyChanges(found);
-    diff = clock.lap('joins and diff text', () => stageDiffText(found, run.joins(dir)));
+    ({ text: diff, tally: changes } = clock.lap('diff', () => stageDiff(diffLineage(streamLineage(file), sorted), run.joins(dir))));
   } else if (plan.kind === 'refused') {
     console.log(plan.message);
   } else {

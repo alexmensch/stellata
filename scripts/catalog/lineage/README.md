@@ -50,7 +50,9 @@ scripts/catalog/lineage/
   reason-codes/                  stageCodes, the generated code list and its
                                  codec, `pnpm run lineage:codes`. Own README.
   lineage-diff-pure.ts           diffLineage, the merge-join of two stage
-                                 files' lines; stageDiffText, the diff file.
+                                 files' lines, one changed key at a time;
+                                 stageDiff, the diff file's text and its
+                                 tally by kind.
   baseline/                      StageHeader, planBaseline and judgeBaseline:
                                  which baseline a build diffs against. Own
                                  README.
@@ -231,12 +233,14 @@ differs within a changed key: `change` (added / removed / changed), `side`
 stage joins on from another stage's facts. A PR whose build leaves a
 non-empty diff puts that diff's summary in its PR body.
 
-**A stage's emission carries the diff's tally by kind, never its lines.**
-`build:catalog` holds every stage's emission until its one `emitArtifacts`
-call, so changed lines kept there would stay live through every later stage
-and count against the [CI heap budget](../../util/heap-budget/README.md):
-464,466 changed brightness-colour keys (929,228 lines) hold about 500 MiB
-(measured 2026-11-11). The lines live only between the diff and its text.
+**No one holds a diff's changed lines.** `diffLineage` yields one changed key
+at a time and `stageDiff` encodes each batch of lines to UTF-8 as it comes,
+outside the V8 heap, counting the keys by kind on the way; the emission carries
+the text and that tally. Held as strings the lines count against the
+[CI heap budget](../../util/heap-budget/README.md): 464,466 changed
+brightness-colour keys (929,228 lines) hold about 500 MiB (measured
+2026-11-11), and a change to every record ran `build:catalog` out of heap at
+the budget (2027-01-02).
 
 ## Trace
 
