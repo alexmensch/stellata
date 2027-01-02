@@ -126,7 +126,7 @@ The third claimant of
 `FLAG_BINARY_PRIMARY` (the chart-mode wings bit), `pairVariableClaims`
 (`../../multiplicity/binary-flags-pure.ts`), claims every
 `pairComponent` record the geometric and CCDM claims left
-(`pairVariableWinged` in build-counts). The two pair classes vary because
+(`multiplicity.primary.pair-variable` in build-counts). The two pair classes vary because
 the pair turns, so the runtime suppresses their cosmetic pulsation and chart
 ring by `isPairVariable` on the class. The fourth claimant covers
 physical pairs none of these three reach — [Binary-primary claims](../../multiplicity/README.md#binary-primary-claims).

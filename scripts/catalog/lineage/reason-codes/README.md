@@ -66,8 +66,8 @@ snake_case, which `withParams` checks. That declaration is the one owner:
   ([One owner per fact](/src/catalogue-interface/architecture/README.md#one-owner-per-fact)).
 
 A code with no params declares `{}`. A code without `withParams` declares
-nothing, and `stageRow` writes its params as given: size declares every
-code's params; the other stages are converted one by one. A code a line can
+nothing, and `stageRow` writes its params as given: size, coherence and
+multiplicity declare every code's params; the other stages are converted one by one. A code a line can
 carry that the merge-base list does not hold must declare its params, even
 in an unconverted stage: `reason-codes.test.ts` fails it
 (`undeclaredNewCodes`). Admission codes are exempt.
