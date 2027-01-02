@@ -697,7 +697,7 @@ export function main(): void {
   });
 
   const TARGETS = ['measure', 'reader'];
-  const MEASURE_RECORD = 'data/stamps/measure.json';
+  const measureRecord = (): string => relative(root, pipelineTree(root).manualStamp('measure'));
   const table = (rerunAfter?: RerunAfter): StepEntry[] => [
     measure(rerunAfter), tsStep('reader', 'reader.out', ['table.txt']), tsStep('cat', 'cat.out', ['cat.in']),
   ];
@@ -707,7 +707,7 @@ export function main(): void {
     write('cat.in', 'one x');
     commit('cat.in');
     await run(table(['cat.out']), TARGETS);
-    commit('table.txt', MEASURE_RECORD);
+    commit('table.txt', measureRecord());
   });
 
   it('runs one the table lets it run, after the build it projects and before its readers, and leaves its record fresh', async () => {
@@ -740,7 +740,7 @@ export function main(): void {
   });
 
   it('still runs it after the build it projects when its record cannot be read', async () => {
-    write(relative(root, pipelineTree(root).manualStamp('measure')), '<<<<<<< HEAD\n');
+    write(measureRecord(), '<<<<<<< HEAD\n');
     write('cat.in', 'three x');
     const result = await run(table(['cat.out']), TARGETS);
     expect([...result.verdicts.keys()]).toEqual(['cat', 'measure', 'reader']);
@@ -775,9 +775,9 @@ export function main(): void {
     await run(table(['cat.out']), TARGETS);
     expect((await run(table(['cat.out']), TARGETS, { verifyCommitted: true })).verdicts.get('measure')).toEqual({
       kind: 'failed',
-      reason: `its committed outputs differ from this build (${MEASURE_RECORD}): run pnpm run measure and commit them`,
+      reason: `its committed outputs differ from this build (${measureRecord()}): run pnpm run measure and commit them`,
     } satisfies Verdict);
-    commit(MEASURE_RECORD);
+    commit(measureRecord());
     expect((await run(table(['cat.out']), TARGETS, { verifyCommitted: true })).status).toBe(0);
   });
 
