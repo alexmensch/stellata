@@ -22,6 +22,7 @@ import { standalonePlacement, type ComponentPlacement, type PairSides, type Syst
 import { ownGaia, type DecomposedPair, type ResolvedComponent, type SourceLetters } from '../resolve/components-pure';
 import type { AnchorOffsets } from './anchor-offsets-pure';
 import type { componentIdentifierStars } from '../identifier-stars/identifier-stars-pure';
+import { pairSourceOf } from './pair-source-pure';
 import { componentPhotometry, ownPhotometryKeys, photometryKeys, type PhotometryKeys } from './component-photometry-pure';
 import { pairMagnitudes, wdsDmag, type PairMagnitudes } from './pair-photometry-pure';
 
@@ -231,6 +232,7 @@ export function pairRows(
   });
   const shared = {
     systemId: pairSystemId(p.pair),
+    pairSource: pairSourceOf(p.pair),
     regime: ORBIT_VIA_PROPERTIES[orbit.orbitVia].regime,
     orbitVia: orbit.orbitVia,
     gaiaSolution: orbit.orbitVia === 'gaia_nss' ? orbit.gaiaSolution : null,
@@ -264,7 +266,7 @@ export function standaloneRow(
     ...hipFields(ids.hip),
     ...gaiaFields(ids.gaia),
     ...positionFields(position), absmag: null, ci: null, spect, regime: 0,
-    astrometryVia, orbitVia: 'none', gaiaSolution: null, spectVia, photometryVia: 'none', orbitRole: 'standalone',
+    astrometryVia, orbitVia: 'none', gaiaSolution: null, spectVia, photometryVia: 'none', orbitRole: 'standalone', pairSource: null,
     ...NO_ORBIT_FIELDS,
     sepArcsec: null, paDeg: null, sepPaEpochJd: null, dmag: null, magPri: null, magSec: null,
     ...anchorFields(xid.wdsId, xid.component, anchors),

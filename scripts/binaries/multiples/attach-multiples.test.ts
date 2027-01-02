@@ -3,7 +3,7 @@ import { measuredA } from '../orbits/nss-elements-pure';
 import { pairLabel } from '../build-log-pure';
 
 import { componentKey } from '../component-tokens-pure';
-import { gaia5pRow } from '../load/load-fixture';
+import { gaia5pRow, mscOrbit } from '../load/load-fixture';
 import { mscPairKey } from '../load/msc-pure';
 import { ORBIT_VIA_ON_FILE, type MultiplesRecord, SPECT_VIA } from '../multiples-record-pure';
 import { astrometryMap, indices, sourced, xid } from '../resolve/resolve-fixture';
@@ -74,6 +74,14 @@ describe('attachStage6 — the pair walk', () => {
     const solutions = (orbit: PairOrbit) => runStage6([{ ...sides('1', '2'), orbit }]).rows.map((r) => r.gaiaSolution);
     expect(solutions(orbitOn('gaia_nss', elements(), 'EclipsingBinary'))).toEqual(['EclipsingBinary', 'EclipsingBinary']);
     expect(solutions(orbitOn('orb6', elements()))).toEqual([null, null]);
+  });
+
+  it('names the catalogue that first listed the pair on both rows, whatever its orbit\'s, and none on a standalone row', () => {
+    const msc = mscOrbit();
+    const { rows } = runStage6(
+      [{ pair: { origin: msc.origin }, ...sides('1', '2'), orbit: orbitOn('gaia_nss', elements()) }], indices(), new Map([[componentKey('WDS-1', 'D'), xid('WDS-1', 'D', null)]]),
+    );
+    expect(rows.map((r) => r.pairSource)).toEqual(['msc', 'msc', null]);
   });
 
   it('carries the pair\'s published ρ, θ, year and Δmag on both rows (Sirius)', () => {
@@ -241,6 +249,7 @@ describe('stage6Counts and stage6Report', () => {
     expect(counts).toMatchObject({
       multiples_rows_emitted: 3, multiples_standalone_emitted: 1,
       multiples_astrometry_system_inherited: 1, multiples_orbit_q_populated: 2, multiples_sep_arcsec_populated: 2,
+      pair_source_wds: 1, pair_source_orb6: 0, pair_source_msc: 0, pair_source_gaia_nss: 0,
       a_via_kepler_mass_estimate: 2, a_via_none: 1, a_via_catalog: 0, spect_none: 3, msc_pair_mags_filled: 0,
     });
   });
