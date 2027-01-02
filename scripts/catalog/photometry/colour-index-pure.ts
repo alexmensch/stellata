@@ -2,16 +2,18 @@
 // cell, and the intrinsic spectral-class tiers. See README.md#the-ci-cascade.
 
 import {
+  RIELLO_BP_RP_MIN,
   calibratedPhotometry,
   polynomial,
   type GaiaPhotometry,
   type GatedValue,
   type PhotometryRefusal,
-} from './gaia-photometry-pure';
+} from './gaia-photometry/gaia-photometry-pure';
 import type { CascadeResult, CascadeRefusal, CitedValue, UniformValues } from '../cascade-result';
+import { throughRelation, type StarColour, type Tycho2Colour } from './gaia-photometry/star-colour-pure';
 import type { GspcColour } from './gspc-parse';
 import type { PrintedHipValue } from './hip-photometry-parse-pure';
-import { RIELLO_BP_RP_MIN, rielloGMinusV, type CitedPhotometry } from './v-magnitude-pure';
+import { rielloGMinusV, type CitedPhotometry } from './v-magnitude-pure';
 import { sourceRowRefText, type AnySourceRowRef } from '../../util/sources/row-ref-pure';
 
 /** Gaia DR3 documentation, Carrasco 2022 (/data/papers/index.md#gaiadr3doc) Sect. 5.5.1
@@ -48,17 +50,13 @@ export function gaiaGMinusB(bpMinusRp: number): number {
   return polynomial(GAIA_G_MINUS_B_COEFFS, bpMinusRp);
 }
 
-/** Johnson B−V transformed from a Gaia photometry row, or the gate that
- *  refused it: a band missing or non-finite, or G below the saturation bound
- *  (`uncalibrated`), or the colour outside the range both relations hold over.
+/** Johnson B−V at a star's colour, or its refusal outside the range both
+ *  relations hold over.
  *
  *  `B − V = (G − V) − (G − B)`. G cancels, so the transform is a function of
  *  colour alone — the saturation gate stays because it marks the regime the
  *  relations were fitted in, not because G enters the algebra. */
-export function gaiaBMinusV(photometry: GaiaPhotometry): GatedValue {
-  const calibrated = calibratedPhotometry(photometry);
-  if (calibrated === null) return { kind: 'refused', reason: 'uncalibrated' };
-  const { bpMinusRp } = calibrated;
+export function gaiaBMinusV({ bpMinusRp }: Pick<StarColour, 'bpMinusRp'>): GatedValue {
   const blueBound = Math.max(RIELLO_BP_RP_MIN, GAIA_G_MINUS_B_BP_RP_MIN);
   if (bpMinusRp < blueBound || bpMinusRp > GAIA_G_MINUS_B_GIANT_ONLY_BP_RP) {
     return { kind: 'refused', reason: 'colour_out_of_range' };
@@ -129,14 +127,22 @@ export type ColourIndexRefusal = CascadeRefusal<
   PhotometryRefusal | 'non_finite' | 'apsis_teff_renders'
 >;
 
+interface ColourIndex { readonly bMinusV: number }
+
+type ColourIndexValues = UniformValues<Exclude<CiVia, 'gaia_relation'>, ColourIndex> & {
+  readonly gaia_relation: ColourIndex & Pick<StarColour, 'tycho2Weight'>;
+};
+
 /** B−V. `none` is a row no tier colours; the record takes `SOLAR_BV_FALLBACK`. */
-export type ColourIndexResolution = CascadeResult<UniformValues<CiVia, number>, ColourIndexRefusal>;
+export type ColourIndexResolution = CascadeResult<ColourIndexValues, ColourIndexRefusal>;
 
 /** One row's candidate colours, one per tier below the relation. Named rather
  *  than positional because three of them are nullable and a swap would
  *  silently reorder the cascade while still typechecking. */
 export interface ColourIndexSources {
   photometry: CitedPhotometry | null;
+  /** `separatedColour` of the star's own Tycho-2 entry. */
+  tycho2Colour: Tycho2Colour | null;
   /** Gaia synthetic photometry for this source, or null where the pull has
    *  no row for it (9% of the request set) or only one band. */
   gspc: GspcColour | null;
@@ -164,16 +170,19 @@ export interface ColourIndexSources {
  *  Apsis star will never render is work whose only effect would be to move the
  *  routing counts. */
 export function resolveColourIndex(
-  { photometry, gspc, printedHipBv, apsisTeff, spectralCi }: ColourIndexSources,
+  { photometry, tycho2Colour, gspc, printedHipBv, apsisTeff, spectralCi }: ColourIndexSources,
 ): ColourIndexResolution {
   const refusals: ColourIndexRefusal[] = [];
   const hit = (
-    via: Exclude<CiVia, 'none'>, value: number, evidence: readonly AnySourceRowRef[],
-  ): ColourIndexResolution => ({ via, value, evidence, refusals });
+    via: Exclude<CiVia, 'none' | 'gaia_relation'>, bMinusV: number, evidence: readonly AnySourceRowRef[],
+  ): ColourIndexResolution => ({ via, value: { bMinusV }, evidence, refusals });
 
   if (photometry !== null) {
-    const transformed = gaiaBMinusV(photometry);
-    if (transformed.kind === 'value') return hit('gaia_relation', transformed.value, [photometry.ref]);
+    const transformed = throughRelation(photometry, tycho2Colour, gaiaBMinusV);
+    if (transformed.kind === 'value') {
+      const { value: bMinusV, tycho2Weight, evidence } = transformed;
+      return { via: 'gaia_relation', value: { bMinusV, tycho2Weight }, evidence, refusals };
+    }
     refusals.push({ tier: 'gaia_relation', reason: transformed.reason, ref: photometry.ref });
   }
   if (printedHipBv !== null) {
