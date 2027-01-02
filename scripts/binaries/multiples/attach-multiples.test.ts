@@ -16,6 +16,8 @@ import { SIMBAD_SPTYPE } from '../../catalog/spectral/simbad-sptype-source';
 import { emptySimbadSpectralIndex } from '../../catalog/spectral/spectral-resolve';
 import { sourceRowRef } from '../../util/sources/row-ref-pure';
 import { elements, runStage6, type PairSpec } from './stage6-fixture';
+import { orbitOn } from '../orbits/orbit-fixture';
+import type { PairOrbit } from '../orbits/select-orbit-pure';
 
 const UNRESOLVED_PAIR = [UNRESOLVED_ASTROMETRY, UNRESOLVED_ASTROMETRY] as const;
 const sides = (p: string | null, s: string | null) => ({ primary: sourced(p), secondary: sourced(s) });
@@ -63,9 +65,15 @@ describe('attachStage6 — the pair walk', () => {
 
   it('carries the legacy regime of each orbit route', () => {
     const regimes = ORBIT_VIA_ON_FILE.map((orbitVia) =>
-      [orbitVia, runStage6([{ ...sides('1', '2'), orbit: { orbitVia, elements: elements() } }]).rows.map((r) => r.regime)]);
+      [orbitVia, runStage6([{ ...sides('1', '2'), orbit: orbitOn(orbitVia, elements()) }]).rows.map((r) => r.regime)]);
     expect(regimes).toEqual([['orb6', [2, 2]], ['gaia_nss', [2, 2]], ['orb6_spectroscopic', [3, 3]], ['msc', [3, 3]]]);
     expect(runStage6([sides('1', '2')]).rows.map((r) => r.regime)).toEqual([0, 0]);
+  });
+
+  it('names the Gaia solution of a Gaia orbit on both rows, and none on another route', () => {
+    const solutions = (orbit: PairOrbit) => runStage6([{ ...sides('1', '2'), orbit }]).rows.map((r) => r.gaiaSolution);
+    expect(solutions(orbitOn('gaia_nss', elements(), 'EclipsingBinary'))).toEqual(['EclipsingBinary', 'EclipsingBinary']);
+    expect(solutions(orbitOn('orb6', elements()))).toEqual([null, null]);
   });
 
   it('carries the pair\'s published ρ, θ, year and Δmag on both rows (Sirius)', () => {
@@ -148,7 +156,7 @@ describe('attachStage6 — q and the estimated elements', () => {
   });
 
   it('keeps a q the orbit published, whatever the types would estimate', () => {
-    const { rows } = runStage6([{ ...sides('1', '2'), ...at100, orbit: { orbitVia: 'gaia_nss', elements: nss } }], typed('F0V', 'A5V'));
+    const { rows } = runStage6([{ ...sides('1', '2'), ...at100, orbit: orbitOn('gaia_nss', nss) }], typed('F0V', 'A5V'));
     expect(rows.map((r) => r.q)).toEqual([0.85, 0.85]);
   });
 
@@ -158,7 +166,7 @@ describe('attachStage6 — q and the estimated elements', () => {
   });
 
   it('defaults an NSS orbit\'s q when nothing gives it, and estimates its a', () => {
-    const orbit = { orbitVia: 'gaia_nss' as const, elements: elements({ pDays: 12.5, periastronRad: 0.2 }) };
+    const orbit = orbitOn('gaia_nss', elements({ pDays: 12.5, periastronRad: 0.2 }));
     const { rows } = runStage6([{ ...unlit, orbit }], typed('G2V', null));
     expect(rows.map((r) => r.q)).toEqual([1 / 3, 1 / 3]);
     expect(rows[0].aVia).toBe('kepler_mass_estimate');
@@ -223,7 +231,7 @@ describe('attachStage6 — standalone components', () => {
 
 describe('stage6Counts and stage6Report', () => {
   const result = runStage6([
-    { ...sides('1', '2'), orbit: { orbitVia: 'gaia_nss', elements: elements() } },
+    { ...sides('1', '2'), orbit: orbitOn('gaia_nss', elements()) },
     { pair: { components: 'AC' }, ...sides('1', '3'), optical: 'gaia_pair_rejected' },
     { pair: { wdsId: 'WDS-2' }, ...sides('4', '5'), astrometry: UNRESOLVED_PAIR },
   ], indices(), new Map([[componentKey('WDS-1', 'D'), xid('WDS-1', 'D', null)]]));
