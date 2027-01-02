@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { SETTLE_MS } from '../../render-gate/render-gate-pure';
 import {
   CADENCE_CAP_SIM_S,
-  CADENCE_JND_FLUX_FRAC,
+  CADENCE_BRIGHTNESS_STEPS,
   CADENCE_MOTION_THRESHOLD_DEVICE_PX,
   CADENCE_REPORT_STILL,
 } from '../../render-gate/cadence/clock-cadence-pure';
@@ -139,31 +139,26 @@ describe('bindingSourceLabel', () => {
   const still = CADENCE_REPORT_STILL;
 
   it('nothing moving lands on the cap', () => {
-    expect(bindingSourceLabel(still, Number.POSITIVE_INFINITY, 2)).toContain('cap');
+    expect(bindingSourceLabel(still, 2)).toContain('cap');
   });
 
   it('names motion when the pixel channel is tightest', () => {
     const r = { ...still, screenPxPerSimS: 1 };
-    expect(bindingSourceLabel(r, Number.POSITIVE_INFINITY, 2)).toBe('on-screen motion');
+    expect(bindingSourceLabel(r, 2)).toBe('on-screen motion');
   });
 
-  it('names brightness when the flux channel is tightest', () => {
-    const r = { ...still, screenPxPerSimS: 1e-6, fluxFracPerSimS: 1 };
-    expect(bindingSourceLabel(r, Number.POSITIVE_INFINITY, 2)).toBe('a brightness ramp');
-  });
-
-  it('names the pulsation bound only when it undercuts the cap', () => {
-    expect(bindingSourceLabel(still, 32.36, 2)).toContain('cap');
-    expect(bindingSourceLabel(still, 12, 2)).toBe('the pulsation bound');
+  it('names brightness when the brightness channel is tightest', () => {
+    const r = { ...still, screenPxPerSimS: 1e-6, brightnessStepsPerSimS: 1 };
+    expect(bindingSourceLabel(r, 2)).toBe('a brightness ramp');
   });
 
   it('the label cannot disagree with the number beside it', () => {
-    // Same reduction order as cadenceSimBudgetS: motion, flux, pulsation,
+    // Same reduction order as cadenceSimBudgetS: motion, brightness,
     // cap. A tie goes to the earlier one in both places.
     const motionOnly = { ...still, screenPxPerSimS: 1 };
     const budgetMotion = CADENCE_MOTION_THRESHOLD_DEVICE_PX / (1 * 2);
-    expect(budgetMotion).toBeLessThan(CADENCE_JND_FLUX_FRAC / 1e-9);
-    expect(bindingSourceLabel(motionOnly, Number.POSITIVE_INFINITY, 2))
+    expect(budgetMotion).toBeLessThan(CADENCE_BRIGHTNESS_STEPS / 1e-9);
+    expect(bindingSourceLabel(motionOnly, 2))
       .toBe('on-screen motion');
   });
 });

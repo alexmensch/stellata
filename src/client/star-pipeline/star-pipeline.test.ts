@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { VAR_TYPE_ECLIPSING } from '../../catalog-format/record/catalog-pure';
 import type { BinariesData } from '../binaries/binaries-loader';
 import type { BinaryOrbitPathLayer } from '../binaries/orbit-paths/binary-orbit-path-layer';
+import { renderedSizeComponents } from '../camera/controls/star-physics';
 import { chartDiscPxForAppMag } from '../chart-mode/chart-disc-pure';
 import { DEFAULT_FILTER, type FilterState } from '../filters/filter-state';
 import { FloatingOrigin } from '../frame/floating-origin';
@@ -11,11 +12,13 @@ import { makeHdrEmitterUniforms } from '../hdr/hdr-emitter-uniforms';
 import { makeEmptyCatalog } from '../loaders/catalog-mock';
 import { OccluderSet } from '../occlusion/occluder-set';
 import { CADENCE_REPORT_STILL } from '../render-gate/cadence/clock-cadence-pure';
+import { makeCadenceCtx } from '../scene/frame-ctx-mock';
 import type { FrameCtx } from '../scene/scene-layer';
 import { julianEpochYearToT } from '../solar-system/time/time';
 import { LateCell } from '../util/late/late';
 import { fakeWebGpuSeam } from '../webgpu/seam-mock';
 import type { WebGpuStarLayer } from '../webgpu/seam';
+import { setPulsationClock } from './pulsation/pulsation-phase-pure';
 import { StarFrame } from './star-frame/star-frame';
 import { StarPipeline } from './star-pipeline';
 
@@ -77,7 +80,6 @@ function makeHarness(opts: { count?: number; loaded?: number; nearStar?: boolean
   const filter: FilterState = { ...DEFAULT_FILTER };
   const record = {
     invalidations: [] as string[],
-    bounds: [] as number[],
     refreshes: 0,
     baselinesDirty: 0,
     avMag: null as number | null,
@@ -112,7 +114,6 @@ function makeHarness(opts: { count?: number; loaded?: number; nearStar?: boolean
       countInFrame: () => 7,
     },
     exposure: { getLimitMag: () => LIMIT_MAG, getThresholdMag: () => LIMIT_MAG },
-    cadence: { tightenPulsationBound: (s) => { record.bounds.push(s); } },
     occluders: new OccluderSet(),
     filter: () => filter,
     focusedStar: () => null,
@@ -134,7 +135,6 @@ describe('StarPipeline — absorbing the catalogue', () => {
 
     expect(layerLog.absorbs).toBe(1);
     expect(record.refreshes).toBe(1);
-    expect(record.bounds).toHaveLength(1);
     expect(record.invalidations).toEqual(['catalog-chunk']);
   });
 
@@ -161,6 +161,36 @@ describe('StarPipeline — absorbing the catalogue', () => {
 
     expect(h.layerLog.absorbs).toBe(1);
     expect(h.layerLog.disposed).toBe(true);
+  });
+});
+
+describe('StarPipeline — the redraw rate', () => {
+  const rate = (h: ReturnType<typeof makeHarness>) => {
+    const { timeBehaviour } = h.pipeline.localClusterEntry;
+    if (timeBehaviour.kind !== 'clock') throw new Error('the cluster entry must declare a clock rate');
+    return timeBehaviour.rate(makeCadenceCtx(h.camera)).brightnessStepsPerSimS;
+  };
+  const makePulsator = (h: ReturnType<typeof makeHarness>) => {
+    h.catalog.periodDays[3] = 0.00868;
+    h.catalog.amplitudeMag[3] = 0.19;
+    h.catalog.absmag[3] = -18;
+    setPulsationClock(h.uniforms.uPulsationClock.value, 0.00868 / 4, 1 / 86400);
+  };
+
+  it('a fast pulsator in a later chunk reports once it is drawn', () => {
+    const h = makeHarness({ count: 4, loaded: 2 });
+    expect(rate(h)).toBe(0);
+    makePulsator(h);
+    h.landChunk(4);
+    expect(rate(h)).toBeGreaterThan(0);
+  });
+
+  it('reports nothing for one the frame does not draw', () => {
+    const h = makeHarness({ count: 4, loaded: 2 });
+    makePulsator(h);
+    h.catalog.absmag[3] = 20;
+    h.landChunk(4);
+    expect(rate(h)).toBe(0);
   });
 });
 
@@ -249,6 +279,27 @@ describe('StarPipeline — per-star answers', () => {
     h.pipeline.setHiddenStar(null);
     expect(h.uniforms.uHideFocusIdx.value).toBe(NO_INSTANCE);
     expect(h.pipeline.resolveStarPick(0).visible).toBe(true);
+  });
+});
+
+describe('StarPipeline — the drawn width', () => {
+  it('is the realistic footprint, or the ink disc in chart mode', () => {
+    const h = makeHarness({ nearStar: true });
+    expect(h.pipeline.drawnWidthPx(0)).toBe(h.pipeline.renderedSizePx(0));
+
+    h.filter.chart = true;
+    const { appMag } = renderedSizeComponents({
+      catalog: h.catalog, camPos: h.camera.position, localPositions: h.frame.localPositions,
+      uniforms: h.uniforms, filter: h.filter, suppressPulsation: h.pipeline.suppressPulsation,
+    }, 0, { appMag: 0, appSizePx: 0, physSizePx: 0, physSizePxUncapped: 0 });
+    expect(h.pipeline.drawnWidthPx(0)).toBe(h.pipeline.chartDiscPxFor(appMag));
+    expect(h.pipeline.drawnWidthPx(0)).not.toBe(h.pipeline.renderedSizePx(0));
+  });
+
+  it('is null for a star the frame does not draw', () => {
+    const h = makeHarness({ nearStar: true });
+    h.pipeline.setHiddenStar(0);
+    expect(h.pipeline.drawnWidthPx(0)).toBeNull();
   });
 });
 

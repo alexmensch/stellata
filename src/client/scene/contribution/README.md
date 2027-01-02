@@ -155,7 +155,7 @@ which can bring the emitter back — so the predicate lives in
 and takes the layer's own `contributing` flag: its share is subtracted
 from `L̄` while it draws and never while it is skipped. Two rules close
 the loop — test at the exposure that will obtain *without* the emitter,
-and only where that shift is under `CADENCE_JND_MAG`. [§ 3.5](/docs/science-hdr-pipeline.md#35-skipping-a-diffuse-emitter-the-display-cannot-show--the-share-bound) is the
+and only where that shift is under `VISIBLE_STEP_FLOOR_MAG`. [§ 3.5](/docs/science-hdr-pipeline.md#35-skipping-a-diffuse-emitter-the-display-cannot-show--the-share-bound) is the
 derivation and the authority.
 
 **That flag is not this registry's transition state alone.** A layer the
@@ -189,11 +189,11 @@ motion wakes the gate on its own — that answer is free.
 wake is discharged by construction rather than by a scheduler: every
 input to the verdict changes only on a rendered frame. The instrument
 and the EV trim invalidate through `onChange`; the applied cut
-invalidates from the frame loop whenever it moves past `CADENCE_JND_MAG`;
+invalidates from the frame loop whenever it moves past `VISIBLE_STEP_FLOOR_MAG`;
 `Ω_px` moves only on a resize or an FOV change; a statistic lands only
 off a rendered frame's reduction; and camera pose renders. What is left
-is sub-JND drift of the applied cut, which renders nothing and can leave
-a verdict stale by under 0.01 mag of exposure — invisible by the same
+is a drift of the applied cut under one visible step, which renders nothing and can leave
+a verdict stale by that much exposure — invisible by the same
 definition the verdict uses. [§ 3.5](/docs/science-hdr-pipeline.md#35-skipping-a-diffuse-emitter-the-display-cannot-show--the-share-bound) carries
 the enumeration; adding a fifth reason means redoing it.
 
@@ -215,7 +215,7 @@ like it needs hysteresis and does not: the slew parks the applied cut
 bit-identical inside its settle band, so a verdict that is a function of
 it cannot chatter on quantiser noise, and a real slew moves it in whole
 magnitudes. What stands in for hysteresis is rule 2 — a skip whose own
-exposure shift would exceed the JND is refused outright, so the
+exposure shift would exceed one visible step is refused outright, so the
 oscillator has no step to take.
 
 **Enforced two ways.** `tsc` refuses a layer without the declaration;

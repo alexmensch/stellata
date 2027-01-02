@@ -348,7 +348,20 @@
       "recordsInFirstChunk": 10413,
       "apsisSourcesUnpulled": 551,
       "gspcSourcesUnpulled": 628454,
-      "variableCount": 4351,
+      "variableCount": 4563,
+      "pulsatingCount": 3042,
+      "distinctPeriods": {
+        "unknown": 1,
+        "pulsating": 23,
+        "eclipsing": 1443,
+        "other": 680,
+        "mira": 375,
+        "semiregular": 643,
+        "cepheid": 319,
+        "rrlyrae": 175,
+        "dsct": 475,
+        "ellipsoidal": 75
+      },
       "gaiaSourceIdResolved": 968932,
       "apsisMatched": 968381,
       "apsisTeffEither": 865932

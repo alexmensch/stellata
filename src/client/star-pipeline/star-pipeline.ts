@@ -3,9 +3,8 @@
 import type * as THREE from 'three';
 import type { BinariesAttachment } from '../binaries/binaries-attachment';
 import { DIM_FLOOR } from '../binaries/eclipse/eclipse-photometry-pure';
-import type { ResolvedCandidate } from '../camera/controls/star-geometry';
 import * as starPhysics from '../camera/controls/star-physics';
-import { resolveStarPickVisibility } from '../camera/controls/star-pick-visibility-pure';
+import { resolveStarPickVisibility, type StarPickVisibility } from '../camera/controls/star-pick-visibility-pure';
 import { chartDiscPxForAppMag, type ChartDiscParams } from '../chart-mode/chart-disc-pure';
 import type { SurvivorCountsRead } from '../debug/survivor-counts';
 import { mark as perfMark, measure as perfMeasure } from '../debug/perf-hud';
@@ -15,14 +14,15 @@ import type { ExposureController } from '../hdr/exposure/exposure-controller';
 import type { HdrEmitterUniforms } from '../hdr/hdr-emitter-uniforms';
 import type { Catalog } from '../loaders/catalog-loader';
 import type { OccluderSet } from '../occlusion/occluder-set';
-import type { ClockCadence } from '../render-gate/cadence/clock-cadence';
-import { pulsationCadenceBudgetS } from '../render-gate/cadence/clock-cadence-pure';
+import { R_SUN_PC } from '../../astro-core/astronomy-constants';
+import { maxCadenceReport } from '../render-gate/cadence/clock-cadence-pure';
 import type { SceneLayer } from '../scene/scene-layer';
 import { uploadFull } from '../util/attribute-upload';
 import type { WebGpuSeam, WebGpuStarLayer } from '../webgpu/seam';
 import type { ExtinctionAttachment } from './extinction/extinction-attachment';
 import { StarLocalCluster } from './local-pass/star-local-cluster';
 import { PHYS_RATIO_THRESHOLD, RESOLVED_DISC_MIN_PX } from './local-pass/star-local-cluster-pure';
+import { PulsationCadence } from './pulsation/pulsation-cadence';
 import { writePulsationSuppressMask } from './pulsation/pulsation-suppress-pure';
 import { CATALOG_BOUNDING_RADIUS_PC } from './shards/star-shards-pure';
 import type { StarFrame } from './star-frame/star-frame';
@@ -41,7 +41,6 @@ export interface StarPipelineDeps {
     'sourceArrays' | 'markBaselinesDirty' | 'eclipseDimAt' | 'orbitPaths' | 'rate' | 'data'>;
   extinction: Pick<ExtinctionAttachment, 'avMagAt' | 'refreshPositions' | 'countInFrame'>;
   exposure: Pick<ExposureController, 'getLimitMag' | 'getThresholdMag'>;
-  cadence: Pick<ClockCadence, 'tightenPulsationBound'>;
   occluders: OccluderSet;
   filter: () => Readonly<FilterState>;
   focusedStar: () => number | null;
@@ -63,6 +62,7 @@ export class StarPipeline {
   readonly attributes: StarSourceAttributes;
   private readonly layer: WebGpuStarLayer;
   private readonly suppressPulsationMask: Float32Array;
+  private readonly pulsationCadence: PulsationCadence;
   private absorbedSuppressCount = 0;
   private coreMaskEnabled = true;
   private hiddenStar: number | null = null;
@@ -102,6 +102,15 @@ export class StarPipeline {
       suppressPulsation: this.suppressPulsationMask,
     };
 
+    this.pulsationCadence = new PulsationCadence({
+      catalog,
+      suppressPulsation: this.suppressPulsationMask,
+      localPositionInto: (idx, out) => frame.localPositionInto(idx, out),
+      radiusPc: (idx) => catalog.physicalRadius[idx] * R_SUN_PC,
+      drawnWidthPx: (idx) => this.drawnWidthPx(idx),
+      clock: uniforms.uPulsationClock.value,
+    });
+
     this.localCluster = new StarLocalCluster(
       this.layer.localMirror,
       deps.binaries.orbitPaths,
@@ -123,7 +132,10 @@ export class StarPipeline {
       },
     );
     this.localClusterEntry = {
-      timeBehaviour: { kind: 'clock', rate: deps.binaries.rate },
+      timeBehaviour: {
+        kind: 'clock',
+        rate: (cc) => maxCadenceReport(deps.binaries.rate(cc), this.pulsationCadence.report(cc)),
+      },
       contribution: { kind: 'always' },
       update: (ctx) => this.localCluster.update(ctx.camera, {
         monochrome: deps.monochrome(),
@@ -228,9 +240,9 @@ export class StarPipeline {
 
   /** Whether the renderer puts a pixel on screen for this star, and the disc
    *  radius it actually draws — the pick gate proper, as against
-   *  `drawCutoffMag`'s intrinsic-magnitude prefilter. Runs per pick
-   *  candidate, never per frame. */
-  resolveStarPick(idx: number): ResolvedCandidate {
+   *  `drawCutoffMag`'s intrinsic-magnitude prefilter. Runs per candidate of a
+   *  pick or a cadence walk, never over the catalogue. */
+  resolveStarPick(idx: number): StarPickVisibility {
     const { deps } = this;
     // No A_V answer errs toward pickable: the fallback path still dims the
     // star, and reproducing its march on the CPU needs the voxel grid the
@@ -252,6 +264,12 @@ export class StarPipeline {
       thresholdMag: deps.exposure.getThresholdMag(),
       whitePoint: deps.emitterUniforms.uWhitePoint.value,
     });
+  }
+
+  /** The width the star is drawn at this frame, chart mode's disc included;
+   *  null when it puts nothing on screen. */
+  drawnWidthPx(idx: number): number | null {
+    return this.resolveStarPick(idx).drawnPx;
   }
 
   /** Debug-HUD view of the disc/glow routing for one star at a given eclipse
@@ -296,18 +314,7 @@ export class StarPipeline {
     // Not markDirty — see ../webgpu/extinction/README.md#the-cache-gate.
     this.deps.extinction.refreshPositions();
 
-    // The fastest pulsating variable bounds how long any frame may idle
-    // before some star's brightness moves a JND, so a chunk carrying a
-    // faster one has to shorten the budget. A minimum over the window alone:
-    // rescanning every record per chunk is main-thread time the frame is
-    // waiting on, and the answer cannot rise.
-    this.deps.cadence.tightenPulsationBound(pulsationCadenceBudgetS(
-      catalog.periodDays,
-      catalog.amplitudeMag,
-      this.suppressPulsationMask,
-      absorbedFrom,
-      catalog.loadedCount,
-    ));
+    this.pulsationCadence.absorb(absorbedFrom, catalog.loadedCount);
     this.deps.invalidate('catalog-chunk');
   }
 }

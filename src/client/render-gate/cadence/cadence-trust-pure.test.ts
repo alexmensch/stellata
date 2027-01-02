@@ -9,7 +9,7 @@ import {
   type CadenceAudit,
 } from './cadence-trust-pure';
 import {
-  CADENCE_JND_FLUX_FRAC,
+  CADENCE_BRIGHTNESS_STEPS,
   CADENCE_MOTION_THRESHOLD_DEVICE_PX,
   cadenceSimBudgetS,
   CADENCE_REPORT_STILL,
@@ -18,7 +18,7 @@ import {
 const audit = (over: Partial<CadenceAudit> = {}): CadenceAudit => ({
   cadenceScheduled: true,
   observedPx: 0,
-  observedFluxFrac: 0,
+  observedBrightnessSteps: 0,
   pixelRatio: 2,
   ...over,
 });
@@ -59,7 +59,7 @@ describe('auditCadenceFrame — what it ignores', () => {
   it('a NaN observation is not a violation', () => {
     // It would otherwise pin trust at the floor with nothing wrong.
     const out = auditCadenceFrame(CADENCE_TRUST_INITIAL, audit({
-      observedPx: Number.NaN, observedFluxFrac: Number.NaN,
+      observedPx: Number.NaN, observedBrightnessSteps: Number.NaN,
     }));
     expect(out.lastViolation).toBe(null);
     expect(out.trust).toBe(1);
@@ -91,11 +91,11 @@ describe('auditCadenceFrame — what it catches', () => {
 
   it('the brightness channel has its own line', () => {
     const out = auditCadenceFrame(CADENCE_TRUST_INITIAL, audit({
-      observedFluxFrac: CADENCE_JND_FLUX_FRAC * 10,
+      observedBrightnessSteps: CADENCE_BRIGHTNESS_STEPS * 10,
     }));
     expect(out.lastViolation?.channel).toBe('brightness');
     expect(out.lastViolation?.allowed)
-      .toBeCloseTo(CADENCE_JND_FLUX_FRAC * CADENCE_TRUST_TOLERANCE, 12);
+      .toBeCloseTo(CADENCE_BRIGHTNESS_STEPS * CADENCE_TRUST_TOLERANCE, 12);
   });
 
   it('a 10x under-report costs a handful of late frames, never a freeze', () => {
@@ -109,7 +109,7 @@ describe('auditCadenceFrame — what it catches', () => {
     for (let frame = 0; frame < 6; frame++) {
       const budget = cadenceSimBudgetS(
         { ...CADENCE_REPORT_STILL, screenPxPerSimS: DECLARED },
-        Number.POSITIVE_INFINITY, 2, state.trust,
+        2, state.trust,
       );
       budgets.push(budget);
       // What actually happens over that budget, at the true rate.
@@ -138,7 +138,7 @@ describe('auditCadenceFrame — what it catches', () => {
     expect(state.trust).toBe(CADENCE_TRUST_FLOOR);
     // Still idling: a 30 s cap at the floor is a frame every 0.47 s, which
     // keeps the diagnosis visible instead of hiding it behind 60 fps.
-    expect(cadenceSimBudgetS(CADENCE_REPORT_STILL, Number.POSITIVE_INFINITY, 2, state.trust))
+    expect(cadenceSimBudgetS(CADENCE_REPORT_STILL, 2, state.trust))
       .toBeCloseTo(30 / 64, 6);
   });
 

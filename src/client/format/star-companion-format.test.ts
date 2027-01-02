@@ -59,7 +59,7 @@ describe('companionOfLines — tier 1', () => {
     });
     expect(companionOfLines(1, ctxOf([rel]))).toEqual([
       'Orbits Sirius A · ρ = 4.8 AU',
-      'P = 79.91 yr · e = 0.52',
+      'P = 79.9 yr · e = 0.52',
     ]);
   });
 
@@ -81,7 +81,7 @@ describe('companionOfLines — tier 2', () => {
     const rel = makeRelation({ ...KEPLER_ELEMENTS, flags: FLAG_HAS_ORBIT });
     expect(companionOfLines(1, ctxOf([rel]))).toEqual([
       'Orbits Sirius A · ρ = 4.8 AU',
-      'P = 79.91 yr · e = 0.52 (unknown orbital plane)',
+      'P = 79.9 yr · e = 0.52 (unknown orbital plane)',
     ]);
   });
 

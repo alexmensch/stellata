@@ -154,7 +154,8 @@ refreshed by `lastCameraWriteEntry` — the registry entry the shell places
 after the frame's last camera write (the orbit lock), so every frustum test
 registered below it reads the pose this frame renders
 ([Camera writes, then camera reads](../README.md#camera-writes-then-camera-reads)).
-A frustum read before that entry throws. `dispose()` invalidates it too.
+A frustum read before that entry throws. `CadenceCtx.frustum` is the same
+object, read after the fan-out. `dispose()` invalidates it too.
 
 The same entry copies `camera.position` into `uCameraPos`. Every star's
 distance, and so a focused star's disc size, is measured from that uniform,

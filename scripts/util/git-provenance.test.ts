@@ -5,7 +5,7 @@ import { join } from 'node:path';
 
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { blobsAt } from './git-provenance';
+import { blobsAt, mergeBase } from './git-provenance';
 
 describe('blobsAt', () => {
   let root: string;
@@ -54,5 +54,11 @@ describe('blobsAt', () => {
 
   it('throws for a path that names a folder', () => {
     expect(() => blobsAt(commit, ['dir'], root)).toThrow(/dir is not a file/);
+  });
+});
+
+describe('mergeBase', () => {
+  it('throws for a ref git cannot find', () => {
+    expect(() => mergeBase('no-such-ref')).toThrow(/no-such-ref/);
   });
 });

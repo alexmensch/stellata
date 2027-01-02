@@ -44,7 +44,7 @@ writer — `FilterController`, `ExposureController`, `FloatingOrigin`,
 the frame loop — writes the plain map and never learns about the nodes. The
 contract:
 
-- **Vector slots** (`uCameraPos`, `uViewport`, `uWorldOffset`) hold the
+- **Vector slots** (`uCameraPos`, `uViewport`, `uPulsationClock`, `uWorldOffset`) hold the
   map's value **objects by reference** — a `.set()` on the map
   reaches the node with no copy.
 - **Scalar slots** (float, int, uint — the hdr emitter slots included)

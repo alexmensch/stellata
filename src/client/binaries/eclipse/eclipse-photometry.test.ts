@@ -171,6 +171,19 @@ describe('EclipsePhotometryField.update — conjunction geometry', () => {
   });
 });
 
+describe('EclipsePhotometryField.cadenceReport', () => {
+  it('rates a dip in visible steps at the width the dimmed star is drawn', () => {
+    const field = new EclipsePhotometryField(edgeOnFixture());
+    field.update(tForJd(J2000_JD), CAM, cutoffAt(6), 0);
+    field.update(tForJd(J2000_JD + 7.5), CAM, cutoffAt(6), 16);
+    const wide = field.cadenceReport(10, () => 40);
+    expect(wide.observedBrightnessSteps).toBeCloseTo(25, 1);
+    expect(wide.brightnessStepsPerSimS).toBeCloseTo(2.5, 2);
+    expect(field.cadenceReport(10, (idx) => (idx === 0 ? 10 : 40)).observedBrightnessSteps).toBeCloseTo(6.25, 1);
+    expect(field.cadenceReport(10, () => null).observedBrightnessSteps).toBe(0);
+  });
+});
+
 describe('EclipsePhotometryField.update — float32 position immunity', () => {
   it('never reports an eclipse for a face-on pair baked collocated at 25 pc', () => {
     // The user-visible regression: a pair whose float32 catalog

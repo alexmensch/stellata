@@ -17,7 +17,7 @@ import {
   importTimeProblems, loadTable, TABLE_LOAD_BUILTINS, WALKABLE, walkOutputsModules, type Loaded,
 } from './step-table/load-table';
 import { buildFiles } from './build-files';
-import { LOCKS_LOST } from './locks';
+import { LOCKS_LOST } from './locks/locks';
 import { pipelineTree } from './pipeline-tree';
 import { runSteps, type RunOptions, type Verdict } from './runner';
 import type { StepEntry, StepTable } from './step-table/step-table-pure';

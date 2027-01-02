@@ -7,6 +7,7 @@ import { basename, join, resolve } from 'node:path';
 
 import { ignoredPaths, inputHashes, type FileHashes } from './build-stamp';
 import { codeIdentities } from './code-identity';
+import { filesChangedSince, lfsTracked } from './git-files';
 import { blobsAt, gitIn } from './git-provenance';
 import { CODE_FILE } from './import-closure-pure';
 import { isLfsPointer, REPO_ROOT } from './paths';
@@ -16,7 +17,6 @@ export type HashesAt =
   | { readonly kind: 'hashed'; readonly hashes: FileHashes }
   | { readonly kind: 'unknown'; readonly reason: string };
 
-const LFS_ATTR = ': filter: lfs';
 const LFS_OID = /^oid sha256:([0-9a-f]{64})$/m;
 const LFS_POINTER_MAX_BYTES = 1024;
 
@@ -71,16 +71,11 @@ export function inputHashesAt(
   const paths = Object.keys(inputs);
   const unknown = [...ignoredPaths(paths, root)].filter((path) => !(path in known));
   if (unknown.length > 0) return { kind: 'unknown', reason: `${unknown.join(', ')} not in git` };
-  const listed = (...argv: string[]) => gitIn(root, '--literal-pathspecs', ...argv).split('\n').filter(Boolean);
-  const changed = paths.length === 0 ? [] : [
-    ...listed('diff', '--name-only', '--no-renames', commit, '--', ...paths),
-    ...listed('ls-files', '--others', '--exclude-standard', '--', ...paths),
-  ];
+  const changed = paths.length === 0 ? [] : filesChangedSince(root, commit, paths);
   const hashes: Record<string, string | null> = { ...inputs };
   for (const path of paths) if (path in known) hashes[path] = known[path];
   if (changed.length === 0) return { kind: 'hashed', hashes };
-  const lfs = new Set(listed('check-attr', 'filter', '--', ...changed)
-    .filter((line) => line.endsWith(LFS_ATTR)).map((line) => line.slice(0, -LFS_ATTR.length)));
+  const lfs = lfsTracked(root, changed);
   const files = blobsAt(commit, changed, root);
   for (const path of changed) {
     const stored = files.get(path)!;
