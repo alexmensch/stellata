@@ -128,11 +128,20 @@ function compare(read: ReadHeader, context: BaselineContext | null): Comparison 
 const matches = (read: HeaderRead, context: BaselineContext | null): read is ReadHeader =>
   read.kind === 'read' && compare(read, context).kind === 'match';
 
-/** The file hashes of the first header whose inputs are the base's: what its files are there. */
-export function acceptedFiles(
-  headers: readonly HeaderRead[], context: BaselineContext,
-): Readonly<Record<string, string>> | null {
-  return headers.find((read): read is ReadHeader => matches(read, context))?.header.files ?? null;
+export type AcceptedFiles =
+  | { readonly kind: 'accepted'; readonly files: Readonly<Record<string, string>> }
+  | { readonly kind: 'refused'; readonly reason: string };
+
+/** The file hashes of the first header whose inputs are the base's: what its files are there. Else why the first that reads is not. */
+export function acceptedFiles(headers: readonly HeaderRead[], context: BaselineContext): AcceptedFiles {
+  let reason: string | null = null;
+  for (const read of headers) {
+    if (read.kind !== 'read') continue;
+    const comparison = compare(read, context);
+    if (comparison.kind === 'match') return { kind: 'accepted', files: read.header.files };
+    reason ??= refusal(read.header.commit, comparison);
+  }
+  return { kind: 'refused', reason: reason ?? 'no header that reads' };
 }
 
 export type BaselinePlan =

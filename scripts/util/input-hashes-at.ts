@@ -64,16 +64,28 @@ function codeIdentityOf(path: string, bytes: Buffer): string {
   }
 }
 
-/** `known`: a git-ignored input's hash at `commit`, from whoever recorded it. */
+/** A git-ignored input's hash at a commit, or why whoever wrote it cannot say. */
+export type RecordedAt =
+  | { readonly kind: 'hash'; readonly hash: string }
+  | { readonly kind: 'unknown'; readonly reason: string };
+
+export type RecordedHashes = Readonly<Record<string, RecordedAt>>;
+
+/** `recorded`: what is recorded at `commit` of the inputs git ignores. */
 export function inputHashesAt(
-  commit: string, inputs: FileHashes, root: string = REPO_ROOT, known: FileHashes = {},
+  commit: string, inputs: FileHashes, root: string = REPO_ROOT, recorded: RecordedHashes = {},
 ): HashesAt {
   const paths = Object.keys(inputs);
-  const unknown = [...ignoredPaths(paths, root)].filter((path) => !(path in known));
-  if (unknown.length > 0) return { kind: 'unknown', reason: `${unknown.join(', ')} not in git` };
+  const unrecorded = [...ignoredPaths(paths, root)].filter((path) => !(path in recorded));
+  if (unrecorded.length > 0) return { kind: 'unknown', reason: `${unrecorded.join(', ')} not in git` };
   const changed = paths.length === 0 ? [] : filesChangedSince(root, commit, paths);
   const hashes: Record<string, string | null> = { ...inputs };
-  for (const path of paths) if (path in known) hashes[path] = known[path];
+  for (const path of paths) {
+    if (!(path in recorded)) continue;
+    const at = recorded[path];
+    if (at.kind === 'unknown') return { kind: 'unknown', reason: `${path}: ${at.reason}` };
+    hashes[path] = at.hash;
+  }
   if (changed.length === 0) return { kind: 'hashed', hashes };
   const lfs = lfsTracked(root, changed);
   const files = blobsAt(commit, changed, root);

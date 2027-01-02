@@ -142,12 +142,14 @@ describe('on main', () => {
 });
 
 describe('acceptedFiles', () => {
-  it('hands back the files of the first header whose inputs are the base\'s, and none when none is', () => {
+  it('hands back the files of the first header whose inputs are the base\'s, else why the first that reads is not', () => {
     const pinned = intact({ ...header('old'), files: { 'demo.tsv.gz': 'pinned' } });
     const stale = intact(header('older', { ...INPUTS, 'scripts/demo/table.tsv': 'table-0' }));
-    expect(acceptedFiles([pinned, intact(header('abc'))], BRANCH)).toEqual({ 'demo.tsv.gz': 'pinned' });
-    expect(acceptedFiles([stale, intact(header('abc'))], BRANCH)).toEqual({ 'demo.tsv.gz': 'f1' });
-    expect(acceptedFiles([stale, { kind: 'missing' }], BRANCH)).toBeNull();
+    expect(acceptedFiles([pinned, intact(header('abc'))], BRANCH)).toEqual({ kind: 'accepted', files: { 'demo.tsv.gz': 'pinned' } });
+    expect(acceptedFiles([stale, intact(header('abc'))], BRANCH)).toEqual({ kind: 'accepted', files: { 'demo.tsv.gz': 'f1' } });
+    const refused = acceptedFiles([{ kind: 'missing' }, stale], BRANCH);
+    expect(refused.kind === 'refused' && refused.reason).toMatch(/built at older, whose inputs differ from the merge-base .*: scripts\/demo\/table\.tsv$/);
+    expect(acceptedFiles([{ kind: 'missing' }], BRANCH)).toEqual({ kind: 'refused', reason: 'no header that reads' });
   });
 });
 

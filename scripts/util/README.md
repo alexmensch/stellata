@@ -185,7 +185,8 @@ same thing — single-use helpers stay with their consumer.
   re-hashed from `commit`'s copy (code by identity; LFS content read from the
   local object its pointer names, never fetched, so no network call and no
   `GIT_LFS_SKIP_SMUDGE` pointer read as content: `lfsHeld`), `unknown` where
-  git holds no copy — a git-ignored input, or LFS content not stored locally;
+  git holds no copy — a git-ignored input with no recorded hash (`RecordedHashes`, a hash or the
+  reason there is none), or LFS content not stored locally;
   `lfsPointerOid(blob)`, the object id an LFS pointer names; `lfsOidOf(bytes)`,
   the id of a pointer or of the content itself;
   `onDiskHashes(paths, hashed)`, a map over `paths` taking what it is handed

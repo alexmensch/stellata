@@ -91,8 +91,10 @@ describe('inputHashesAt', () => {
   it('is unknown for an input git does not track the content of, unless its hash at the commit is known', () => {
     expect(inputHashesAt(commit, hashesOf(['data.tsv', 'build.log']), root))
       .toEqual({ kind: 'unknown', reason: 'build.log not in git' });
-    expect(inputHashesAt(commit, hashesOf(['build.log', 'kept.tsv']), root, { 'build.log': 'recorded' }))
+    expect(inputHashesAt(commit, hashesOf(['build.log', 'kept.tsv']), root, { 'build.log': { kind: 'hash', hash: 'recorded' } }))
       .toEqual({ kind: 'hashed', hashes: { 'build.log': 'recorded', 'kept.tsv': hashBytes('k\n') } });
+    expect(inputHashesAt(commit, hashesOf(['build.log']), root, { 'build.log': { kind: 'unknown', reason: 'its writer moved' } }))
+      .toEqual({ kind: 'unknown', reason: 'build.log: its writer moved' });
   });
 
   it('hashes an LFS input, one git would quote included, from the local object its stored pointer names, never fetching one', () => {

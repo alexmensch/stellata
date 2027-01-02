@@ -9,10 +9,10 @@ import type { ArtifactContents, Check } from '../../util/emit-artifacts';
 import { headCommit, inHeadHistory, mergeBaseWithMain, onMainBranch } from '../../util/git-provenance';
 import { REPO_ROOT } from '../../util/paths';
 import { diffLineage, stageDiff, type DiffJoin, type KeyChangeTally } from './lineage-diff-pure';
-import { inputHashesAt, onDiskHashes, type HashesAt } from '../../util/input-hashes-at';
+import { inputHashesAt, onDiskHashes, type HashesAt, type RecordedAt, type RecordedHashes } from '../../util/input-hashes-at';
 import {
   ACCEPT_ANY_BASELINE_FLAG, AGAINST_FLAG, acceptedFiles, baseAt, planBaseline, type BaselineContext, type BaselineSource,
-  type InputsAt,
+  type AcceptedFiles, type InputsAt,
 } from './baseline/lineage-header-pure';
 import {
   readHeader, readStageHeader, recordedStages, stageEmission, stageProvenance, streamLineage, type RecordedStage,
@@ -87,9 +87,9 @@ function baselineSource<F extends string, S extends string>(run: StageLineageRun
   return { kind: 'checkout', header: readStageHeader(run.layout.current, run.spec) };
 }
 
-/** Each `(commit, paths)` hashed once; a failure to hash is a refusal, never a failed build. `known`: what git-ignored paths hold at a commit. */
+/** Each `(commit, paths)` hashed once; a failure to hash is a refusal, never a failed build. `recorded`: what is recorded of the git-ignored paths at a commit. */
 export function inputsAtFrom(
-  handed: FileHashes, known: (commit: string, paths: readonly string[]) => FileHashes,
+  handed: FileHashes, recorded: (commit: string, paths: readonly string[]) => RecordedHashes,
 ): InputsAt {
   const memo = new Map<string, HashesAt>();
   return (commit, paths) => {
@@ -99,7 +99,7 @@ export function inputsAtFrom(
       key = `${commit}\0${listed.join('\0')}`;
       const held = memo.get(key);
       if (held !== undefined) return held;
-      const at = inputHashesAt(commit, onDiskHashes(listed, handed), REPO_ROOT, known(commit, listed));
+      const at = inputHashesAt(commit, onDiskHashes(listed, handed), REPO_ROOT, recorded(commit, listed));
       memo.set(key, at);
       return at;
     } catch (err) {
@@ -110,29 +110,38 @@ export function inputsAtFrom(
   };
 }
 
-/** Which of `paths` a lineage stage wrote, each as `commit` holds it. See baseline/README.md#the-verdict--one-map-comparison. */
+/** Which of `paths` a lineage stage wrote, each as its headers record it at `commit`. See baseline/README.md#the-verdict--one-map-comparison. */
 export function upstreamFilesAt(
   layout: LineageLayout, handed: FileHashes,
-): (commit: string, paths: readonly string[]) => FileHashes {
+): (commit: string, paths: readonly string[]) => RecordedHashes {
   const stages = recordedStages(layout.current);
-  const memo = new Map<string, FileHashes>();
+  const memo = new Map<string, AcceptedFiles>();
   const inputsAt = inputsAtFrom(handed, filesAt);
 
-  function stageFilesAt(commit: string, { stage, files, inputs }: RecordedStage): FileHashes {
+  function acceptedAt(commit: string, { stage, files, inputs }: RecordedStage): AcceptedFiles {
     const key = `${commit}\0${stage}`;
     const held = memo.get(key);
     if (held !== undefined) return held;
     const headers = [layout.previous, layout.current].map((dir) => readHeader(dir, stage, files));
-    const accepted = acceptedFiles(headers, { base: { kind: 'fixed', commit, paths: () => Object.keys(inputs) }, inputsAt }) ?? {};
-    const at = Object.fromEntries(Object.entries(accepted).map(([name, hash]) => [relative(REPO_ROOT, resolve(layout.current, name)), hash]));
-    memo.set(key, at);
-    return at;
+    const accepted = acceptedFiles(headers, { base: { kind: 'fixed', commit, paths: () => Object.keys(inputs) }, inputsAt });
+    memo.set(key, accepted);
+    return accepted;
   }
 
-  function filesAt(commit: string, paths: readonly string[]): FileHashes {
+  function filesAt(commit: string, paths: readonly string[]): RecordedHashes {
     const asked = new Set(paths);
-    const wrote = (stage: RecordedStage) => stage.files.some((name) => asked.has(relative(REPO_ROOT, resolve(layout.current, name))));
-    return Object.assign({}, ...stages.filter(wrote).map((stage) => stageFilesAt(commit, stage)));
+    const at: Record<string, RecordedAt> = {};
+    for (const stage of stages) {
+      for (const name of stage.files) {
+        const path = relative(REPO_ROOT, resolve(layout.current, name));
+        if (!asked.has(path) || at[path]?.kind === 'hash') continue;
+        const accepted = acceptedAt(commit, stage);
+        at[path] = accepted.kind === 'accepted'
+          ? { kind: 'hash', hash: accepted.files[name] }
+          : { kind: 'unknown', reason: `${stage.stage} has ${accepted.reason}` };
+      }
+    }
+    return at;
   }
   return filesAt;
 }

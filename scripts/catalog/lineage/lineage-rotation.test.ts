@@ -244,36 +244,45 @@ describe('stage rotation', () => {
       layout = lineageLayout(dir);
     });
 
+    const recorded = (hashes: FileHashes) =>
+      Object.fromEntries(Object.entries(hashes).map(([path, hash]) => [path, { kind: 'hash', hash }]));
+
     it('has the hash its writer\'s header recorded, whichever stage that is, when that header\'s inputs are the commit\'s', () => {
       emit(UP, atHead);
       emit(MID, atHead);
       expect(upstreamFilesAt(layout, {})(head, [pathOf('up.identity'), pathOf('mid'), 'package.json']))
-        .toEqual(onDisk('up', 'up.identity', 'mid'));
+        .toEqual(recorded(onDisk('up.identity', 'mid')));
     });
 
-    it('has none when no stage wrote it, or its writer read something else', () => {
+    it('is not recorded when no stage wrote it', () => {
+      emit(UP, atHead);
+      expect(upstreamFilesAt(layout, {})(head, [pathOf('mid'), 'build/other.json'])).toEqual({});
+    });
+
+    it('names its writer and the input that differs when the writer read something else, and so does the refusal', () => {
       emit(UP, { 'package.json': 'not what HEAD holds' });
-      const filesAt = upstreamFilesAt(layout, {});
-      expect(filesAt(head, [pathOf('up')])).toEqual({});
-      expect(filesAt(head, [pathOf('mid'), 'build/other.json'])).toEqual({});
+      const reason = `up has a baseline built at any, whose inputs differ from the merge-base ${head}'s: package.json`;
+      expect(upstreamFilesAt(layout, {})(head, [pathOf('up')])).toEqual({ [pathOf('up')]: { kind: 'unknown', reason } });
+      expect(inputsAtFrom({}, upstreamFilesAt(layout, {}))(head, () => [pathOf('up')]))
+        .toEqual({ kind: 'unknown', reason: `${pathOf('up')}: ${reason}` });
     });
 
     it('has the pinned baseline\'s hash once its writer was rebuilt from other inputs', () => {
       emit(UP, atHead, { says: 'base' });
-      const base = onDisk('up', 'up.identity');
+      const base = onDisk('up');
       emit(UP, { 'package.json': 'an edit' }, { rotate: true, says: 'branch' });
-      expect(onDisk('up', 'up.identity')).not.toEqual(base);
-      expect(upstreamFilesAt(layout, {})(head, [pathOf('up')])).toEqual(base);
+      expect(onDisk('up')).not.toEqual(base);
+      expect(upstreamFilesAt(layout, {})(head, [pathOf('up')])).toEqual(recorded(base));
     });
 
     it('is followed through a writer that itself read another stage\'s file', () => {
-      const upIsHead = (inputs: FileHashes) => {
+      const midAfter = (inputs: FileHashes) => {
         emit(UP, inputs);
         emit(MID, { ...atHead, ...onDisk('up') });
         return upstreamFilesAt(layout, {})(head, [pathOf('mid')]);
       };
-      expect(upIsHead(atHead)).toEqual(onDisk('mid'));
-      expect(upIsHead({ 'package.json': 'an edit' })).toEqual({});
+      expect(midAfter(atHead)).toEqual(recorded(onDisk('mid')));
+      expect(midAfter({ 'package.json': 'an edit' })[pathOf('mid')].kind).toBe('unknown');
     });
   });
 });
