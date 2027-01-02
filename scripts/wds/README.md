@@ -2,11 +2,13 @@
 
 The TypeScript readers of the Washington Double Star summary and the Sixth
 Orbit Catalog (`data/wds/`, [their provenance](/data/wds/README.md)), and the
-one parse of a WDS pair's `components` field. Two steps read them: the
-binaries pipeline's Stage 1 ([`../binaries/load/`](../binaries/load/README.md))
-and the SIMBAD WDS cross-ID pull
-([`../refresh/simbad-wds-xids/`](../refresh/simbad-wds-xids/README.md)), so
-they live in neither step's folder and import nothing from either.
+one parse of a WDS pair's `components` field. Three steps read them: the
+binaries pipeline's Stage 1 ([`../binaries/load/`](../binaries/load/README.md)),
+the SIMBAD WDS cross-ID pull
+([`../refresh/simbad-wds-xids/`](../refresh/simbad-wds-xids/README.md)) and the
+errata register, which reads ORB6's periods as printed
+([`../catalog/errata/`](../catalog/errata/README.md)). So they live in no
+step's folder and import nothing from any.
 
 ## Files in this area
 
