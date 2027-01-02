@@ -37,4 +37,6 @@ export const TEST_SECONDS: ReadonlyMap<string, number> = new Map([
 ]);
 
 /** The mean of every other file, its import included. */
-export const OTHER_FILE_SECONDS = 0.3;
+const OTHER_FILE_SECONDS = 0.3;
+
+export const secondsOf = (file: string): number => TEST_SECONDS.get(file) ?? OTHER_FILE_SECONDS;

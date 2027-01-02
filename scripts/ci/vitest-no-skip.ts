@@ -7,7 +7,7 @@ import { join, relative, resolve } from 'node:path';
 
 import { REPO_ROOT } from '../util/paths';
 import { EVERY_INPUT_ENV, groupOf, parsePart, READS_BUILD_MARK, splitByTime, type TestPart } from './test-groups-pure';
-import { OTHER_FILE_SECONDS, TEST_SECONDS } from './test-seconds';
+import { secondsOf } from './test-seconds';
 import { filesAstray, testsNotRun, type VitestJsonReport } from './vitest-skips-pure';
 
 const SLOW_FILES_REPORTER = resolve(REPO_ROOT, 'scripts/ci/slow-files.ts');
@@ -20,7 +20,7 @@ export function testFiles(): string[] {
 
 export function filesOfPart(files: readonly string[], { group, index, parts }: TestPart): string[] {
   const inGroup = files.filter((file) => groupOf(readFileSync(resolve(REPO_ROOT, file), 'utf8')) === group);
-  return splitByTime(inGroup, parts, (file) => TEST_SECONDS.get(file) ?? OTHER_FILE_SECONDS)[index];
+  return splitByTime(inGroup, parts, secondsOf)[index];
 }
 
 export function main(): number {
