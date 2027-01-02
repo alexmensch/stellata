@@ -134,7 +134,9 @@ fixes `recordsInFirstChunk`). The runtime draws the figure and aims at its
 centroid from first paint, off the records chunk 0 carries
 ([Prefix reads correct by construction](/src/client/README.md#prefix-reads-correct-by-construction)); a vertex in a
 later chunk would read an undecoded `(0,0,0)` there. Records are apparent-V
-ordered, so this holds while every figure star is naked-eye bright: measured,
-708 distinct vertices, highest record index 10,289 against a chunk 0 of
-<!-- count:build-catalog/recordsInFirstChunk -->10,413<!-- /count --> records.
+ordered, so this holds while every figure star is naked-eye bright. The highest
+vertex is record <!-- count:build-catalog/figureHighestRecord -->9,974<!-- /count --> against a chunk 0 of
+<!-- count:build-catalog/recordsInFirstChunk -->10,012<!-- /count --> records, so a record 4 bytes wider than today's 104 breaks
+it: the chunk would hold about 9,640. Widening the record again means raising
+`CATALOG_FIRST_CHUNK_TARGET_BYTES` with it.
 

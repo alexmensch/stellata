@@ -62,6 +62,7 @@ setup ([Python environment](/scripts/dust/README.md#python-environment)).
 | `refresh:gaia-hip` | `gaia-whole-table/refresh-gaia-hip-xmatch.ts` | `data/gaia/gaia_dr3_hip_xmatch.tsv` | HIP → Gaia DR3 source_id cross-walk from `hipparcos2_best_neighbour`. |
 | `refresh:gaia-tyc` | `gaia-whole-table/refresh-gaia-tyc-xmatch.ts` | `data/gaia/gaia_dr3_tyc_xmatch.tsv` | Tycho-2 → Gaia DR3 cross-walk from `tycho2tdsc_merge_best_neighbour`. |
 | `refresh:gaia-nss` | `gaia-whole-table/refresh-gaia-nss.ts` | `data/gaia/gaia_dr3_nss_two_body.tsv` | Gaia DR3 `nss_two_body_orbit` (binary orbits Gaia detected astrometrically). |
+| `refresh:gaia-pulsators` | `gaia-whole-table/refresh-gaia-pulsators.ts` | `data/gaia/gaia_dr3_vari_{cepheid,rrlyrae}.tsv` | Gaia DR3 `vari_cepheid` and `vari_rrlyrae`, whole: pulsation periods and the time of a G-band maximum, which the catalogue anchors pulsation phase to. |
 | `build:astrometry-request` | `scripts/catalog/astrometry-request/export-astrometry-request.ts` | `data/gaia/gaia_astrometry_source_id_request.tsv` | The one Gaia DR3 astrometry source_id request — the union of four contributions, the binaries' Stage 2 candidates among them ([The request is a union](../catalog/astrometry-request/README.md#the-request-is-a-union-and-why-that-is-not-a-compromise)). Not a network pull. Reads both Gaia cross-walks, so it runs AFTER `refresh:gaia-hip` / `refresh:gaia-tyc`; its binaries share reads the astrometry pull it requests, a loop the stale-pull stop converges ([The binaries' share](../catalog/astrometry-request/README.md#the-binaries-share-closes-a-loop-through-the-pull)). |
 | `refresh:gaia-astrometry` | `gaia-request/refresh-gaia-astrometry.ts` | `data/gaia/gaia_dr3_astrometry.tsv` | Gaia DR3 5p astrometry + `radial_velocity` for every requested source_id ([the request](../catalog/astrometry-request/README.md)) — tier 1 of the direction, rv, V and ci cascades, and the binaries' per-component astrometry. Reads `gaia_astrometry_source_id_request.tsv`. Run AFTER `build:astrometry-request`. |
 | `refresh:gaia-magnitude` | `magnitude/refresh-gaia-magnitude.ts` | `data/gaia/gaia_dr3_magnitude_pull.tsv` | Every `gaiadr3.gaia_source` row at `G ≤ 11` (<!-- count:membership-manifest/magnitudeTerm.rows -->1,247,240<!-- /count -->) — membership's magnitude term ([§ 1](/docs/catalog-driver.md#1-the-driver-model)), on `ASTROMETRY_COLUMNS`. The one Gaia pull with **no request set**: its selection is the magnitude bound, so it reads nothing under `data/` and has no ordering constraint. Floor rationale — why `G ≤ 11` needs no margin over `V ≤ 11` — [Why the floor carries no margin](/data/gaia/README.md#why-the-floor-carries-no-margin). |
@@ -320,7 +321,7 @@ because the source_id space changes; partial refreshes leave the
 catalogue inconsistent. Order matters:
 
 1. **Refresh the Gaia DR4-keyed side-files** — `refresh:gaia-hip`,
-   `refresh:gaia-tyc`, `refresh:gaia-nss`, `refresh:gaia-magnitude`,
+   `refresh:gaia-tyc`, `refresh:gaia-nss`, `refresh:gaia-pulsators`, `refresh:gaia-magnitude`,
    `build:astrometry-request`,
    `refresh:gaia-astrometry`, `refresh:gaia-apsis`,
    `refresh:gaia-gspc`, `refresh:bailer-jones`, then `build:membership`

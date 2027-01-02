@@ -22,9 +22,9 @@ repo-relative, so an outputs module passes them as they are.
   (the four classic-designation cross indexes, Hipparcos' printed
   photometry and HIP2, Gliese, MSC's three, SB9's three, Tycho-2's two, El-Badry 2021's
   wide binaries),
-  `build:binaries`' `multiples.tsv`, the Gaia astrometry request, the three
+  `build:binaries`' `multiples.tsv`, the Gaia astrometry request, the
   whole-table Gaia pulls' tables (HIP and TYC cross-matches, NSS two-body
-  orbits), the three request-scoped Gaia pulls' tables (astrometry, GSPC
+  orbits, the two pulsator tables), the three request-scoped Gaia pulls' tables (astrometry, GSPC
   synthetic photometry and the DR2 neighbourhood), the three
   magnitude-sliced pulls' tables (the magnitude pull, Apsis and
   Bailer-Jones), the asked-id list beside each of astrometry, GSPC, Apsis and

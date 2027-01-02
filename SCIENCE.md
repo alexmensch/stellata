@@ -102,7 +102,8 @@ Each source keeps its own terms: [The source data](README.md#the-source-data),
 What the files built from them are under: [The built catalogue files](README.md#the-built-catalogue-files).
 
 - **Gaia DR3** (astrometry, photometry, astrophysical parameters,
-  non-single-star orbits): ESA / DPAC, https://gea.esac.esa.int/archive/ —
+  non-single-star orbits, times of maximum light for Cepheids and
+  RR Lyrae): ESA / DPAC, https://gea.esac.esa.int/archive/ —
   [Vallenari 2023](/data/papers/index.md#vallenari2023). Licence
   [CC BY-NC 3.0 IGO](https://www.cosmos.esa.int/web/gaia-users/license). Per-source ADQL pulls under `data/gaia/`; per-table provenance in
   `data/gaia/README.md`. The roles the rest of the model rests on:
