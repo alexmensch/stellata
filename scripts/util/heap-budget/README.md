@@ -129,7 +129,9 @@ the step also completes at 3,100. Against one altered in every line of every
 stage, a catalogue-wide change, it completes at 3,300 and runs out at 3,200: 5%
 under the budget. The diff texts sit outside the V8 heap and are held until the
 step's one emission: 3.0 GB of them in that last case, for a peak resident set
-of 8.5 to 10 GB (Node 26.15, 2027-01-02, `--against` the altered baseline).
+of 8.5 to 10 GB (Node 26.15, 2027-01-02, `--against` the altered baseline). The
+runner has 16 GB (GitHub's standard `ubuntu-latest` for a public repository).
+The heap cap does not bound this memory and no check guards it.
 
 **A record's fields are listed where it is created.** V8 stores a field added
 later, or spread into the literal, outside the object, and past about a dozen of
