@@ -131,7 +131,7 @@ are dropped, and they are exactly the kept loops
 runner lists at load. In a kept loop the reader builds first and the pull's
 check then stops the run; the reader's stamp already holds the old pull
 output's hash, so it rebuilds once the pull is re-run. The cycle check
-therefore never sees a loop through a manual step.
+therefore never sees a loop through a step the runner never runs.
 
 The registry loop is the one kept loop among `build` steps: `build:catalog`,
 `build:clouds` and `build:local-group` each read every registry partition, the
@@ -151,9 +151,9 @@ the others once, and that rebuild appends nothing.
 - `step-table-pure.ts` (+ test) — the table's types (`StepEntry`, one
   variant per kind and language), the load-time rules that need no disk
   (one writer per output, files against families included, and two families
-  in one folder only when both list names and none is shared; a build-step
-  cycle), and `deriveGraph`: edges (a writer, its reader and the files
-  between them), the registry edges set aside, a manual step's back edges kept as loops, and
+  in one folder only when both list names and none is shared; a cycle among
+  the steps the runner runs), and `deriveGraph`: edges (a writer, its reader and the files
+  between them), the registry edges set aside, the back edges of a step the runner never runs kept as loops, and
   the run order (table order breaks ties). `selectSteps` is a target plus
   everything upstream, kept loops included; `writersOf` names the steps a
   step takes shared locks on.
