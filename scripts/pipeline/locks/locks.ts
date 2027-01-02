@@ -19,8 +19,6 @@ export interface StepLocks {
   readonly shared: readonly string[];
 }
 
-/** Every lock in step-name order, so two runs inside a loop cannot each hold
- *  one the other wants. */
 export function lockSpecs({ step, exclusive, shared }: StepLocks): string[] {
   const names = [...new Set(exclusive ? [step, ...shared] : shared)].sort();
   return names.map((n) => `${exclusive && n === step ? 'ex' : 'sh'}:${stepFileName(n)}`);
