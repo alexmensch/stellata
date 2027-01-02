@@ -128,7 +128,8 @@ so they fill the viewport long before you'd expect.
 
 ### Watch variables pulse
 
-Variables pulse at their true GCVS period on the model clock. Open the
+Variables pulse at their true GCVS period on the model clock, and most Cepheids
+and RR Lyrae stars peak close to when the real ones do, near the present day. Open the
 time scrubber (press `T`) to accelerate time, then focus on one and
 watch it swing in brightness, size, and colour:
 
@@ -329,7 +330,8 @@ the terms of their origin, set out in
 [Licences of catalogue tables](/data/README.md#licences-of-catalogue-tables):
 
 - **Gaia DR3** (astrometry, broadband and synthetic photometry,
-  astrophysical parameters, NSS orbits) —
+  astrophysical parameters, NSS orbits, times of maximum light for Cepheids and
+  RR Lyrae) —
   ESA / Gaia / DPAC, [Gaia archive](https://gea.esac.esa.int/archive/),
   [CC BY-NC 3.0 IGO](https://www.cosmos.esa.int/web/gaia-users/license); credit ESA/Gaia/DPAC.
 - **Tycho-2** (mean positions at J2000.0, per-star mean observation

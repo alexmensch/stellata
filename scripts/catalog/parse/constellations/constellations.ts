@@ -255,12 +255,18 @@ export type FiguresCounts = {
   figureCount: number;
   /** Constellations that carry at least one stick-figure polyline. */
   figureConstellations: number;
+  /** The highest record index a polyline visits: first paint needs it under `recordsInFirstChunk`. */
+  figureHighestRecord: number;
 };
 
 export function figuresCounts(figureLines: ReadonlyMap<number, readonly (readonly number[])[]>): FiguresCounts {
   let figureCount = 0;
-  for (const polylines of figureLines.values()) figureCount += polylines.length;
-  return { figureCount, figureConstellations: figureLines.size };
+  let figureHighestRecord = -1;
+  for (const polylines of figureLines.values()) {
+    figureCount += polylines.length;
+    figureHighestRecord = Math.max(figureHighestRecord, ...polylines.flat());
+  }
+  return { figureCount, figureConstellations: figureLines.size, figureHighestRecord };
 }
 
 export function figuresSummary(counts: FiguresCounts): string {

@@ -76,7 +76,7 @@ measured budget sits beside its contract: [component-binding's](/scripts/binarie
 [pairs'](/scripts/binaries/README.md#pairs-lineage),
 [anchors'](/scripts/binaries/multiples/README.md#anchors-lineage),
 [masses'](/scripts/binaries/multiples/README.md#masses-lineage),
-[runtime-pairs'](/scripts/binaries/runtime/README.md#runtime-pairs-lineage),
+[runtime-pairs'](../../companions/relations/README.md#runtime-pairs-lineage),
 [classic-ids'](../../classic-ids/README.md#classic-id-lineage),
 [allocation's](/scripts/sid/README.md#sid-events),
 [promotion's](../../companions/promotion-lineage/README.md#promotion-lineage),

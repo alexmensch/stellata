@@ -149,10 +149,10 @@ function routeBranch(c: ResolvedComponent, a: ComponentAstrometry): AstrometryBr
   return bound(c) ? 'route.unresolved.identifier-bound' : 'route.unresolved.nothing-bound';
 }
 
-type LineageInput = Pick<Stage3Result, 'pairs' | 'astrometry'>;
+export type RoutedPairs = Pick<Stage3Result, 'pairs' | 'astrometry'>;
 
 export function* astrometryLineageRows(
-  result: LineageInput, srcToAstrometry: ReadonlyMap<string, CalibratedGaiaRow>,
+  result: RoutedPairs, srcToAstrometry: ReadonlyMap<string, CalibratedGaiaRow>,
 ): Generator<LineageRow> {
   const minRho = minRhoPerSource(result.pairs);
   for (const p of result.pairs) {
@@ -167,7 +167,7 @@ export function* astrometryLineageRows(
   }
 }
 
-export function astrometryLineageLines(result: LineageInput, srcToAstrometry: ReadonlyMap<string, CalibratedGaiaRow>): LineageLine[] {
+export function astrometryLineageLines(result: RoutedPairs, srcToAstrometry: ReadonlyMap<string, CalibratedGaiaRow>): LineageLine[] {
   return stageLines(ASTROMETRY_CODES, astrometryLineageRows(result, srcToAstrometry));
 }
 
