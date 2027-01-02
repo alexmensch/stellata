@@ -139,7 +139,7 @@ export function companionNames(idx: number, ctx: CompanionFormatContext): string
   });
 }
 
-/** The companion whose eclipses give the star its GCVS period; null where none
+/** The companion whose eclipses give the star its period; null where none
  *  was decided. README.md */
 export function eclipsingCompanionName(idx: number, ctx: CompanionFormatContext): string | null {
   const asPrimary = relationsOf(ctx, 'primaryIdxToRelations', idx).find((r) => (r.flags & FLAG_ECLIPSES.primary) !== 0);

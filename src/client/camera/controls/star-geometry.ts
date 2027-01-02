@@ -42,8 +42,8 @@ export function physSizePx(
 // `radiusFactor = ρ^(−0.5·cos 2πφ)` (maximum at the radius peak, φ = 0.5),
 // where ρ is the per-type peak-to-peak disc-swing ratio. Drives the orbit
 // floor and parking-distance calibration so the pulse peak hits the same
-// screen-fill fraction every star does. Returns 1 for rows the GCVS pass
-// couldn't model (no period / no amplitude) so the renderer treats them
+// screen-fill fraction every star does. Returns 1 for rows with
+// no period or no amplitude, so the renderer treats them
 // as static.
 export function peakAmplitudeFactor(
   pulsRho: number,

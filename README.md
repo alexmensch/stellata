@@ -47,8 +47,8 @@ model directly at **[stellata.xyz/app](https://stellata.xyz/app)**.
   silhouettes traced directly from the [Edenhofer 2024](/data/papers/index.md#edenhofer2024) field, and dim the
   diffuse background behind them.
 
-- **Variable stars pulsate.** ~<!-- count:build-catalog/pulsatingCount sig2 -->3,000<!-- /count --> stars cross-matched with GCVS
-  pulse at their true catalogue period on the model clock — brightness,
+- **Variable stars pulsate.** ~<!-- count:build-catalog/pulsatingCount sig2 -->3,000<!-- /count --> stars with a period in the
+  GCVS, or else in Gaia DR3's variability tables, pulse at it on the model clock — brightness,
   disc radius, and colour all swing together. Open the time scrubber
   (`T`) to accelerate time and watch a Cepheid or Mira run through a
   cycle.
@@ -128,7 +128,7 @@ so they fill the viewport long before you'd expect.
 
 ### Watch variables pulse
 
-Variables pulse at their true GCVS period on the model clock, and most Cepheids
+Variables pulse at their true catalogue period on the model clock, and most Cepheids
 and RR Lyrae stars peak close to when the real ones do, near the present day. Open the
 time scrubber (press `T`) to accelerate time, then focus on one and
 watch it swing in brightness, size, and colour:
@@ -267,10 +267,9 @@ navigation (orbit, zoom, pan) works the same everywhere.
 ## Known limitations
 
 - **Only ~<!-- count:build-catalog/pulsatingCount sig2 -->3,000<!-- /count --> variables pulse** — the pulsating types among the
-  ~<!-- count:build-catalog/variableCount sig3 -->4,560<!-- /count --> cross-matched against GCVS (via Gaia, HIP or HD) with a
-  parseable period and amplitude. Eclipsing and ellipsoidal binaries
-  carry a period but do not pulse. Variables without a cross-reference, or whose GCVS
-  entry lacks a parseable period, render as non-variable.
+  ~<!-- count:build-catalog/variableCount sig3 -->4,560<!-- /count --> given a period and an amplitude by the GCVS (matched via
+  Gaia, HIP or HD) or, where it gives none, by Gaia DR3's variability tables. Eclipsing and ellipsoidal binaries
+  carry a period but do not pulse. A variable with a period in neither renders as non-variable.
 - **Emission and reflection nebulae are not modelled yet.** The local
   molecular clouds ([Zucker 2020](/data/papers/index.md#zucker2020)/[Zucker 2021](/data/papers/index.md#zucker2021)) now render as
   traced dust silhouettes, but catalogued H II regions, planetary nebulae, and

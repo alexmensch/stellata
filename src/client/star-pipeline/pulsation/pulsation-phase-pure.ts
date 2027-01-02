@@ -83,7 +83,7 @@ export interface PulsationPhase {
   cos: number;
 }
 
-/** The GCVS amplitude the vertex shader will actually swing this star
+/** The amplitude the vertex shader will actually swing this star
  *  by — zero wherever `iSuppressPulsation` gates the pulsation block off
  *  (`../../webgpu/star/star-vertex-tsl.ts`). Every CPU mirror of that gate
  *  routes through here. */

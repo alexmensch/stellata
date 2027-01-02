@@ -23,7 +23,7 @@ export interface ListedPair {
 
 export interface EclipsingStar {
   readonly record: number;
-  /** GCVS's, the time between its eclipses. */
+  /** The time between its eclipses, GCVS's or else Gaia's. */
   readonly periodDays: number;
 }
 

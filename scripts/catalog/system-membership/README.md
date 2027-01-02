@@ -129,7 +129,7 @@ Per record, emitted as evidenced — whether the companion is also a record in
 the same system is unknowable from the evidence, so a record drawing a
 partner can carry one too (owner decision 2026-11-15):
 
-- `eclipsing-partner` — `pairComponent`: the GCVS type names an eclipsing or ellipsoidal pair.
+- `eclipsing-partner` — `pairComponent`: the GCVS type names an eclipsing or ellipsoidal pair, or Gaia DR3's variability names an eclipsing one.
 - `simbad-multiple` — `multiplicityStatus == MULTIPLICITY_UNRESOLVED`
   (`../multiplicity/README.md#multiplicity-status`).
 - `ccdm-companion` — the record is the only catalogue member of its CCDM or

@@ -269,7 +269,7 @@ that is the point, not a defect. Six JD decimals (0.086 s) so the lines
 agree at the seconds resolution displayed.
 
 **Variable-star pulsation runs on `t`**, through `uPulsationClock`, at real
-GCVS periods, so it responds to the time-warp exactly like binary orbital
+catalogue periods, so it responds to the time-warp exactly like binary orbital
 motion — see `../../star-pipeline/pulsation/README.md`.
 
 ## Time scrubber widget

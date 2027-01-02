@@ -14,7 +14,7 @@ export interface StarSourceArrays {
    *  back component's glow through a transit. */
   eclipseDim: Float32Array;
   /** Built once from `varType` alone, binary-independent; 1.0 zeros the
-   *  GCVS-amplitude radial pulsation
+   *  radial pulsation
    *  (`../binaries/eclipse/README.md#pulsation-gate-for-eclipsing-binaries`). */
   suppressPulsation: Float32Array;
 }

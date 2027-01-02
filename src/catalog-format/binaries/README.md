@@ -48,7 +48,7 @@ Flag bits on each record:
 - `FLAG_IS_INNER_OF_HIERARCHY` (`0x4`) — the pair sits inside another (Algol
   Aa1,Aa2 inside Aa,Ab); `parent_relation` is the outer pair's record index.
 - `FLAG_ECLIPSES` (`primary` `0x8`, `secondary` `0x10`) — the pair's eclipses
-  give that end's star its GCVS period, as the catalogue build decides
+  give that end's star its variability period, as the catalogue build decides
   ([Which companion eclipses](/scripts/catalog/companions/eclipsing-pair/README.md)).
   One bit per end, since the decision is a star's: the other end may be a
   variable of its own. Unset says no more than that none was decided.

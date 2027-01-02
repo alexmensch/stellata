@@ -36,7 +36,7 @@ export const RECORD_LAYOUT = {
 export const FLAG_HAS_ORBIT = 0x1;
 export const FLAG_HAS_INCLINATION = 0x2;
 export const FLAG_IS_INNER_OF_HIERARCHY = 0x4;
-/** Per end: that star's GCVS eclipses are this pair's. */
+/** Per end: that star's catalogued eclipses are this pair's. */
 export const FLAG_ECLIPSES = { primary: 0x8, secondary: 0x10 } as const;
 export type PairEnd = keyof typeof FLAG_ECLIPSES;
 export const PAIR_ENDS = Object.keys(FLAG_ECLIPSES) as readonly PairEnd[];

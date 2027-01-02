@@ -409,7 +409,7 @@ floored log. `BinariesAttachment` (`../binaries/`) initialises the buffer
 to 1.0 at allocation and on every re-attach, so the shader's
 `iEclipseDim < 1.0` gate fires only on slots the field holds below 1.
 
-`iSuppressPulsation` (float, per-instance) gates the GCVS-amplitude
+`iSuppressPulsation` (float, per-instance) gates the variability-amplitude
 radial pulsation block. Built once at catalog-load time from
 `catalog.varType` (via `buildPulsationSuppressMask` in
 `pulsation-suppress-pure.ts`): 1 on every record

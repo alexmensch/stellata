@@ -1,7 +1,8 @@
 # Which companion eclipses
 
 An eclipsing star's card names the companion that passes in front of it. The
-GCVS lists the star and the time between its eclipses, never the companion,
+GCVS, or Gaia DR3 where it gives no period, lists the star and the time between
+its eclipses, never the companion,
 and a star can have several: Algol's Aa2 eclipses it every 2.87 d, while Ab
 goes round in 680 d. `eclipseVerdicts` picks the drawn orbit that is the
 eclipsing one, or none.
@@ -44,7 +45,7 @@ read the flag ([Shared field formatters](/src/client/format/README.md)).
    its undrawn 1.67 d one. That pair can also be another star's (QZ Car Aa,
    beside the eclipsing Ab).
 2. **The nearest period**, where no catalogue says. Of the star's drawn orbits
-   and the system's MSC pairs that are not drawn, the one nearest the GCVS
+   and the system's MSC pairs that are not drawn, the one nearest the eclipse
    period, if it is drawn and beyond coincidence. An eclipse that repeats is
    an orbit, so an unrelated star crossing the line of sight is no candidate.
 

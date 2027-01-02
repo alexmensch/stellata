@@ -53,7 +53,7 @@ interface ApsisTeff {
   readonly teffGspspec: number | null;
 }
 
-/** A record's variability as written: none unless GCVS gave it a period and an amplitude. The phase is formed from the period as stored. */
+/** A record's variability as written: none unless it has a period and an amplitude. The phase is formed from the period as stored. */
 export function wireVariability(
   r: Pick<RecordsStageRecord, 'periodDays' | 'amplitudeMag' | 'maximum'>,
 ): Pick<WireStarRecord, 'ampUnits' | 'periodDays' | 'phaseAtJ2000'> {

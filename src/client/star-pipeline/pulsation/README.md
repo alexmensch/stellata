@@ -42,7 +42,7 @@ mask per landing chunk; `../../scene/frame-loop/frame-loop.ts` writes the clock.
 ## Running on the model clock
 
 Per-star `iPeriodDays` + `iAmplitudeMag` (0 = not variable).
-Pulsation runs on the **model clock** (`getT()`), at real GCVS periods —
+Pulsation runs on the **model clock** (`getT()`), at each star's catalogue period —
 like binary orbital motion, and responding to the same time-warp. The
 consequence is deliberate: at 1× a real period is far longer than a frame,
 so long-period variables (Miras, hundreds of days) are imperceptible until
@@ -109,7 +109,7 @@ pulse, which this does not report.
 `φ = 0 = maximum light`, cos convention. This is the R+T amplitude split:
 
 - `magMod = −0.5 × iAmplitudeMag × cos(2π × phase)` adjusts `appMag` —
-  the **full** GCVS V-band amplitude, affecting point-glow size for
+  the **full** V amplitude, affecting point-glow size for
   distant stars (a Mira still fades toward invisibility at minimum).
 - `radiusFactor = pow(ρ, −0.5 × cos(2π × phase))` applies to
   `physSize`. ρ is the **per-type peak-to-peak radius ratio**

@@ -226,7 +226,7 @@ Luminosity class encoding (Morgan–Keenan):
 (giant), 5=II (bright giant), 6=Ib, 7=Iab, 8=Ia, 9=Ia+/0 (hypergiant),
 255=unknown`.
 
-**Period and amplitude keep GCVS's own precision.** Every shipped amplitude is
+**Period and amplitude keep GCVS's own precision.** Every GCVS amplitude is
 a whole number of 0.001 mag steps, and float32 is the width the viewer holds a
 period in. A period error multiplies by every cycle since the epoch, so a
 coarser one puts a short-period star at the wrong phase: 1e-4 of an RR Lyrae's

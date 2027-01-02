@@ -392,7 +392,7 @@ clock: planet ephemerides, binary orbital motion, the load-time
 proper-motion advance ([Current-epoch star positions](/docs/science-catalog-ingestion.md#current-epoch-star-positions--space-motion-propagation-to-t)),
 AND variable-star
 pulsation — the latter formerly rode a separate cosmetic `uTime`
-real-seconds clock, now reversed so pulsation runs at real GCVS periods on
+real-seconds clock, now reversed so pulsation runs at real catalogue periods on
 `t` and responds to the same time-warp.
 
 Per-`t` cache granularity is 60 seconds: at billboarded-disc pixel

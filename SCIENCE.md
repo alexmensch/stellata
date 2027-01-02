@@ -221,6 +221,12 @@ What the files built from them are under: [The built catalogue files](README.md#
   Institute. `data/gcvs/gcvs5.txt` (main file) + `data/gcvs/crossid.txt`
   (Hip/HD/Tyc/etc. → GCVS name mappings). Free for research/educational
   use with attribution.
+- **Gaia DR3 variability tables** (`gaiadr3.vari_summary`, `vari_cepheid`,
+  `vari_rrlyrae`, `vari_eclipsing_binary`, `vari_long_period_variable`,
+  `vari_ms_oscillator`, `vari_rotation_modulation`, at `data/gaia/`): the
+  period, class and V swing of a star GCVS gives no period
+  ([The rule](scripts/catalog/parse/gaia-variability/README.md#the-rule)), and
+  the time of maximum of Cepheids and RR Lyrae.
 - **Hipparcos CCDM + MultFlag cross-reference**: VizieR
   `I/239/hip_main`, HIP main catalogue ([ESA 1997](/data/papers/index.md#esa1997)). We commit a three-column
   slice (`-out=HIP,CCDM,MultFlag`) as `data/hipparcos/hip_ccdm.tsv`, used as
@@ -519,8 +525,8 @@ science it relates to.
   convincingly enough that re-introducing higher spatial frequency
   (and the aliasing risk it carries through 32-step raymarching) isn't
   worth the complexity.
-- **Irregular / supernova variables.** GCVS entries without a period are
-  skipped — can't animate without one.
+- **Irregular / supernova variables.** A star with a period in neither GCVS nor
+  Gaia's variability tables is skipped — can't animate without one.
 - **Asteroids and minor planets.** Ceres, Vesta, the Trojans, NEOs.
   Separate ephemeris source, and not visible as discs at any camera
   distance the app currently exposes.
