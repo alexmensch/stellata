@@ -277,7 +277,9 @@ match an Apsis row (<!-- count:build-catalog/apsisMatched -->968,381<!-- /count 
 non-null Teff in either gspphot or gspspec. The remaining ~12%
 (typically faint Tycho-only stars without high-S/N BP/RP photometry,
 plus hot O/B stars where gspphot doesn't converge) are written as
-`NaN` (the `NO_APSIS` sentinel).
+`NaN` (the `NO_APSIS` sentinel). A dust-dimmed star's published Teff is
+written in gspphot's slot, its other six blank
+([`teff_k`](/data/dust-dimmed/README.md#what-each-quantity-is)).
 
 The seven floats are surfaced directly to the runtime via
 `catalog-loader.ts`'s per-array views, one per column named above.

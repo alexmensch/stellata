@@ -133,9 +133,9 @@ A record the identity witness binds
 ([Identity outranks a blended magnitude](../membership/binding/README.md#identity-outranks-a-blended-magnitude))
 takes a source the magnitude gate refused, so its V moves from Hipparcos's
 printed value to Gaia's, as every Gaia-bound record's does. That move is the
-point for a blend whose companions are drawn on their own (θ¹ Ori A), and
-wrong for a variable caught at one phase (R CrB, in its 2007–2018 minimum;
-`stellata-hooj.61`). `identified-brightness.test.ts` pins every such record's
+point for a blend whose companions are drawn on their own (θ¹ Ori A). A star its
+own dust dims (R CrB, FG Sge) ships its V between fades instead
+([Dust-dimmed stars](../photometry/README.md#dust-dimmed-stars)). `identified-brightness.test.ts` pins every such record's
 printed and shipped V, so any move in that set fails by name. It reads the
 membership lineage and `public/catalog.bin`, and skips without them.
 
