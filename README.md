@@ -307,9 +307,10 @@ tables committed under `data/`, such as the membership manifest and
   [below](#the-source-data). Gaia, Hipparcos and Tycho-2 are ESA's, under
   [CC BY-NC 3.0 IGO](https://creativecommons.org/licenses/by-nc/3.0/igo/):
   credit "ESA/Gaia/DPAC" for Gaia and "ESA" for the other two.
-- **Three tables are not ours to license**, their publishers holding the
+- **Four sources are not ours to license**, being under their publishers'
   copyright: the new Hipparcos reduction (`I/311`), the Tycho-2 `HD`
-  identifications (`IV/25`) and the Multiple Star Catalog. Sharing or adapting
+  identifications (`IV/25`), the Multiple Star Catalog and the Flamsteed numbers
+  of Wagman 1987. Sharing or adapting
   their data needs the publisher's permission.
 
 ### Citing Stellata
@@ -358,7 +359,8 @@ the terms of their origin, set out in
   the naming authority for every star that displays a proper name.
 - [**Wagman 1987**](/data/papers/index.md#wagman1987) (which star each
   number of Flamsteed's 1725 catalogue names) — transcribed by hand from the
-  paper, *Journal for the History of Astronomy*; no open licence. Cite the paper.
+  paper, *Journal for the History of Astronomy*; publisher's copyright, no open
+  licence. Cite the paper.
 - [**Riello 2021**](/data/papers/index.md#riello2021) (Gaia EDR3 photometric relations —
   the `G` → Johnson `V` transform every star's brightness is derived
   through) — cite the paper.

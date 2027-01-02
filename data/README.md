@@ -111,6 +111,7 @@ What each settles for the tables here, read 2026-12-28:
 | 2. Authors' releases: Zucker 2020 `J/A+A/633/A51`, Zucker 2021 (not on VizieR) | CC0 1.0 |
 | 3. *A&A*, article not open access: `I/311`, `IV/25` | [EDP Sciences](https://www.edpsciences.org/en/authors/copyright-and-licensing): copyright transferred to the publisher or the journal's owner; permission needed to share or adapt |
 | 3. AAS journals (*AJ*, *ApJ*, *ApJS*), before 2021-10-11 and not gold open access: MSC `J/ApJS/235/6` | [AAS copyright](https://journals.aas.org/article-charges-and-copyright): cite the publication; permission is through IOP Publishing. Later articles are CC BY |
+| 3. *Journal for the History of Astronomy*, no open licence: [Wagman 1987](/data/papers/index.md#wagman1987), transcribed by hand | the publisher's, SAGE: [Crossref's record](https://api.crossref.org/works/10.1177/002182868701800305) lists only a text-and-data-mining licence (read 2027-01-02); SAGE's own policy is unread |
 | None of the three: `IV/27A`, `V/50`, `V/70A`, and SB9 `B/sb9`, whose tables *A&A* describes but did not publish | none stated; CDS's scientific-use rule is all there is |
 
 Each folder's README names its table's origin and terms. What the files built
