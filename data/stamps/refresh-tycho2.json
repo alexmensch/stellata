@@ -9,7 +9,7 @@
     "IDIA"
   ],
   "release": "VizieR I/259/tyc2, VizieR I/259/suppl_1",
-  "request": "a5da87d6f7e944cef1f84c67dc337653759ebd54",
+  "request": "e36b769dc02c1afee0341e14f2f32637a76d7058",
   "requestFrom": [
     "data/membership/membership-manifest.tsv",
     "data/classic-ids/tyc2_hd.tsv",

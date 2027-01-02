@@ -10656,29 +10656,27 @@ sid	date	event	code	params	successor	build_version
 988680	2027-01-01	mint	membership.admit.v70a-cohort.crosswalk-gated	{"key":"cns5:3069"}		
 988681	2027-01-01	mint	promotion.minted.synthetic	{"key":"multiples:07549-2920-Aa,Ab/Ab"}		
 988682	2027-01-01	mint	promotion.minted.synthetic	{"key":"multiples:18411+2447-Aa,Ab/Ab"}		
-9054	2027-01-01	merge	allocation.merged.same-class	{"key":"i259:1629-1033-1"}	385116	
-11128	2027-01-01	merge	allocation.merged.same-class	{"key":"i259:6673-119-1"}	385188	
-13047	2027-01-01	merge	allocation.merged.same-class	{"key":"i259:8784-1708-1"}	385207	
-19832	2027-01-01	merge	allocation.merged.same-class	{"key":"i259:7815-2739-1"}	385264	
-49644	2027-01-01	merge	allocation.merged.same-class	{"key":"i259:6891-1784-1"}	388021	
-68549	2027-01-01	merge	allocation.merged.same-class	{"key":"i259:1892-472-1"}	385398	
-75666	2027-01-01	merge	allocation.merged.same-class	{"key":"i259:2155-460-1"}	385686	
-171937	2027-01-01	merge	allocation.merged.same-class	{"key":"i259:8995-2035-1"}	386548	
-190316	2027-01-01	merge	allocation.merged.same-class	{"key":"i259:8646-3823-1"}	386475	
-232176	2027-01-01	merge	allocation.merged.same-class	{"key":"i259:8707-1328-1"}	387428	
-284552	2027-01-01	merge	allocation.merged.same-class	{"key":"i259:5727-1659-1"}	388802	
-300562	2027-01-01	merge	allocation.merged.same-class	{"key":"i259:6189-1274-1"}	388977	
-315105	2027-01-01	merge	allocation.merged.same-class	{"key":"i259:5035-999-1"}	388916	
-317710	2027-01-01	merge	allocation.merged.same-class	{"key":"i259:750-228-1"}	388945	
-326631	2027-01-01	merge	allocation.merged.same-class	{"key":"i239:97237"}	389011	
-328284	2027-01-01	merge	promotion.adopted.own-id	{"key":"multiples:19064-3704-AB/B"}	988683	
-382433	2027-01-01	merge	allocation.merged.same-class	{"key":"sameas:gl:GJ_461A|gl:Gl_461A"}	388998	
-382476	2027-01-01	merge	allocation.merged.same-class	{"key":"sameas:gl:GJ_537A|gl:Gl_537A"}	389013	
-988683	2027-01-01	mint	membership.admit.tycho2.simbad-corroborated	{"key":"i259:7422-1737-2"}		
-988684	2027-01-01	mint	membership.admit.tycho2.none	{"key":"i259:1454-1134-2"}		
-988685	2027-01-01	mint	membership.admit.tycho2.none	{"key":"i259:2563-1366-2"}		
-988686	2027-01-01	mint	membership.admit.magnitude.component	{"key":"gaia-dr3:6734055175911885824"}		
-988687	2027-01-01	mint	membership.admit.i239.none	{"key":"i239:51496"}		
-988688	2027-01-01	mint	membership.admit.i239.none	{"key":"i239:24078"}		
-988689	2027-01-01	mint	membership.admit.cns5.crosswalk-gated	{"key":"cns5:4967"}		
-988690	2027-01-01	mint	membership.admit.cns5.crosswalk-gated	{"key":"cns5:3843"}		
+9054	2027-01-02	merge	allocation.merged.same-class	{"key":"i259:1629-1033-1"}	385116	
+11128	2027-01-02	merge	allocation.merged.same-class	{"key":"i259:6673-119-1"}	385188	
+13047	2027-01-02	merge	allocation.merged.same-class	{"key":"i259:8784-1708-1"}	385207	
+19832	2027-01-02	merge	allocation.merged.same-class	{"key":"i259:7815-2739-1"}	385264	
+49644	2027-01-02	merge	allocation.merged.same-class	{"key":"i259:6891-1784-1"}	388021	
+68549	2027-01-02	merge	allocation.merged.same-class	{"key":"i259:1892-472-1"}	385398	
+75666	2027-01-02	merge	allocation.merged.same-class	{"key":"i259:2155-460-1"}	385686	
+171937	2027-01-02	merge	allocation.merged.same-class	{"key":"i259:8995-2035-1"}	386548	
+190316	2027-01-02	merge	allocation.merged.same-class	{"key":"i259:8646-3823-1"}	386475	
+232176	2027-01-02	merge	allocation.merged.same-class	{"key":"i259:8707-1328-1"}	387428	
+284552	2027-01-02	merge	allocation.merged.same-class	{"key":"i259:5727-1659-1"}	388802	
+300562	2027-01-02	merge	allocation.merged.same-class	{"key":"i259:6189-1274-1"}	388977	
+315105	2027-01-02	merge	allocation.merged.same-class	{"key":"i259:5035-999-1"}	388916	
+317710	2027-01-02	merge	allocation.merged.same-class	{"key":"i259:750-228-1"}	388945	
+326631	2027-01-02	merge	allocation.merged.same-class	{"key":"i239:97237"}	389011	
+328284	2027-01-02	merge	promotion.adopted.own-id	{"key":"multiples:19064-3704-AB/B"}	988683	
+382433	2027-01-02	merge	allocation.merged.same-class	{"key":"sameas:gl:GJ_461A|gl:Gl_461A"}	388998	
+382476	2027-01-02	merge	allocation.merged.same-class	{"key":"sameas:gl:GJ_537A|gl:Gl_537A"}	389013	
+988683	2027-01-02	mint	membership.admit.tycho2.simbad-corroborated	{"key":"i259:7422-1737-2"}		
+988684	2027-01-02	mint	membership.admit.magnitude.component	{"key":"gaia-dr3:6734055175911885824"}		
+988685	2027-01-02	mint	membership.admit.i239.none	{"key":"i239:51496"}		
+988686	2027-01-02	mint	membership.admit.i239.none	{"key":"i239:24078"}		
+988687	2027-01-02	mint	membership.admit.cns5.crosswalk-gated	{"key":"cns5:4967"}		
+988688	2027-01-02	mint	membership.admit.cns5.crosswalk-gated	{"key":"cns5:3843"}		

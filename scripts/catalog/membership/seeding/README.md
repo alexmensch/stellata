@@ -158,7 +158,7 @@ by its number or as the row that founds it, in V/70A's own `name` and `comp`, so
 
 | `reason` | Rows | `evidence` |
 |---|---|---|
-| `component` | <!-- count:membership-manifest/membership.v70a-listed.component -->342<!-- /count --> | the GJ of the record that holds the number, or of the one on the same source |
+| `component` | <!-- count:membership-manifest/membership.v70a-listed.component -->343<!-- /count --> | the GJ of the record that holds the number, or of the one on the same source |
 | `hd_on_record` | <!-- count:membership-manifest/membership.v70a-listed.hd-on-record -->43<!-- /count --> | the HD, a place's |
 | `star_on_record` | <!-- count:membership-manifest/membership.v70a-listed.star-on-record -->3<!-- /count --> | the place's HIP or TYC |
 | `cns5_components` | <!-- count:membership-manifest/membership.v70a-listed.cns5-components -->12<!-- /count --> | CNS5's numbers for the system's stars |

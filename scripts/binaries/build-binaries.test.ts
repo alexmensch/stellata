@@ -317,7 +317,7 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
       return Math.abs(a - b) <= SAME_DISTANCE_FRACTION * Math.max(a, b) ? [gap.sigma] : [];
     });
     const past = (sigma: number) => gaps.filter((s) => s >= sigma).length;
-    expect([gaps.length, past(RADIAL_SEPARATION_SIGMA), past(DECISIVE_GAP_SIGMA)]).toEqual([1229, 59, 2]);
+    expect([gaps.length, past(RADIAL_SEPARATION_SIGMA), past(DECISIVE_GAP_SIGMA)]).toEqual([1232, 59, 2]);
   });
 
   it('measures how often the radial velocities are wrong, and right, on the pairs that reach them', () => {
@@ -345,7 +345,7 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
       if (kind === null || gap === null || gap.sound || gap.sigma < RADIAL_SEPARATION_SIGMA || !separationExceedsLimit(gap.primary, gap.secondary, e.pair.pair.rhoLast)) continue;
       bands[kind][gap.sigma >= DECISIVE_GAP_SIGMA ? 'decisive' : 'weak']++;
     }
-    expect(bands).toEqual({ real: { weak: 348, decisive: 32 }, slipped: { weak: 19, decisive: 318 } });
+    expect(bands).toEqual({ real: { weak: 349, decisive: 32 }, slipped: { weak: 19, decisive: 319 } });
   });
 
   it('keeps no pair on weak evidence whose two parallaxes, as the placement reads them, are 10σ and over 1 pc apart', () => {
@@ -372,11 +372,11 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
     const catalogue = { stars, grid: buildStarGrid(stars), magnitudeShare: catalogueMagnitudes(stars) };
     const { bands, foundAt } = calibration(r.pairs, c.indices, catalogue);
     expect(bands.map(({ chance, matched, wrong }) => [...chance, matched, wrong])).toEqual([
-      [0, 0.001, 4401, 16], [0.001, 0.01, 113, 1], [0.01, 0.03, 42, 7], [0.03, 0.1, 20, 5], [0.1, 0.3, 16, 3], [0.3, 1, 26, 13],
+      [0, 0.001, 4402, 16], [0.001, 0.01, 113, 1], [0.01, 0.03, 41, 7], [0.03, 0.1, 20, 5], [0.1, 0.3, 16, 3], [0.3, 1, 26, 13],
     ]);
     expect([0.03, CHANCE_MAX, 0.001].map((limit) => Number((100 * foundAt(limit)).toFixed(1)))).toEqual([98.4, 97.6, 95.2]);
     expect(turnedMatches(r.pairs, c.indices, catalogue, 10, [CHANCE_MAX])).toEqual([
-      { turnedDeg: 0, matched: [1152] }, { turnedDeg: 90, matched: [1] }, { turnedDeg: 270, matched: [0] },
+      { turnedDeg: 0, matched: [1153] }, { turnedDeg: 90, matched: [1] }, { turnedDeg: 270, matched: [0] },
     ]);
   });
 

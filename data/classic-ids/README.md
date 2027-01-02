@@ -278,7 +278,7 @@ asserting nothing:
 | hd | <!-- count:membership-manifest/labelSeeded.hd -->353,381<!-- /count --> | <!-- count:membership-manifest/labelAgree.hd -->336,045<!-- /count --> | <!-- count:membership-manifest/membership.label.replaced.hd -->0<!-- /count --> |
 | hip | <!-- count:membership-manifest/labelSeeded.hip -->118,218<!-- /count --> | <!-- count:membership-manifest/labelAgree.hip -->99,440<!-- /count --> | <!-- count:membership-manifest/membership.label.replaced.hip -->0<!-- /count --> |
 | hr | <!-- count:membership-manifest/labelSeeded.hr -->9,106<!-- /count --> | <!-- count:membership-manifest/labelAgree.hr -->7,371<!-- /count --> | <!-- count:membership-manifest/membership.label.replaced.hr -->0<!-- /count --> |
-| gl | <!-- count:membership-manifest/labelSeeded.gl -->6,814<!-- /count --> | <!-- count:membership-manifest/labelAgree.gl -->5,013<!-- /count --> | <!-- count:membership-manifest/membership.label.replaced.gl -->9<!-- /count --> |
+| gl | <!-- count:membership-manifest/labelSeeded.gl -->6,813<!-- /count --> | <!-- count:membership-manifest/labelAgree.gl -->5,013<!-- /count --> | <!-- count:membership-manifest/membership.label.replaced.gl -->9<!-- /count --> |
 
 Values the overlay adds where a record was seeded with none: hd <!-- count:membership-manifest/membership.label.filled.hd -->0<!-- /count -->, hr <!-- count:membership-manifest/membership.label.filled.hr -->0<!-- /count -->, gl <!-- count:membership-manifest/membership.label.filled.gl -->0<!-- /count -->.
 
