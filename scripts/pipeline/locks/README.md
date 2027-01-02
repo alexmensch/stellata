@@ -4,7 +4,7 @@ What keeps two runs of the pipeline from interleaving: the locks a step
 holds while it runs. The [runner](../README.md#the-runner--runts) takes them
 for each `build` step and each manual step it checks;
 [`record.ts`](../README.md#recording-a-manual-step--recordts) takes them for
-the manual step it runs.
+the manual step it runs or marks owed.
 
 ## The rules
 
