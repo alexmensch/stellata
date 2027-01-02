@@ -19,8 +19,8 @@ orb6_orbits.txt    ~1.1 MB, LFS. Sixth catalog of visual binary
 
 - **WDS citation**: [Mason 2001](/data/papers/index.md#mason2001).
 - **ORB6 citation**: [Hartkopf 2001](/data/papers/index.md#hartkopf2001).
-- **Maintainers**: U.S. Naval Observatory (WDS) and Georgia State
-  University (ORB6), continuously updated.
+- **Maintainers**: the U.S. Naval Observatory, both catalogues, continuously
+  updated; Georgia State University hosts the site.
 - **Source URLs**: http://www.astro.gsu.edu/wds/ — `Webtextfiles/`
   for the summary / notes / refs, `orb6/` for the orbits.
 - **Licence**: Public domain (U.S. Government work).
