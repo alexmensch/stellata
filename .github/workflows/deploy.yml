@@ -46,20 +46,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: ./.github/actions/lfs-cache
-
-      - uses: pnpm/action-setup@v6
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: 'pnpm'
-
-      - uses: actions/setup-python@v7
-        with:
-          python-version-file: .python-version
-
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/every-input
 
       - name: Tag releases locally
         env:

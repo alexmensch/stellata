@@ -34,10 +34,11 @@ derived version. Rationale and invariants:
 The PR-body extraction is the reason `release-notes-guard.yml` exists
 (below) — a missing block would land an empty release page.
 
-Restores LFS content via the shared `.github/actions/lfs-cache`
-composite action (same as the data-consuming jobs in `test.yml`)
-rather than an `lfs: true` checkout, so a deploy reuses the cached
-objects ([`lfs-data`](#testyml)).
+Sets itself up with `.github/actions/every-input`, the composite action
+`test.yml`'s data build and test groups use: LFS content, Python, Node and the
+packages. Its LFS content comes through `.github/actions/lfs-cache` rather than
+an `lfs: true` checkout, so a deploy reuses the cached objects
+([`lfs-data`](#testyml)).
 
 ## The PR a guard judges
 
