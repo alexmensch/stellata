@@ -30,7 +30,9 @@ physical-format.ts        Radii (stars "X R☉" — catalog physicalRadius
                           ("Eclipsing binary" / "Ellipsoidal variable"
                           for the two pair classes, by the type byte
                           alone; else "Variable"; the swing to two
-                          decimals, three under 0.01), formatPeriod
+                          decimals, three under 0.01; the value ends
+                          "with <companion>" where
+                          eclipsingCompanionName gives one), formatPeriod
                           (minutes under an hour, hours under a day,
                           days under a year, then years — every star
                           card period, pulse or orbit), coarse
@@ -86,7 +88,12 @@ star-companion-format.ts  Binary-role card lines, read from
                           label; a no-light companion carries
                           UNKNOWN_BRIGHTNESS_SUFFIX, "(unknown
                           brightness)"), and the hover-composed
-                          companionLines.
+                          companionLines. eclipsingCompanionName is the
+                          other end of the pair FLAG_ECLIPSES marks
+                          for the star,
+                          decided by the build
+                          (/scripts/catalog/companions/eclipsing-pair/),
+                          never by comparing periods here.
                           Hover and focus card call the same functions
                           so the visual-vs-orbit tiering never forks.
                           The binaries slot arrives as its `LateState`

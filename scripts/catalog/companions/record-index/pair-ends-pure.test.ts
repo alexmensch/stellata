@@ -7,17 +7,27 @@ const PAIRS = new Map([
   ['03082+4057-Aa,Ab', { primary: 300, secondary: 400 }],
   ['03082+4057-AB', { primary: 300, secondary: null }],
 ]);
-const FILE = { multiplesSha1: SHA1, pairs: { '03082+4057-AB': [300, null] } };
+const ENDS = { multiplesSha1: SHA1, pairs: PAIRS, eclipsing: new Map([['03082+4057-Aa,Ab', new Set(['primary' as const])]]) };
+const FILE = { multiplesSha1: SHA1, pairs: { '03082+4057-AB': [300, null] }, eclipsing: {} };
 
 describe('parseCatalogPairEnds', () => {
   it('reads back what the serializer writes', () => {
-    expect(parseCatalogPairEnds(serializeCatalogPairEnds(SHA1, PAIRS))).toEqual({ multiplesSha1: SHA1, pairs: PAIRS });
+    expect(parseCatalogPairEnds(serializeCatalogPairEnds(ENDS))).toEqual(ENDS);
   });
 
   it('throws on a missing section or a missing or malformed sha1', () => {
     expect(() => parseCatalogPairEnds(JSON.stringify({ multiplesSha1: SHA1 }))).toThrow(/pairs is missing/);
+    expect(() => parseCatalogPairEnds(JSON.stringify({ ...FILE, eclipsing: undefined }))).toThrow(/eclipsing is missing/);
     expect(() => parseCatalogPairEnds(JSON.stringify({ ...FILE, multiplesSha1: undefined }))).toThrow(/multiplesSha1/);
     expect(() => parseCatalogPairEnds(JSON.stringify({ ...FILE, multiplesSha1: 'x' }))).toThrow(/multiplesSha1/);
+  });
+
+  it('throws on an eclipsing pair the file does not list, or one naming no end', () => {
+    expect(() => parseCatalogPairEnds(JSON.stringify({ ...FILE, eclipsing: { 'X-AB': ['primary'] } }))).toThrow(/eclipsing names X-AB/);
+    for (const stars of [[], ['third'], 'primary']) {
+      expect(() => parseCatalogPairEnds(JSON.stringify({ ...FILE, eclipsing: { '03082+4057-AB': stars } })))
+        .toThrow(/eclipsing\[03082\+4057-AB\]/);
+    }
   });
 
   it('throws on a cell that is not two record indices or nulls', () => {

@@ -34,6 +34,16 @@ describe('multiples.tsv codec', () => {
       .toThrow(/photometry_via: "athyg_own" is not one of/);
   });
 
+  it('names a Gaia orbit\'s solution, and rejects one missing, unknown or on another route', () => {
+    const parse = (orbit_via: string, gaia_solution: string) =>
+      MULTIPLES_TSV.parse([MULTIPLES_HEADER, multiplesLine({ orbit_via, gaia_solution }), ''].join('\n'))[0].gaiaSolution;
+    expect(parse('gaia_nss', 'EclipsingBinary')).toBe('EclipsingBinary');
+    expect(parse('orb6', '')).toBeNull();
+    for (const [route, solution] of [['gaia_nss', ''], ['gaia_nss', 'SB3'], ['orb6', 'SB1']]) {
+      expect(() => parse(route, solution)).toThrow(/gaia_solution/);
+    }
+  });
+
   it('rejects a source_id that is not digits', () => {
     expect(() => MULTIPLES_TSV.parse(`${MULTIPLES_HEADER}\n${multiplesLine({ gaia_source_id: '12a' })}\n`))
       .toThrow(/multiples\.tsv:2: gaia_source_id: "12a" is not a source_id/);
