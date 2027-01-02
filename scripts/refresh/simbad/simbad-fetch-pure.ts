@@ -12,7 +12,7 @@ import {
 export const IDENTS_PER_NAMESPACE = 2;
 
 /** Ids per lookup by id text: README.md#an-id-lookup-asks-fewer-ids-than-an-oid-query. */
-export const IDENT_LOOKUP_BATCH_SIZE = 100;
+export const IDENT_LOOKUP_BATCH_SIZE = 200;
 
 export interface SimbadPhases {
   /** Identifier → oid, by exact id. */

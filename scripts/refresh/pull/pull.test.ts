@@ -490,6 +490,47 @@ describe('a phased pull', () => {
     expect(reported).not.toContain('SIMBAD-IDIA');
   });
 
+  describe('a batch a service times out on', () => {
+    /** A SIMBAD that answers 504 to a lookup of more than `most` ids, and the lookups it was sent, by id count. */
+    const slowOver = (most: number) => {
+      const lookups: number[] = [];
+      const d: TapClientDeps = {
+        ...deps(SIMBAD_ANSWER).deps,
+        transport: async (url, form) => {
+          if (url.includes('unistra')) return textReply(404, 'text/html', 'Page unavailable');
+          if (!form) return textReply(200, 'text/xml', '<capabilities/>');
+          const ids = [...(form.get('QUERY') ?? '').matchAll(/HIP (\d+)/g)].map((m) => m[1]);
+          if (url.includes('idia')) return textReply(200, 'text/csv', 'newest_oid,newest_date\n,\n');
+          lookups.push(ids.length);
+          return ids.length > most
+            ? textReply(504, 'text/html', 'Gateway Time-out')
+            : textReply(200, 'text/csv', `oidref,id\n${ids.map((id) => `${id},HIP ${id}\n`).join('')}`);
+        },
+      };
+      return { d, lookups };
+    };
+    const WIDE: Phase = { ...RESOLVE, scope: { kind: 'request', key: 'id', batchSize: 5, rowsPerId: 1 } };
+    const wide = (): PhasedPull<'types'> => ({
+      ...typesPull(async (ask) => ({
+        rows: { types: (await ask(WIDE, [7, 2, 3, 4, 5].map((n) => `'HIP ${n}'`))).map(([oid]) => [oid, 'G2V']) }, checks: [],
+      }), { phases: { wide: WIDE } }),
+      tables: { types: { ...TYPES, band: { min: 5, max: 5 } } },
+    });
+
+    it('is asked as its halves at once, never again whole, and writes every row', async () => {
+      const { d, lookups } = slowOver(2);
+      await runPhasedPull(wide(), d);
+      expect(lookups).toEqual([5, 3, 2, 1, 2]);
+      expect(read('types.tsv')).toBe('simbad_oid\tsp_type\n2\tG2V\n3\tG2V\n4\tG2V\n5\tG2V\n7\tG2V\n');
+    });
+
+    it('ends the pull once a single id times out through its retries', async () => {
+      const { d, lookups } = slowOver(0);
+      await expect(runPhasedPull(wide(), d)).rejects.toThrow(/504/);
+      expect(lookups).toEqual([5, 3, 2, ...Array<number>(1 + SIMBAD.retryDelaysMs.length).fill(1)]);
+    });
+  });
+
   it('refuses a phase it does not declare, so its describe states every query it sends', async () => {
     const undeclared: Phase = { ...BASIC, from: 'flux' };
     const pull = typesPull(async (ask) => ({ rows: { types: await ask(undeclared, ['7']) }, checks: [] }));

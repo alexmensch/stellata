@@ -5,7 +5,7 @@ import { parse } from 'csv-parse/sync';
 import { DATA_FILES } from '../../../../src/catalog-format/pipeline-outputs/data-files';
 import { readFitsTable } from '../fits/fits-pure';
 import {
-  QUEUE_FULL_DELAYS_MS, TOO_MANY_REQUESTS, TapOverflow, TapQueueFull, TapRefused, TapTransient, errorText, fatal, withRetry,
+  QUEUE_FULL_DELAYS_MS, TOO_MANY_REQUESTS, TapOverflow, TapQueueFull, TapRefused, TapTimedOut, TapTransient, errorText, fatal, withRetry,
   type AskedWait, type RetryDeps,
 } from '../retry/retry-pure';
 
@@ -261,6 +261,7 @@ export function queryStatus(body: string): { readonly value: string; readonly me
 }
 
 const SERVICE_UNAVAILABLE = 503;
+const GATEWAY_TIMEOUT = 504;
 const SYNC_QUEUE_FULL = /maximum number of synchronous queued jobs|TAP service too busy/i;
 
 function failureText(reply: HttpReply, label: string) {
@@ -275,7 +276,8 @@ function failureText(reply: HttpReply, label: string) {
 function transientError(reply: HttpReply, label: string): TapTransient {
   const { message, report } = failureText(reply, label);
   const queueFull = reply.status === SERVICE_UNAVAILABLE && SYNC_QUEUE_FULL.test(message);
-  return new (queueFull ? TapQueueFull : TapTransient)(report, reply.askedWait);
+  const Refusal = queueFull ? TapQueueFull : reply.status === GATEWAY_TIMEOUT ? TapTimedOut : TapTransient;
+  return new Refusal(report, reply.askedWait);
 }
 
 /** A reply that is not CSV, as the error it carries: refused when the archive's own message names a query fault or comes with a 4xx other than 429. */
@@ -329,8 +331,11 @@ export interface TapClientDeps extends RetryDeps {
 
 export interface TapClient {
   readonly services: readonly string[];
-  /** The rows of `query`, at most `limit` of them, from the first mirror that can hold `limit + 1` and answers. */
-  query(query: ArchiveQuery, limit: number): Promise<TapAnswer>;
+  /**
+   * The rows of `query`, at most `limit` of them, from the first mirror that can hold `limit + 1` and answers. Where
+   * none does and one timed out on it, the error is that `TapTimedOut`, retried first unless the query is `splittable`.
+   */
+  query(query: ArchiveQuery, limit: number, splittable?: boolean): Promise<TapAnswer>;
 }
 
 const timedOut = (err: unknown): boolean => err instanceof Error && err.name === 'TimeoutError';
@@ -415,15 +420,16 @@ export function tapClient(archive: TapArchive, deps: TapClientDeps): TapClient {
     return askAsu(mirror, query, query.asu, limit);
   };
 
-  const askPatiently = (mirror: TapMirror, query: ArchiveQuery, limit: number): Promise<TapAnswer> => withRetry(
+  const askPatiently = (mirror: TapMirror, query: ArchiveQuery, limit: number, splittable: boolean): Promise<TapAnswer> => withRetry(
     () => whenAllowed(mirror, () => ask(mirror, query, limit)),
     (err) => delaysOf(mirror, err),
     deps,
+    (err) => fatal(err) || (splittable && err instanceof TapTimedOut),
   );
 
   return {
     services: archive.mirrors.map((m) => m.name),
-    async query(query, limit) {
+    async query(query, limit, splittable = false) {
       const tooSmall: string[] = [];
       let lastTransient: unknown = null;
       for (const mirror of [...order]) {
@@ -433,7 +439,7 @@ export function tapClient(archive: TapArchive, deps: TapClientDeps): TapClient {
             tooSmall.push(`${mirror.name} (${cap})`);
             continue;
           }
-          const answer = await askPatiently(mirror, query, limit);
+          const answer = await askPatiently(mirror, query, limit, splittable);
           order.splice(order.indexOf(mirror), 1);
           order.unshift(mirror);
           deps.report(mirror.name);
@@ -441,7 +447,7 @@ export function tapClient(archive: TapArchive, deps: TapClientDeps): TapClient {
         } catch (err) {
           if (fatal(err)) throw err;
           deps.log(`  ${mirror.name} unavailable: ${errorText(err)}`);
-          lastTransient = err;
+          if (!(lastTransient instanceof TapTimedOut)) lastTransient = err;
         }
       }
       if (lastTransient !== null) throw lastTransient;
