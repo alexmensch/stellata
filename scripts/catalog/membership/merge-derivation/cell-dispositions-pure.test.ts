@@ -94,6 +94,8 @@ describe.skipIf(![TYCHO2.file, SIMBAD_TYC_HD.file, SIMBAD_WDS_XIDS.file].every((
       return answer !== undefined && answer !== 'no-hd' && answer.hdIdents.includes(hd);
     };
     const misfits = moves.flatMap(({ tyc: to, value, move }) => {
+      const unasked = move.authority === 'simbad' ? [to, move.leaves].filter((tyc) => !simbad.has(tyc)) : [];
+      if (unasked.length > 0) return [`${to}: SIMBAD was never asked about ${unasked.join(', ')}`];
       if (move.authority === 'simbad') return barely(to, value) && !barely(move.leaves, value) ? [] : [`${to}: SIMBAD does not name it alone HD ${value}`];
       const misfit = printedMisfit({ authority: move.authority, printed: move.printed, to, off: move.leaves }, evidence);
       return misfit === null ? [] : [`${to}: ${misfit}`];

@@ -324,11 +324,11 @@ describe.skipIf(!inputsReadable)('membership manifest', () => {
     const placedOn = new Set([...pairEntries(TYCHO2.read()), ...cells.flatMap((d) => (d.divergence === 'unlinked' && d.cell === 'hip' ? [d.tyc] : []))]);
     const disposed = new Set(cells.flatMap((d) => (d.divergence === 'differs' ? [d.tyc] : [])));
     const simbad = SIMBAD_TYC_HD.read();
-    const contradicted = manifest.flatMap(({ tyc, hip, hd }) => {
-      if (tyc === null || hip === null || hd === null || !placedOn.has(tyc) || disposed.has(tyc)) return [];
-      const answer = simbad.get(tyc);
-      return answer === undefined || answer === 'no-hd' || hdNumbers(answer).includes(hd) ? [] : [hip];
-    });
+    const placed = manifest.flatMap(({ tyc, hip, hd }) => (
+      tyc === null || hip === null || hd === null || !placedOn.has(tyc) || disposed.has(tyc) ? [] : [{ tyc, hip, hd, answer: simbad.get(tyc) }]));
+    expect(placed.filter(({ answer }) => answer === undefined).map(({ tyc }) => tyc)).toEqual([]);
+    const contradicted = placed.flatMap(({ hip, hd, answer }) => (
+      answer === undefined || answer === 'no-hd' || hdNumbers(answer).includes(hd) ? [] : [hip]));
     expect(contradicted.sort(ascending)).toEqual(PAIR_HDS_SIMBAD_CONTRADICTS);
   });
 
