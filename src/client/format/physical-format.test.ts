@@ -110,7 +110,7 @@ describe('coarseProvenance', () => {
     ).toEqual(['WDS']);
   });
 
-  it('no ids at all → Tycho-2 (the AT-HYG rows with no other identifiers)', () => {
-    expect(coarseProvenance({ gaiaSourceId: 0n, hip: 0 })).toEqual(['Tycho-2']);
+  it('no ids at all claims no source', () => {
+    expect(coarseProvenance({ gaiaSourceId: 0n, hip: 0 })).toEqual([]);
   });
 });

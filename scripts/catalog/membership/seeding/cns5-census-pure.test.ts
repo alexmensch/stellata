@@ -4,7 +4,7 @@ import type { Cns5Row } from '../../classic-ids/classic-ids-parse';
 import { glieseTsv } from '../../gliese-fixture';
 import { parseGlieseTsv } from '../../gliese-parse-pure';
 import { GLIESE } from '../../gliese-source';
-import { indexCns5 } from '../../spine/primaries-audit-pure';
+import { indexCns5 } from '../../primaries/primaries-index-pure';
 import type { RowDeriver } from '../binding/binding-outcomes-pure';
 import { cns5Census } from './cns5-census-pure';
 import type { Places } from './v70a-cohort-pure';

@@ -9,7 +9,7 @@ verified 2026-07-28.
 
 ## 1. The model
 
-Three things AT-HYG's `proper` column conflates are separated:
+Three things are kept apart:
 
 ```
 NAME        an authority approved this string for this star.       ~450 stars
@@ -51,7 +51,6 @@ implementation's own statement of all three rules.
 | WDS / CCDM / MSC | mechanical | component letters | `docs/science-multiple-star-pipeline.md` |
 | GCVS 5.1 | mechanical | variable-star designations | `data/gcvs/README.md` |
 | SIMBAD identifier pull | mechanical, frozen | the citation behind each string designation the authority does not carry (`data/naming/eponyms.tsv`) | [Wenger 2000](/data/papers/index.md#wenger2000) |
-| AT-HYG `proper` | **not read** | — | — |
 | Stellarium `common_names` | **rejected as authority** | 659 HIP-keyed folk names, alias candidates only | `data/stellarium/README.md` |
 | SIMBAD live resolution | **rejected** | — | frozen-data policy, `data/README.md` |
 
@@ -80,11 +79,11 @@ Two IAU properties beyond the names make it load-bearing:
 
 ### Measured: AT-HYG's 491 proper names against the authority
 
-Diacritic-folded, over `data/athyg/inherited-spine.tsv`:
+Diacritic-folded, over the names AT-HYG v3.3 printed (2026-11-18):
 
 | Class | Count | Disposition |
 |---|---|---|
-| IAU-approved | **445** at the spine's retirement as a naming input (2026-11-18) | name tier, unchanged. 442 match a name cell outright; 3 sit inside a multi-name cell (`Nganurganity / Unurgunite`, `Yunü (Yunu)`, `Bake-eo (or Bake Eo)`) and are only found once [§ 4](#4-canonical-designation-forms)'s normaliser splits it |
+| IAU-approved | **445** | name tier, unchanged. 442 match a name cell outright; 3 sit inside a multi-name cell (`Nganurganity / Unurgunite`, `Yunü (Yunu)`, `Bake-eo (or Bake Eo)`) and are only found once [§ 4](#4-canonical-designation-forms)'s normaliser splits it |
 | discovery / eponymous designation | 21 | designation tier, each citing a SIMBAD ident (`Ross 128`, `Kapteyn's Star`, `Lacaille 9352`, `Lalande 21185`, `Kruger 60`, `Groombridge 1830`, `Struve 2398 A`) |
 | IAU name + AT-HYG component letter | 8 | 3 composed, the component borrowing its system's name with its letter (`Revati B`); 5 alias only, where the record displays its own Bayer label (`Cor Caroli B` is α¹ CVn) |
 | Gould designation | 3 | designation tier for `82 G. Eri`, citing the authority's Gould row; alias only for `268 G. Cet` and `96 G. Psc`, which neither the authority nor SIMBAD carries |
@@ -189,7 +188,7 @@ WDS also letters stars that only line up with an entry's main star. Such a star
 displays its own name or identifier first, and the lettered label only where it
 has neither (`HIP 61721`, not `χ Vir D`; but `λ Cyg C`).
 
-AT-HYG's `proper` column feeds no tier. Its 442 confirmed names arrive
+AT-HYG's names feed no tier. Its 442 confirmed names arrive
 through tier 2 (the authority asserts them), and the rest through
 `data/naming/`, keyed on the record's identifiers rather than on the
 string ([String designations](/scripts/catalog/naming/README.md#string-designations)).
@@ -239,7 +238,7 @@ the estimates this section carried from the gate's probe):
 - Dropping an other-catalogue cell normally costs nothing — the row still
   keys via HIP/HR/HD. The exception: <!-- count:wgsn/namesKeyless -->53<!-- /count --> wgsnFaints names whose only
   identifier was that cell (`WASP-32`, `HAT-P-29`), with an empty WDS
-  column and, bar one, no spine star within 30″. They name stars the
+  column and, bar one, no catalogue star within 30″. They name stars the
   catalogue does not carry.
 - Gould numbered Serpens' halves separately (`4 G. Ser Cap` ≠
   `4 G. Ser Cau`) — the half rides the designation table.

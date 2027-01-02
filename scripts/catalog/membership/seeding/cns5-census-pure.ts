@@ -4,7 +4,7 @@ import { glDesignation } from '../../../sid/sid-pure';
 import { cns5Gl, type Cns5Row } from '../../classic-ids/classic-ids-parse';
 import { lookupGliese } from '../../gliese-parse-pure';
 import { normaliseGjKey } from '../../simbad/simbad-namespace-ladder-pure';
-import { bareGjKey, CNS5_SUN, cns5RowFor, type PrimaryIndex, type PrimaryTables } from '../../spine/primaries-audit-pure';
+import { bareGjKey, CNS5_SUN, cns5RowFor, type PrimaryIndex, type PrimaryTables } from '../../primaries/primaries-index-pure';
 import type { ComponentReason } from '../ledger-rows-pure';
 import type { RowDeriver } from '../binding/binding-outcomes-pure';
 import { glNumbers, underPrintedPrefix } from './seed-records-pure';

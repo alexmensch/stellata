@@ -293,7 +293,7 @@ what made the focus card's alias row repeat itself.
   layer but isn't part of the Local Group brief.
 - **M31 / M33 stellar streams + the Sagittarius stream** —
   invisible / stellar-scale, not a wireframe primitive.
-- **Star catalogues for LMC/SMC/Sgr stellar populations** — AT-HYG
+- **Star catalogues for LMC/SMC/Sgr stellar populations** — the catalogue's
   depth doesn't reach LMC/SMC reliably; Sgr dSph red giants are
   marginal. See [Scope principles](/SCIENCE.md#scope-principles) — Detail gradient.
 - **Chart-mode glyphs for Local Group / dSph members** — owned by

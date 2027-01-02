@@ -1,8 +1,8 @@
 // The pair rule: which Tycho-2 entry of a resolved pair a HIP's record sits on. See README.md.
 
 import { pushTo } from '../../../../util/map-buckets-pure';
-import { linkTablesFrom, type LinkTables } from '../../../spine/association-audit-pure';
-import type { PrimaryTables } from '../../../spine/primaries-audit-pure';
+import { linkTablesFrom, type LinkTables } from '../../../primaries/link-tables-pure';
+import type { PrimaryTables } from '../../../primaries/primaries-index-pure';
 import type { Tycho2Row } from '../../../tycho2-parse';
 import {
   hipparcosAstrometry, witnessHipparcos, type WitnessSeparation, type WitnessVerdict,

@@ -36,10 +36,10 @@ the row ends on: `no_5p_solution` where the 5p gate withheld a Gaia rv, and
 the refused publication where the skip rule rejected a SIMBAD value —
 `placement.rv.refused.gaia-release` counts the second.
 
-The spine's printed `rv` cell is **not** a tier and is no longer read: it is
-an AT-HYG transcription we cannot re-pull, so [§ 5](/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers)
-retires it. Its 871 `rv_src=OTHER` cells were unattributable even by that
-standard and drop unconditionally — EZ Aqr's −60.0 among them.
+AT-HYG's printed `rv` cell is **not** a tier: it is
+a transcription we cannot re-pull, which [§ 5](/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers)
+rules out. Its 871 `rv_src=OTHER` cells were unattributable even by that
+standard — EZ Aqr's −60.0 among them.
 
 Every shipped record's rv outcome is a placement code, pinned the way the
 direction cascade's are: the Gaia tier by its five error bands (below), the

@@ -210,7 +210,7 @@ export function classifyFromGspspec(
 }
 
 /** Hover/search display string: prefer the resolver's MK-canonical
- *  output, fall back to a cleaned-up AT-HYG raw cell (trailing `*+`
+ *  output, fall back to a cleaned-up raw cell (trailing `*+`
  *  stripped, internal whitespace collapsed). Returns null when both
  *  are blank. */
 export function resolveSpectDisplay(

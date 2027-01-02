@@ -16,7 +16,7 @@ stage's in its own subfolder's README.
 ## When to read this
 
 - You're refreshing external catalogues — Gaia DR4 landed, B-J republished posteriors, SIMBAD updated sp_type
-  bibcodes. See [Refreshing data when DR4 / new AT-HYG lands](/scripts/refresh/README.md#refreshing-data-when-dr4--new-at-hyg-lands).
+  bibcodes. See [Refreshing data when DR4 lands](/scripts/refresh/README.md#refreshing-data-when-dr4-lands).
 - You're adding a star to the Tier-A validation corpus
   (`scripts/catalog/validate/known-stars.tsv`).
 - You're debugging why a specific star doesn't render at its expected

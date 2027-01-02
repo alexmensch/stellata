@@ -1,7 +1,7 @@
 // Every primaries record, seeded from the primaries' own links: the places, the V/70A cohort, the CNS5 census and the Sun. See README.md.
 
 import type { ClosePairWitnesses } from '../../simbad/close-pair-hd-pure';
-import type { PrimaryIndex, PrimaryTables } from '../../spine/primaries-audit-pure';
+import type { PrimaryIndex, PrimaryTables } from '../../primaries/primaries-index-pure';
 import { pushTo } from '../../../util/map-buckets-pure';
 import { nullableCell } from '../../../util/tsv/artifact-pure';
 import type { CellDisposition } from '../merge-derivation/cell-dispositions-pure';
