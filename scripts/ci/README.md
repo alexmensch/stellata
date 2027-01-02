@@ -72,8 +72,9 @@ with the mark when the file ends:
   that skips for want of LFS content never gets as far as the build.
 
 A scratch folder a file makes with `mkdtempSync` is its own. The watch covers
-the test's own process: a read made only by a child process shows as the
-missing file it is in `tests-without-build`. A file that loads the step table
+`node:fs` in the test's own process. A read made only by a child process or
+through `node:sqlite` shows as the missing file it is in `tests-without-build`;
+a marked file needs at least one read the watch sees. A file that loads the step table
 reads the build, since the table lists what is on disk.
 
 **The split.** Each job takes its part by index from its matrix, so the count of

@@ -11,7 +11,7 @@ import { PUBLIC_DIR, REPO_ROOT } from '../util/paths';
 import { everyInput } from './every-input';
 import { groupOf, groupProblem, readsBuild } from './test-groups-pure';
 
-const CALLS = ['access', 'copyFile', 'cp', 'exists', 'lstat', 'open', 'opendir', 'readFile', 'readdir', 'stat'];
+const CALLS = ['access', 'copyFile', 'cp', 'exists', 'glob', 'lstat', 'open', 'opendir', 'readFile', 'readdir', 'readlink', 'realpath', 'stat', 'statfs'];
 
 type Fn = (this: unknown, ...args: unknown[]) => unknown;
 

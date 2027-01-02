@@ -13,6 +13,7 @@ const READS = {
   'a built file': `existsSync(${AT} + '/public/catalog-manifest.json')`,
   'the folder the build writes into': `readdirSync(${AT} + '/public')`,
   'a built file, by promise': `await promises.stat(${AT} + '/build/stamps').catch(() => {})`,
+  'built files, by pattern': `globSync(${AT} + '/public/*.json')`,
   'a committed file': `existsSync(${AT} + '/public/favicon.ico')`,
   'its own scratch folder under build/': `mkdirSync(${AT} + '/build', { recursive: true });
     const dir = mkdtempSync(${AT} + '/build/build-reads-');
@@ -41,12 +42,12 @@ function run(): { status: number | null; output: string } {
 function runFile(read: keyof typeof READS, mark: string): { status: number | null; output: string } {
   writeConfig();
   writeFileSync(join(root, 'one.test.ts'), `${mark}
-    import { existsSync, mkdirSync, mkdtempSync, promises, readdirSync, rmSync } from 'node:fs';
+    import { existsSync, globSync, mkdirSync, mkdtempSync, promises, readdirSync, rmSync } from 'node:fs';
     it('reads', async () => { ${READS[read]}; });`);
   return run();
 }
 
-it.each(['a built file', 'the folder the build writes into', 'a built file, by promise'] as const)('fails an unmarked file that reads %s, and passes it marked', (read) => {
+it.each(['a built file', 'the folder the build writes into', 'a built file, by promise', 'built files, by pattern'] as const)('fails an unmarked file that reads %s, and passes it marked', (read) => {
   const unmarked = runFile(read, '');
   expect(unmarked.output).toContain(`add the line "${READS_BUILD_MARK}"`);
   expect(unmarked.status).toBe(1);
