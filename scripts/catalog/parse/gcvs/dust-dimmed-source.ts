@@ -12,6 +12,13 @@ export type PublishedQuantity = (typeof QUANTITIES)[number];
 /** A star's published values, by quantity; absent where no paper states one. */
 export type PublishedValues = Partial<Readonly<Record<PublishedQuantity, CitedValue<number>>>>;
 
+/** A star its own dust hides or dims (`isDustDimmed`, gcvs-parse.ts), with what GCVS and the literature say of its light. */
+export interface DustDimmed {
+  /** GCVS's V at maximum light. */
+  readonly maxV: CitedValue<number> | null;
+  readonly published: PublishedValues;
+}
+
 interface PublishedRow {
   readonly name: string;
   readonly quantity: PublishedQuantity;

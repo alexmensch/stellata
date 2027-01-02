@@ -2,7 +2,7 @@
 
 import type { DistVia } from '../../../../src/catalog-format/record/catalog-pure';
 import { parallaxSignalToNoise, type MeasuredParallax } from '../../cited-parallax';
-import type { DustDimmed } from '../../photometry/v-magnitude-pure';
+import type { DustDimmed } from '../../parse/gcvs/dust-dimmed-source';
 import { sourceRowRef, type AnySourceRowRef, type RowKeyed } from '../../../util/sources/row-ref-pure';
 
 /** Bailer-Jones posteriors by Gaia DR3 source_id, with the declaration their rows cite. */

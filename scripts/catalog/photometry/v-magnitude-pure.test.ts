@@ -9,7 +9,6 @@ import {
   rielloVMagnitude,
   clearerCatalogue,
   resolveVMagnitude,
-  type DustDimmed,
   rielloGMinusV,
   PRINTED_V_TIERS,
   V_VIA_VALUES,
@@ -22,7 +21,7 @@ import {
 } from './v-magnitude-pure';
 import { GAIA_PHOTOMETRY_SATURATION_G, RIELLO_BP_RP_MAX, RIELLO_BP_RP_MIN } from './gaia-photometry/gaia-photometry-pure';
 import { PHOTOMETRY_REF, photometry, printedHipTable, printedVOf } from './photometry-fixture';
-import { DUST_DIMMED_PUBLISHED, type PublishedValues } from '../parse/gcvs/dust-dimmed-source';
+import { DUST_DIMMED_PUBLISHED, type DustDimmed, type PublishedValues } from '../parse/gcvs/dust-dimmed-source';
 import { GCVS } from '../parse/gcvs/gcvs-source';
 import { HIP_PHOTOMETRY } from './hip-photometry-source';
 import { GLIESE } from '../gliese-source';

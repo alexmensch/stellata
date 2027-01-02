@@ -1,10 +1,9 @@
 // One star's GCVS entry, by any identifier the star carries. See README.md.
 
 import { sourceRowRef } from '../../../util/sources/row-ref-pure';
-import type { DustDimmed } from '../../photometry/v-magnitude-pure';
 import type { WalkedStar } from '../stars-parse';
 import { bridgeGcvsByGaia, type GcvsCounts, type GcvsEntry, type GcvsMain, type VarStarXref } from './gcvs-parse';
-import { DUST_DIMMED_PUBLISHED, type PublishedValues } from './dust-dimmed-source';
+import { DUST_DIMMED_PUBLISHED, type DustDimmed, type PublishedValues } from './dust-dimmed-source';
 import { GCVS, GCVS_CROSSID } from './gcvs-source';
 
 export type GcvsKeys = Pick<WalkedStar, 'gaiaSourceId' | 'hip' | 'hd'>;

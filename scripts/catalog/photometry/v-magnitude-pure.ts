@@ -10,11 +10,11 @@ import {
   type GatedValue,
   type PhotometryRefusal,
 } from './gaia-photometry/gaia-photometry-pure';
-import type { CascadeResult, CascadeRefusal, CitedValue, UniformValues } from '../cascade-result';
+import type { CascadeResult, CascadeRefusal, UniformValues } from '../cascade-result';
 import { lookupGliese, type GlieseIndex } from '../gliese-parse-pure';
 import { printedByHip, type PrintedHipValue } from './hip-photometry-parse-pure';
 import { throughRelation, type StarColour, type Tycho2Colour } from './gaia-photometry/star-colour-pure';
-import type { PublishedValues } from '../parse/gcvs/dust-dimmed-source';
+import type { DustDimmed } from '../parse/gcvs/dust-dimmed-source';
 import type { Tycho2Row } from '../tycho2-parse';
 import type { AnySourceRowRef } from '../../util/sources/row-ref-pure';
 
@@ -57,13 +57,6 @@ export type VMagnitudeRefusal = CascadeRefusal<'gaia_riello', PhotometryRefusal>
 
 /** The readings a dust-dimmed star's V is the brightest of: README.md#dust-dimmed-stars. */
 type DustFreeTier = 'gaia_riello' | 'printed_hip' | 'gcvs_max';
-
-/** A star its own dust hides or dims (`isDustDimmed`, ../parse/gcvs/gcvs-parse.ts), with what GCVS and the literature say of its light. */
-export interface DustDimmed {
-  /** GCVS's V at maximum light. */
-  readonly maxV: CitedValue<number> | null;
-  readonly published: PublishedValues;
-}
 
 interface VMagnitude { readonly vMag: number }
 

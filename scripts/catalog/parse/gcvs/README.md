@@ -29,8 +29,9 @@ scripts/catalog/parse/gcvs/
                            GcvsIndex.dustDimmed / dustDimmedStars: what the
                            V, B−V and distance cascades read of a dust-dimmed
                            star, for one star or for a whole manifest.
-  dust-dimmed-source.ts    DUST_DIMMED_PUBLISHED, the published values of
-                           those stars declared, with their parse.
+  dust-dimmed-source.ts    DustDimmed, what GCVS and the literature say of
+                           one of those stars; DUST_DIMMED_PUBLISHED, their
+                           published values declared, with their parse.
 ```
 
 `parseGcvsMain` + `parseGcvsCrossref` read two files from `data/`:
