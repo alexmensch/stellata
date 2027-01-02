@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { fileHashes, type FileHashes } from '../../util/build-stamp';
 import { declareOutputs, emitArtifacts, EmissionRefused } from '../../util/emit-artifacts';
+import { inputHashesAt } from '../../util/input-hashes-at';
 import { headCommit } from '../../util/git-provenance';
 import { REPO_ROOT } from '../../util/paths';
 import { judgeBaseline, type BaselineContext, type StageProvenance } from './baseline/lineage-header-pure';
@@ -227,7 +228,8 @@ describe('stage rotation', () => {
     const UP = { stage: 'up', files: ['up', 'up.identity'] as const };
     const MID = { stage: 'mid', files: ['mid'] as const };
     const head = headCommit();
-    const atHead = fileHashes([resolve(REPO_ROOT, 'package.json')]);
+    const fromHead = inputHashesAt(head, { 'package.json': null });
+    const atHead = fromHead.kind === 'hashed' ? fromHead.hashes : {};
     const pathOf = (stem: string) => relative(REPO_ROOT, stageFile(layout.current, stem));
     const emit = <F extends string>(spec: StageLineageSpec<F>, inputs: FileHashes, { rotate = false, says = 'x' } = {}) => {
       const texts = Object.fromEntries(spec.files.map((stem) => [stem, text(`${stem}-${says}`)])) as Record<F, Uint8Array>;
