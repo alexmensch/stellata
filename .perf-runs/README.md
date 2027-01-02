@@ -41,8 +41,9 @@ that disagrees with the pin is a row to explain, never a pin to replace —
 re-pinning is `pnpm run perf:pin`, a deliberate act with its own acceptance.
 
 Nothing reads this folder at build time, and one test does:
-`../scripts/perf/floors/floors.test.ts` derives the band floors from named
-runs here ([The CPU floor](../scripts/perf/floors/README.md#the-cpu-floor)). The
+`../scripts/perf/floors/floors.test.ts` derives the band floors from every
+comparable M6 run here, so archiving one can move a floor
+([The comparable population](../scripts/perf/floors/README.md#the-comparable-population)). The
 folder exists so a session can answer a cost question without spending an
 arm, which
 `.claude/skills/stellata-perf/SKILL.md` tells every session to try first.

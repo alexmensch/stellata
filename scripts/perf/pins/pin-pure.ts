@@ -9,7 +9,7 @@ import {
 } from '../diff/diff-pure';
 import {
   computeJudgement, COMPUTE_ROW, CPU_JUDGEMENT, CPU_ROW, GPU_FRAME_JUDGEMENT, GPU_PLAIN_FRAME_JUDGEMENT, THROUGHPUT_JUDGEMENT,
-  computeClock, cpuClock, frameFloor, gatingClock, recordedPacing, throughputFrameMs, throughputMs,
+  computeClock, computeReading, cpuClock, dwellComputeReading, frameFloor, gatingClock, recordedPacing, throughputFrameMs, throughputMs,
   type DwellMetric, type DwellSummary, type FrameFloor, type GpuFrameReading, type RowJudgement, type StateGuard,
 } from '../dwell/dwell-pure';
 import { DWELL_METHOD, contextOrder } from '../run-pure';
@@ -115,6 +115,8 @@ export interface PinRow {
    *  the context. */
   readonly compute?: PinClock | null;
   readonly computeFloor?: FrameFloor | null;
+  /** `../floors/README.md#the-dear-mode-median` */
+  readonly computeDearP50?: number | null;
   /** GPU-paced rows gate on its `meanMs` (../dwell/README.md#cpu-and-gpu-apart). */
   readonly throughput?: (PinClock & { readonly meanMs: number }) | null;
   readonly cpu?: PinClock | null;
@@ -365,8 +367,7 @@ function nonCanonKeys(sources: readonly RunSource[]): string[] {
 
 function rowFrom(record: ScenarioRecord, sourceRun: string): PinRow {
   const dwell = record.dwell!;
-  const compute = computeClock(dwell);
-  const cpu = cpuClock(dwell);
+  const [computeStats, compute, cpu] = [computeClock(dwell), dwellComputeReading(dwell), cpuClock(dwell)];
   return {
     key: pinKey(record),
     name: record.name,
@@ -384,8 +385,9 @@ function rowFrom(record: ScenarioRecord, sourceRun: string): PinRow {
     gpu: dwell.gpuStats === null ? null : clockOf(dwell.gpuStats),
     gpuFloor: dwell.gpuStats === null ? null : frameFloor(dwell.gpuMs),
     gpuClasses: dwell.gpuStats === null ? null : frameClassesOf(dwell),
-    compute: compute === null ? null : clockOf(compute),
-    computeFloor: compute === null ? null : frameFloor(dwell.computeMs),
+    compute: compute === null || computeStats === null ? null : clockOf(computeStats),
+    computeFloor: compute?.floor ?? null,
+    computeDearP50: compute?.dearP50 ?? null,
     throughput: dwell.throughputStats == null
       ? null
       : { ...clockOf(dwell.throughputStats), meanMs: throughputMs(dwell.deltasMs) },
@@ -595,14 +597,6 @@ function streamRow<C>(pinned: PinRow, spec: StreamSpec<C>): PinVerdictRow {
   }, floorMs)));
 }
 
-/** A side that retained no compute samples reads as no stream, rather than
- *  being marked on a statistic it cannot supply. */
-function computeReading(
-  clock: PinClock | DwellSummary | null, floor: FrameFloor | null,
-): { readonly clock: PinClock | DwellSummary; readonly floor: FrameFloor } | null {
-  return clock === null || floor === null ? null : { clock, floor };
-}
-
 /** Valid only after `pacingRefusal` passed the pair. */
 function frameStreamRow(pinned: PinRow, dwell: DwellRecord): PinVerdictRow {
   const pacing = recordedPacing(pinned.pacing);
@@ -651,14 +645,13 @@ function compareRows(pinned: PinRow, dwell: DwellRecord): PinVerdictRow[] {
 
 function computeStreamRows(pinned: PinRow, dwell: DwellRecord): PinVerdictRow[] {
   const pinnedCompute = pinned.compute ?? null;
-  const compute = computeClock(dwell);
-  if (pinnedCompute === null && compute === null) return [];
+  if (pinnedCompute === null && computeClock(dwell) === null) return [];
   return [streamRow(pinned, {
     key: `${pinned.key}|${COMPUTE_ROW}`,
     stream: 'compute',
     judgement: computeJudgement(pinned.name),
-    pinned: computeReading(pinnedCompute, pinned.computeFloor ?? null),
-    current: computeReading(compute, frameFloor(dwell.computeMs)),
+    pinned: computeReading(pinnedCompute, pinned.computeFloor ?? null, pinned.computeDearP50 ?? null),
+    current: dwellComputeReading(dwell),
     ungatedContext: null,
   })];
 }
@@ -793,6 +786,13 @@ export function assertPinFile(value: unknown, source: string): PinFile {
   const stranger = pin.rows.find((r: { name?: unknown }) => !isScenarioName(r?.name));
   if (stranger !== undefined) {
     throw new PinError(`${source} pins scenario ${JSON.stringify(stranger?.name)}, no canon vantage`);
+  }
+  const lacking = pin.rows.find((r: Partial<PinRow>) => r.compute != null && r.computeDearP50 == null);
+  if (lacking !== undefined) {
+    throw new PinError(
+      `${source} pins ${lacking.key}'s compute stream without its dear-mode median — ` +
+      `re-write it offline: pnpm run perf:pin -- ${pin.sourceRuns?.join(' ') ?? '<its source runs>'}`,
+    );
   }
   return pin as PinFile;
 }

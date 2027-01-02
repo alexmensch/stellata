@@ -131,7 +131,7 @@ already follows the table; this is for every other session.
   the statistic each row was marked on — `throughput-mean` on a GPU-paced
   frame row with `cpu-p50` on its `|cpu` row, `gpu-p50` (or `gpu-plain-p50`
   where the vantage draws two pass classes) on an rAF-paced one, and
-  `compute-p10` or `compute-p50` (by vantage) on the `<scenario>|webgpu|compute`
+  `compute-p10` or `compute-dear-p50` (by vantage) on the `<scenario>|webgpu|compute`
   row beside it, and the `spread` column never
   marks at all. A `✗` exits 1, and so does a refused row — a run whose rows were
   all refused shows a table with no `✗` in it. Taking the pin in the same
