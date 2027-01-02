@@ -9,7 +9,7 @@ import {
 } from '../diff/diff-pure';
 import {
   computeJudgement, COMPUTE_ROW, CPU_JUDGEMENT, CPU_ROW, GPU_FRAME_JUDGEMENT, GPU_PLAIN_FRAME_JUDGEMENT, THROUGHPUT_JUDGEMENT,
-  computeClock, computeReading, cpuClock, dearModeMedian, dwellComputeReading, frameFloor, gatingClock, recordedPacing, throughputFrameMs, throughputMs,
+  computeClock, computeReading, cpuClock, dwellComputeReading, frameFloor, gatingClock, recordedPacing, throughputFrameMs, throughputMs,
   type DwellMetric, type DwellSummary, type FrameFloor, type GpuFrameReading, type RowJudgement, type StateGuard,
 } from '../dwell/dwell-pure';
 import { DWELL_METHOD, contextOrder } from '../run-pure';
@@ -367,8 +367,7 @@ function nonCanonKeys(sources: readonly RunSource[]): string[] {
 
 function rowFrom(record: ScenarioRecord, sourceRun: string): PinRow {
   const dwell = record.dwell!;
-  const compute = computeClock(dwell);
-  const cpu = cpuClock(dwell);
+  const [computeStats, compute, cpu] = [computeClock(dwell), dwellComputeReading(dwell), cpuClock(dwell)];
   return {
     key: pinKey(record),
     name: record.name,
@@ -386,9 +385,9 @@ function rowFrom(record: ScenarioRecord, sourceRun: string): PinRow {
     gpu: dwell.gpuStats === null ? null : clockOf(dwell.gpuStats),
     gpuFloor: dwell.gpuStats === null ? null : frameFloor(dwell.gpuMs),
     gpuClasses: dwell.gpuStats === null ? null : frameClassesOf(dwell),
-    compute: compute === null ? null : clockOf(compute),
-    computeFloor: compute === null ? null : frameFloor(dwell.computeMs),
-    computeDearP50: compute === null ? null : dearModeMedian(dwell.computeMs),
+    compute: compute === null || computeStats === null ? null : clockOf(computeStats),
+    computeFloor: compute?.floor ?? null,
+    computeDearP50: compute?.dearP50 ?? null,
     throughput: dwell.throughputStats == null
       ? null
       : { ...clockOf(dwell.throughputStats), meanMs: throughputMs(dwell.deltasMs) },
