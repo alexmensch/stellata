@@ -5,7 +5,7 @@ spectral type and a place. Where two stars of a close pair contend for a
 number, this is the record the number was given on.
 
 ```
-henry_draper.tsv   ~15 MB, LFS. 272,150 rows, one per HD number from 1 to
+henry_draper.tsv   ~14 MB, LFS. 272,150 rows, one per HD number from 1 to
                    272150, sorted by it. VizieR III/135A/catalog, whole.
 ```
 
@@ -23,7 +23,7 @@ catalogue, and is not in this table.
 | `q_ptm`, `q_ptg` | `0` measured, `1` computed from the other magnitude and the type, blank where the table does not say |
 | `n_ptm`, `n_ptg` | `C`: a combined value, of this entry and a neighbour's (796 and 802 magnitudes, and two codes of each column) |
 | `sp` | spectral type, in the catalogue's own classes (`Ma`, `Nb`, `Pec`); blank on 4 rows |
-| `intensity` | photographic intensity of the spectrum, 1 to 10. As published: `14` once, `B` twice, and a leading zero on some |
+| `intensity` | photographic intensity of the spectrum, 1 to 10; blank on 52,891 rows. As published: `14` once, `B` twice, `0` once (HD 59026), and a leading zero on 14 |
 | `remark` | `D` entry deleted (13 rows), `E` image at the plate's edge, `G` place taken from AGK1, `M` multiple images used, `R` a remark is printed in the volumes, `*` the type is a cluster's, a nebula's or a nebulous star's |
 
 ## What a magnitude cell holds
