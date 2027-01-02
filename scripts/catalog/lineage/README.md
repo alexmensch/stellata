@@ -215,9 +215,7 @@ and a worktree without them is not stale.
 Which baseline a build may diff against — the per-stage header, what it
 records and when the diff refuses — is [Choosing the baseline](baseline/README.md).
 A stage diff is a merge-join of two files sorted by that
-one comparator: keys added, removed and changed. A baseline whose records were
-keyed otherwise is read under their new keys, or refused when it cannot be
-([Re-founding](identity/README.md#re-founding)).
+one comparator: keys added, removed and changed.
 
 Every stage diff writes `build/lineage-diff/<stage>.tsv` — outside
 `build/lineage/`, so a worktree's seed never carries another checkout's
@@ -263,7 +261,7 @@ still regenerated and diffed by CI, so a PR diff keeps showing the change:
 
 | Ledger | Generated from |
 |---|---|
-| `data/membership/additions-ledger.tsv` | membership admission rows |
+| `data/membership/component-ledger.tsv` | membership `on-record.*` rows |
 | `data/membership/binding-review.tsv` | membership binding-verdict rows |
 | `data/classic-ids/label_flips.tsv` | membership label-merge rows |
 | `data/classic-ids/rejected_bindings.tsv` | classic-id binding-verdict `refused` rows |

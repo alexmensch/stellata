@@ -11,12 +11,12 @@ build-only `build/catalog-row-index-map.json`, `build/catalog-pair-ends.json` an
 Run via `pnpm run build:catalog`.
 
 Membership is `data/membership/membership-manifest.tsv` less the [§ 6.1](/docs/catalog-driver.md#61-record-parity) parks,
-and nothing else — `data/athyg/` left this build's input set entirely. A row
+and nothing else. A row
 the walk defers to a companion ships as the companion promotion mints
 ([Per-row pipeline](parse/README.md#per-row-pipeline)). Classic
 designations arrive already merged, so this build applies no label layer of its
 own. Contract: `docs/catalog-driver.md`; term: `membership/README.md`. What may
-set a limit in any rule here: [§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it).
+set a limit in any rule here: [§ 9](/docs/catalog-driver.md#9-settling-a-disputed-fact-and-testing-a-rule-before-building-it).
 
 This file owns the **orchestration** — which stage runs when, whose
 mechanism is [Record phases](record/README.md#record-phases) — SID
@@ -90,9 +90,8 @@ layout, its codec, the chunk plan and the search-index wire entry — is
 - `membership/` — the membership term: the primaries-derived manifest
   (`pnpm run build:membership` → `data/membership/`), its parity gate and the
   [§ 6.1](/docs/catalog-driver.md#61-record-parity) ledgers. `parse/` reads it through `MEMBERSHIP_MANIFEST`, its codec.
-- `spine/` — AT-HYG's merge decisions, frozen: `data/athyg/inherited-spine.tsv`,
-  its codec and byte guard. Read by `build:membership` and the manifest gate,
-  never by `build:catalog`.
+- `primaries/` — the frozen tables membership is seeded from, loaded as one
+  set, with their indexes and the designations each links to one star.
 - `lineage/` — record lineage: every stage's per-record decision with its
   reason code and cited source rows, keyed on the record's origin source
   row; the trace command, the run-to-run diff, and the committed ledgers as
@@ -177,7 +176,7 @@ scripts/catalog/
   tycho2-cover-pure.ts (+ test)   tycho2Cover: every manifest TYC has a row
                                   in data/tycho2/, or its pair's entry does.
   tycho2-fixture.ts               Test-only Tycho2Row builder: suites in
-                                  distance/, parse/, spine/ and membership/
+                                  distance/, parse/ and membership/
                                   build these rows, and a field added to the
                                   interface lands here once.
   gliese-source.ts                GLIESE, V/70A's declaration.
@@ -196,8 +195,8 @@ scripts/catalog/
                                   (v70aJ2000At). FK4 → FK5 terms left out:
                                   membership/positional-witness/README.md#the-two-witnesses.
   gliese-fixture.ts               Test-only V/70A table text, its header
-                                  written once for the spine/ and
-                                  membership/ suites, and the GlieseRow
+                                  written once for the primaries/
+                                  and membership/ suites, and the GlieseRow
                                   builder distance/ and parse/ suites use;
                                   Gl 863.1 A (GL_863_1_A) for the V/70A
                                   astrometry and binaries Gliese-route suites.
@@ -270,7 +269,7 @@ through `GAIA_APSIS` (`record/gaia-apsis-source.ts`) into a `Map<source_id, Apsi
 `encodeCatalog` (`record/encode-catalog-pure.ts`) writes
 seven `float32` Apsis fields per record into the v6 binary (offsets
 52–79; see [Binary catalog format](../../src/catalog-format/record/README.md#binary-catalog-format-publiccatalogbini--manifest) above). Coverage: 98.7% of records
-match an Apsis row (<!-- count:build-catalog/apsisMatched -->968,359<!-- /count --> of <!-- count:build-catalog/recordCount -->980,859<!-- /count -->); 88.3% of the catalogue has a
+match an Apsis row (<!-- count:build-catalog/apsisMatched -->968,381<!-- /count --> of <!-- count:build-catalog/recordCount -->980,862<!-- /count -->); 88.3% of the catalogue has a
 non-null Teff in either gspphot or gspspec. The remaining ~12%
 (typically faint Tycho-only stars without high-S/N BP/RP photometry,
 plus hot O/B stars where gspphot doesn't converge) are written as

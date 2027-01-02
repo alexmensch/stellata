@@ -3,7 +3,7 @@
 import type { Column, SortKey } from '../pull/columns-pure';
 import { near, type RowBand, type SpotRow } from '../pull/gates-pure';
 import type { PullTable } from '../pull/pull';
-import { GAIA_SLICE_ROWS } from '../pull/tap-pure';
+import { GAIA_SLICE_ROWS } from '../pull/tap/tap-pure';
 import { HIP_XMATCH_EDGES, NSS_EDGES, TYC_XMATCH_EDGES } from './slice-edges';
 
 const pinned = (value: number) => near(value, 0.001);

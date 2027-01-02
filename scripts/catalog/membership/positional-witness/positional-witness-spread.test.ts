@@ -10,7 +10,7 @@ import { HIP2 } from '../../sources/hip2-source';
 import type { Tycho2Row } from '../../tycho2-parse';
 import { TYCHO2 } from '../../tycho2-source';
 import { readArtifact } from '../../../util/sources/source';
-import { loadPrimaryTables } from '../../spine/primaries-tables';
+import { loadPrimaryTables } from '../../primaries/primaries-tables';
 import { MEMBERSHIP_MANIFEST } from '../membership-manifest-tsv';
 import { pairLinksFrom } from '../merge-derivation/pair-rule/pair-rule-pure';
 import {
@@ -72,6 +72,6 @@ describe.skipIf(!readable)('the witness over the populations it settles (README.
       return row === null || row.hd !== null || row.astrometryB1950 === null ? []
         : [witnessV70a(row.astrometryB1950, candidates([tyc!])).separations[0].separationArcsec];
     });
-    expect([own.length, own.filter((s) => s <= V70A_WITNESS_TOLERANCE_ARCSEC).length, ...gapAround(own, V70A_WITNESS_TOLERANCE_ARCSEC, 1)]).toEqual([784, 713, 14.5, 15.5]);
+    expect([own.length, own.filter((s) => s <= V70A_WITNESS_TOLERANCE_ARCSEC).length, ...gapAround(own, V70A_WITNESS_TOLERANCE_ARCSEC, 1)]).toEqual([785, 714, 14.5, 15.5]);
   });
 });

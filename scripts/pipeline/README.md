@@ -146,16 +146,18 @@ worktree has no `.venv` ([Python environment](../dust/README.md#python-environme
 ### An owed re-pull
 
 While a pull's service is down, one the step table marks `owable` can be **owed**:
-its request has moved, and the build goes on from its last answers. Three are.
+its request has moved, and the build goes on from its last answers. Four are.
 `refresh:tycho2`: `build:membership` fails on a shipped entry with no Tycho-2
 row (`tycho2Cover`), so none is read as an entry Tycho-2 lacks.
 `refresh:simbad-sptype` and `refresh:simbad-values`: a key they never asked
 reaches no row, and the reader goes on to its next source or witness, or
 queues the record. What `simbad_sptype.tsv` can then miss is a second object
-holding a key one object already claims, which only the re-pull shows. Every
+holding a key one object already claims, which only the re-pull shows.
+`refresh:simbad-tyc-hd`: its table has a row for every key asked, so a reader
+tells an unasked one apart; a seed's HD it could decide is marked
+(`seed.hd.unasked`) and the close-pair rule throws. Every
 other SIMBAD pull has a reader that takes absence as SIMBAD's answer, so an
-unasked key would pass its check unasked: no HD for a Tycho entry lets a pair
-move stand (`refresh:simbad-tyc-hd`), no component letter lets a source past
+unasked key would pass its check unasked: no component letter lets a source past
 the sibling gate (`refresh:simbad-wds-xids`), no object for a HIP keeps the
 label (`refresh:simbad-idents`). Marking one takes a reader that tells
 unasked from unanswered first.
@@ -200,8 +202,11 @@ which writes every manual step's committed stamp; the body of a Python step is
 outside it. A step times itself with
 `../util/stopwatch.ts`; a pull reads the wait a service asks for through
 `../util/retry-after.ts`, which hands out a duration and never a date, so the
-guard passes its clock read by name. Its `EXCEPTIONS` are three: a perf record, which
-describes a run made on that version, that day; a SID event's date; and the
+guard passes its clock read by name. Its `EXCEPTIONS` are four: a perf record, which
+describes a run made on that version, that day; the membership gate's baseline,
+which is a named release's manifest
+([The baseline](../catalog/membership/release-baseline/README.md#the-baseline));
+a SID event's date; and the
 day a pull took its outside data (`source.retrievedUtc`, both `fetch:*`).
 
 ## The runner — `run.ts`
@@ -316,7 +321,7 @@ Hand-kept lists become derivations over the table:
 - `tests/artifact-freshness.test.ts` iterates every stamp in `build/stamps/`
   and `data/stamps/`.
 - `.worktreeinclude` is gitignored and generated (`pnpm run
-  worktree:include`, which `build:seed` runs first) from the steps
+  worktree:include`, which `build:seed` runs before building) from the steps
   `build:data` selects in the loaded table: each one's declared files under
   `public/` or `build/` (`build/lineage/` among them), its stamped families
   there and its stamp, sorted. No copy is committed, so a step added to the

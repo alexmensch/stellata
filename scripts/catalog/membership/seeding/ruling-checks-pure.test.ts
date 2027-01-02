@@ -36,7 +36,7 @@ describe('staleRulings', () => {
 
   it('refuses a move whose number IV/25 no longer prints on the entry, or that leaves no record', () => {
     expect(stale({ ...MOVE, value: '300' })[0]).toMatch(/IV\/25 does not give the entry HD 300/);
-    expect(stale({ ...MOVE, move: { leaves: '9-9-9' } })[0]).toMatch(/no roster record is seeded on 9-9-9/);
+    expect(stale({ ...MOVE, move: { leaves: '9-9-9' } })[0]).toMatch(/no record is seeded on 9-9-9/);
   });
 
   it('refuses a ruling that changes nothing, but an undecided differs one', () => {
@@ -49,7 +49,7 @@ describe('staleRulings', () => {
   });
 
   it('refuses a ruling on a place no record is seeded at, by name', () => {
-    expect(stale({ ...GJ_ON_HIP, hip: 31 })).toEqual(['HIP 31 gl GJ 3: no roster record is seeded there']);
-    expect(() => requireRulingsHold([row({ ...DIFFERS, tyc: '9-9-9' })], context())).toThrow(/9-9-9 hd 101: no roster record/);
+    expect(stale({ ...GJ_ON_HIP, hip: 31 })).toEqual(['HIP 31 gl GJ 3: no record is seeded there']);
+    expect(() => requireRulingsHold([row({ ...DIFFERS, tyc: '9-9-9' })], context())).toThrow(/9-9-9 hd 101: no record/);
   });
 });

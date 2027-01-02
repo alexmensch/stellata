@@ -56,7 +56,7 @@ in v6 bit 4) and `scripts/binaries/build-binaries.ts` Stage 2
   (HIP 84405, 36 Oph, reads `BA` and matches B at 0.015″). CCDM letters
   usually equal WDS's but nothing guarantees it, which is why a reader
   checks the letter against the star Gaia's match lands on
-  ([Which witness decides an identifier's star](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it)).
+  ([Which witness decides an identifier's star](/docs/catalog-driver.md#9-settling-a-disputed-fact-and-testing-a-rule-before-building-it)).
 - **`theta`, `rho`** (H63, H64): the second `m_hip` component's position
   angle and separation from the first, as Hipparcos measured them at
   J1991.25; blank where the entry printed none. The binaries' star-to-letter
@@ -77,18 +77,17 @@ in v6 bit 4) and `scripts/binaries/build-binaries.ts` Stage 2
   ([Which tiers give a system blend](/scripts/catalog/photometry/README.md#which-tiers-give-a-system-blend--vtierissystemblend)).
 - **Role**: the printed tier of two cascades ([§ 5](/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers)).
   `Vmag` serves the V-magnitude cascade for rows whose Gaia photometry is
-  missing or outside the [Riello 2021](/data/papers/index.md#riello2021) transform's validity range — <!-- count:build-catalog/brightness-colour.v.printed-hip -->966<!-- /count -->
+  missing or outside the [Riello 2021](/data/papers/index.md#riello2021) transform's validity range — <!-- count:build-catalog/brightness-colour.v.printed-hip -->951<!-- /count -->
   rows in the current build. `B-V` serves the ci cascade below the
   synthetic-photometry tier, and is the only **measured** colour reaching
   the rows with no Gaia source at all.
 - **Read by**: `scripts/catalog/photometry/` (`resolveVMagnitude` and
   `resolveColourIndex`, via `parseHipPhotometryTsv`) as those tiers, and the
   classic-ID overlay's binding gate (`scripts/catalog/classic-ids/`) — which
-  needs a V keyed by a designation the overlay itself carries, not by an
-  AT-HYG row ([The binding gate](/data/classic-ids/README.md#the-binding-gate)) — and
+  needs a V keyed by a designation the overlay itself carries ([The binding gate](/data/classic-ids/README.md#the-binding-gate)) — and
   `build:binaries` Stage 1's magnitude gate on the HIP cross-walk
   ([What each tier decides](/scripts/binaries/resolve/README.md#what-each-tier-decides)). All share the one parser.
-  `scripts/catalog/spine/primaries-tables.ts` reads the `hip` and `hd`
+  `scripts/catalog/primaries/primaries-tables.ts` reads the `hip` and `hd`
   columns as I/239's attestation sets — the HIPs the catalogue publishes,
   and the HD numbers it names for them, the route behind `hd:i239` in the
   membership manifest (`scripts/catalog/membership/README.md`).

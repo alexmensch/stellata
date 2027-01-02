@@ -25,7 +25,6 @@ flowchart TD
     SIMBAD["SIMBAD<br/>spectral types · cross-identifications ·<br/>cited values"]
     GCVS["GCVS<br/>variable-star periods and amplitudes"]
     WDS["WDS · ORB6 · MSC<br/>double stars · published orbits ·<br/>multiple-system hierarchies"]
-    ATHYG["AT-HYG v3.3, frozen<br/>which identifiers name one star"]
     EDEN["Edenhofer et al. 3D dust map"]
     ZUCKER["Zucker et al.<br/>molecular-cloud catalogues"]
     PELG["Pelgrims et al.<br/>Local Bubble surface"]
@@ -111,7 +110,6 @@ flowchart TD
   CLASSIC --> IDN
   WGSN --> IDN
   SIMBAD --> IDN
-  ATHYG --> IDN
   I3 -.->|requested sources| GAIA
 
   GAIA --> CATG
@@ -153,7 +151,7 @@ flowchart TD
   classDef validation fill:#c05621,stroke:#7b341e,color:#fff
   classDef client fill:#553c9a,stroke:#322659,color:#fff
 
-  class GAIA,BJ,HIP,TYC,CLASSIC,WGSN,SIMBAD,GCVS,WDS,ATHYG,EDEN,ZUCKER,PELG,LVDB,SKY,JPL source
+  class GAIA,BJ,HIP,TYC,CLASSIC,WGSN,SIMBAD,GCVS,WDS,EDEN,ZUCKER,PELG,LVDB,SKY,JPL source
   class PULL refresh
   class M1,M2,M3,M4,M5,I1,I2,I3,I4,I5,I6,C1,C2,C3,C4,C5,C6,C7,C8,C9,C10,ORB,LIN,E1,E2,E3,E4,E5,E6 stage
   class V1,V2,V3,V4 validation
@@ -187,11 +185,6 @@ A few sources sit outside that loop and are replaced by hand when a new
 release appears: the Washington Double Star catalogue and its orbit
 catalogue, the variable-star catalogue, the Stellarium figures, the
 nearby-galaxy database, the cloud and Local Bubble tables.
-
-AT-HYG, the compiled catalogue Stellata was first built from, no longer
-decides anything about what ships. It stays committed, frozen, for one
-job: it is the record of AT-HYG's decisions about which identifiers name
-one star — something no primary catalogue publishes.
 
 ## Multiple-star assembly
 
@@ -241,7 +234,7 @@ below as well as the star catalogue.
 
 ## Identity — which stars exist and what they are called
 
-Three questions that AT-HYG used to answer together are now answered
+Three questions are answered
 separately, each from the catalogues that actually publish the answer.
 
 **Labels.** The classic designations — HD, HR, Bayer, Flamsteed, Gliese —
@@ -258,8 +251,8 @@ passes the same brightness check as the double stars: two cross-matches
 agreeing is not proof, since both routinely land on the same wrong source
 next to a star too bright for Gaia. Gaia saturates near magnitude 3, so a
 Gaia-keyed table cannot carry Vega, Sirius or Betelgeuse at all; for those,
-and for stars the cross-indexes miss, AT-HYG's frozen cells remain the
-fallback.
+and for stars the cross-indexes miss, the labels come from the primary
+catalogues' own links.
 
 **Names.** The IAU working group on star names is the only authority on
 what a star is called: it supplies the <!-- count:build-catalog/namingIauNamed -->447<!-- /count --> approved proper names the
@@ -272,14 +265,13 @@ whole ladder is [the star-naming contract](star-naming.md).
 **Membership.** A star is in the catalogue for one of two reasons. Either a
 primary catalogue names it by a classical designation — HD, HR, Bayer,
 Flamsteed, Hipparcos, Gliese or an IAU name — or Gaia measures it at
-visual magnitude 11 or brighter. The first term starts from AT-HYG's
-<!-- count:inherited-spine/rows -->313,257<!-- /count --> rows, re-keyed on the designations the primaries publish for each,
-and adds the 63,653 stars those primaries name that AT-HYG never carried —
-most of them HD stars a defect in AT-HYG's own cross-matching dropped. The
+visual magnitude 11 or brighter. The first term is built from those catalogues'
+own cross-references: which Tycho-2 entry, Hipparcos number, HD and Gliese number
+name one star. The
 second term adds the Gaia stars down to that floor that no classical catalogue
 names. Both
 are written to one committed membership list, regenerated and compared on
-every change, and every addition carries a stated reason.
+every change.
 
 Before membership can be decided, the build writes the list of Gaia
 sources the identity checks need to weigh — every candidate either
@@ -295,8 +287,7 @@ originates one on its own. Every candidate passes the brightness check and
 a check that it is not a sibling component's source. Where the witnesses
 disagree, or reach nothing, the record goes to a review queue, and a
 committed disposition — each with its measured evidence — settles it. A
-label no primary catalogue attests (a Flamsteed number only AT-HYG
-printed, for instance) is removed and listed on a ledger rather than
+label no primary catalogue attests is removed and listed on a ledger rather than
 shipped.
 
 ## Star-catalogue assembly
@@ -333,10 +324,10 @@ across the model.
 **Brightness and colour index.** A star's visual (Johnson V) magnitude is
 transformed from Gaia's own broadband measurements through a published
 relation ([Riello 2021](/data/papers/index.md#riello2021)), which covers
-<!-- count:build-catalog/brightness-colour.v.gaia-riello -->963,810<!-- /count --> stars. Gaia's detectors saturate on the brightest stars, so
-those fall back to Hipparcos's printed V (<!-- count:build-catalog/brightness-colour.v.printed-hip -->966<!-- /count -->), then Tycho-2
-(<!-- count:build-catalog/brightness-colour.v.tycho2.inside-bt-vt-range -->186<!-- /count --> inside its colour range, <!-- count:build-catalog/brightness-colour.v.tycho2.outside-bt-vt-range -->6<!-- /count --> outside)
-and the Gliese catalogue (<!-- count:build-catalog/brightness-colour.v.gliese -->20<!-- /count -->). The B−V colour index follows a similar
+<!-- count:build-catalog/brightness-colour.v.gaia-riello -->963,843<!-- /count --> stars. Gaia's detectors saturate on the brightest stars, so
+those fall back to Hipparcos's printed V (<!-- count:build-catalog/brightness-colour.v.printed-hip -->951<!-- /count -->), then Tycho-2
+(<!-- count:build-catalog/brightness-colour.v.tycho2.inside-bt-vt-range -->187<!-- /count --> inside its colour range, <!-- count:build-catalog/brightness-colour.v.tycho2.outside-bt-vt-range -->6<!-- /count --> outside)
+and the Gliese catalogue (<!-- count:build-catalog/brightness-colour.v.gliese -->22<!-- /count -->). The B−V colour index follows a similar
 ladder: a published Gaia colour relation, then Hipparcos's printed B−V,
 then Gaia's synthetic photometry, then the colour implied by the
 spectral class. Intrinsic brightness is always *derived* from the
@@ -372,7 +363,7 @@ genuinely measured depth (Alpha Centauri and Proxima) survives.
 **Missing companions.** Thousands of well-known companions — Sirius B,
 the components of Algol — have no entry of their own in general star
 catalogues. These are minted as first-class objects from the
-multiple-star table (<!-- count:build-catalog/promotion.minted.keyed -->4,205<!-- /count --> keyed on an identifier of their own, <!-- count:build-catalog/promotion.minted.synthetic -->11,665<!-- /count --> addressed by a synthetic key), positioned by
+multiple-star table (<!-- count:build-catalog/promotion.minted.keyed -->4,190<!-- /count --> keyed on an identifier of their own, <!-- count:build-catalog/promotion.minted.synthetic -->11,662<!-- /count --> addressed by a synthetic key), positioned by
 their own measurement, else by their orbit or measured separation off their
 primary ([Position](/scripts/catalog/companions/placement/README.md#position)), and given an honest brightness:
 a companion never inherits its primary's full brightness, and a row with
@@ -465,9 +456,9 @@ output counts — stars kept, matches made, companions minted, records set
 aside and why — against an expected snapshot, so any unexplained drift
 fails the build instead of shipping silently. The lineage tripwires above
 run on every build, and a parity test holds the membership list to
-account: every AT-HYG row maps to exactly one membership row (bar a
-reviewed handful folded together as duplicates), every addition has a
-reason, and the built catalogue carries exactly the designations the
+account: every difference from the last release's is on a list, every star
+the Henry Draper and Hipparcos catalogues place is on a record or on the list of
+close companions that share one, and the built catalogue carries exactly the designations the
 membership list does, less the records set aside. A corpus of named stars and a
 random SIMBAD sample are compared against the built catalogue, and
 refined distances are compared against supergiants with independently

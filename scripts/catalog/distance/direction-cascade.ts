@@ -113,7 +113,7 @@ export function hip2PmDisagrees(
 const solutionOf = (position: MeasuredPosition, via: VelocityVia): DirectionSolution =>
   ({ position, velVia: position.motion === null ? 'zero' : via });
 
-/** Select the astrometric solution one spine row's sky direction comes from,
+/** Select the astrometric solution one record's sky direction comes from,
  *  through the trust cascade. Route semantics + priority order in ./README.md#direction-resolution.
  *
  *  `none` only when no tier reaches the row at all. That is a record with no

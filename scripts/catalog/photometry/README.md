@@ -57,7 +57,7 @@ scripts/catalog/photometry/
                                  which calls it too.
                                  The same walk lists every HIP and HD the
                                  slice publishes and its HIP → HD pairing,
-                                 which ../spine/primaries-tables.ts reads as
+                                 which ../primaries/primaries-tables.ts reads as
                                  I/239, and each double-star entry's
                                  reference component (`m_hip`'s first
                                  letter) with the other component's
@@ -108,10 +108,10 @@ V = G − f(BP−RP)      Riello 2021 (/data/papers/index.md#riello2021), inside
 ```
 
 Per-tier routing, the stage's count block over every row that reached the V step
-([Brightness-colour lineage](#brightness-colour-lineage)): `gaia_riello` **<!-- count:build-catalog/brightness-colour.v.gaia-riello -->963,810<!-- /count -->** ·
-`printed_hip` **<!-- count:build-catalog/brightness-colour.v.printed-hip -->966<!-- /count -->** · `tycho2` **<!-- count:build-catalog/brightness-colour.v.tycho2.inside-bt-vt-range -->186<!-- /count -->** inside its counted
-colour range and **<!-- count:build-catalog/brightness-colour.v.tycho2.outside-bt-vt-range -->6<!-- /count -->** outside · `gliese` **<!-- count:build-catalog/brightness-colour.v.gliese -->20<!-- /count -->** · `curated`
-**<!-- count:build-catalog/brightness-colour.v.curated -->1<!-- /count -->**, residual `none` **<!-- count:build-catalog/brightness-colour.v.none -->637<!-- /count -->** — rows no tier lights, which park
+([Brightness-colour lineage](#brightness-colour-lineage)): `gaia_riello` **<!-- count:build-catalog/brightness-colour.v.gaia-riello -->963,843<!-- /count -->** ·
+`printed_hip` **<!-- count:build-catalog/brightness-colour.v.printed-hip -->951<!-- /count -->** · `tycho2` **<!-- count:build-catalog/brightness-colour.v.tycho2.inside-bt-vt-range -->187<!-- /count -->** inside its counted
+colour range and **<!-- count:build-catalog/brightness-colour.v.tycho2.outside-bt-vt-range -->6<!-- /count -->** outside · `gliese` **<!-- count:build-catalog/brightness-colour.v.gliese -->22<!-- /count -->** · `curated`
+**<!-- count:build-catalog/brightness-colour.v.curated -->1<!-- /count -->**, residual `none` **<!-- count:build-catalog/brightness-colour.v.none -->636<!-- /count -->** — rows no tier lights, which park
 as `no_v_magnitude`, so a shipped record never carries it (`ShippedBrightness`'s
 type rules it out).
 
@@ -160,18 +160,12 @@ B−V = (G−V)(BP−RP) − (G−B)(BP−RP)    inside both relations' validity
   → none                              the record bakes SOLAR_BV_FALLBACK
 ```
 
-Per-tier routing over the shipped records: `gaia_relation` **<!-- count:build-catalog/brightness-colour.ci.gaia-relation -->882,189<!-- /count -->** ·
-`printed_hip_bv` **<!-- count:build-catalog/brightness-colour.ci.printed-hip-bv -->9,333<!-- /count -->** · `gspc` **<!-- count:build-catalog/brightness-colour.ci.gspc -->12,099<!-- /count -->** ·
-`spectral_derived` **<!-- count:build-catalog/brightness-colour.ci.spectral-derived -->3,766<!-- /count -->** · `none` **<!-- count:build-catalog/brightness-colour.ci.none -->57,602<!-- /count -->**, which
+Per-tier routing over the shipped records: `gaia_relation` **<!-- count:build-catalog/brightness-colour.ci.gaia-relation -->882,197<!-- /count -->** ·
+`printed_hip_bv` **<!-- count:build-catalog/brightness-colour.ci.printed-hip-bv -->9,327<!-- /count -->** · `gspc` **<!-- count:build-catalog/brightness-colour.ci.gspc -->12,105<!-- /count -->** ·
+`spectral_derived` **<!-- count:build-catalog/brightness-colour.ci.spectral-derived -->3,766<!-- /count -->** · `none` **<!-- count:build-catalog/brightness-colour.ci.none -->57,615<!-- /count -->**, which
 bakes the solar colour. The relation carries the bulk; the two measured tiers under
 it take the rows past its colour and saturation bounds, and the rest reach
 neither and take a derived colour or none.
-
-The spine's printed `ci` cell used to sit where those two tiers now do. It is
-not a source — it is AT-HYG's amalgamation of catalogues we can pull
-ourselves ([§ 5](/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers)) — so retiring it costs the rows it
-alone reached a measured colour and hands them to the derived tiers. That is
-the trade the residual policy asks for.
 
 `resolveColourIndex` returns the shared cascade shape
 (`../cascade-result.ts`): the tier, its value with the rows it rests on (the
@@ -270,7 +264,7 @@ rows Hipparcos never observed, which no other measured source reaches.
 and read side by side they appear to — synthetic disagrees with Table 5.9 by
 p50 0.023 where [Where the colour bound comes from](#where-the-colour-bound-comes-from) has a printed cell
 disagreeing by p50 0.052. Two reasons that is not a ranking. The references
-differ: that section measures the **spine's** cell, not the `I/239` tier.
+differ: that section measures **AT-HYG's** cell, not the `I/239` tier.
 And both are measured only where the relation itself applies, `BP−RP` ≤ 1.75
 — which is precisely where neither of these tiers runs. Where they do
 compete, past the relation's bound, there is no third measurement to rank
@@ -284,7 +278,7 @@ this build cannot tell a giant from a dwarf on the no-Apsis population the
 tier serves — `lumClass` is 255 for most of it. So 1.75, not the relation's
 stated 4.0, is what `gaiaBMinusV` gates on.
 
-Measured against the **spine's** printed `ci` cell over the no-Apsis
+Measured against **AT-HYG's** printed `ci` cell over the no-Apsis
 population — not the `I/239` tier that replaced it, and both sides
 observed-convention, so the comparison is like-for-like — the published note
 is visible in the data:

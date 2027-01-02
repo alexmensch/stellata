@@ -57,11 +57,11 @@ with both tables and `gaia_native` first-hand is in
 [The values pull](/data/simbad/README.md#the-values-pull).
 
 **Both halves, because the manifest carries value provenance for neither.**
-The predicate this replaced read the spine's `pos_src` / `dist_src` /
+The predicate this replaced read AT-HYG's `pos_src` / `dist_src` /
 `mag_src` / `rv_src` / `pm_src` marks. Nothing in
 [Columns](../../catalog/membership/README.md#columns) restates them — the record
 build resolves each cascade's tier itself — so an identity-only rebase drops
-the exact class [§ 5](/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers) retires. Measured: of the 11,050 spine rows the old
+the exact class [§ 5](/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers) retires. Measured: of the 11,050 rows the old
 predicate selected, an identity-only predicate covers 5,799 and loses 5,238,
 of which **5,135 are `rv_src`-only**. HIP 22255 and HD 150688 are the
 other shape — `dist_src=G_R2`, a Gaia DR2 distance the driver swap retired,
@@ -168,7 +168,7 @@ about the VALUE and nothing before Phase B knows it:
    under and look each up in Phase A's bindings.
 2. A row one bound object answers is done — **`answered` is the common
    case and it costs no request at all**, which is what keeps the pass
-   cheap over the whole manifest: on the spine-scoped pull that introduced
+   cheap over the whole manifest: on the pull that introduced
    the union, 280,676 of 313,257 rows asked nothing.
 3. Otherwise ask the namespaces Phase A never bound. A namespace it DID
    bind is not re-asked: it has answered, with the absence of a value.
@@ -237,7 +237,8 @@ alone, and returns one of three verdicts per binding:
   column**: the Gaia namespace misses, SIMBAD's DR3 id for the object
   differs, and reading that difference as "these are different stars"
   would be wrong — it is a disagreement about the release
-  (`data/athyg/stale_gaia_source_ids.tsv` enumerates the six).
+  (the `simbad_dr2_object` rows of
+  `data/membership/binding-review-dispositions.tsv`).
 - **Vetoed** — SIMBAD holds a DR3 id and it is not the asking one. Only
   DR3 can contradict: each release numbers the same star differently, so a
   differing DR2 id is no evidence either way.

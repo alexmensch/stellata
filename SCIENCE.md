@@ -97,6 +97,10 @@ enough to see it.
 
 ## Data sources
 
+Each source keeps its own terms: [The source data](README.md#the-source-data),
+[Licences of catalogue tables](/data/README.md#licences-of-catalogue-tables).
+What the files built from them are under: [The built catalogue files](README.md#the-built-catalogue-files).
+
 - **Gaia DR3** (astrometry, photometry, astrophysical parameters,
   non-single-star orbits): ESA / DPAC, https://gea.esac.esa.int/archive/ —
   [Vallenari 2023](/data/papers/index.md#vallenari2023). Licence
@@ -129,18 +133,6 @@ enough to see it.
       star rather than fitting a population — which is what lets it serve the
       red rows the relation's colour bound excludes
       ([The ci cascade](scripts/catalog/photometry/README.md#the-ci-cascade)).
-- **AT-HYG v3.3** (stellar catalogue): https://codeberg.org/astronexus/athyg
-  — maintained by David Nash. The build's one AT-HYG-derived input is the
-  frozen `data/athyg/inherited-spine.tsv`, read for its record of AT-HYG's
-  merge decisions — which designations name one star, and which Gaia source
-  it bound — that no primary supplies. The upstream
-  `data/athyg/athyg_33_classic_ids.csv` stays committed as provenance and is
-  **not** a build input; nothing on the `build:catalog` path may read it.
-  Membership is the primaries-derived manifest at
-  `data/membership/membership-manifest.tsv`, which the record build walks;
-  every field on a record is sourced from a first-order catalogue this build
-  pulls itself. Licence CC-BY-SA-4.0 follows the subset it derives from.
-  Contract: [§ 3](docs/catalog-driver.md#3-the-inherited-spine) and [§ 3.1](docs/catalog-driver.md#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries).
 - **Classic-designation cross indexes** (HD / HR / Bayer / Flamsteed /
   Gliese), the classic-ID label overlay and part of the membership term
   it derives from — four frozen
@@ -160,8 +152,8 @@ enough to see it.
       Catalogue 5th revised ed. HR ↔ HD. No licence stated.
     - `J/A+A/670/A19/cns5` — [Golovin 2023](/data/papers/index.md#golovin2023). GJ ↔ Gaia EDR3 source_id ↔ HIP,
       volume-limited to 25 pc. CC BY 4.0.
-  Live SIMBAD/VizieR resolution is deliberately **not** used for the
-  identifier spine — the build never touches the network, and
+  Live SIMBAD/VizieR resolution is **not** used for
+  identifiers — the build never touches the network, and
   component-level cross-IDs churn between queries.
 - **IAU WGSN naked-eye catalogue + faint approved names** (`NEC.csv`,
   <!-- count:wgsn/necRows -->9,297<!-- /count --> rows; `wgsnFaints.csv`, <!-- count:wgsn/faintsRows -->132<!-- /count --> rows; 2025-05 release under
@@ -173,6 +165,11 @@ enough to see it.
   designations with component attribution. Supersedes the 2022 IAU-CSN
   text file. Normalised + keyed by `pnpm run build:wgsn`
   (`data/iau-wgsn/README.md`).
+- **Flamsteed's 1725 catalogue** (`data/flamsteed/`):
+  [Wagman 1987](/data/papers/index.md#wagman1987), transcribed by hand
+  2027-01-01. Which star each of his numbers names, where the Bright Star
+  Catalogue prints none, and his count per constellation; the first source of a
+  star's Flamsteed number ([The rule](scripts/catalog/flamsteed/README.md#the-rule)).
 - **Hipparcos printed V and B − V** (`I/239/hip_main`, `HIP`+`Vmag`+`B-V`
   slice at `data/hipparcos/hip_main_vmag.tsv`): [ESA 1997](/data/papers/index.md#esa1997). The
   printed tier of the V-magnitude cascade for stars whose Gaia photometry
@@ -191,16 +188,16 @@ enough to see it.
   [CC BY 4.0](http://dc.g-vo.org/tableinfo/gedr3dist.main)
   ([terms](/data/README.md#licences-of-catalogue-tables)).
 - **Tycho-2** (`I/259` `tyc2` + `suppl_1`, filtered to the mentioned TYCs
-  at `data/tycho2/`): [Høg 2000](/data/papers/index.md#hog2000). Retrieved
-  2026-08-25. CC BY-NC 3.0 IGO, credit ESA
+  at `data/tycho2/`): [Høg 2000](/data/papers/index.md#hog2000).
+  CC BY-NC 3.0 IGO, credit ESA
   ([terms](/data/README.md#licences-of-catalogue-tables)). The first-order source for the
   TYC-bearing rows Gaia does not reach — mean positions at **J2000.0**
   (each fit centred on per-star, per-coordinate mean observation epochs),
   proper motions, and BT/VT photometry, so
   the direction, PM and V cascades of [§ 5](docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers) route
-  here rather than to any printed cell. It reaches every one of the
-  TYC-bearing membership rows; propagating from those J2000.0 positions is
-  what fixes the printed cells' unpropagated staleness (~27″ worst case).
+  here rather than to any printed cell. Which
+  TYC-bearing membership rows it reaches:
+  [The request set](/data/tycho2/README.md#the-request-set--manifest--iv25).
 - **El-Badry wide binaries** (the author's release,
   [Zenodo 4435257](https://zenodo.org/records/4435257), at
   `data/wide-binaries/`):
@@ -240,8 +237,8 @@ enough to see it.
   of Visual Binary Stars (ORB6)**: [Mason 2001](/data/papers/index.md#mason2001) (WDS);
   [Hartkopf 2001](/data/papers/index.md#hartkopf2001) (ORB6).
   Maintained continuously at the U.S. Naval Observatory and Georgia
-  State University. Used to recover binary-pair geometry that AT-HYG
-  collapses to a single row: visually-resolved separations ρ and
+  State University. Used to recover binary-pair geometry that other catalogues
+  collapse to a single row: visually-resolved separations ρ and
   position angles θ from WDS, full orbital element fits (P, T, e,
   a, i, ω, Ω) from ORB6 for ~4k systems. Raw fixed-width text files
   committed under `data/wds/`, downloaded directly from
@@ -467,8 +464,7 @@ project-wide non-goals list. Per-subsystem physics, formulas, and
 modelling decisions split out into `docs/`:
 
 ```
-docs/science-catalog-ingestion.md      The merge AT-HYG performed,
-                                        Bailer-Jones + LMC-kinematic
+docs/science-catalog-ingestion.md      Bailer-Jones + LMC-kinematic
                                         distance overrides, driver
                                         astrometry, current-epoch
                                         space-motion propagation.

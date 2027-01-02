@@ -138,7 +138,7 @@ export function parseSimbadValuesTsv(text: string, from: Declared & RowKeyed<num
   return index;
 }
 
-/** The record's SIMBAD row, walked in `SIMBAD_NAMESPACE_VALUES` order. Its `source_id` cell may name another source than the record's (the DR2/DR3 case, pinned in `spine/inherited-spine-guard.test.ts`). */
+/** The record's SIMBAD row, walked in `SIMBAD_NAMESPACE_VALUES` order. Its `source_id` cell may name another source than the record's (the DR2/DR3 case). */
 export function lookupSimbadValues(
   index: SimbadValueIndex,
   keys: SimbadRecordKeys,

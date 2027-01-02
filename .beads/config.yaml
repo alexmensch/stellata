@@ -54,8 +54,8 @@
 # - github.repo
 
 # No JSONL export: issues live in Dolt and sync over the refs/dolt/*
-# remote via `bd dolt push`, which the pre-push git hook runs on every
-# `git push`. .beads/issues.jsonl is never written; no-git-ops keeps bd
+# remote, which `pnpm run build:seed` pushes after every landing.
+# .beads/issues.jsonl is never written; no-git-ops keeps bd
 # off the project's git tree entirely.
 export.auto: false
 export.git-add: false

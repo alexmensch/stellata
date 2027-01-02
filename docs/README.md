@@ -53,17 +53,17 @@ extragalactic-roadmap.md  Design gate for the extragalactic deep-field
                         future src/client/extragalactic/.
 catalog-driver.md       DURABLE CONTRACT for how membership,
                         identifiers, and per-field values are sourced
-                        now AT-HYG is retired as the driver — read it
-                        before designing anything in that space:
+                        — read it before designing anything in that space:
                         primaries-derived membership manifest, frozen-CDS
                         classic-ID label overlay, HD→Gaia join route,
                         bright / no-Gaia rescue tiers, record-parity
-                        contract, SID migration policy, which
-                        witness decides an identifier's star, and what
-                        may set a limit in a catalogue rule. Spans
-                        scripts/catalog/, scripts/binaries/,
-                        scripts/refresh/, data/, url-state, and the SID
-                        ledger.
+                        contract, SID migration policy, reading a
+                        disputed fact's origin before calling a source
+                        wrong, which witness decides an identifier's
+                        star, and what may set a limit in a catalogue
+                        rule. Spans scripts/catalog/,
+                        scripts/binaries/, scripts/refresh/, data/,
+                        url-state, and the SID ledger.
 convention-deviations.md  Where what we show knowingly differs from
                         common usage or a naming authority, and why: one
                         section per decision, Flamsteed numbers first.
@@ -105,12 +105,11 @@ science-hdr-pipeline.md Design gate for the HDR epic: the
                         spans star-pipeline, milkyway, solar-system,
                         local-group, chart-mode and the future
                         src/client/hdr/.
-science-catalog-ingestion.md   AT-HYG/Gaia/Hipparcos merge, Bailer-
+science-catalog-ingestion.md   Gaia / Hipparcos ingestion, Bailer-
                         Jones + LMC-kinematic distance overrides,
                         driver astrometry, current-epoch space-motion
                         propagation. Its AT-HYG-framed sections are
-                        superseded by catalog-driver.md; it says which
-                        and why.
+                        research records; it says which.
 science-stellar-modelling.md   Physical radius, brightness/size
                         perception model, colour temperature routing +
                         Teff calibration, variable-star pulsation.

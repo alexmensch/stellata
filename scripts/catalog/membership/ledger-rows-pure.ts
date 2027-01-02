@@ -2,22 +2,6 @@
 
 import { RECORD_KEY_COLUMNS, type RecordIdentifiers } from '../lineage/identity/identity-pure';
 
-/** The record-parity reason enum (/docs/catalog-driver.md#61-record-parity) for records the primaries admit that the spine lacked. */
-export const ADDITION_REASONS = [
-  'admitted:hd_link_gap',
-  'admitted:hd_omitted',
-  'admitted:hip_omitted',
-  'admitted:cns5_census',
-] as const;
-export type AdditionReason = (typeof ADDITION_REASONS)[number];
-
-/** A primary's row whose every designation a spine record already answers to,
- *  so admitting it would make that record's SID key ambiguous. Ledgered onto
- *  the record it resolves to rather than admitted; the suffix is that record's
- *  designation. */
-export const COMPONENT_REASON_PREFIX = 'component:';
-export type ComponentReason = `${typeof COMPONENT_REASON_PREFIX}${string}`;
-
 export const OWN_CANDIDATE_REASONS = [
   'refused_mag', 'refused_sibling', 'withheld', 'runner_up', 'component',
 ] as const;
@@ -29,9 +13,16 @@ export interface OwnCandidate {
   readonly of: string;
 }
 
-export const LEDGER_COLUMNS = [...RECORD_KEY_COLUMNS, 'reason'] as const;
-export interface AdditionLedgerRow extends RecordIdentifiers {
-  reason: AdditionReason | ComponentReason;
+/** Why a primary's row founds no record: seeding/README.md#the-component-ledger */
+export const COMPONENT_REASONS = ['every_hd', 'same_number', 'same_source', 'same_hip', 'companion'] as const;
+export type ComponentReason = (typeof COMPONENT_REASONS)[number];
+
+export const COMPONENT_LEDGER_COLUMNS = [...RECORD_KEY_COLUMNS, 'component_of', 'reason'] as const;
+/** see seeding/README.md#the-component-ledger */
+export interface ComponentLedgerRow extends RecordIdentifiers {
+  /** A designation of the record the reason names. */
+  componentOf: string;
+  reason: ComponentReason;
 }
 
 export const BINDING_REVIEW_VERDICTS = ['contested', 'collision', 'unconfirmed', 'disposed'] as const;
@@ -54,25 +45,6 @@ export type BindingReviewRow = Record<Exclude<(typeof BINDING_REVIEW_COLUMNS)[nu
   verdict: BindingReviewVerdict;
 };
 
-/** The label cells the shipped records are compared with the spine's on, and how each can differ. see spine-comparison/README.md */
-export const SPINE_DIFF_CELLS = ['hip', 'hd', 'hr', 'gl', 'flam'] as const;
-export type SpineDiffCell = (typeof SPINE_DIFF_CELLS)[number];
-export const SPINE_DIFF_CHANGES = ['added', 'removed', 'replaced'] as const;
-export type SpineDiffChange = (typeof SPINE_DIFF_CHANGES)[number];
-export interface SpineDiff {
-  readonly cell: SpineDiffCell | 'tyc';
-  readonly change: SpineDiffChange;
-  /** Empty where the side has no value. */
-  readonly spine: string;
-  readonly ships: string;
-}
-
-export const MERGE_DIVERGENCE_COLUMNS = [...RECORD_KEY_COLUMNS, 'cell', 'change', 'spine', 'ships'] as const;
-/** see spine-comparison/README.md */
-export interface MergeDivergenceRow extends RecordIdentifiers, Omit<SpineDiff, 'cell'> {
-  cell: SpineDiffCell;
-}
-
 /** Why a HIP two Tycho-2 entries carry sits on neither. */
 export const PAIR_REVIEW_REASONS = [
   'unwitnessed', 'no_entry_matches', 'several_match', 'gate_refused',
@@ -84,6 +56,22 @@ export const PAIR_REVIEW_COLUMNS = [...RECORD_KEY_COLUMNS, 'entries', 'reason'] 
 export interface PairReviewRow extends RecordIdentifiers {
   entries: readonly string[];
   reason: PairReviewReason;
+}
+
+/** Why a V/70A row founds no record: seeding/README.md#the-v70a-cohort. */
+export const V70A_LISTED_REASONS = [
+  'component', 'hd_on_record', 'star_on_record', 'cns5_components', 'unidentified',
+] as const;
+export type V70aListedReason = (typeof V70A_LISTED_REASONS)[number];
+
+export const V70A_LISTED_COLUMNS = ['name', 'comp', 'reason', 'evidence'] as const;
+/** see seeding/README.md#the-rows-it-lists */
+export interface V70aListedRow {
+  /** V/70A's own `name` and `comp` cells. */
+  name: string;
+  comp: string;
+  reason: V70aListedReason;
+  evidence: string;
 }
 
 /** How the row's `gaia_source_id` is justified: README.md#columns. */

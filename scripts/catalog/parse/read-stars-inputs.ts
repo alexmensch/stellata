@@ -23,7 +23,9 @@ import { cns5AstrometryByGj } from '../classic-ids/classic-ids-parse';
 import { createConstellationAssignment, iauEdgeRecords } from './constellations/constellations';
 import { STELLARIUM } from './constellations/stellarium-source';
 import { closestCompanionBySource } from '../distance/closest-companion-pure';
-import { companionOwnGaiaSources, readMultiplesTsv } from '../companions/multiples-row';
+import { hdSyntheticBridges } from '../../sid/sid-pure';
+import { loadStoredEdges } from '../../sid/stored-edges';
+import { bridgedCompanions, companionOwnGaiaSources, readMultiplesTsv } from '../companions/multiples-row';
 import { buildPairMemberParallaxIndex, unpulledSiblingsMessage } from '../distance/parallax/pair-member-parallax';
 import { addMagnitudeTermAstrometry, readMagnitudeTermSourceIds } from '../membership/magnitude-term/magnitude-term';
 import type { ReadStarsOptions } from './stars-parse';
@@ -148,6 +150,7 @@ export async function loadReadStarsInputs(): Promise<ReadStarsInputs> {
 
   const multiples = readMultiplesTsv();
   const companionGaiaSources = companionOwnGaiaSources(multiples);
+  const bridged = bridgedCompanions(multiples, hdSyntheticBridges(loadStoredEdges()));
   const closestCompanionArcsec = closestCompanionBySource(multiples);
   const pairMemberParallax = timed(
     'Indexing bound-pair sibling parallaxes',
@@ -194,6 +197,6 @@ export async function loadReadStarsInputs(): Promise<ReadStarsInputs> {
   return {
     curatedRecords: CURATED_RECORDS,
     bailerJones, apsisMap, gspcMap, simbadSpectral, sptypeOverrides, simbadValues, directions,
-    hipVMag, hipBv, gliese, excludedGaiaFits: new Set(ASTROMETRY_EXCLUSIONS.read().keys()), pairMemberParallax, companionGaiaSources, closestCompanionArcsec, dustGrid, conAssignment, counts,
+    hipVMag, hipBv, gliese, excludedGaiaFits: new Set(ASTROMETRY_EXCLUSIONS.read().keys()), pairMemberParallax, companionGaiaSources, bridgedCompanions: bridged, closestCompanionArcsec, dustGrid, conAssignment, counts,
   };
 }

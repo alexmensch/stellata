@@ -2,8 +2,7 @@
 
 The frozen CDS tables that carry HD / HR / Bayer / Flamsteed / GJ
 designations, the source_id-keyed overlay joined out of them, and the review
-queues the merge onto the catalogue's records produces. This is the identifier
-half of the AT-HYG retirement — [§ 2](/docs/catalog-driver.md#2-identifier-sources--frozen-cds-files-not-live-simbad) decides the
+queues the merge onto the catalogue's records produces. [§ 2](/docs/catalog-driver.md#2-identifier-sources--frozen-cds-files-not-live-simbad) decides the
 sources, [§ 4](/docs/catalog-driver.md#4-how-hd-reaches-gaia) the HD→Gaia route and the ambiguity / precedence policy.
 
 ```
@@ -53,10 +52,7 @@ label_flips.tsv                    Pipeline-derived, and by
                                    folder's build — that is where the merge
                                    runs. EVERY change the merge makes to
                                    the seeded labels, with a disposition
-                                   each; what the records ship otherwise than
-                                   the spine printed is
-                                   data/membership/merge-divergence.tsv
-                                   (/scripts/catalog/membership/spine-comparison/README.md).
+                                   each.
 classic_id_overrides.tsv           Hand-curated. The escape
                                    hatch for a CDS join review finds wrong
                                    (/scripts/catalog/classic-ids/label-merge/README.md#curated-overrides-and-what-does-not-belong-in-them).
@@ -93,12 +89,11 @@ The tables:
   3,690 rows, every one Bayer- or Flamsteed-bearing (HR 8832 is absent) —
   a cross index for those designations, with no larger slice behind it;
   HR routes via `bsc5.tsv`, HD via `tyc2_hd.tsv`. 2,185 rows carry a Bayer
-  letter, 2,757 a Flamsteed number — 119 Flamsteed numbers the spine
-  carries are not among them (`data/membership/README.md`). Two of those
+  letter, 2,757 a Flamsteed number. Two of those
   rows leave the table as curated corrections (the file list above), so
   consumers see <!-- count:wgsn/iv27aBayerCells -->2,183<!-- /count --> Bayer and 2,755 Flamsteed cells.
   `bayer` is IV/27A's own lowercase three-letter form
-  (`alf`, `kap`), **not** AT-HYG's (`Alp`) — and neither is canonical:
+  (`alf`, `kap`), **not** HYG's (`Alp`) — and neither is canonical:
   [§ 4](/docs/star-naming.md#4-canonical-designation-forms) stores the Unicode glyph, sourced from the
   IAU WGSN naked-eye catalogue, and demotes this table to the V > 6.5
   tail; both ASCII conventions are normaliser inputs there. <!-- count:wgsn/iv27aVariableRejected -->134<!-- /count --> of
@@ -172,7 +167,7 @@ gaia_source_id  hd  hr  hip  gj  bayer
   one object attaches to every matching record (<!-- count:classic-id-overlay/hdOnMultipleSources -->7<!-- /count --> HDs land on >1 source),
   and a record can carry several (<!-- count:classic-id-overlay/sourcesWithMultipleHd -->136<!-- /count --> sources carry >1 HD).
 - `gj` is a bare CNS5 number with its component letter appended
-  (`551C`). The `Gl` vs `GJ` prefix AT-HYG prints is a display choice and
+  (`551C`). The `Gl` vs `GJ` prefix is a display choice and
   is deliberately not baked in here.
 - `bayer` carries IV/27A's constellation (`alf Lyr`). Its Flamsteed numbers
   reach a record through
@@ -185,11 +180,10 @@ HD→TYC→source_id and HIP→source_id routes land on different sources
 (every pair differs only in its low digits — resolved close pairs where
 the two walks pick different components). The HD route is the authority;
 these are a review queue for the parity ledger, not a mechanical
-resolution. All <!-- count:classic-id-overlay/classic-ids.route.disagree -->18<!-- /count --> are disposed `no-identity-event` in
-`hd_hip_route_disagreements_review.tsv`: in every row one spine record
-holds both designations, so the disagreement is over which component's
-source the walks bound, never over which record the star is
-([The swap parity ledger](/scripts/catalog/spine/README.md#the-swap-parity-ledger)).
+resolution. Each is disposed in `hd_hip_route_disagreements_review.tsv`:
+`no-identity-event` where one record holds both designations, so the
+disagreement is over which component's source the walks bound; `split`
+where the pair is two records, the HIP on one and the HD on the other.
 
 ## The binding gate
 
@@ -237,8 +231,7 @@ routinely land on the *same* wrong source, so α Cen B counted among the <!-- co
 route agreements, not the <!-- count:classic-id-overlay/classic-ids.route.disagree -->18<!-- /count --> disagreements.
 
 **The gate reads the V cascade's three printed tiers**, keyed on designations
-the overlay row itself carries — deliberately not on AT-HYG, which the overlay
-has to outlive. `gateableVia` partitions what it reaches: **printed_hip <!-- count:classic-id-overlay/gateableVia.printed_hip -->99,799<!-- /count -->**
+the overlay row itself carries. `gateableVia` partitions what it reaches: **printed_hip <!-- count:classic-id-overlay/gateableVia.printed_hip -->99,799<!-- /count -->**
 (`data/hipparcos/hip_main_vmag.tsv`), **tycho2 <!-- count:classic-id-overlay/gateableVia.tycho2 -->254,135<!-- /count -->** (`VT − 0.090(BT − VT)`
 on a TYC that IV/25 routes to that very source), **gliese <!-- count:classic-id-overlay/gateableVia.gliese -->1,052<!-- /count -->**. Only
 `gateSkippedNoPrintedV` — **<!-- count:classic-id-overlay/gateSkippedNoPrintedV -->2,737<!-- /count -->** rows — has no V to hold G against;
@@ -260,48 +253,39 @@ missing from the pull (`classic-ids.unweighed-no-pulled-row`, a lineage invarian
 GJ 3xxx/4xxx supplement `NN nnnn` and letters a blend row's components
 together, so a prefix match on `Gl`/`GJ` alone misses the population that tier
 exists for — it reads the arm at 240 and reports 813 rows unreachable that are
-not. Adjudicating the mis-bindings the widened gate finds is still the spine's
-own identity work (`stellata-3bsf.4`); what it already bought is seven records
+not. What the widened gate bought is seven records
 that were parked `refused_no_defensible_parallax` because a mis-binding made
 their SIMBAD parallax read as a laundered Gaia value, and now ship on their own
 evidence.
 
 ## Coverage — the overlay is a union term, not the label authority
 
-Against the inherited spine's <!-- count:inherited-spine/rows -->313,257<!-- /count --> rows — the
-membership term itself, so these are the records the labels actually land on.
+Against every primaries record of the membership manifest, so these are the
+records the labels actually land on.
 Coverage is the label merge's own routing (counts pinned in
-`scripts/catalog/membership/membership-manifest-expected.json`): `keyed` is
-every spine row carrying the identifier, `reproduces` the subset the overlay
-confirms. The remainder is the overlay disagreeing (a flip, [§ 4](/docs/catalog-driver.md#4-how-hd-reaches-gaia) precedence) or
+`scripts/catalog/membership/membership-manifest-expected.json`): `seeded` is
+every record the primaries' own links give the identifier, `reproduces` the subset
+the overlay confirms. The remainder is the overlay disagreeing (a flip, [§ 4](/docs/catalog-driver.md#4-how-hd-reaches-gaia) precedence) or
 asserting nothing:
 
-| Identifier | Spine rows keyed | Overlay reproduces | Flips |
+| Identifier | Records seeded with it | Overlay reproduces | Flips |
 |---|---|---|---|
-| hd | <!-- count:inherited-spine/nonEmpty.hd -->293,328<!-- /count --> | <!-- count:membership-manifest/labelAgree.hd -->280,700<!-- /count --> | <!-- count:membership-manifest/membership.label.overlay-wins.hd -->5<!-- /count --> |
-| hip | <!-- count:inherited-spine/nonEmpty.hip -->117,652<!-- /count --> | <!-- count:membership-manifest/labelAgree.hip -->99,193<!-- /count --> | <!-- count:membership-manifest/membership.label.overlay-wins.hip -->0<!-- /count --> |
-| hr | <!-- count:inherited-spine/nonEmpty.hr -->9,013<!-- /count --> | <!-- count:membership-manifest/labelAgree.hr -->7,312<!-- /count --> | <!-- count:membership-manifest/membership.label.overlay-wins.hr -->1<!-- /count --> |
-| gl | <!-- count:inherited-spine/nonEmpty.gl -->3,147<!-- /count --> | <!-- count:membership-manifest/labelAgree.gl -->2,125<!-- /count --> | <!-- count:membership-manifest/membership.label.overlay-wins.gl -->7<!-- /count --> |
+| hd | <!-- count:membership-manifest/labelSeeded.hd -->353,381<!-- /count --> | <!-- count:membership-manifest/labelAgree.hd -->336,045<!-- /count --> | <!-- count:membership-manifest/membership.label.replaced.hd -->0<!-- /count --> |
+| hip | <!-- count:membership-manifest/labelSeeded.hip -->118,218<!-- /count --> | <!-- count:membership-manifest/labelAgree.hip -->99,440<!-- /count --> | <!-- count:membership-manifest/membership.label.replaced.hip -->0<!-- /count --> |
+| hr | <!-- count:membership-manifest/labelSeeded.hr -->9,106<!-- /count --> | <!-- count:membership-manifest/labelAgree.hr -->7,371<!-- /count --> | <!-- count:membership-manifest/membership.label.replaced.hr -->0<!-- /count --> |
+| gl | <!-- count:membership-manifest/labelSeeded.gl -->6,813<!-- /count --> | <!-- count:membership-manifest/labelAgree.gl -->5,013<!-- /count --> | <!-- count:membership-manifest/membership.label.replaced.gl -->9<!-- /count --> |
 
-Additions the spine had no value for: hd <!-- count:membership-manifest/membership.label.added.hd -->0<!-- /count -->, hr <!-- count:membership-manifest/membership.label.added.hr -->0<!-- /count -->, gl <!-- count:membership-manifest/membership.label.added.gl -->0<!-- /count -->.
+Values the overlay adds where a record was seeded with none: hd <!-- count:membership-manifest/membership.label.filled.hd -->0<!-- /count -->, hr <!-- count:membership-manifest/membership.label.filled.hr -->0<!-- /count -->, gl <!-- count:membership-manifest/membership.label.filled.gl -->0<!-- /count -->.
 
-Measured after the merge moved onto the DERIVED binding
+The merge keys on the derived binding
 ([The four sources, in precedence order](/scripts/catalog/membership/binding/README.md#the-four-sources-in-precedence-order)).
-Keyed on the
-spine's frozen `gaia_source_id` cell the same walk read 41 rows fewer as having
-an overlay entry at all, and the `gl` line 31 reproductions lower.
+`bayer` is not scored: a Bayer designation is the naming ladder's, so the merge
+never touches one.
 
-The earlier figures in this section were measured against the AT-HYG CSV's
-317,175 rows and read a few points higher on `hd`/`hip`/`hr` (a larger
-denominator) and lower on `gl` (the comparison scored CNS5's trailing `.0` as a
-disagreement). `bayer` is no longer scored: the two catalogues' spellings
-(`alf` vs `Alp`) are the naming ladder's gate, so the merge never touches that
-cell.
-
-**<!-- count:membership-manifest/labelNoOverlayEntry -->14,916<!-- /count --> spine rows get no overlay entry at all** — <!-- count:membership-manifest/membership.binding.ships-none -->140<!-- /count --> bind no source, and the
+**<!-- count:membership-manifest/labelNoOverlayEntry -->20,254<!-- /count --> primaries records get no overlay entry at all** — <!-- count:membership-manifest/membership.binding.unbound -->1,493<!-- /count --> bind no source, and the
 rest bind one that neither best-neighbour walk carries. That population is
 concentrated at the bright end exactly as [§ 5](/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers)'s bright
-tier predicts: **<!-- count:membership-manifest/membership.overlay.bright.no-entry -->114<!-- /count --> rows at V ≤ 3 have no overlay row**, against <!-- count:membership-manifest/membership.overlay.bright.entry -->64<!-- /count --> that do, Vega,
+tier predicts: **<!-- count:membership-manifest/membership.overlay.bright.without-row -->116<!-- /count --> rows at V ≤ 3 have no overlay row**, against <!-- count:membership-manifest/membership.overlay.bright.with-row -->64<!-- /count --> that do, Vega,
 Sirius, Procyon and Betelgeuse among them.
 Gaia saturates near G ≈ 3, so the most famous stars in the catalogue are absent
 from a source_id-keyed table by construction, not by a join defect.
@@ -310,22 +294,15 @@ Three structural bounds behind the shortfalls:
 
 1. **<!-- count:classic-id-overlay/tycUnresolved -->16,631<!-- /count --> of IV/25's <!-- count:classic-id-overlay/tyc2HdDistinctTyc -->353,330<!-- /count --> Tycho ids are absent from
    `gaiadr3.tycho2tdsc_merge_best_neighbour`.** Any HD whose only route
-   is one of those TYCs cannot be keyed. AT-HYG assigned a source_id to
-   many of them through merge history we cannot replay — the same
-   ~12.6k-row finding the design gate measured on the membership side,
-   now visible on the label side.
-2. **The HIP cross-walk holds <!-- count:classic-id-overlay/hipXmatchEntries -->99,525<!-- /count --> entries against AT-HYG's 117,961
-   HIP-bearing rows.** HIP is a designation, so a HIP the walk omits is a
+   is one of those TYCs cannot be keyed.
+2. **The HIP cross-walk holds <!-- count:classic-id-overlay/hipXmatchEntries -->99,525<!-- /count --> entries against the
+   <!-- count:membership-manifest/labelSeeded.hip -->118,218<!-- /count --> records seeded with a HIP.** HIP is a designation, so a HIP the walk omits is a
    label the overlay cannot attach.
-3. **CNS5's 25 pc volume limit** caps the Gliese label: **91% of the ~1.1k
-   `gl` misses sit beyond 25 pc (median 31 pc, p90 89 pc)** while 99% of
-   the hits sit inside it. AT-HYG's `gl` column carries GJ numbers from
+3. **CNS5's 25 pc volume limit** caps the Gliese label: V/70A carries GJ numbers from
    the wider Gliese-Jahreiß and NLTT supplements that CNS5 does not
-   enumerate.
-
-   These four figures are derived, not pinned — recompute them from
-   `classic_id_overlay.tsv` + the spine's `dist` column rather than trusting
-   the prose, and correct it here if it has drifted. The pinned
+   enumerate. Measured 2026-07-28 over AT-HYG's `gl` cells, **91% of the ~1.1k
+   misses sat beyond 25 pc (median 31 pc, p90 89 pc)** and 99% of
+   the hits inside it. The pinned
    `labelAgree.gl` / `labelOverlaySilent.gl` pair is the only gated number.
 
 None of this loses a record or a label: every record starts from cells seeded

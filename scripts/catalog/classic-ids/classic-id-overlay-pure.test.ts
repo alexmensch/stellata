@@ -76,7 +76,7 @@ describe('buildClassicIdOverlay', () => {
 
   it('leaves a source with no resolvable TYC out of the overlay entirely', () => {
     // Gaia saturates near G=3, so the brightest stars are absent from both
-    // cross-walks — no overlay row, labels come from the inherited spine.
+    // cross-walks — no overlay row, labels come from the seeds.
     const { overlay, reaches } = buildClassicIdOverlay(
       input({ tycToSource: new Map([['3105-2070-1', VEGA_SRC]]) }),
     );

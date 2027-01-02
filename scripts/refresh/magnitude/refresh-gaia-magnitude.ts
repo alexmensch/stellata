@@ -2,7 +2,7 @@
 
 import type { PullDescription } from '../../util/emit-artifacts';
 import { describePull, runPull, type Pull } from '../pull/pull';
-import { GAIA, GAIA_DR3_RELEASE } from '../pull/tap-pure';
+import { GAIA, GAIA_DR3_RELEASE } from '../pull/tap/tap-pure';
 import { GAIA_MAGNITUDE_OUTPUTS } from './magnitude-outputs';
 import { MAGNITUDE_TABLE } from './magnitude-pure';
 

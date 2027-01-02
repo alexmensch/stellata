@@ -54,7 +54,7 @@ Both by `scripts/catalog/parse/constellations/constellations.ts`, which owns the
 ## Reliability rules
 
 Any unresolved stick-figure HIP is a hard build error, unless it's in
-`KNOWN_MISSING_HIPS` (currently `5165` α Phe, `89341` μ Sgr) with
+`KNOWN_MISSING_HIPS` (`scripts/catalog/parse/constellations/constellations.ts`) with
 a human-readable justification. Don't relax to a soft warning —
 deterministic HIP indexing is the whole reason Stellarium was
 preferred over RA/Dec positional matching.

@@ -4,13 +4,13 @@ Joins the four frozen CDS classic-designation tables onto Gaia DR3 source_ids
 and writes `data/classic-ids/classic_id_overlay.tsv`. Contract:
 [§ 2](/docs/catalog-driver.md#2-identifier-sources--frozen-cds-files-not-live-simbad) (sources), [§ 4](/docs/catalog-driver.md#4-how-hd-reaches-gaia) (HD route, ambiguity, precedence)
 and [§ 5](/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers) (the designation-constellation cascade); measured coverage, and why the
-inherited spine is load-bearing beside it, [Coverage](/data/classic-ids/README.md#coverage--the-overlay-is-a-union-term-not-the-label-authority).
+seeds are load-bearing beside it, [Coverage](/data/classic-ids/README.md#coverage--the-overlay-is-a-union-term-not-the-label-authority).
 
 Two entry points, and they split cleanly: **this build joins the overlay,
 `build:membership` applies it.**
 
 - `pnpm run build:classic-ids` regenerates the committed overlay and its two
-  gate queues, asserted byte-identical in CI. It reads no spine, merges nothing.
+  gate queues, asserted byte-identical in CI. It merges nothing.
 - `build:membership` runs `mergeClassicIdLabels` as it assembles each manifest
   row, keyed on the binding it derived, and writes
   `data/classic-ids/label_flips.tsv` (`label-merge/README.md`). The record
@@ -21,7 +21,7 @@ Two entry points, and they split cleanly: **this build joins the overlay,
 ## Subfolders
 
 - `label-merge/` — the per-identifier rule that turns this overlay and the
-  spine's cells into the manifest's final labels, with the collision guard,
+  seeded cells into the manifest's final labels, with the collision guard,
   the curated overrides and the review queue. Imports this folder's overlay
   codec; nothing here imports back.
 - `designation-constellation/` — the constellation a Bayer / Flamsteed
@@ -125,20 +125,17 @@ scripts/catalog/classic-ids/
                                   (README.md#one-designation-two-hd-numbers). Four
                                   call sites take it — this build, the
                                   naming ladder's IV/27A tier, ../naming/'s
-                                  Bayer union and ../spine/primaries-tables.ts
+                                  Bayer union and ../primaries/primaries-tables.ts
                                   — so no reader can miss a correction.
-  parity-ledger.test.ts           The swap parity ledger's committed gates:
-                                  route-disagreement review join, the
-                                  canonical-key audit of the label delta and
-                                  the later label removals against the SID
-                                  ledger + bridges, and the
-                                  V/50 HD-less out-of-scope pin
-                                  (../spine/README.md#the-swap-parity-ledger).
+  parity-ledger.test.ts           The classic-ID dispositions against the
+                                  manifest: each route-disagreement verdict,
+                                  and the V/50 HD-less out-of-scope pin
+                                  (/docs/catalog-driver.md#2-identifier-sources--frozen-cds-files-not-live-simbad).
                                   Also two ratchets on numbers that
                                   reach no record: the withheld-sibling-HD one
                                   (label-merge/README.md#a-withheld-number-attaches-to-no-record-and-that-is-the-answer)
-                                  and the rule-freed
-                                  one (label-merge/README.md#what-a-freed-number-costs).
+                                  and the freed
+                                  HD 330122 (label-merge/README.md#what-a-freed-number-costs).
   classic-id-overlay-expected.json
                                   Pinned count snapshot. Refresh with
                                   --update-snapshots.
@@ -157,8 +154,8 @@ hip       gaia_dr3_hip_xmatch, plus CNS5's own hip column
 gj        CNS5's EDR3 source_id, else its hip → hip walk
 ```
 
-**HD routes entirely through TYC.** Every HD-bearing AT-HYG row also carries a
-TYC (audit 2026-07-27), so the HIP route is a cross-check: on a disagreement
+**HD routes entirely through TYC.** IV/25 prints
+each HD beside a TYC, so the HIP route is a cross-check: on a disagreement
 the HD route keeps the label and the row queues (`data/classic-ids/README.md`).
 
 **Every route above is an unvetted best-neighbour walk, so the assembled
@@ -182,14 +179,14 @@ supplies part of the evidence — because
 [§ 4](/docs/catalog-driver.md#4-how-hd-reaches-gaia) says the label
 side and the record side must not drift on what counts as a bad binding — and
 until the lower two tiers landed here they drifted on evidence *reach*, with
-the label gate weighing 99,799 rows against the derivation's whole spine.
+the label gate weighing 99,799 rows against every record the derivation weighs.
 
 The `G` comes from `data/gaia/gaia_dr3_astrometry.tsv`, and **`gMagOf`
 returning null is not a rejection — it is a pass.** So a candidate the
 astrometry pull does not cover is not merely unvetted, it is silently
 accepted.
 
-Candidates are not spine rows. A route resolves a designation to whatever
+Candidates are not manifest rows. A route resolves a designation to whatever
 source a cross-walk names, and the gate exists precisely because that source
 is often not the star, so the request has to carry them explicitly:
 [The request is a union](../astrometry-request/README.md#the-request-is-a-union-and-why-that-is-not-a-compromise).
@@ -302,8 +299,8 @@ component letter exists to tell the two apart and both records compose the
 identical label. `data/classic-ids/cross_index_corrections.tsv` is where
 review says so, keyed on the HD whose row leaves the table and naming the HD
 the designation belongs to; `CROSS_INDEX` applies it, so the join, the
-naming ladder's IV/27A tier (`designationConstellation`), its Bayer union and the
-primaries audit all read the corrected table. Two rows today (23 Ori and
+naming ladder's IV/27A tier (`designationConstellation`), its Bayer union and
+`../primaries/` all read the corrected table. Two rows today (23 Ori and
 104 Aqr), each backed by V/50 membership, SIMBAD's own identification and the
 two stars' distances, and each removing one row of
 `../naming/naming-duplicates.tsv`.
@@ -346,8 +343,8 @@ what no row decides, in three groups:
 - **`gate*`** — sources dropped per gate, `gateableVia` per printed tier, and
   `gateSkippedNoPrintedV`, the population no tier reaches and so unvettable.
   That last one is the count to watch alongside `../membership/`'s
-  `membership.overlay.bright.no-entry` — <!-- count:membership-manifest/membership.overlay.bright.no-entry -->114<!-- /count --> rows the printed-V cascade puts
-  at V <= 3 with no overlay row, against <!-- count:membership-manifest/membership.overlay.bright.entry -->64<!-- /count --> with one — which is where the known-unfixed mis-bindings live.
+  `membership.overlay.bright.without-row` — <!-- count:membership-manifest/membership.overlay.bright.without-row -->116<!-- /count --> rows the printed-V cascade puts
+  at V <= 3 with no overlay row, against <!-- count:membership-manifest/membership.overlay.bright.with-row -->64<!-- /count --> with one — which is where the known-unfixed mis-bindings live.
 
 The merge's own counts are [What the merge compares values on](label-merge/README.md#what-the-merge-compares-values-on).
 
@@ -370,8 +367,8 @@ are claimed by two or more rows**, 45 of them stating parallaxes more than 1%
 apart (worst GJ 428, 17.4%), and on 102 the first row listed carries a wider
 error bar than a sibling on the same number. GJ 1294 is the shape — component A
 at 65.24 ± 1.76 mas against component B at 58.99 ± 0.02, which is 15.33 pc
-against 16.95. **38 spine rows** carry a bare `gl` cell that such a fold would
-reach.
+against 16.95. **38 rows** carried a bare `gl` cell that such a fold would
+reach (measured on AT-HYG's rows).
 
 ```
 awk -F'\t' 'NR>1 && $10!="" {gj=$2; sub(/\.0$/,"",gj); n[gj]++}

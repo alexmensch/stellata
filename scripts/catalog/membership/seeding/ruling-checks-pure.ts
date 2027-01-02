@@ -1,7 +1,7 @@
 // Whether each reviewed cell disposition still rests on what the primaries print, and still changes a record. See README.md#a-ruling-that-no-longer-holds.
 
 import { ascending } from '../../../../src/astro-core/order-pure';
-import type { LinkTables } from '../../spine/association-audit-pure';
+import type { LinkTables } from '../../primaries/link-tables-pure';
 import type { CellDisposition, DiffersDisposition } from '../merge-derivation/cell-dispositions-pure';
 import type { HipPlacement } from './hip-placement-pure';
 import type { SeededGl, SeedPlace } from './seed-records-pure';
@@ -30,7 +30,7 @@ function byPlace(seeds: Iterable<SeedLabels>): ByPlace {
 }
 
 const NO_EFFECT = 'it changes nothing';
-const NO_SEED = 'no roster record is seeded there';
+const NO_SEED = 'no record is seeded there';
 const text = (hds: Iterable<number>): string => [...hds].sort(ascending).join('|');
 
 /** What is wrong with each ruling that no longer holds. */
@@ -52,7 +52,7 @@ export function staleRulings(dispositions: Iterable<CellDisposition>, { placed, 
     if (d.divergence === 'derived_only') {
       if (links.tycHd.get(d.tyc)?.has(Number(d.value)) !== true) return `IV/25 does not give the entry HD ${d.value}`;
       const from = d.basis === 'undecided' ? d.tyc : d.move.leaves;
-      if (!on.tyc.has(from)) return `no roster record is seeded on ${from}`;
+      if (!on.tyc.has(from)) return `no record is seeded on ${from}`;
       return sameHds(from) ? NO_EFFECT : null;
     }
     const seed = on.tyc.get(d.tyc);

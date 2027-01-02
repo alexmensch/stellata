@@ -25,9 +25,6 @@ bd show <issue-id>
 # Update issue status
 bd update <issue-id> --claim
 bd update <issue-id> --status done
-
-# Sync with Dolt remote
-bd dolt push
 ```
 
 ### Working with Issues
@@ -47,7 +44,7 @@ Issues in Beads are:
 
 🚀 **Developer Focused**
 - Issues live in your repo, right next to your code
-- Works offline, syncs when you push
+- Works offline
 - Fast, lightweight, and stays out of your way
 
 🔧 **Git Integration**

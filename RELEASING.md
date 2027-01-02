@@ -591,8 +591,7 @@ External catalogues (Gaia DR3 cross-walks + 5p astrometry +
 NSS + Apsis, [Bailer-Jones 2021](/data/papers/index.md#bailerjones2021) DR3,
 Hipparcos-2 [van Leeuwen 2007](/data/papers/index.md#vanleeuwen2007), SIMBAD pulls)
 are refreshed by manual `pnpm run refresh:*` invocations, **not** by
-`pnpm run build` or the deploy workflow; AT-HYG is a dropped-in file with no
-refresh script. The build reads the committed
+`pnpm run build` or the deploy workflow. The build reads the committed
 files under `data/<source>/` and never hits the network — see
 [Frozen external data](data/README.md#frozen-external-data) for the rationale.
 
@@ -600,15 +599,10 @@ files under `data/<source>/` and never hits the network — see
 upstream catalogue release:
 
 - **Gaia DR transition** (DR3 → DR4 expected late 2026) — the largest
-  refresh. Follow [Refreshing data when DR4 / new AT-HYG lands](scripts/refresh/README.md#refreshing-data-when-dr4--new-at-hyg-lands),
+  refresh. Follow [Refreshing data when DR4 lands](scripts/refresh/README.md#refreshing-data-when-dr4-lands),
   the one statement of which `refresh:*` and `build:*` targets run and in
   what order. Tier-A `known-stars.tsv` rows may need
   per-row source_id updates against the DR3↔DR4 cross-walk.
-- **AT-HYG point release** — drop the new
-  `data/athyg/athyg_3X_classic_ids.csv` in, re-point its filename pin
-  (`ATHYG_CLASSIC_IDS` in `scripts/catalog/spine/athyg-classic-ids-source.ts`).
-  No build reads it ([Consumed by](data/athyg/README.md#consumed-by) lists
-  every reader).
 - **Bailer-Jones republication** — re-run `pnpm run refresh:bailer-jones`
   against the republished ESA table (`BAILER_JONES_TABLE.from` in
   `scripts/refresh/magnitude/deep-population-tables-pure.ts`),
@@ -619,7 +613,7 @@ upstream catalogue release:
   catalogues and a sample-time anchor is fine for the validation tier.
 
 The full refresh recipe + ordering constraints + post-refresh
-validation steps are in [Refreshing data when DR4 / new AT-HYG lands](scripts/refresh/README.md#refreshing-data-when-dr4--new-at-hyg-lands).
+validation steps are in [Refreshing data when DR4 lands](scripts/refresh/README.md#refreshing-data-when-dr4-lands).
 
 **Release level on catalogue refresh.** A catalogue refresh PR that
 changes the user-visible scene (e.g. star count, per-star distance

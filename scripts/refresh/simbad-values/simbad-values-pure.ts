@@ -4,7 +4,7 @@ import type { ManifestRecord } from '../../catalog/membership/membership-manifes
 import { share } from '../../util/counts/tally-pure';
 import type { Check, DeclaredOutputs } from '../../util/emit-artifacts';
 import type { PhasedPull, PullRequest, WrittenTable } from '../pull/pull';
-import { SIMBAD } from '../pull/tap-pure';
+import { SIMBAD } from '../pull/tap/tap-pure';
 import { GAIA_NATIVE_BINDING, keyedRows, membershipKeys, requestLines, valueCohort } from '../simbad/membership-keys-pure';
 import { requestReport, resolveMembershipKeys } from '../simbad/resolve-membership-pure';
 import { fetchBasic, fetchFlux, fetchIdents, parseLedger, phaseRecord, simbadPhases } from '../simbad/simbad-fetch-pure';

@@ -72,6 +72,10 @@ data/papers/pdf
 scripts/**/__pycache__/
 
 
+# AT-HYG's rows, fetched by hand to re-run the star-colour research scripts
+# (research/star-spectral-rendition/README.md).
+research/star-spectral-rendition/athyg_33_classic_ids.csv
+
 # Synthetic catalog artifacts for the scale measurement
 # (scripts/perf/synthetic-catalog/) — hundreds of MB, never a build output.
 .synthetic/
