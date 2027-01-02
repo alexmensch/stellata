@@ -3,11 +3,11 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { MANUAL_STAMP_FOLDER } from '../../../src/catalog-format/pipeline-outputs/data-files';
-import { REPO_ROOT } from '../../util/paths';
+import { MANUAL_STAMP_FOLDER } from '../../../../src/catalog-format/pipeline-outputs/data-files';
+import { REPO_ROOT } from '../../../util/paths';
 import { unverifiedAnswers } from './tap-pure';
 
-const VERIFY = 'an unverified mirror answered: run its live checks (README.md#the-tap-backend), then set its verified flag in tap-pure.ts';
+const VERIFY = 'an unverified mirror answered: README.md#the-tap-backend says what its standing in tap-pure.ts waits on';
 
 describe('no committed pull record was answered by an unverified mirror', () => {
   const folder = join(REPO_ROOT, MANUAL_STAMP_FOLDER);

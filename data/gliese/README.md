@@ -134,7 +134,7 @@ resulting parallax keeps value and error bar from the same pair of columns.
 
 - **Citation**: [Gliese 1991](/data/papers/index.md#gliese1991), *Preliminary
   Version of the Third Catalogue of Nearby Stars*, CDS `V/70A`.
-- **VizieR**: `V/70A/catalog`, over `scripts/refresh/pull/tap-pure.ts`'s
+- **VizieR**: `V/70A/catalog`, over `scripts/refresh/pull/tap/tap-pure.ts`'s
   `VIZIER`: CDS, or a mirror of it when CDS is unreachable. The stamp
   (`data/stamps/refresh-gliese.json`, `answeredBy`) names which answered.
 - **Retrieved**: 2026-08-27; re-sliced 2026-09-06 with the astrometry and
@@ -160,6 +160,9 @@ the newer catalogue does not retire this one.
 - `scripts/binaries/astrometry/routes-pure.ts` → the same parallax tiers and
   the V/70A motion, for a WDS component
   ([The order is the catalogue's](/scripts/binaries/astrometry/README.md#the-order-is-the-catalogues)).
+- `scripts/catalog/membership/seeding/v70a-cohort-pure.ts` → the records of the
+  stars no Tycho-2 entry or HIP is, and the list of every row that founds none
+  ([The V/70A cohort](/scripts/catalog/membership/seeding/README.md#the-v70a-cohort)).
 - `scripts/catalog/spine/association-audit-pure.ts` → the GJ↔HD link of the
   spine's association audit ([The association audit](/scripts/catalog/spine/README.md#the-association-audit)),
   which is what `hd` is on the parsed row for.

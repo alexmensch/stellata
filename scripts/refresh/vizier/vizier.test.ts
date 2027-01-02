@@ -6,7 +6,7 @@ import { DATA_FILES } from '../../../src/catalog-format/pipeline-outputs/data-fi
 import { assertTablesFit, batchQueries, describePull, type Pull } from '../pull/pull';
 import { rowOrder } from '../pull/columns-pure';
 import { committedRows, recordedTableCases, type RecordedAsu } from '../pull/recorded-reply';
-import { VIZIER } from '../pull/tap-pure';
+import { VIZIER } from '../pull/tap/tap-pure';
 import { REPO_ROOT, lfsContentReadable } from '../../util/paths';
 import { CLASSIC_IDS_PULL, GLIESE_PULL, HIP2_PULL, HIP_VMAG_PULL, MSC_PULL, SB9_PULL } from './vizier';
 import {

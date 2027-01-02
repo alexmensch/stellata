@@ -27,7 +27,7 @@ fields            = per-field source cascades keyed on gaia_source_id
   swap the spine file is data; AT-HYG the catalogue is not consulted.
   Its retirement has since replaced this term with the primaries-derived
   membership of [§ 3.1](#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries): the record build walks the manifest, and the spine
-  is the parity baseline plus the
+  is the
   [few things the generator still reads from it](/scripts/catalog/membership/seeding/README.md#what-is-still-read-from-the-spine).
 - **Magnitude pull**: the Gaia-native `V ≤ floor` union term, built by
   `scripts/catalog/membership/magnitude-term/`. It ships **on, at `V ≤ 11`**
@@ -150,11 +150,7 @@ pos_src  dist_src  mag_src  rv_src  pm_src  spect_src
   **committed** file rather than a regeneration: the spine is a snapshot of
   a build that no longer exists after the swap, so a rebuild-and-diff gate
   would demand rewriting the one file whose purpose is to stop moving. The
-  file's byte length + sha256 are pinned in test source instead, and two
-  parity gate holds it to the build it stands in for: every spine row resolves
-  to one manifest row, whose designation multiset is then held against the
-  built artifacts
-  ([Parity is the manifest's gate now](/scripts/catalog/spine/README.md#parity-is-the-manifests-gate-now)).
+  file's byte length + sha256 are pinned in test source instead.
   `data/athyg/README.md` documents it as *generated provenance
   data* (source: AT-HYG v3.3 final build, dated), distinct from the
   upstream CSV, which stays committed but leaves the build's input
@@ -361,35 +357,32 @@ because it snapshots a build that no longer exists; the primaries-derived
 membership is a pure function of committed inputs, so it can be, and that
 is what replaces the byte guard with a regenerate-and-diff. The swap emits a
 committed **membership manifest** (`data/membership/membership-manifest.tsv`,
-the spine's <!-- count:inherited-spine/rows -->313,257<!-- /count --> rows less the one folded, plus the admitted additions) — one
+the records seeded from the primaries, plus the admitted additions) — one
 row per admitted record: admitting designations, route, source_id and its
 provenance class — regenerated in CI and diffed like
 `classic_id_overlay.tsv`. Those counts are sums of the membership stage's
-`membership.admit.*` and `membership.fold` codes in
+`membership.admit.*` codes in
 `scripts/catalog/membership/membership-manifest-expected.json`, which the gate
 pins — so read them there rather than from any prose restating them. Columns
 and sort order: [Columns](/scripts/catalog/membership/README.md#columns). The gate
-asserts three things: (i) every row of the 2026-07-28 spine maps through its
-designation class to exactly one manifest row — the same SID — or to a [§ 6.1](#61-record-parity)
-drop row; (ii) every manifest row absent from the spine is on the additions
-ledger under a reason above; (iii) the built catalogue's designation multiset
+asserts three things: (i) the manifest is the last release's plus exactly the
+listed differences, records paired by the SID class they resolve to
+([The release baseline](/scripts/catalog/membership/release-baseline/README.md)); (ii) every
+primaries row that no seed founds ([Seeding](/scripts/catalog/membership/seeding/README.md)) is on the additions ledger under a reason above; (iii) the built catalogue's designation multiset
 equals the manifest's, over every manifest row less the [§ 6.1](#61-record-parity) parks. A fourth
 assertion holds the admission rule itself: no designation an addition carries
 sits on a second manifest row, which is what says every mint keys `hd:` /
-`hip:` / `gl:` rather than falling through to a Gaia id. The frozen spine stays
-committed as the baseline (i) and (ii) read. `build:membership` reads no merge
-decision from it: which designations name one star is
+`hip:` / `gl:` rather than falling through to a Gaia id. `build:membership` reads no merge
+decision from the frozen spine: which designations name one star is
 [seeded from the primaries' own links](/scripts/catalog/membership/seeding/README.md),
 and what the build still takes from the spine, the roster itself first, is that README's
 [one list](/scripts/catalog/membership/seeding/README.md#what-is-still-read-from-the-spine).
-`build:classic-ids` does not read it at all. The record build's own label merge retires with the swap: labels and
+`build:classic-ids` does not read the spine at all. The record build's own label merge retires with the swap: labels and
 membership come from one join, and `readStars` reads the manifest's cells as
 final, so there is no second designation set to flip against. The merge itself
 runs in `build:membership`, keyed on the DERIVED binding rather than the frozen
 cell, and writes `label_flips.tsv` — one producer, and the label-parity ledger
-of [§ 6](#6-parity--the-gate-on-any-membership-change). After the swap release the baseline becomes the previous manifest, and
-the gate is the ordinary regenerate-and-diff every other derived artifact
-already has.
+of [§ 6](#6-parity--the-gate-on-any-membership-change).
 
 ### 3.2 Retiring the spine's consumers — per column, per consumer, in order
 
@@ -432,18 +425,14 @@ read from the spine ([Seeding](/scripts/catalog/membership/seeding/README.md)):
   ([Disposing a queued cell](/scripts/catalog/membership/merge-derivation/README.md#disposing-a-queued-cell)),
   each resting on a cited measurement.
 
-Every label that ends other than the spine printed it is a row of
-`data/membership/merge-divergence.tsv`, written after the records are decided
-([The ledger](/scripts/catalog/membership/spine-comparison/README.md#the-ledger)).
-
 **Per column.**
 
 | Column | Readers today | Owned replacement | Child |
 |---|---|---|---|
-| `tyc` `hip` `hd` `hr` `gl` | `build:membership` — which stars are on the roster, one lookup per identifier; the 261 GJs only V/70A names; the comparison `merge-divergence.tsv` is; gate (i) through `spineDesignations`; `parity-ledger.test.ts` (the <!-- count:classic-id-overlay/classic-ids.route.disagree -->18<!-- /count --> HD/HIP route-disagreement pairs, the HD-less HRs) | the seeds above; one path for every record, and a V/70A cohort | `stellata-hooj.17.11` ✓ (the merge decisions), `stellata-hooj.17.19` (the V/70A stars), `stellata-hooj.17.20` (the roster), `stellata-hooj.17.5` (the comparison) |
+| `tyc` `hip` `hd` `hr` `gl` | `build:membership` — which stars are on the roster, one lookup each by `tyc` and `hip` | the seeds above, and the [V/70A cohort](/scripts/catalog/membership/seeding/README.md#the-v70a-cohort); one path for every record | `stellata-hooj.17.11` ✓ (the merge decisions), `stellata-hooj.17.19` ✓ (the stars on no Tycho-2 entry and no HIP), `stellata-hooj.17.20` (the roster), `stellata-hooj.17.5` ✓ (the comparison and gate (i)) |
 | `flam` | **none — `17.12` landed.** | Flamsteed's own catalogue, then the IAU list, IV/27A and SIMBAD, within his count for the constellation ([The rule](/scripts/catalog/flamsteed/README.md#the-rule)); the refused are on `data/membership/flamsteed-refusals.tsv` | `stellata-hooj.17.4` ✓, `stellata-hooj.17.12` ✓ |
 | `bayer` | **none — `17.3.1` landed.** The manifest carries no Bayer column; naming takes every Bayer designation from WGSN, then IV/27A, then V/50, by HR/HD/HIP ([The union policy](/scripts/catalog/naming/README.md#the-union-policy)) | the AT-HYG Bayer cells the union reaches no record with are frozen in `data/naming/bayer_drops.tsv` — ξ UMa B alone, whose designation the authority keys on the A record | `stellata-hooj.17.3.1` ✓ |
-| `proper` | gate (i)'s `Sol` sentinel (`isSolRow`), through `spineDesignations`. **The manifest carries no `proper` column, and naming and companion promotion read none of it — `17.3.2` and `17.14` landed** | The generator writes the Sun's row itself. Naming: the 445 matched at retirement (2026-11-18) → WGSN by identifier; Albireo B, Kaewkosin and Maru → `data/naming/name_overrides.tsv`, SID-keyed; 24 string designations displayed from `data/naming/eponyms.tsv`, each citing a SIMBAD ident or the authority's Gould row; 19 names no source composes or attests on `data/naming/name_drops.tsv`, shipped as search-only aliases; 3 component-letter names compose by borrowing, the other 5 being among those 19 ([String designations](/scripts/catalog/naming/README.md#string-designations)) | `stellata-hooj.17.11` ✓ (the Sun's row), `stellata-hooj.17.14` ✓ |
+| `proper` | **none. The manifest carries no `proper` column, and naming and companion promotion read none of it — `17.3.2` and `17.14` landed** | The generator writes the Sun's row itself. Naming: the 445 matched at retirement (2026-11-18) → WGSN by identifier; Albireo B, Kaewkosin and Maru → `data/naming/name_overrides.tsv`, SID-keyed; 24 string designations displayed from `data/naming/eponyms.tsv`, each citing a SIMBAD ident or the authority's Gould row; 19 names no source composes or attests on `data/naming/name_drops.tsv`, shipped as search-only aliases; 3 component-letter names compose by borrowing, the other 5 being among those 19 ([String designations](/scripts/catalog/naming/README.md#string-designations)) | `stellata-hooj.17.11` ✓ (the Sun's row), `stellata-hooj.17.14` ✓ |
 | `gaia_source_id` | **none — `17.6` landed.** `derivationOutcome` replaced `derivedVsFrozen`; `differs` / `unreached` collapsed into `bound` / `refused`; the disposition file dropped its `frozen_source_id` column and became a standing overlay keyed on the record, authoritative wherever it keys; the collision keeper rule withholds from both rows | the membership stage's `binding.*`, `admit.*.<class>` and `disposition.*` codes, plus `disposition.asserted` — the <!-- count:membership-manifest/membership.disposition.asserted -->30<!-- /count --> ids no committed source proposes, shipping on a cited basis | `stellata-hooj.17.6` ✓ |
 | `mag` | **none — `17.6` landed.** `spineBrightRows` / `spineBrightRowsWithoutOverlayEntry` re-keyed onto the printed-V cascade the binding gate already weighs each row against, reproducing 178 / 114 exactly (Sol named directly, having no gate evidence) | — | `stellata-hooj.17.6` ✓ |
 | `ra` `dec` `dist` `ci` `spect` `rv` `pm_ra` `pm_dec`, six `*_src` | none | none | `stellata-hooj.17.7` |
@@ -452,10 +441,10 @@ Every label that ends other than the spine printed it is a row of
 
 | Consumer | What it needs | Replacement | Child |
 |---|---|---|---|
-| `build:membership`, spine side | which stars are on the roster | the seeds ✓; the Flamsteed rule ✓; one path for every record; the V/70A cohort | 17.11 ✓, 17.12 ✓ / 17.19, 17.20 |
+| `build:membership`, spine side | which stars are on the roster | the seeds ✓; the Flamsteed rule ✓; the V/70A cohort ✓; one path for every record | 17.11 ✓, 17.12 ✓, 17.19 ✓ / 17.20 |
 | `build:membership`, binding | a reference to diff the derivation against | none — see `gaia_source_id` above | 17.6 |
-| manifest gate (i) + the disposition join | a baseline every manifest row accounts for | the previous release's manifest, pinned by sha in a head file so the gate cannot compare against a stale or self-generated copy; departures = the parked, additions and retirement ledgers | 17.5 |
-| `parity-ledger.test.ts` | the shipped record set | the manifest — closer to what ships than the spine was | 17.5 |
+| manifest gate (i) | **none — `17.5` landed** | the last release's manifest, pinned by sha256 to its release tag; every difference, `origin_key` included, is on two generated lists ([The release baseline](/scripts/catalog/membership/release-baseline/README.md)) | 17.5 ✓ |
+| `parity-ledger.test.ts` | **none — `17.5` landed** | the manifest | 17.5 ✓ |
 | `build:astrometry-request` | **none — `17.11` landed** | every entry, HIP and GJ the primaries seed ([Every cell a binding starts from](/scripts/catalog/membership/seeding/README.md#every-cell-a-binding-starts-from)) | 17.11 ✓ |
 | `audit:spine-primaries`, `audit:spine-associations` | the retirement's measurement | retire with the file: attestation already ships as the manifest's `routes`, and admission is the generator's own. The association audit's link tables and `partitionRow` do not both retire: the seeds join on the link tables, so they move under `scripts/catalog/membership/` when the instrument goes | 17.7 |
 | `inherited-spine-guard.test.ts`, `stale_gaia_source_ids.tsv` | the frozen artifact's integrity; the DR2 queue | retire. The queue's live facts already read out of the six dispositions (four `simbad_dr2_object`, two `pair_component`), whose evidence names each DR2 id outright rather than pointing at the file (`17.6`); the guard and the file go with the artifact | 17.6 ✓ / 17.7 |
@@ -475,11 +464,10 @@ is held by the gates that remain:
    drop ledger regenerates from spine cells.
 4. `17.2` — the merge decisions measured: the shadow derivation and its
    divergence ledger, moving no row.
-5. `17.11` — the switch: the records seeded from the primaries, held against the
-   spine by gate (i). **Landed**, and `17.12` took the Flamsteed numbers off it. `17.19` and `17.20`
-   take the V/70A stars and the roster off the spine after it.
-6. `17.5` — the baseline swap, after `17.11` so the previous manifest the gate
-   adopts is the re-derived one.
+5. `17.11` — the switch: the records seeded from the primaries. **Landed**, `17.12` took the Flamsteed numbers off the spine and `17.19` the Gliese numbers. `17.20`
+   takes the roster off it.
+6. `17.5` — the baseline swap, after `17.11` so the manifest the gate adopts is
+   the re-derived one. **Landed**.
 7. `17.9` — `build:binaries` off the AT-HYG CSV (below). **Landed**.
 8. `17.7` — drop the file, retire the instruments and the byte guard, sweep
    the prose, restate the licence once.
@@ -488,7 +476,7 @@ is held by the gates that remain:
 step — [§ 3.1](#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries)'s residual is zero, so every row keeps an attested key; the primaries rows
 and their binding classes hold across the epic except as this
 paragraph enumerates. `17.6` moved none of them, as predicted. Merge
-decisions: `17.2` moves nothing; `17.11` moves what `merge-divergence.tsv` lists
+decisions: `17.2` moves nothing; `17.11` moved 749 label cells
 and the records the pair rule puts on the other entry of their Tycho-2 pair, each
 keeping its SID (they key on HIP or HD) while its TYC, position, V, proper
 motion and binding move. The switch itself splits three rows AT-HYG made of two
@@ -514,8 +502,7 @@ None from `17.6`, `17.5`, `17.7`.
 Bindings: none — `17.6` restated the verdicts and moved no id, confirmed on a
 build. Pins that retired with `17.6`: `derivedVsFrozen`, `derivedContestedMatch`
 and the frozen-relative verdict names. Pins still to retire with the file:
-the spine admission and fold codes (`membership.admit.spine.*`,
-`membership.fold`), the byte pin, both audits' counts.
+the spine admission codes (`membership.admit.spine.*`), the byte pin, both audits' counts.
 
 **The residual curation file — one or three.** Neither: no new file of the
 167-row shape. The 1 HD is disposed. The Flamsteed numbers and the 26
@@ -1046,14 +1033,14 @@ test fixture:
    multisets.
 2. <a id="62-label-parity"></a>**Label parity.** Per-identifier coverage must not regress; every
    previously-named record keeps a name or is listed with a reason.
-   Every label a record ships otherwise than the spine printed is a row of
-   `data/membership/merge-divergence.tsv`
-   ([The ledger](/scripts/catalog/membership/spine-comparison/README.md#the-ledger)),
-   the COMPLETE delta: `scripts/catalog/classic-ids/parity-ledger.test.ts`
-   holds every SID canonical key it removes to another record or a same-as bridge, gate (i)
-   holds the manifest to the spine and (iii) the built catalogue to the
+   Every cell a record ships otherwise than the last release did is a row of
+   `data/membership/release-changes.tsv` or `release-rekeys.tsv`
+   ([The two lists](/scripts/catalog/membership/release-baseline/README.md#the-two-lists)),
+   the COMPLETE delta: `release-baseline.test.ts` holds every SID key it
+   removes to another name of the same star or a retirement, gate (i)
+   holds the manifest to the release and (iii) the built catalogue to the
    manifest, and that chain is what keeps "every SID is preserved by
-   construction" checkable now that labels are no longer the spine's verbatim.
+   construction" checkable.
 3. <a id="63-field-parity"></a>**Field parity.** |ΔV|, |Δabsmag|, |Δci| distributions pinned
    (p50/p99/max) once reviewed; spectral-string change count pinned.
 4. The dropped and merged lists must agree row-for-row with any SID
@@ -1119,15 +1106,56 @@ keep-list file separate from the membership term; re-deriving a Gaia
 *binding* from a raw cross-walk without the [§ 4](#4-how-hd-reaches-gaia) gate — a frozen
 designation may admit a record ([§ 3.1](#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries)), it never binds one.
 
-## 9. Testing a proposed identifier rule before building it
+## 9. Settling a disputed fact, and testing a rule before building it
 
-**Which witness decides an identifier's star.** When sources put one HIP, HD,
-HR or GJ on different stars of a system, rank the evidence, highest first:
+**Read a disputed fact's origin before saying who is right, whatever the
+field.** The **origin** is whoever first recorded, measured or granted the
+fact: the catalogue that issued a number, the survey that measured a magnitude,
+the body that approved a name, the authors or agency that set a table's terms.
+Everything else that prints it is a copy. Where the origin is out of reach, a
+published study that worked from it and reports what it says can be read in its
+place: name the study as what was read, and say the origin was not.
 
-1. **The catalogue that issued the identifier, as it recorded it.** A HIP
-   means what Hipparcos measured: its own position, and for a double-star
-   entry the component its astrometry refers to. An HD means the star the HD
-   catalogue printed. A component letter is the one WDS assigns.
+1. **No source is called wrong, misprinted or outranked until the origin has
+   been read.** This covers a question to the owner, a correction row, a rule
+   and a ticket's stated cause. State what the origin says and where: table and
+   column, or paper and page. SIMBAD and IV/27A agree against the IAU list on
+   47 Oph, yet [Wagman 1987](/data/papers/index.md#wagman1987), p. 219, a study
+   of Flamsteed's own catalogue, which we have not read, shows the IAU list
+   right.
+2. **Copies that agree are one witness, not several.** A cross-index and SIMBAD
+   repeating one listing do not outvote the source they disagree with. Nor does
+   SIMBAD alone refute IV/25 on a Tycho-2 star's HD: neither issued the number.
+3. **A value means what its origin defines.** Its band, epoch, component and
+   units come from the origin's own description, its ReadMe or paper, not from
+   the column name or another catalogue's label. Tycho-2's 6.34 and 6.75 for
+   π Aql A and B are `VT`, not Johnson V.
+4. **Origin not read → say so.** Write "origin not read", name the document that
+   would settle it, and ask the owner for it if it is out of reach. Until then
+   nothing decides, and no correction is committed. The journal's
+   copyright policy does not answer for SB9's tables while the page of SB9's
+   own authors is unread: that page names no licence
+   ([Provenance](/data/sb9/README.md#provenance)).
+
+Reporting an error to the catalogue that prints it goes through the errata
+register, `data/errata/README.md`, which has its own bar.
+
+**Which witness decides an identifier's star.** The same rule worked out for
+identifiers. When sources put one identifier or name, of any catalogue, on
+different stars, rank the evidence, highest first. A rank is silent when it has
+been read and does not say. Ranks 1 and 2 both start from the origin's own
+record, so while that is unread rank 3 decides nothing either: where
+listings disagree, a shipped row resting on one of them alone is undecided
+([the crossed HD pairs](/scripts/catalog/classic-ids/crossed-hd/README.md#crossed-hd-numbers)
+list theirs).
+
+1. **The origin, as it recorded the identifier.** A HIP means what Hipparcos
+   measured: its own position, and for a double-star entry the component its
+   astrometry refers to. An HD means the star the HD catalogue printed, a
+   Flamsteed number the star Flamsteed catalogued, a Bayer letter the star first
+   given it, a variable-star name the star the GCVS gave it to, a proper name
+   the star the IAU approved it for, a component letter the one WDS assigns.
+   Any other identifier reads the same way.
 2. **A position measurement.** The issuing catalogue's position, carried to
    the other catalogue's epoch with the star's proper motion, landing on one
    source well inside the separation of the system's stars. For a HIP that is
@@ -1143,7 +1171,11 @@ HR or GJ on different stars of a system, rank the evidence, highest first:
    measured. They decide only where ranks 1 and 2 are silent. A disagreement
    between two of them is settled at rank 1 or 2, never by preferring one.
    Where ranks 1 and 2 are silent and the curated listings disagree, nothing
-   decides: the identifiers ship as they are and the pair is an undecided row
+   decides, and no listing is shown wrong. A Flamsteed number or Bayer letter
+   then ships by its own order of sources
+   ([Flamsteed](/scripts/catalog/flamsteed/README.md#the-rule),
+   [Bayer](/scripts/catalog/naming/README.md#the-union-policy)); any other
+   identifiers ship as they are and the pair is an undecided row
    in the catalogue invariants' identifier rule
    ([rule 3](/scripts/catalog/validate/invariants/README.md#3-each-identifier-names-one-component-or-is-marked-a-blend))
    until a measurement settles it.
@@ -1182,8 +1214,9 @@ of the three is known to work, say so and propose a design session.
 
 **Ask what the RECORD is, not what one of its designations names.** A record is
 its Gaia binding — the id the manifest justified and `readStars` builds from —
-so SIMBAD's object for that source outranks any printed cross-index keyed on a
-TYC, HIP or HD the row also carries. Worked example: IV/25, SIMBAD-by-TYC and
+so key the question on that source, not on a TYC, HIP or HD the row also
+carries. SIMBAD's object for the source says which component it is; which number
+that component holds is the ranking's to decide. Worked example: IV/25, SIMBAD-by-TYC and
 I/239 all call eps Boo's own TYC HD 129988 (eps Boo B), so a rule keyed on any
 of them ships Izar under its companion's number, because the record's source is
 SIMBAD's eps Boo. Applying that test to 23 contested rows split them
@@ -1200,10 +1233,10 @@ or absence column is not a component attribution:
   star, so its HD is whichever component the blended entry printed.
 
 **Query SIMBAD live** (ADQL over `basic JOIN ident`, through
-[the TAP backend](/scripts/refresh/pull/README.md#the-tap-backend), which falls
-back to its mirrors) before acting on IV/25, IV/27A, I/239 or V/50 alone — one
-printed catalogue is not a witness for an identifier attribution. `ORDER BY`
-rejects a qualified column name there.
+[the TAP backend](/scripts/refresh/pull/tap/README.md#the-tap-backend), which falls
+back to its mirrors) before acting on IV/25, IV/27A, I/239 or V/50 alone. A
+disagreement sends the question to the origin; agreement adds no witness.
+`ORDER BY` rejects a qualified column name there.
 
 **Measure the change's own side effects, not only its target**, and check past
 the field: HR rides HD through V/50, freeing a designation lets the primaries

@@ -2,7 +2,7 @@
 
 import type { DeclaredOutputs } from '../../util/emit-artifacts';
 import type { Pull } from '../pull/pull';
-import { VIZIER } from '../pull/tap-pure';
+import { VIZIER } from '../pull/tap/tap-pure';
 import { CLASSIC_IDS_OUTPUTS, GLIESE_OUTPUTS, HIP2_OUTPUTS, HIP_VMAG_OUTPUTS, MSC_OUTPUTS, SB9_OUTPUTS } from './vizier-outputs';
 import {
   BSC5, CNS5, CROSS_INDEX, GLIESE, HIP2, HIP_MAIN_VMAG, MSC_COMPONENTS, MSC_ORBITS, MSC_SYSTEMS, SB9_ALIAS, SB9_MAIN, SB9_ORBITS, TYC2_HD,

@@ -1,19 +1,19 @@
 hd	hip	verdict	note
-10360	7751	no-identity-event	the withheld HIP addition to the HD 10361 component is the collision guard's p Eridani case
+10360	7751	split	two records: HIP 7751 / HD 10361 and HD 10360: p Eridani A and B
 22091	16664	no-identity-event
-24554	18255	no-identity-event
+24554	18255	split	two records: HIP 18255 / HD 24555 and HD 24554
 32964	23794	no-identity-event
 48250	32438	no-identity-event
-71150	41404	no-identity-event
+71150	41404	split	two records: HIP 41404 / HD 71151 and HD 71150
 75737	43496	no-identity-event
-82383	46657	no-identity-event
-100286	56280	no-identity-event
+82383	46657	split	two records: HIP 46657 / HD 82384 and HD 82383
+100286	56280	split	two records: HIP 56280 / HD 100287 and HD 100286
 100600	56473	no-identity-event
 104827	58858	no-identity-event
 119425	66936	no-identity-event
 138690	76297	no-identity-event
-139891	76669	no-identity-event
+139891	76669	split	two records: HIP 76669 / HD 139892 and HD 139891
 149730	81589	no-identity-event
-164668	88267	no-identity-event
+164668	88267	split	two records: HIP 88267 / HD 164669 and HD 164668
 182572	95447	no-identity-event
 195593	101214	no-identity-event

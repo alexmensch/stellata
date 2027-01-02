@@ -1,0 +1,143 @@
+change	origin_key	tyc	hip	hd	gl	gaia_source_id	cell	was	now
+added	cns5:1043				GJ 165B	271438845031711104			
+added	cns5:1324				Gl 195B	211810233512673920			
+added	cns5:1725				GJ 3417B	1099288637370627072			
+added	cns5:1900				Gl 283B	5717278911884264576			
+added	cns5:1927				GJ 1102B	3144837318276010624			
+added	cns5:1952				GJ 3466B	5600272629670698880			
+added	cns5:200				GJ 1015B	418491412783587200			
+added	cns5:2187				Gl 326B	5736464668223622784			
+added	cns5:2209				GJ 1116B	660597997697274752			
+added	cns5:2712				GJ 1142B	3788194488314248832			
+added	cns5:3018				GJ 1155B	3701290326205270528			
+added	cns5:3069				GJ 1159B	1572366022165982208			
+added	cns5:3093				Gl 473B	3902874650601954816			
+added	cns5:3412				GJ 1179B	1251824057289839744			
+added	cns5:3578				GJ 1183B	3652910405833716864			
+added	cns5:3858				GJ 1194B	1391241478857408640			
+added	cns5:4067				Gl 630.1B	1431176943768691328			
+added	cns5:425				Gl 65B	5140693571158946048			
+added	cns5:4423				GJ 4032B	4502798843608169600			
+added	cns5:4626				GJ 1230B	4535928365908541440			
+added	cns5:4899				Gl 766B	2028065934962124928			
+added	cns5:5018				Gl 784.2B	4249667902270614272			
+added	cns5:5172				Gl 810B	6887025727524300416			
+added	cns5:5304				GJ 4201B	1798246358081360256			
+added	cns5:5509				Gl 852B	2616132101175335936			
+added	cns5:602				GJ 1047C	328181410322978816			
+added	cns5:603				GJ 1047B	328181406025950848			
+added	cns5:890				GJ 1060B	5060587895604134912			
+cell	cns5:189				Gl 26	2858600494141185280	gl	GJ 26	Gl 26
+cell	cns5:2533				Gl 388	625453654702751872	gl	GJ 388	Gl 388
+cell	cns5:282				Gl 47	426641955043723520	gl	GJ 47	Gl 47
+cell	cns5:2869				Gl 438	5369480397355535872	gl	GJ 438	Gl 438
+cell	cns5:2920				Gl 452.1	3912369208386557440	gl	GJ 452.1	Gl 452.1
+cell	cns5:3027				Gl 461A	3699797150759489792	gl	GJ 461A	Gl 461A
+cell	cns5:3321				Gl 513	3738495703745045120	gl	GJ 513	Gl 513
+cell	cns5:3474				Gl 537A	1508886439891509248	gl	GJ 537A	Gl 537A
+cell	cns5:3475				Gl 537B	1508886439891508736	gl	GJ 537B	Gl 537B
+cell	cns5:3737				Gl 579	1264654395913772416	gl	GJ 579	Gl 579
+cell	cns5:4572				Gl 714	6635966781495628672	gl	GJ 714	Gl 714
+cell	v70a:3067				GJ 3067	5032661812085811584	binding	gaia_native	simbad_corroborated
+cell	v70a:3067				GJ 3067	5032661812085811584	gl		GJ 3067
+cell	v70a:3067				GJ 3067	5032661812085811584	routes		gl:v70a
+cell	v70a:3067				GJ 3067	5032661812085811584	term	magnitude	primaries
+cell	v70a:3106				GJ 3106	512859059822896000	binding	gaia_native	simbad_corroborated
+cell	v70a:3106				GJ 3106	512859059822896000	gl		GJ 3106
+cell	v70a:3106				GJ 3106	512859059822896000	routes		gl:v70a
+cell	v70a:3106				GJ 3106	512859059822896000	term	magnitude	primaries
+cell	v70a:3116				GJ 3116	92102618725254912	binding	gaia_native	simbad_corroborated
+cell	v70a:3116				GJ 3116	92102618725254912	gl		GJ 3116
+cell	v70a:3116				GJ 3116	92102618725254912	routes		gl:v70a
+cell	v70a:3116				GJ 3116	92102618725254912	term	magnitude	primaries
+cell	v70a:3197B				GJ 3197A	5159135847194297600	binding	crosswalk_gated	simbad_corroborated
+cell	v70a:3212				GJ 3212	5166527284047995008	gl	GJ 3212A	GJ 3212
+cell	v70a:3226				GJ 3226	12828899810152704	binding	gaia_native	simbad_corroborated
+cell	v70a:3226				GJ 3226	12828899810152704	gl		GJ 3226
+cell	v70a:3226				GJ 3226	12828899810152704	routes		gl:v70a
+cell	v70a:3226				GJ 3226	12828899810152704	term	magnitude	primaries
+cell	v70a:3344				GJ 3344	4651329704762754176	gl	GJ 3344A	GJ 3344
+cell	v70a:3361B				GJ 3361B	4796263715442782336	binding	gaia_native	simbad_corroborated
+cell	v70a:3361B				GJ 3361B	4796263715442782336	gl		GJ 3361B
+cell	v70a:3361B				GJ 3361B	4796263715442782336	routes		gl:v70a
+cell	v70a:3361B				GJ 3361B	4796263715442782336	term	magnitude	primaries
+cell	v70a:3367				GJ 3367	3219132482897057152	binding	gaia_native	simbad_corroborated
+cell	v70a:3367				GJ 3367	3219132482897057152	gl		GJ 3367
+cell	v70a:3367				GJ 3367	3219132482897057152	routes		gl:v70a
+cell	v70a:3367				GJ 3367	3219132482897057152	term	magnitude	primaries
+cell	v70a:3416B				GJ 3416B	950395654664758272	gl	GJ 3416	GJ 3416B
+cell	v70a:3417				GJ 3417	1099288633074163328	binding	none	crosswalk_gated
+cell	v70a:3417				GJ 3417	1099288633074163328	gaia_source_id		1099288633074163328
+cell	v70a:346				Gl 346	5741401269274512640	binding	gaia_native	simbad_corroborated
+cell	v70a:346				Gl 346	5741401269274512640	gl		Gl 346
+cell	v70a:346				Gl 346	5741401269274512640	routes		gl:v70a
+cell	v70a:346				Gl 346	5741401269274512640	term	magnitude	primaries
+cell	v70a:3741A				GJ 3741A	1543433713713273344	gl	GJ 3741	GJ 3741A
+cell	v70a:3786				GJ 3786	6169762340802183040	gl	GJ 3786AB	GJ 3786
+cell	v70a:3869B				GJ 3869B	1174143182830505856	binding	gaia_native	simbad_corroborated
+cell	v70a:3869B				GJ 3869B	1174143182830505856	gl		GJ 3869B
+cell	v70a:3869B				GJ 3869B	1174143182830505856	routes		gl:v70a
+cell	v70a:3869B				GJ 3869B	1174143182830505856	term	magnitude	primaries
+cell	v70a:3957				GJ 3957	4357347405304553984	binding	gaia_native	simbad_corroborated
+cell	v70a:3957				GJ 3957	4357347405304553984	gl		GJ 3957
+cell	v70a:3957				GJ 3957	4357347405304553984	routes		gl:v70a
+cell	v70a:3957				GJ 3957	4357347405304553984	term	magnitude	primaries
+cell	v70a:3997				GJ 3997	4548562265603840768	gl	GJ 3997A	GJ 3997
+cell	v70a:4006				GJ 4006	4375188458935720192	binding	gaia_native	simbad_corroborated
+cell	v70a:4006				GJ 4006	4375188458935720192	gl		GJ 4006
+cell	v70a:4006				GJ 4006	4375188458935720192	routes		gl:v70a
+cell	v70a:4006				GJ 4006	4375188458935720192	term	magnitude	primaries
+cell	v70a:4055				GJ 4055	4586421272746553472	binding	none	crosswalk_gated
+cell	v70a:4055				GJ 4055	4586421272746553472	gaia_source_id		4586421272746553472
+cell	v70a:4171				GJ 4171	2162017374953231104	binding	gaia_native	simbad_corroborated
+cell	v70a:4171				GJ 4171	2162017374953231104	gl		GJ 4171
+cell	v70a:4171				GJ 4171	2162017374953231104	routes		gl:v70a
+cell	v70a:4171				GJ 4171	2162017374953231104	term	magnitude	primaries
+cell	v70a:4177B				GJ 4177B	1866215555581050496	gl	GJ 4177	GJ 4177B
+cell	v70a:4201				GJ 4201	1798246358080104448	binding	none	crosswalk_gated
+cell	v70a:4201				GJ 4201	1798246358080104448	gaia_source_id		1798246358080104448
+cell	v70a:4237A				GJ 4237A	1947824671542229120	binding	gaia_native	simbad_corroborated
+cell	v70a:4237A				GJ 4237A	1947824671542229120	gl		GJ 4237A
+cell	v70a:4237A				GJ 4237A	1947824671542229120	routes		gl:v70a
+cell	v70a:4237A				GJ 4237A	1947824671542229120	term	magnitude	primaries
+cell	v70a:4238B				GJ 4238B	1947824675842030464	binding	gaia_native	simbad_corroborated
+cell	v70a:4238B				GJ 4238B	1947824675842030464	gl		GJ 4238B
+cell	v70a:4238B				GJ 4238B	1947824675842030464	routes		gl:v70a
+cell	v70a:4238B				GJ 4238B	1947824675842030464	term	magnitude	primaries
+cell	v70a:4250				GJ 4250	2683055731825492992	binding	gaia_native	simbad_corroborated
+cell	v70a:4250				GJ 4250	2683055731825492992	gl		GJ 4250
+cell	v70a:4250				GJ 4250	2683055731825492992	routes		gl:v70a
+cell	v70a:4250				GJ 4250	2683055731825492992	term	magnitude	primaries
+cell	v70a:4358				GJ 4358	2012238465046622848	gl	GJ 4358AB	GJ 4358
+cell	v70a:4379B				GJ 4379A	2421080250237474176	binding	crosswalk_gated	simbad_corroborated
+cell	v70a:596A				Gl 596A	1223126735087115520	binding	gaia_native	simbad_corroborated
+cell	v70a:596A				Gl 596A	1223126735087115520	gl		Gl 596A
+cell	v70a:596A				Gl 596A	1223126735087115520	routes		gl:v70a
+cell	v70a:596A				Gl 596A	1223126735087115520	term	magnitude	primaries
+cell	v70a:9124				GJ 9124	69811639676769536	binding	gaia_native	simbad_corroborated
+cell	v70a:9124				GJ 9124	69811639676769536	gl		GJ 9124
+cell	v70a:9124				GJ 9124	69811639676769536	routes		gl:v70a
+cell	v70a:9124				GJ 9124	69811639676769536	term	magnitude	primaries
+cell	v70a:9125				GJ 9125	68322145018429952	binding	gaia_native	simbad_corroborated
+cell	v70a:9125				GJ 9125	68322145018429952	gl		GJ 9125
+cell	v70a:9125				GJ 9125	68322145018429952	routes		gl:v70a
+cell	v70a:9125				GJ 9125	68322145018429952	term	magnitude	primaries
+designation-gone							gl:GJ_26	cns5:189	
+designation-gone							gl:GJ_3212A	v70a:3212	
+designation-gone							gl:GJ_3344A	v70a:3344	
+designation-gone							gl:GJ_3416	v70a:3416B	
+designation-gone							gl:GJ_3741	v70a:3741A	
+designation-gone							gl:GJ_3786AB	v70a:3786	
+designation-gone							gl:GJ_388	cns5:2533	
+designation-gone							gl:GJ_3997A	v70a:3997	
+designation-gone							gl:GJ_4177	v70a:4177B	
+designation-gone							gl:GJ_4358AB	v70a:4358	
+designation-gone							gl:GJ_438	cns5:2869	
+designation-gone							gl:GJ_452.1	cns5:2920	
+designation-gone							gl:GJ_461A	cns5:3027	
+designation-gone							gl:GJ_47	cns5:282	
+designation-gone							gl:GJ_513	cns5:3321	
+designation-gone							gl:GJ_537A	cns5:3474	
+designation-gone							gl:GJ_537B	cns5:3475	
+designation-gone							gl:GJ_579	cns5:3737	
+designation-gone							gl:GJ_714	cns5:4572	

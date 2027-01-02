@@ -12,7 +12,9 @@ export const MEMBERSHIP_OUTPUTS = declareOutputs({
   additions: DATA_FILES.additionsLedger,
   bindingReview: DATA_FILES.bindingReview,
   flamsteedRefusals: DATA_FILES.flamsteedRefusals,
-  mergeDivergence: DATA_FILES.mergeDivergence,
+  releaseChanges: DATA_FILES.releaseChanges,
+  releaseRekeys: DATA_FILES.releaseRekeys,
   pairReview: DATA_FILES.pairReview,
+  v70aListed: DATA_FILES.v70aListed,
   ...stageOutputFiles(LINEAGE_REPO_LAYOUT, MEMBERSHIP_LINEAGE),
 }, stageFamilies(LINEAGE_REPO_LAYOUT, MEMBERSHIP_LINEAGE));

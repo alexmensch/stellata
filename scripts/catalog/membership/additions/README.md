@@ -1,7 +1,7 @@
-# The additions — primaries rows the spine lacks
+# The additions — primaries rows no seed founds
 
-The manifest rows the primaries add beyond the roster: every IV/25 Tycho-2 star,
-I/239 HIP and CNS5 census row the inherited spine does not carry, grouped into
+The manifest rows the primaries add beyond the [seeded records](../seeding/README.md):
+every IV/25 Tycho-2 star, I/239 HIP and CNS5 census row none of those is, grouped into
 stars and admitted as manifest rows or ledgered onto the record they resolve
 to. `addition-items-pure.ts` enumerates the items and the cells each derives
 from; grouping, the binding derivation and admission run in
@@ -60,7 +60,7 @@ The consequences:
 | `admitted:hd_link_gap` | <!-- count:membership-manifest/membership.admit.hd-link-gap.crosswalk-gated -->52,475<!-- /count --> by cross-walk + <!-- count:membership-manifest/membership.admit.hd-link-gap.simbad-corroborated -->2,180<!-- /count --> by SIMBAD + <!-- count:membership-manifest/membership.admit.hd-link-gap.none -->168<!-- /count --> unbound | IV/25 star, lowest admitted HD < 100,000 — AT-HYG's link defect |
 | `admitted:hd_omitted` | <!-- count:membership-manifest/membership.admit.hd-omitted.crosswalk-gated -->2,880<!-- /count --> by cross-walk + <!-- count:membership-manifest/membership.admit.hd-omitted.simbad-corroborated -->1,635<!-- /count --> by SIMBAD + <!-- count:membership-manifest/membership.admit.hd-omitted.none -->562<!-- /count --> unbound | IV/25 star, HD ≥ 100,000 |
 | `admitted:hip_omitted` | <!-- count:membership-manifest/membership.admit.hip-omitted.crosswalk-gated -->147<!-- /count --> by cross-walk + <!-- count:membership-manifest/membership.admit.hip-omitted.simbad-corroborated -->145<!-- /count --> by SIMBAD + <!-- count:membership-manifest/membership.admit.hip-omitted.position-named -->4<!-- /count --> by position + <!-- count:membership-manifest/membership.admit.hip-omitted.none -->129<!-- /count --> unbound | I/239 HIP with no IV/25 star |
-| `admitted:cns5_census` | <!-- count:membership-manifest/membership.admit.cns5-census.crosswalk-gated -->2,842<!-- /count --> by cross-walk + <!-- count:membership-manifest/membership.admit.cns5-census.none -->515<!-- /count --> unbound | a CNS5 row whose GJ no spine record holds: the `GJ 1xxxx` numbers, and one the spine printed on another star's row |
+| `admitted:cns5_census` | <!-- count:membership-manifest/membership.admit.cns5-census.crosswalk-gated -->2,736<!-- /count --> by cross-walk + <!-- count:membership-manifest/membership.admit.cns5-census.none -->515<!-- /count --> unbound | a CNS5 row whose GJ no seeded record holds: the `GJ 1xxxx` numbers, and a system's other stars under a number the [V/70A cohort](#a-number-the-v70a-cohort-seeds-is-not-held) seeds |
 | `component:<anchor>` | <!-- count:membership-manifest/membership.component -->351<!-- /count --> | every designation it arrived with is another record's. Of the 465 on 2026-09-29, 460 were the second Tycho-2 entry of a resolved pair whose HD (and, through Tycho-2's `hip`, HIP) a spine record carries, and 5 the second of a pair neither component of which is on the spine. Not a row; ledgered onto the record it resolves to. Five left the class when the curated HD corrections freed the number their anchor was wrongly displaying ([Curated overrides](../../classic-ids/label-merge/README.md#curated-overrides-and-what-does-not-belong-in-them)) |
 | source left empty, on a spine record | <!-- count:membership-manifest/membership.addition-binding.on-spine -->43<!-- /count --> | Gaia fitted one source where Tycho-2 resolved two stars |
 | source left empty, gate refused | <!-- count:membership-manifest/membership.addition-binding.refused -->146<!-- /count --> | the derivation reached candidates and both gates refused every one |
@@ -86,6 +86,12 @@ and matching the bare number as well ledgers 21 CNS5 component stars away as
 components of their own primaries. Whether the system is represented at all is
 the cohort filter's question, and `spineKeys` answers it against the bare
 number there.
+
+### A number the V/70A cohort seeds is not held
+
+`heldKeys` counts the records of places alone. A number the
+[V/70A cohort](../seeding/README.md#the-v70a-cohort) seeds leaves CNS5's rows for
+it enumerated, less the ones the cohort answers for (`coveredCns5`).
 
 ### A number only CNS5 issues is not held
 

@@ -187,9 +187,9 @@ Pull and gates: [scripts/refresh/simbad-idents/](/scripts/refresh/simbad-idents/
 
 - **Citation**: [Wenger 2000](/data/papers/index.md#wenger2000). SIMBAD is
   maintained by CDS Strasbourg.
-- **TAP endpoint**: the main service, then each mirror in order: the pulls'
-  `SIMBAD` archive in `scripts/refresh/pull/tap-pure.ts`
-  ([The TAP backend](/scripts/refresh/pull/README.md#the-tap-backend)).
+- **TAP endpoint**: the main service, then each mirror a pull may ask, in
+  order: `pullArchive(SIMBAD)` in `scripts/refresh/pull/tap/tap-pure.ts`
+  ([The TAP backend](/scripts/refresh/pull/tap/README.md#the-tap-backend)).
 - **Licence**: SIMBAD content is publicly accessible per CDS policy
   (academic / non-commercial); cite the
   [Wenger 2000](/data/papers/index.md#wenger2000) paper.
@@ -283,7 +283,7 @@ which is exactly what `tests/artifact-freshness.test.ts` fails on.
   would return the motion DR3 declined to state. Same rule the rv tier
   applies to `rvz_bibcode`, same predicate.
 
-  Direction is the pull's **bottom tier, on <!-- count:build-catalog/placement.direction.simbad -->94<!-- /count --> rows**, and its coordinates
+  Direction is the pull's **bottom tier, on <!-- count:build-catalog/placement.direction.simbad -->91<!-- /count --> rows**, and its coordinates
   are J2000.0 — measured rather than assumed, since the pull carries no
   epoch column: over the 673 catalogue rows holding both a SIMBAD position
   and a Gaia PM above 500 mas/yr, SIMBAD's position matches the Gaia one

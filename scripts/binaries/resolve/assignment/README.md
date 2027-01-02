@@ -17,6 +17,9 @@ scripts/binaries/resolve/assignment/
                               positionVerdict, offsetSense.
   hipparcos-reference-pure.ts referenceByGeometry: the WDS letter
                               Hipparcos's own ρ / θ name.
+  visual-orbit-pure.ts        visualOrbit, a pair's published orbit as an
+                              offset at any year, and confirmedOrbitOffset,
+                              the one its last measure bears out.
   star-assignment-pure.ts     buildStarAssignment: hipOwner, sourceOwner,
     (+ test)                  starOf and admit over one run's pair rows,
                               ORB6, Hipparcos reference components, HIP2,
@@ -62,6 +65,14 @@ which outrank any row's coordinate. A row is tried when:
   A WDS precise coordinate sits on the secondary, or between the stars, in
   some resolved pairs (ε Boo, μ CMa, β Lep).
 
+A ρ ≤ 2″ row whose last measure no two stars run along is tried once more, on
+its best visual ORB6 orbit at Gaia's epoch: Gl 65 turned from 2.3″ at 10° in
+2016 to 0.5″ at 208° in 2024, and Wolf 424 half a turn. The orbit speaks only
+where it reproduces that last measure at some time in its year, since a
+published orbit is often drawn from the other star, 180° out; and only where no
+HIP and no SIMBAD letter already identifies either star. The second star is
+looked for at the orbit's offset from the first, which can lie past the 2″.
+
 A compound (`AB` in `AB,C`) seats as its primary's letter while its letters
 are one star. SIMBAD's letters and brightness never decide a seat: the WDS
 magnitudes' order contradicts Gaia's no more often in close pairs than in wide
@@ -75,7 +86,7 @@ tells its letters apart.
 
 ## Who owns a HIP
 
-[§ 9's order of witnesses](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it),
+[§ 9's order of witnesses](/docs/catalog-driver.md#9-settling-a-disputed-fact-and-testing-a-rule-before-building-it),
 with a Hipparcos letter translated to WDS's by measurement wherever one speaks:
 
 | Rank | Owner |
@@ -85,7 +96,7 @@ with a Hipparcos letter translated to WDS's by measurement wherever one speaks:
 | `hipparcos_geometry` | position silent: the WDS pair whose offset at J1991.25 — its best visual ORB6 orbit, else WDS's first and last measures interpolated — matches Hipparcos's own ρ / θ (within max(0.15″, 30 %) and 20°) names the reference letter, its primary when straight and its secondary when reversed |
 | `hipparcos_letter` | neither speaks: the CCDM letter as printed, `confirmed: false`, so the identifier rule can count it |
 | `simbad` | on a blend group two of the system's entries sit on, which Hipparcos therefore told apart: SIMBAD's per-letter HIP |
-| `blend_primary` | a single-star entry over one blend group, or nearest a member of it: the group's primary ([§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it) rule 4) |
+| `blend_primary` | a single-star entry over one blend group, or nearest a member of it: the group's primary ([§ 9](/docs/catalog-driver.md#9-settling-a-disputed-fact-and-testing-a-rule-before-building-it) rule 4) |
 | `simbad` | SIMBAD's per-letter HIP, only when it names one primary line |
 
 Nothing speaks: **undecided**, and a route's binding stands.

@@ -2,22 +2,18 @@
 
 import { pyMod } from '../../../../src/astro-core/angles';
 import { HIPPARCOS_EPOCH_JYEAR } from '../../../../src/astro-core/astronomy-constants';
-import { jdOfJulianYear } from '../../../../src/astro-core/precession';
 import { pairComponentTokens, pairRowKey, type PairRowKey } from '../../component-tokens-pure';
 import type { HipparcosReference } from '../../load/indices-pure';
-import { ORB6_VISUAL_GRADES, orb6OffsetAt, pickBestOrb6 } from '../../orbits/catalog-elements-pure';
 import type { MeasuredOffset, Orb6Entry, WdsPair } from '../../../wds/wds-pure';
 import { isSingleLetterToken } from './letters-pure';
 import { offsetSense } from './system-geometry-pure';
+import { visualOrbit } from './visual-orbit-pure';
 
 /** A pair row's offset at Hipparcos's epoch: its best visual ORB6 orbit, else
  *  WDS's first and last measures interpolated (clamped to their span). */
 function offsetAtHipparcosEpoch(row: WdsPair, orb6: readonly Orb6Entry[]): MeasuredOffset | null {
-  const visual = orb6.filter((e) => ORB6_VISUAL_GRADES.has(e.grade));
-  if (visual.length > 0) {
-    const fromOrbit = orb6OffsetAt(pickBestOrb6(visual), jdOfJulianYear(HIPPARCOS_EPOCH_JYEAR));
-    if (fromOrbit !== null) return fromOrbit;
-  }
+  const fromOrbit = visualOrbit(orb6)?.(HIPPARCOS_EPOCH_JYEAR) ?? null;
+  if (fromOrbit !== null) return fromOrbit;
   const { dateFirst, dateLast, rhoFirst, rhoLast, thetaFirst, thetaLast } = row;
   if (rhoLast === null || thetaLast === null || rhoLast <= 0) return null;
   if (dateFirst === null || dateLast === null || rhoFirst === null || thetaFirst === null || dateLast <= dateFirst) {

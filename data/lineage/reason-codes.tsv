@@ -285,6 +285,11 @@ membership.admit.spine.position-named	membership	none	outcome	live	2026-12-29		A
 membership.admit.spine.position-witnessed	membership	none	outcome	retired	2026-11-18	2026-12-29	An AT-HYG spine row becomes a manifest row on the merge decision it records. It ships the floor source its HIP's carried position lands on, nothing else binding.
 membership.admit.spine.reviewed	membership	none	outcome	live	2026-11-12		An AT-HYG spine row becomes a manifest row on the merge decision it records. It ships the value a committed review disposition settles.
 membership.admit.spine.simbad-corroborated	membership	none	outcome	live	2026-11-12		An AT-HYG spine row becomes a manifest row on the merge decision it records. It ships the source SIMBAD's cross-IDs hold under its own designation, through the binding gates.
+membership.admit.v70a-cohort.crosswalk-gated	membership	none	outcome	live	2027-01-01		A star V/70A prints that is no Tycho-2 entry or HIP that seeds a record is admitted from V/70A. It ships a TYC, HIP or CNS5 candidate the binding gates passed.
+membership.admit.v70a-cohort.none	membership	none	outcome	live	2027-01-01		A star V/70A prints that is no Tycho-2 entry or HIP that seeds a record is admitted from V/70A. It ships no Gaia source.
+membership.admit.v70a-cohort.position-named	membership	none	outcome	live	2027-01-01		A star V/70A prints that is no Tycho-2 entry or HIP that seeds a record is admitted from V/70A. It ships the Gaia source its HIP's position names or lands on, which no catalogue link proposed.
+membership.admit.v70a-cohort.reviewed	membership	none	outcome	live	2027-01-01		A star V/70A prints that is no Tycho-2 entry or HIP that seeds a record is admitted from V/70A. It ships the value a committed review disposition settles.
+membership.admit.v70a-cohort.simbad-corroborated	membership	none	outcome	live	2027-01-01		A star V/70A prints that is no Tycho-2 entry or HIP that seeds a record is admitted from V/70A. It ships the source SIMBAD's cross-IDs hold under its own designation, through the binding gates.
 membership.binding.bound	membership	none	outcome	retired	2026-10-29	2026-11-12	One Gaia source survives both binding gates with no passing rival, and the record binds to it.
 membership.binding.bound.cns5	membership	none	outcome	live	2026-11-12		One Gaia source survives both binding gates with no passing rival, and the record binds to it. The highest-precedence source proposing the winner is CNS5.
 membership.binding.bound.hip	membership	none	outcome	live	2026-11-12		One Gaia source survives both binding gates with no passing rival, and the record binds to it. The highest-precedence source proposing the winner is the Gaia HIP cross-match.
@@ -331,6 +336,7 @@ membership.binding.unconfirmed	membership	none	outcome	live	2026-11-17		SIMBAD's
 membership.binding.ungateable	membership	none	outcome	live	2026-11-12		The record reached a binding candidate with no printed V under any tier, so only the sibling gate weighs its candidates.
 membership.binding.unweighed-no-pulled-row	membership	none	outcome	live	2026-11-01		A binding candidate the magnitude gate passed unweighed, because the astrometry pull holds no row for it.
 membership.binding.weighed-null-g	membership	none	outcome	live	2026-11-12		A binding candidate weighed on an astrometry row publishing no Gaia G, so the magnitude gate passed it unweighed.
+membership.cns5-covered	membership	none	outcome	live	2027-01-01		The CNS5 row founds no record: a star of its system is seeded from V/70A, and the binding gives this row no Gaia source, or that star's. The source is the one CNS5 prints for it, if any.
 membership.component	membership	none	outcome	live	2026-10-29		Every designation the primaries give this star already names another record, so it is ledgered onto that record instead of admitted.
 membership.disposition.asserted	membership	none	outcome	live	2026-11-12		A committed review disposition keeps a Gaia source no committed source proposes, on its stated basis alone.
 membership.disposition.derived	membership	none	outcome	retired	2026-10-29	2026-11-12	A committed review disposition confirms the derived Gaia source.
@@ -346,7 +352,7 @@ membership.flamsteed.iv27a	membership	none	outcome	live	2027-01-01		The record t
 membership.flamsteed.simbad	membership	none	outcome	live	2027-01-01		The record takes the Flamsteed number SIMBAD gives its HD or HIP; Wagman 1987, the IAU WGSN list and IV/27A give the star none and the number to no other star, and it is within Flamsteed's count for the constellation.
 membership.flamsteed.wagman	membership	none	outcome	live	2027-01-01		The record takes the Flamsteed number Wagman 1987 identifies its HD as in Flamsteed's own catalogue.
 membership.flamsteed.wgsn	membership	none	outcome	live	2027-01-01		The record takes the Flamsteed number the IAU WGSN list gives its HD or HIP; Wagman 1987 identifies it with none, and the number is within Flamsteed's count for the constellation.
-membership.fold	membership	merge	outcome	live	2026-10-29		Review found the spine row duplicates another spine row; it folds onto that row and its SID merges into the survivor's.
+membership.fold	membership	merge	outcome	retired	2026-10-29	2027-01-01	Review found the spine row duplicates another spine row; it folds onto that row and its SID merges into the survivor's.
 membership.label-drop.flamsteed-unattested	membership	none	outcome	retired	2026-10-29	2027-01-01	No primary publishes this Flamsteed number for the star, so it leaves the record.
 membership.label-drop.hd-other-hip	membership	none	outcome	retired	2026-11-17	2026-12-31	I/239 prints no HD for the record's HIP, and I/239 and SIMBAD both give this HD to another HIP whose spine record ships it, so it leaves the record.
 membership.label-drop.hd-unattested	membership	none	outcome	retired	2026-10-29	2026-12-31	No HD primary publishes this HD number for the star, so it leaves the record.
@@ -502,9 +508,10 @@ membership.seed.gl.cns5-hip	membership	none	outcome	live	2026-12-31		The record'
 membership.seed.gl.cns5-source	membership	none	outcome	live	2026-12-31		The record's Gliese number before the label merge: CNS5's row for the record's own Gaia source names it.
 membership.seed.gl.disposition	membership	none	outcome	live	2026-12-31		The record's Gliese number before the label merge: a committed cell disposition gives it.
 membership.seed.gl.simbad	membership	none	outcome	live	2026-12-31		The record's Gliese number before the label merge: SIMBAD's object for the record's Gaia source carries it, and V/70A prints it with no HD.
+membership.seed.gl.v70a-cohort	membership	none	outcome	live	2027-01-01		The record's Gliese number before the label merge: V/70A prints it for a star no seeded Tycho-2 entry or HIP is.
 membership.seed.gl.v70a-hd	membership	none	outcome	live	2026-12-31		The record's Gliese number before the label merge: V/70A prints it beside the record's HD.
 membership.seed.gl.v70a-position	membership	none	outcome	live	2026-12-31		The record's Gliese number before the label merge: V/70A's position for it falls on the record's Tycho-2 entry alone.
-membership.seed.gl.v70a-row	membership	none	outcome	live	2026-12-31		The record's Gliese number before the label merge: V/70A alone names the star, and the inherited roster lists the number.
+membership.seed.gl.v70a-row	membership	none	outcome	retired	2026-12-31	2027-01-01	The record's Gliese number before the label merge: V/70A alone names the star, and the inherited roster lists the number.
 membership.seed.hd.disposed	membership	none	outcome	live	2026-12-31		The record's HD before the label merge: the record ships this HD on a committed cell disposition, over the ones its links print.
 membership.seed.hd.of-hip	membership	none	outcome	live	2026-12-31		The record's HD before the label merge: IV/25 has none for the record's entry, and I/239 or IV/27A prints this one beside its HIP.
 membership.seed.hd.refused	membership	none	outcome	live	2026-12-31		The record's HD before the label merge: a committed cell disposition puts this HD, which a link prints for the record, on another entry.
@@ -519,29 +526,34 @@ membership.seed.hip.queued.no-entry-matches	membership	none	outcome	live	2026-12
 membership.seed.hip.queued.several-match	membership	none	outcome	live	2026-12-31		Tycho-2 gives the record's HIP to two or more entries, and more than one entry's Gaia TYC cross-match names the HIP's source: the HIP seeds a record on no entry and is queued for review.
 membership.seed.hip.queued.unwitnessed	membership	none	outcome	live	2026-12-31		Tycho-2 gives the record's HIP to two or more entries, and the Gaia HIP cross-match names no source for the HIP, and HIP2's position falls on no entry or on more than one: the HIP seeds a record on no entry and is queued for review.
 membership.seed.hip.ruled	membership	none	outcome	live	2026-12-31		Tycho-2 names the record's HIP on no entry, and a committed cell disposition puts it on this one.
-membership.spine-diff.flam.added	membership	none	outcome	live	2026-12-31		Compared once the records were decided, on flam: the record ships a value the inherited spine's row left empty.
-membership.spine-diff.flam.removed	membership	none	outcome	live	2026-12-31		Compared once the records were decided, on flam: the record ships no value where the inherited spine's row printed one.
-membership.spine-diff.flam.replaced	membership	none	outcome	live	2026-12-31		Compared once the records were decided, on flam: the record answers to another value than the inherited spine's row printed.
-membership.spine-diff.gl.added	membership	none	outcome	live	2026-12-31		Compared once the records were decided, on gl: the record ships a value the inherited spine's row left empty.
-membership.spine-diff.gl.removed	membership	none	outcome	live	2026-12-31		Compared once the records were decided, on gl: the record ships no value where the inherited spine's row printed one.
-membership.spine-diff.gl.replaced	membership	none	outcome	live	2026-12-31		Compared once the records were decided, on gl: the record answers to another value than the inherited spine's row printed.
-membership.spine-diff.hd.added	membership	none	outcome	live	2026-12-31		Compared once the records were decided, on hd: the record ships a value the inherited spine's row left empty.
-membership.spine-diff.hd.removed	membership	none	outcome	live	2026-12-31		Compared once the records were decided, on hd: the record ships no value where the inherited spine's row printed one.
-membership.spine-diff.hd.replaced	membership	none	outcome	live	2026-12-31		Compared once the records were decided, on hd: the record answers to another value than the inherited spine's row printed.
-membership.spine-diff.hip.added	membership	none	outcome	live	2026-12-31		Compared once the records were decided, on hip: the record ships a value the inherited spine's row left empty.
-membership.spine-diff.hip.removed	membership	none	outcome	live	2026-12-31		Compared once the records were decided, on hip: the record ships no value where the inherited spine's row printed one.
-membership.spine-diff.hip.replaced	membership	none	outcome	live	2026-12-31		Compared once the records were decided, on hip: the record answers to another value than the inherited spine's row printed.
-membership.spine-diff.hr.added	membership	none	outcome	live	2026-12-31		Compared once the records were decided, on hr: the record ships a value the inherited spine's row left empty.
-membership.spine-diff.hr.removed	membership	none	outcome	live	2026-12-31		Compared once the records were decided, on hr: the record ships no value where the inherited spine's row printed one.
-membership.spine-diff.hr.replaced	membership	none	outcome	live	2026-12-31		Compared once the records were decided, on hr: the record answers to another value than the inherited spine's row printed.
-membership.spine-diff.tyc.added	membership	none	outcome	live	2026-12-31		Compared once the records were decided, on tyc: the record ships a value the inherited spine's row left empty.
-membership.spine-diff.tyc.removed	membership	none	outcome	live	2026-12-31		Compared once the records were decided, on tyc: the record ships no value where the inherited spine's row printed one.
-membership.spine-diff.tyc.replaced	membership	none	outcome	live	2026-12-31		Compared once the records were decided, on tyc: the record answers to another value than the inherited spine's row printed.
+membership.spine-diff.flam.added	membership	none	outcome	retired	2026-12-31	2027-01-01	Compared once the records were decided, on flam: the record ships a value the inherited spine's row left empty.
+membership.spine-diff.flam.removed	membership	none	outcome	retired	2026-12-31	2027-01-01	Compared once the records were decided, on flam: the record ships no value where the inherited spine's row printed one.
+membership.spine-diff.flam.replaced	membership	none	outcome	retired	2026-12-31	2027-01-01	Compared once the records were decided, on flam: the record answers to another value than the inherited spine's row printed.
+membership.spine-diff.gl.added	membership	none	outcome	retired	2026-12-31	2027-01-01	Compared once the records were decided, on gl: the record ships a value the inherited spine's row left empty.
+membership.spine-diff.gl.removed	membership	none	outcome	retired	2026-12-31	2027-01-01	Compared once the records were decided, on gl: the record ships no value where the inherited spine's row printed one.
+membership.spine-diff.gl.replaced	membership	none	outcome	retired	2026-12-31	2027-01-01	Compared once the records were decided, on gl: the record answers to another value than the inherited spine's row printed.
+membership.spine-diff.hd.added	membership	none	outcome	retired	2026-12-31	2027-01-01	Compared once the records were decided, on hd: the record ships a value the inherited spine's row left empty.
+membership.spine-diff.hd.removed	membership	none	outcome	retired	2026-12-31	2027-01-01	Compared once the records were decided, on hd: the record ships no value where the inherited spine's row printed one.
+membership.spine-diff.hd.replaced	membership	none	outcome	retired	2026-12-31	2027-01-01	Compared once the records were decided, on hd: the record answers to another value than the inherited spine's row printed.
+membership.spine-diff.hip.added	membership	none	outcome	retired	2026-12-31	2027-01-01	Compared once the records were decided, on hip: the record ships a value the inherited spine's row left empty.
+membership.spine-diff.hip.removed	membership	none	outcome	retired	2026-12-31	2027-01-01	Compared once the records were decided, on hip: the record ships no value where the inherited spine's row printed one.
+membership.spine-diff.hip.replaced	membership	none	outcome	retired	2026-12-31	2027-01-01	Compared once the records were decided, on hip: the record answers to another value than the inherited spine's row printed.
+membership.spine-diff.hr.added	membership	none	outcome	retired	2026-12-31	2027-01-01	Compared once the records were decided, on hr: the record ships a value the inherited spine's row left empty.
+membership.spine-diff.hr.removed	membership	none	outcome	retired	2026-12-31	2027-01-01	Compared once the records were decided, on hr: the record ships no value where the inherited spine's row printed one.
+membership.spine-diff.hr.replaced	membership	none	outcome	retired	2026-12-31	2027-01-01	Compared once the records were decided, on hr: the record answers to another value than the inherited spine's row printed.
+membership.spine-diff.tyc.added	membership	none	outcome	retired	2026-12-31	2027-01-01	Compared once the records were decided, on tyc: the record ships a value the inherited spine's row left empty.
+membership.spine-diff.tyc.removed	membership	none	outcome	retired	2026-12-31	2027-01-01	Compared once the records were decided, on tyc: the record ships no value where the inherited spine's row printed one.
+membership.spine-diff.tyc.replaced	membership	none	outcome	retired	2026-12-31	2027-01-01	Compared once the records were decided, on tyc: the record answers to another value than the inherited spine's row printed.
 membership.unattested.bayer	membership	none	outcome	retired	2026-11-12	2026-11-16	The record ships a Bayer designation no primary attests for it.
 membership.unattested.gl	membership	none	outcome	live	2026-11-12		The record ships a GJ designation no primary attests for it.
 membership.unattested.hip	membership	none	outcome	live	2026-11-12		The record ships a HIP no primary attests for it.
 membership.unattested.hr	membership	none	outcome	live	2026-11-12		The record ships an HR number no primary attests for it.
 membership.unattested.proper	membership	none	outcome	retired	2026-11-12	2026-12-30	The record ships a proper name no primary publishes; its disposition is the IAU-WGSN authority's.
+membership.v70a-listed.cns5-components	membership	none	outcome	live	2027-01-01		The V/70A row founds no record, and none answers to its number: no source is held for the system entry it prints, and CNS5 numbers the system's stars one by one, each admitted from there.
+membership.v70a-listed.component	membership	none	outcome	live	2027-01-01		The V/70A row founds no record, and none answers to its number: another component of its system, or another number of its star, is on a record, which the evidence names.
+membership.v70a-listed.hd-on-record	membership	none	outcome	live	2027-01-01		The V/70A row founds no record, and none answers to its number: it prints the HD of a star seeded from a Tycho-2 entry or a HIP.
+membership.v70a-listed.star-on-record	membership	none	outcome	live	2027-01-01		The V/70A row founds no record, and none answers to its number: SIMBAD or CNS5 puts the number on a star seeded from the Tycho-2 entry or HIP the evidence names.
+membership.v70a-listed.unidentified	membership	none	outcome	live	2027-01-01		The V/70A row founds no record, and none answers to its number: no held table says which star the number is.
 naming.dc.anchor	naming	none	outcome	live	2026-11-06		The record's designations render against the designation constellation of its system anchor.
 naming.dc.displaced	naming	none	refused	live	2026-11-06		The IV/27A constellation, refused because the IAU WGSN designation names a different one.
 naming.dc.flamsteed	naming	none	outcome	live	2027-01-01		The record's designations render against the constellation its own Flamsteed number is in, IV/27A carrying no row for the star.

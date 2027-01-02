@@ -3,7 +3,7 @@
 import type { Column, Format, SortKey } from '../pull/columns-pure';
 import { near, type Pinned, type RowBand, type SpotRow } from '../pull/gates-pure';
 import type { PullTable } from '../pull/pull';
-import { VIZIER } from '../pull/tap-pure';
+import { VIZIER } from '../pull/tap/tap-pure';
 
 /** A VOTable `float`, written as numpy printed the float32 Python read. */
 export const FLOAT: Format = { repr: true, float32: true };

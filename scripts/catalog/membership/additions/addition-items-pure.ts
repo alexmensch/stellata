@@ -48,14 +48,15 @@ export function heldKeys(records: Iterable<Pick<SpineRow, 'tyc' | 'hip' | 'hd' |
   return spineKeys([...records].map((r) => (lookupGliese(gliese, r.gl) === null ? { ...r, gl: '' } : r)));
 }
 
+/** `coveredCns5`: the CNS5 rows the V/70A cohort answers for, not enumerated (README.md#a-number-the-v70a-cohort-seeds-is-not-held). */
 export function additionCohortItems(
-  tables: PrimaryTables, spine: SpineKeys, idx: PrimaryIndex,
+  tables: PrimaryTables, spine: SpineKeys, idx: PrimaryIndex, coveredCns5: ReadonlySet<number>,
 ): AdditionCohortItem[] {
   const additions = findAdditions(tables, spine, idx);
   return [
     ...additions.hd.map((hd) => ({ key: `tyc:${hd.tyc}`, hd, hip: null, cns5: null })),
     ...additions.hip.map((hip) => ({ key: `hip:${hip.hip}`, hd: null, hip, cns5: null })),
-    ...additions.cns5.newRecords.map((cns5) => ({
+    ...additions.cns5.newRecords.filter(({ cns5 }) => !coveredCns5.has(cns5)).map((cns5) => ({
       key: `cns5:${cns5.cns5}`, hd: null, hip: null, cns5,
     })),
   ];

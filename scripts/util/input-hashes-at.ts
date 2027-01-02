@@ -1,5 +1,6 @@
 // A step's input hashes as a given commit holds its input files. See README.md.
 
+import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join, resolve } from 'node:path';
@@ -34,10 +35,20 @@ type Held =
   | { readonly kind: 'lfs-object'; readonly path: string }
   | { readonly kind: 'lfs-not-stored' };
 
+/** The object id an LFS pointer names; undefined for any other blob. */
+export function lfsPointerOid(blob: Buffer): string | undefined {
+  const text = blob.length < LFS_POINTER_MAX_BYTES ? blob.toString('utf8') : '';
+  return isLfsPointer(text) ? LFS_OID.exec(text)?.[1] : undefined;
+}
+
+/** The object id LFS files these bytes under, whether they are the content or its pointer. */
+export function lfsOidOf(bytes: Buffer): string {
+  return lfsPointerOid(bytes) ?? createHash('sha256').update(bytes).digest('hex');
+}
+
 /** Not `git lfs smudge`: it fetches over the network, and under GIT_LFS_SKIP_SMUDGE hands back the pointer. */
 export function lfsHeld(blob: Buffer, root: string): Held {
-  const text = blob.length < LFS_POINTER_MAX_BYTES ? blob.toString('utf8') : '';
-  const oid = isLfsPointer(text) ? LFS_OID.exec(text)?.[1] : undefined;
+  const oid = lfsPointerOid(blob);
   if (oid === undefined) return { kind: 'blob' };
   const path = join(lfsStorage(root), 'objects', oid.slice(0, 2), oid.slice(2, 4), oid);
   return existsSync(path) ? { kind: 'lfs-object', path } : { kind: 'lfs-not-stored' };

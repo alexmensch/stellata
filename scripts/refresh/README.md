@@ -168,7 +168,7 @@ stays a pinned count:
 | Shortfall | Gate | What a move means |
 |---|---|---|
 | `placement.distance.bailer-jones-absent` rows | **none**: a lineage invariant fails the build naming each one ([Invariants](/scripts/catalog/lineage/invariants/README.md)) | an eligible row has its own DR3 parallax, so [Bailer-Jones 2021](/data/papers/index.md#bailerjones2021) publishes a posterior for it; an absence is only ever this request set drifting |
-| `apsisSourcesUnpulled` | reviewed residual | **<!-- count:build-catalog/apsisSourcesUnpulled -->549<!-- /count -->**, down from 5,126 when the request was manifest-keyed and 5,076 of it was promoted companions — RECORDS but not manifest rows, so unrequestable at any magnitude. The union reaches all but <!-- count:build-catalog/apsisSourcesUnpulled -->549<!-- /count --> of them; that remainder plus genuine upstream absence is what the pin now holds |
+| `apsisSourcesUnpulled` | reviewed residual | **<!-- count:build-catalog/apsisSourcesUnpulled -->551<!-- /count -->**, down from 5,126 when the request was manifest-keyed and 5,076 of it was promoted companions — RECORDS but not manifest rows, so unrequestable at any magnitude. The union reaches all but <!-- count:build-catalog/apsisSourcesUnpulled -->551<!-- /count --> of them; that remainder plus genuine upstream absence is what the pin now holds |
 | `gspcSourcesUnpulled` | reviewed residual | Gaia genuinely lacks parameters for part of the catalogue; its request is the exported union, which does cover pair members |
 | `classic-ids.unweighed-no-pulled-row` · `membership.binding.unweighed-no-pulled-row` rows | **none**, a lineage invariant each | the original instance of this rule, on the two binding gates ([The request is a union](/scripts/catalog/astrometry-request/README.md#the-request-is-a-union-and-why-that-is-not-a-compromise)) |
 
@@ -247,16 +247,16 @@ replies.
 ### SIMBAD
 
 The services a SIMBAD pull asks, the status page to check first, and when
-SIMBAD counts as down: [The TAP backend](pull/README.md#the-tap-backend).
+SIMBAD counts as down: [The TAP backend](pull/tap/README.md#the-tap-backend).
 
 ### Gaia TAP: synchronous endpoints only
 
 Every `gaiadr3.*` pull asks a `/sync` endpoint — ESA primary, ARI Heidelberg
 fallback, whose table names differ from ESA's
-([The TAP backend](pull/README.md#the-tap-backend)). The ESA archive's
+([The TAP backend](pull/tap/README.md#the-tap-backend)). The ESA archive's
 ASYNC path intermittently 500s on result retrieval while its sync endpoint
 stays healthy, so nothing reaches Gaia any other way. The pulls do
-it through `pull/`'s backend ([The TAP backend](pull/README.md#the-tap-backend)),
+it through `pull/`'s backend ([The TAP backend](pull/tap/README.md#the-tap-backend)),
 and every one is TypeScript.
 
 Check ESA's
@@ -266,12 +266,12 @@ both, and `refresh:bailer-jones` takes a Gaia archive's copy rather than
 VizieR's because only the Gaia archives join it to a magnitude
 ([Why the pull is Gaia-side](/data/bailer-jones/README.md#why-the-pull-is-gaia-side));
 ARI is sent it under its own table name
-([The TAP backend](pull/README.md#the-tap-backend)).
+([The TAP backend](pull/tap/README.md#the-tap-backend)).
 
 **MAXREC is load-bearing.** A truncated CSV sync reply is HTTP 200 with
 exactly MAXREC rows and no status at all, so the backend asks for one row more
 than it will accept and refuses by row count
-([The TAP backend](pull/README.md#the-tap-backend)), reading each mirror's
+([The TAP backend](pull/tap/README.md#the-tap-backend)), reading each mirror's
 hard output limit from its `/capabilities` and routing around it; the
 whole-table and magnitude-bounded pulls are sliced to fit ESA's 50,000
 ([gaia-whole-table/](gaia-whole-table/README.md), [magnitude/](magnitude/README.md)).

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { fitsBytes } from './fits/fits-fixture';
-import { QUIET_DEPS } from './recorded-reply';
-import { askedWait, LONGEST_ASKED_WAIT_MS, TapOverflow, TapQueueFull, TapRefused, TapTransient } from './retry/retry-pure';
+import { fitsBytes } from '../fits/fits-fixture';
+import { QUIET_DEPS } from '../recorded-reply';
+import { askedWait, LONGEST_ASKED_WAIT_MS, TapOverflow, TapQueueFull, TapRefused, TapTransient } from '../retry/retry-pure';
 import {
   PROBE_TIMEOUT_MS, GAIA, QUERY_TIMEOUT_MS, SIMBAD, VIZIER, csvText, readAsuTsv, hardRowLimit, mirrorAdql, mirrorForms, queryStatus, readCsv, tapClient, textReply,
   type AsuQuery, type HttpReply, type TapArchive, type Transport,
@@ -479,8 +479,8 @@ describe('tapClient', () => {
   describe('FITS and ASU', () => {
     const ARCHIVE: TapArchive = {
       mirrors: [
-        { name: 'TAP', protocol: 'tap', verified: true, url: 'https://tap.example/tap' },
-        { name: 'ASU', protocol: 'asu', verified: true, url: 'https://asu.example/viz-bin' },
+        { name: 'TAP', protocol: 'tap', standing: 'verified', url: 'https://tap.example/tap' },
+        { name: 'ASU', protocol: 'asu', standing: 'verified', url: 'https://asu.example/viz-bin' },
       ],
       format: 'fits',
       retryDelaysMs: [0],
