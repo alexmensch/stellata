@@ -21,7 +21,8 @@ const baBb = pair('07346+3153-Ba,Bb', { primaryGaia: '10', secondaryGaia: '11' }
 
 describe('resolvePairs', () => {
   it('re-homes an inner primary onto its parent component slot, and keeps its own resolve', () => {
-    const [, inner] = resolvePairs([ab, baBb], castor);
+    const [outer, inner] = resolvePairs([ab, baBb], castor);
+    expect([outer.parent, inner.parent]).toEqual([null, 0]);
     expect(inner.own).toEqual({ primary: A, secondary: BB });
     expect(inner.rendered).toEqual({ primary: B, secondary: BB });
   });
@@ -39,6 +40,7 @@ describe('resolvePairs', () => {
     const ba1Ba2 = pair('07346+3153-Ba1,Ba2', { primaryGaia: '10', secondaryGaia: '12' });
     const resolved = resolvePairs([ba1Ba2, baBb, ab], castor);
     expect(resolved.map((r) => r.rendered.primary)).toEqual([B, B, A]);
+    expect(resolved.map((r) => r.parent)).toEqual([1, 2, null]);
   });
 
   it('leaves an inner primary that has a record of its own on it', () => {

@@ -92,6 +92,16 @@ describe('decideRelations', () => {
     expect(relations.map((r) => [r.systemId, r.parent])).toEqual([['A-AB', null], ['A-CD', 'A-AB'], ['A-EF', 'A-CD']]);
   });
 
+  it('nests by the parents the pair resolution finds (Algol)', () => {
+    const resolved = resolvePairs(
+      [pair('03082+4057-Aa1,Aa2', { secondaryGaia: '3' }), pair('03082+4057-Aa,Ab')], map(),
+    );
+    expect(decideRelations(resolved).relations).toEqual([
+      { systemId: '03082+4057-Aa,Ab', primary: 100, secondary: 200, parent: null },
+      { systemId: '03082+4057-Aa1,Aa2', primary: 100, secondary: 300, parent: '03082+4057-Aa,Ab' },
+    ]);
+  });
+
   it('a child whose parent was dropped is top-level', () => {
     const decided = decide(
       [pair('A-AB', { secondaryGaia: '999' }), pair('A-CD', { primaryGaia: '2', secondaryGaia: '3' })], map(), [null, 0],
