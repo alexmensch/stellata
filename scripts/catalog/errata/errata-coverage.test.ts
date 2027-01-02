@@ -23,6 +23,7 @@ const EXEMPT: Readonly<Record<string, readonly string[]>> = {
   'generated: bindings our magnitude gate refuses, which mostly test our own matching': ['classic-ids/rejected_bindings.tsv'],
   'generated queues, ruled on in the *-review-dispositions.tsv files': ['membership/binding-review.tsv', 'membership/pair-review.tsv'],
   'verdicts on two of our own join routes, none of them an identity event': ['classic-ids/hd_hip_route_disagreements_review.tsv'],
+  "the last release's own manifest, kept to compare with": ['membership/release-manifest.tsv'],
   'labels and names we stopped showing, not cells a catalogue prints wrong': ['naming/bayer_drops.tsv', 'naming/name_drops.tsv'],
   'a published table as its author released it': [
     'distance-validation/vaidman-2025-supergiants.tsv', 'eclipse-canon/lunar-eclipse-canon.tsv', 'eclipse-canon/solar-eclipse-canon.tsv',
