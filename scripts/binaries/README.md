@@ -227,8 +227,7 @@ scripts/binaries/
   pair-fixture.ts                 Test-only: one MultiplesPair from its
                                   system_id and the cells a test names.
   runtime/                        build:binaries-runtime: the binaries.bin
-                                  writer, its lineage stage and its golden
-                                  test. Own README.
+                                  writer and its golden test. Own README.
   build-binaries-expected.json    The count snapshot (per-strategy /
                                   per-tier counts), refreshed with
                                   --update-snapshots, staged by pipeline
