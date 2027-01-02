@@ -9,7 +9,10 @@ import { tycho2Row } from '../../tycho2-fixture';
 import { attestIdentifiers, type Identifiers } from './label-attestation-pure';
 
 const tables = primaryTables({
-  iv25: [{ tyc: '1-1-1', hd: 100001, nHd: 1, nTyc: 1, statedBy: 'iv25' }],
+  iv25: [
+    { tyc: '1-1-1', hd: 100001, nHd: 1, nTyc: 1, statedBy: 'iv25' },
+    { tyc: '1-1-2', hd: 100002, nHd: 1, nTyc: 1, statedBy: 'hd_rekeyed' },
+  ],
   v50: [{ hr: 1, hd: 100001, name: null }, { hr: 50, hd: 123456, name: null }],
   cns5: [{ cns5: 1, gj: '551.0', gjComp: null, gaiaSourceId: '555', hip: null, astrometry: null }],
   gliese: parseGlieseTsv(glieseTsv('NN 3001\t\t12.1\t\t\t\t\t\t', 'Gl 165\tAB\t9.0\t\t\t\t\t\t'), GLIESE),
@@ -38,6 +41,10 @@ describe('attestIdentifiers', () => {
     expect(attest({ gl: 'Gl 551' }).attestation.gl).toBe('cns5');
     expect(attest({ gl: 'GJ 3001' }).attestation.gl).toBe('v70a');
     expect(attest({ gl: 'Gl 165A' }).attestation.gl).toBe('v70a');
+  });
+
+  it('names the correction, not IV/25, behind an HD a curated row states', () => {
+    expect(attest({ hd: 100002 }).attestation.hd).toBe('hd_rekeyed');
   });
 
   it('attests an HD IV/25 lacks by V/50, then by I/239\'s own HD column', () => {
