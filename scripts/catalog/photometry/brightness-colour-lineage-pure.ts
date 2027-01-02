@@ -194,8 +194,8 @@ export function brightnessColourSummary(counts: BrightnessColourCounts): string 
   return [
     `  V cascade: gaia_riello ${total(V_RIELLO_BRANCHES)} (${n(V_RIELLO_BRANCHES.combined)} on a colour combined with Tycho-2's), printed_hip ${n(V_PRINTED_HIP_BRANCHES.gaia)} and ${n(V_PRINTED_HIP_BRANCHES.dust)} a dust-dimmed star's brightest, `
       + `tycho2 ${tycho2Total} `
-      + `(${n(V_TYCHO2_BRANCHES.outside)} outside the counted BT−VT range), gliese ${n('v.gliese')}, `
-      + `curated ${n('v.curated')}, none ${n('v.none')}`,
+      + `(${n(V_TYCHO2_BRANCHES.outside)} outside the counted BT−VT range), `
+      + Object.entries(V_BRANCHES).map(([via, branch]) => `${via} ${n(branch)}`).join(', '),
     `  ci cascade: gaia_relation ${total(CI_RELATION_BRANCHES)} (${n(CI_RELATION_BRANCHES.combined)} on a colour combined with Tycho-2's), printed_hip_bv ${n('ci.printed-hip-bv')}, `
       + `gspc ${n('ci.gspc')}, spectral_derived ${n('ci.spectral-derived')}, solar_fallback ${n('ci.none')}`,
     `  spectral classification: curated ${n('spectral.curated')}, SIMBAD ${simbadTotal} (${ofRecords(simbadTotal)}; `
