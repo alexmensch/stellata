@@ -300,7 +300,7 @@ reconstructs the source buffer byte-for-byte.
 limit). Two things follow from the ramp, and both are the point:
 
 - **Chunk 0 is the first-paint payload.** Measured on today's build:
-  **<!-- count:build-catalog/recordsInFirstChunk -->10,413<!-- /count --> records, 731 KB gzipped, ending at apparent V 6.65** — in
+  **<!-- count:build-catalog/recordsInFirstChunk -->10,012<!-- /count --> records, 703 KB gzipped, ending at apparent V 6.61** — in
   apparent-V order ([Record order](#record-order)) that is the naked-eye sky, and it is
   smaller than every other artifact boot fetches, so the star catalogue
   stops being the thing first paint waits on. `recordsInFirstChunk` in
@@ -311,21 +311,22 @@ limit). Two things follow from the ramp, and both are the point:
 - **Each chunk roughly doubles the star count until the ramp tops out**,
   which is a near-constant perceptual step (a magnitude is ~2.5× the count,
   so a doubling is ~0.75 mag). Past the 16 MiB ceiling each chunk is a flat
-  ~168k records instead, ~0.3 mag apiece at this density. Measured,
+  ~161k records instead, ~0.3 mag apiece at this density. Measured,
   cumulative, today's <!-- count:build-catalog/recordCount -->980,862<!-- /count -->-record build; the build prints this table's
   `records` and `faintest V` columns on every run:
 
   | chunk | raw | gz | cumulative gz | records | faintest V |
   | --- | --- | --- | --- | --- | --- |
-  | 0 | 1 MiB | 731 KB | 731 KB | <!-- count:build-catalog/recordsInFirstChunk -->10,413<!-- /count --> | 6.65 |
-  | 1 | 2 MiB | 1.49 MB | 2.22 MB | 31,384 | 7.65 |
-  | 2 | 4 MiB | 2.96 MB | 5.18 MB | 73,327 | 8.44 |
-  | 3 | 8 MiB | 5.81 MB | 10.99 MB | 157,213 | 9.18 |
-  | 4 | 16 MiB | 11.44 MB | 22.43 MB | 324,986 | 9.91 |
-  | 5 | 16 MiB | 11.31 MB | 33.74 MB | 492,758 | 10.33 |
-  | 6 | 16 MiB | 11.28 MB | 45.02 MB | 660,530 | 10.64 |
-  | 7 | 16 MiB | 11.27 MB | 56.29 MB | 828,302 | 10.88 |
-  | 8 | 14.55 MiB | 9.98 MB | 66.27 MB | <!-- count:build-catalog/recordCount -->980,862<!-- /count --> | 26.60 |
+  | 0 | 1 MiB | 703 KB | 703 KB | <!-- count:build-catalog/recordsInFirstChunk -->10,012<!-- /count --> | 6.61 |
+  | 1 | 2 MiB | 1.43 MB | 2.14 MB | 30,177 | 7.61 |
+  | 2 | 4 MiB | 2.84 MB | 4.98 MB | 70,507 | 8.41 |
+  | 3 | 8 MiB | 5.58 MB | 10.56 MB | 151,167 | 9.14 |
+  | 4 | 16 MiB | 10.96 MB | 21.52 MB | 312,486 | 9.87 |
+  | 5 | 16 MiB | 10.83 MB | 32.36 MB | 473,805 | 10.29 |
+  | 6 | 16 MiB | 10.79 MB | 43.15 MB | 635,125 | 10.60 |
+  | 7 | 16 MiB | 10.78 MB | 53.93 MB | 796,444 | 10.84 |
+  | 8 | 16 MiB | 10.71 MB | 64.64 MB | 957,764 | 11.56 |
+  | 9 | 2.29 MiB | 1.33 MB | 65.98 MB | <!-- count:build-catalog/recordCount -->980,862<!-- /count --> | 26.60 |
 
   The last row's faintest V is a promoted companion at 3.6 pc with M_V 28.8,
   not a bad sort — the column is each chunk's faintest, so it tracks the

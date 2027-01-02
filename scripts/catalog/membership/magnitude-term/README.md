@@ -264,9 +264,9 @@ which refuses that mint and six more.
 
 ### What that costs on the wire
 
-`RECORD_SIZE` is 100 bytes (`../../../../src/catalog-format/record/README.md`), so the
-record array is linear in the count. Measured on both builds rather than scaled
-from a ratio:
+The record array is linear in the count. Measured on both builds rather than
+scaled from a ratio, at the 100-byte record of the time; today's sizes are in
+[On-disk transport chunking](../../../../src/catalog-format/record/README.md#on-disk-transport-chunking):
 
 | | today | at `V <= 11` |
 |---|---|---|
@@ -295,7 +295,7 @@ decision.
 29.8 → 66.9 MB gz, 2.24×, but the loader paints from the first transport chunk
 and fills behind it ([On-disk transport chunking](../../../../src/catalog-format/record/README.md#on-disk-transport-chunking),
 [Progressive catalog load](../../../../src/client/loaders/README.md#progressive-catalog-load)). That
-chunk is a fixed byte budget, so it holds the same <!-- count:build-catalog/recordsInFirstChunk -->10,413<!-- /count --> records to apparent
+chunk is a fixed byte budget, so it holds the same <!-- count:build-catalog/recordsInFirstChunk -->10,012<!-- /count --> records to apparent
 V 6.62 at either depth: the naked-eye sky arrives at the speed it always did
 and the depth streams in. Summed over nine separately-compressed chunks the
 transfer is 65.72 MB gz rather than the 62.4 MB the table's single-blob
