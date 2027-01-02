@@ -60,7 +60,8 @@ scripts/catalog/parse/
                                   walks too.
   gcvs/                           GCVS variable-star parsing and the
                                   variability cross-match, with its own
-                                  README. Read by build-catalog only.
+                                  README. The binaries' Stage 1 reads its
+                                  dust-dimmed stars.
   constellations/                 The IAU-88 table, byte 34's positional
                                   membership and the Stellarium stick
                                   figures, with its own README.
@@ -199,6 +200,9 @@ never a membership decision — so the walk throws, naming the row.
    `vVia`, because it decides whether the magnitude is the system's blend or
    one component's — companion promotion's flux conservation may only subtract
    a companion's light from a blend ([Anchor flux conservation](../companions/post-passes/README.md#anchor-flux-conservation)).
+   The row's GCVS entry is looked up here (`gcvs.match`), before any value it
+   decides: V, B−V (step 8) and the posterior step 4 reads, for a
+   [dust-dimmed star](gcvs/README.md#dust-dimmed-stars).
 2. **Direction resolution** (`resolveDirection` in `direction-cascade.ts`)
    selects the tier's solution. See [Direction resolution](../distance/README.md#direction-resolution).
    Every solution propagates rather than shipping its source's own

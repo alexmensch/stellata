@@ -754,6 +754,7 @@ placement.direction.tycho2.observed	placement	none	outcome	live	2026-11-12		The 
 placement.direction.tycho2.photocentre	placement	none	outcome	live	2026-11-12		The record's own TYC in Tycho-2, whose mean solution is the photocentre of a double it did not resolve.
 placement.distance.bailer-jones	placement	none	outcome	live	2026-10-30		The posterior distance of Bailer-Jones 2021 (/data/papers/index.md#bailerjones2021) replaces the inverted Gaia DR3 parallax.
 placement.distance.bailer-jones-absent	placement	none	outcome	live	2026-10-30		The inverted Gaia DR3 parallax is eligible for a Bailer-Jones posterior that the committed pull lacks.
+placement.distance.bailer-jones-geometric	placement	none	outcome	live	2027-01-02		The record is a star its own dust dims (GCVS type RCB or RCB:, or FG Sge), so the geometric posterior of Bailer-Jones 2021 (/data/papers/index.md#bailerjones2021) replaces the inverted Gaia DR3 parallax: the photogeometric one takes the G and colour Gaia saw for the star's own.
 placement.distance.lmc-kinematic	placement	none	outcome	live	2026-10-30		Inside the LMC cone and sharing its proper motion, the record snaps to the LMC distance.
 placement.distance.lmc-refused-by-own-parallax	placement	none	refused	live	2026-10-30		The LMC snap is refused: the record's own parallax is more than 10 sigma above the LMC's.
 placement.distance.lmc-refused-no-pm	placement	none	refused	live	2026-11-12		The LMC snap is refused: inside the LMC cone, but the record carries no proper motion to test.

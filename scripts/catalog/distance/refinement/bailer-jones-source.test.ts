@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { BAILER_JONES, parseBailerJonesTsv } from './bailer-jones-source';
 
-const parse = (tsv: string) => parseBailerJonesTsv(tsv, BAILER_JONES).distPc;
+const parse = (tsv: string, dustDimmed: readonly string[] = []) => parseBailerJonesTsv(tsv, BAILER_JONES, new Set(dustDimmed)).distPc;
 
 describe('parseBailerJonesTsv', () => {
   it('parses source_id as string and prefers r_med_photogeo', () => {
@@ -22,6 +22,15 @@ describe('parseBailerJonesTsv', () => {
       '123\t250.0\t245\t255\t\t\t\t33333\n';
     const map = parse(tsv);
     expect(map.get('123')).toBe(250.0);
+  });
+
+  it('reads a dust-dimmed star\'s geometric median, and never its photogeometric one', () => {
+    const tsv =
+      'source_id\tr_med_geo\tr_lo_geo\tr_hi_geo\tr_med_photogeo\tr_lo_photogeo\tr_hi_photogeo\tflag\n' +
+      '1\t735.740\t592\t882\t953.266\t640\t1238\t10133\n' +
+      '2\t\t\t\t900\t890\t910\t10033\n' +
+      '3\t100\t99\t101\t98\t97\t99\t10033\n';
+    expect(parse(tsv, ['1', '2'])).toEqual(new Map([['1', 735.74], ['3', 98]]));
   });
 
   it('throws on missing required columns', () => {

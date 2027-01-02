@@ -106,6 +106,7 @@ flowchart TD
   HIP --> MULT
   SIMBAD --> MULT
   WDS --> MULT
+  GCVS --> MULT
 
   GAIA --> IDN
   CLASSIC --> IDN
@@ -340,7 +341,10 @@ those fall back to Hipparcos's printed V (<!-- count:build-catalog/brightness-co
 and the Gliese catalogue (<!-- count:build-catalog/brightness-colour.v.gliese -->20<!-- /count -->). The B−V colour index follows a similar
 ladder: a published Gaia colour relation, then Hipparcos's printed B−V,
 then Gaia's synthetic photometry, then the colour implied by the
-spectral class. Intrinsic brightness is always *derived* from the
+spectral class. A star that dims behind its own dust (the R Coronae Borealis
+stars and FG Sge) instead takes its brightest reading, GCVS's V at maximum
+light among them, and the colour of whichever of Gaia and Hipparcos saw it
+brighter. Intrinsic brightness is always *derived* from the
 magnitude and the distance above, never read from a table, so a star
 cannot be placed at one distance and lit for another.
 

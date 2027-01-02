@@ -122,9 +122,10 @@ export function placementSummary(counts: PlacementCounts, derived: PlacementDeri
   const { snap, ...lmcRefusals } = LMC_BRANCHES;
   const lmcCandidates = sum(LMC_BRANCHES);
   const bjEligible = sum(BAILER_JONES_BRANCHES);
+  const bjOverridden = n(BAILER_JONES_BRANCHES.override) + n(BAILER_JONES_BRANCHES.dustDimmed);
   return [
-    `  Bailer-Jones override: ${n(BAILER_JONES_BRANCHES.override)} / ${bjEligible} Gaia-inverse-distance stars `
-      + `(${percentOf(n(BAILER_JONES_BRANCHES.override), bjEligible)})`,
+    `  Bailer-Jones override: ${bjOverridden} / ${bjEligible} Gaia-inverse-distance stars `
+      + `(${percentOf(bjOverridden, bjEligible)}), ${n(BAILER_JONES_BRANCHES.dustDimmed)} on the geometric posterior`,
     `  LMC kinematic override: ${n(snap)} / ${lmcCandidates} LMC-cone stars `
       + `(${percentOf(n(snap), lmcCandidates)}); refused: ${each(lmcRefusals)}`,
     `    displacing: ${lmcPartition(derived, LMC_OVERRIDDEN)}`,

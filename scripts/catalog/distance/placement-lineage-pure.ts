@@ -116,8 +116,9 @@ export const RV_SIMBAD_BRANCHES = {
 
 export const BAILER_JONES_BRANCHES = {
   override: 'distance.bailer-jones',
+  dustDimmed: 'distance.bailer-jones-geometric',
   absent: 'distance.bailer-jones-absent',
-} as const satisfies Record<Exclude<BailerJonesStep['kind'], 'not-applied'>, string>;
+} as const satisfies Record<Exclude<BailerJonesStep['kind'], 'not-applied'> | 'dustDimmed', string>;
 
 const VELOCITY_BRANCHES = {
   above_escape: 'velocity.above-escape',
@@ -179,6 +180,7 @@ export const PLACEMENT_CODES = stageCodes(PLACEMENT_LINEAGE.stage, {
   'rv.refused.no-5p-solution': refusalCode('2026-10-30', 'Gaia\'s RVS velocity on a position-only solution, whose spectrum is a blend.'),
   'rv.refused.gaia-release': refusalCode('2026-10-30', 'SIMBAD\'s radial velocity cites a Gaia release on a record whose own Gaia fit is position-only.'),
   'distance.bailer-jones': outcomeCode('2026-10-30', 'The posterior distance of Bailer-Jones 2021 (/data/papers/index.md#bailerjones2021) replaces the inverted Gaia DR3 parallax.'),
+  'distance.bailer-jones-geometric': withParams(outcomeCode('2027-01-02', 'The record is a star its own dust dims (GCVS type RCB or RCB:, or FG Sge), so the geometric posterior of Bailer-Jones 2021 (/data/papers/index.md#bailerjones2021) replaces the inverted Gaia DR3 parallax: the photogeometric one takes the G and colour Gaia saw for the star\'s own.'), {}),
   'distance.bailer-jones-absent': outcomeCode('2026-10-30', 'The inverted Gaia DR3 parallax is eligible for a Bailer-Jones posterior that the committed pull lacks.'),
   'distance.lmc-kinematic': outcomeCode('2026-10-30', 'Inside the LMC cone and sharing its proper motion, the record snaps to the LMC distance.'),
   'distance.lmc-refused-by-own-parallax': refusalCode('2026-10-30', 'The LMC snap is refused: the record\'s own parallax is more than 10 sigma above the LMC\'s.'),
@@ -375,7 +377,7 @@ export function placementLineageRows(p: Placement): LineageRow[] {
         row(PM_RESCUE_BRANCHES[pmRescueOutcome(p.pmRescue)], none,
           p.pmRescue.via === 'none' ? [] : p.pmRescue.evidence);
       }
-      if (p.bailerJones.kind === 'override') row(BAILER_JONES_BRANCHES.override, none, [p.bailerJones.ref]);
+      if (p.bailerJones.kind === 'override') row(BAILER_JONES_BRANCHES[p.bailerJones.dustDimmed ? 'dustDimmed' : 'override'], none, [p.bailerJones.ref]);
       if (p.bailerJones.kind === 'absent') row(BAILER_JONES_BRANCHES.absent, none, []);
       if (p.lmc !== 'outside_cone') row(LMC_BRANCHES[p.lmc], none, []);
       const { rv } = p.rv;

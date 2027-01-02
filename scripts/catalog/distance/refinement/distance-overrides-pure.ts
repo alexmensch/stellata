@@ -8,6 +8,8 @@ import { sourceRowRef, type AnySourceRowRef, type RowKeyed, type OneRowRef } fro
 export interface BailerJonesIndex {
   readonly source: RowKeyed<string>;
   readonly distPc: ReadonlyMap<string, number>;
+  /** The sources of dust-dimmed stars, whose distance here is the geometric median. */
+  readonly dustDimmed: ReadonlySet<string>;
 }
 
 /** Whether a record is eligible for the Bailer-Jones override: it resolves to a
@@ -39,10 +41,10 @@ export function isBailerJonesEligible(
 export function applyBailerJonesOverride(
   gaiaSourceId: string | null,
   bailerJones: BailerJonesIndex,
-): { distPc: number; ref: OneRowRef<string> } | null {
+): { distPc: number; ref: OneRowRef<string>; dustDimmed: boolean } | null {
   if (!gaiaSourceId) return null;
   const distPc = bailerJones.distPc.get(gaiaSourceId);
-  return distPc === undefined ? null : { distPc, ref: sourceRowRef(bailerJones.source, gaiaSourceId) };
+  return distPc === undefined ? null : { distPc, ref: sourceRowRef(bailerJones.source, gaiaSourceId), dustDimmed: bailerJones.dustDimmed.has(gaiaSourceId) };
 }
 
 // ---- LMC kinematic distance override -------------------------------------
@@ -142,7 +144,7 @@ export function applyLmcKinematicOverride(
 
 /** What Layer 1 did to a star's distance; `absent` is an eligible star with no posterior on file. */
 export type BailerJonesStep =
-  | { readonly kind: 'override'; readonly ref: AnySourceRowRef }
+  | { readonly kind: 'override'; readonly ref: AnySourceRowRef; readonly dustDimmed: boolean }
   | { readonly kind: 'absent' }
   | { readonly kind: 'not-applied' };
 
@@ -179,7 +181,7 @@ export function refineDistance(star: StarParallax, bailerJones: BailerJonesIndex
   const posterior = applyBailerJonesOverride(gaiaSourceId, bailerJones);
   const lmc = applyLmcKinematicOverride(star.raDeg / 15, star.decDeg, star.pmRaMasyr, star.pmDecMasyr, parallax);
   const steps: Pick<RefinedDistance, 'bailerJones' | 'lmc'> = {
-    bailerJones: posterior !== null ? { kind: 'override', ref: posterior.ref } : { kind: gaiaSourceId === null ? 'not-applied' : 'absent' },
+    bailerJones: posterior !== null ? { kind: 'override', ref: posterior.ref, dustDimmed: posterior.dustDimmed } : { kind: gaiaSourceId === null ? 'not-applied' : 'absent' },
     lmc: lmc.kind,
   };
   const distPc: Record<DistanceLayer, () => number> = {

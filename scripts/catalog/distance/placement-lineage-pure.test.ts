@@ -44,7 +44,7 @@ describe('placementLineageRows', () => {
         refusals: [{ tier: 'gaia_5p', reason: 'pm_disagrees_with_hip2', ref: GAIA }],
       },
       pmRescue: null,
-      bailerJones: { kind: 'override', ref: BJ },
+      bailerJones: { kind: 'override', ref: BJ, dustDimmed: false },
       lmc: 'outside_cone',
       rv: {
         kind: 'kept',
@@ -273,7 +273,7 @@ describe('PLACEMENT_INVARIANTS', () => {
 
   it('names the record whose Bailer-Jones posterior the pull lacks, and passes one it covers', () => {
     const lines = [
-      ...placementLineageLines(placed('i259:4', { kind: 'override', ref: BJ })),
+      ...placementLineageLines(placed('i259:4', { kind: 'override', ref: BJ, dustDimmed: false })),
       ...placementLineageLines(placed('i259:5', { kind: 'absent' })),
     ];
     const [bj] = invariantViolations(PLACEMENT_INVARIANTS, lines);
@@ -281,6 +281,13 @@ describe('PLACEMENT_INVARIANTS', () => {
     const check = invariantCheck(bj);
     expect(check.kind).toBe('fail');
     expect(check.kind === 'fail' && check.message).toContain('i259:5\tplacement.distance.bailer-jones-absent');
+  });
+
+  it('codes a dust-dimmed star\'s geometric posterior apart', () => {
+    const distanceRows = (dustDimmed: boolean) => placementLineageRows(placed('i259:4', { kind: 'override', ref: BJ, dustDimmed }))
+      .filter((r) => r.code.startsWith('placement.distance.')).map((r) => [r.code, r.evidence]);
+    expect(distanceRows(true)).toEqual([['placement.distance.bailer-jones-geometric', [`i352:${SOURCE}`]]]);
+    expect(distanceRows(false)).toEqual([['placement.distance.bailer-jones', [`i352:${SOURCE}`]]]);
   });
 });
 
@@ -291,7 +298,7 @@ describe('the shipped tiers read off a placed row', () => {
     parallax: { via: 'gaia_dr3_inversion', value: { mas: 2, errMas: 0.1 }, evidence: [GAIA], refusals: [] },
     direction: { via: 'gaia_2p', value: { ...SOLUTION, velVia: 'zero' }, evidence: [GAIA], refusals: [] },
     pmRescue: { via: 'tycho2', value: movingAt(0, 0, 2016, [1, 1]).motion, evidence: [], refusals: [] },
-    bailerJones: { kind: 'override', ref: BJ },
+    bailerJones: { kind: 'override', ref: BJ, dustDimmed: false },
     lmc: 'outside_cone',
     rv: {
       kind: 'kept',

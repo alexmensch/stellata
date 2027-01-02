@@ -24,7 +24,7 @@ import { cns5AstrometryByGj } from '../classic-ids/classic-ids-parse';
 import { createConstellationAssignment, iauEdgeRecords } from './constellations/constellations';
 import { STELLARIUM } from './constellations/stellarium-source';
 import { GAIA_HIP_XMATCH } from './gaia-hip-xmatch-source';
-import { readGcvsIndex } from './gcvs/gcvs-index';
+import { dustDimmedStars, readGcvsIndex } from './gcvs/gcvs-index';
 import { closestCompanionBySource } from '../distance/closest-companion-pure';
 import { hdSyntheticBridges } from '../../sid/sid-pure';
 import { loadStoredEdges } from '../../sid/stored-edges';
@@ -126,9 +126,6 @@ async function readMatchedTycs(tycho2: DirectionSources['tycho2']): Promise<Matc
 export async function loadReadStarsInputs(): Promise<ReadStarsInputs> {
   const entries = (m: { size: number }) => `${m.size} entries`;
 
-  const bailerJones = timed(
-    'Parsing Bailer-Jones DR3 distance posteriors', () => BAILER_JONES.read(), (b) => entries(b.distPc),
-  );
   const apsisMap = timed('Parsing Gaia DR3 Apsis astrophysical parameters', () => GAIA_APSIS.read(), entries);
   const gspcMap = timed('Parsing Gaia DR3 synthetic photometry', () => GAIA_GSPC.read(), entries);
   const { spectral: simbadSpectral, sourcedRows: simbadSptypeEntries } = timed(
@@ -166,6 +163,12 @@ export async function loadReadStarsInputs(): Promise<ReadStarsInputs> {
   const gcvs = timed(
     'Parsing GCVS variable-star catalogue', () => readGcvsIndex(GAIA_HIP_XMATCH.read().sources),
     ({ sizes }) => `${sizes.gcvsEntries} entries with a period`,
+  );
+
+  const bailerJones = timed(
+    'Parsing Bailer-Jones DR3 distance posteriors',
+    () => BAILER_JONES.read(new Set(dustDimmedStars(artifactRows(MEMBERSHIP_MANIFEST), gcvs).bySource.keys())),
+    (b) => `${entries(b.distPc)}, ${b.dustDimmed.size} dust-dimmed stars on the geometric one`,
   );
 
   const multiples = readMultiplesTsv();

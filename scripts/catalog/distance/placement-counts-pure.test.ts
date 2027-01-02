@@ -42,7 +42,7 @@ const derived = (rows: readonly PlacedPlacement[]): PlacementDerivedCounts => {
 describe('placementDerivedFold', () => {
   it('files an LMC snap and an own-parallax refusal under the tier the distance stood on before the snap', () => {
     const counts = derived([
-      placed({ parallax: GAIA_PLX, bailerJones: { kind: 'override', ref: BJ }, lmc: 'snap' }),
+      placed({ parallax: GAIA_PLX, bailerJones: { kind: 'override', ref: BJ, dustDimmed: false }, lmc: 'snap' }),
       placed({ lmc: 'parallax_rules_out' }),
       placed({ lmc: 'pm_outside_gate' }),
       placed(),

@@ -6,7 +6,7 @@ import { measuredParallax } from '../astrometry/parallax-pure';
 import type { ComponentAstrometry } from '../astrometry/routes-pure';
 import { chosenGaiaSource } from './distance-alone-pure';
 
-export const posteriors = (pc: Readonly<Record<string, number>> = {}): BailerJonesIndex => ({ source: BAILER_JONES, distPc: new Map(Object.entries(pc)) });
+export const posteriors = (pc: Readonly<Record<string, number>> = {}): BailerJonesIndex => ({ source: BAILER_JONES, dustDimmed: new Set<string>(), distPc: new Map(Object.entries(pc)) });
 
 export function agreeingPosteriors(stars: readonly ComponentAstrometry[]): BailerJonesIndex {
   return posteriors(Object.fromEntries(stars.flatMap((a) => {

@@ -38,6 +38,8 @@ crossid.txt    ~12 MB, LFS. Hip/HD/Tyc/etc. → GCVS name mappings.
 ## Consumed by
 
 - `scripts/catalog/parse/read-stars-inputs.ts` loads the index before the
-  record walk.
+  record walk, which reads a dust-dimmed star's type and its V at maximum light
+  ([Dust-dimmed stars](/scripts/catalog/parse/gcvs/README.md#dust-dimmed-stars)).
+- `scripts/binaries/load/reference-catalogs.ts`, for the same stars.
 - `scripts/catalog/stages/sorted-stage.ts` (`applyVariability` attaches
   period + amplitude to each record, which catalog.bin carries in bytes 36–39).
