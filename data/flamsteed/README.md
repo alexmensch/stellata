@@ -27,6 +27,8 @@ The identifications and counts on pp. 212–223 of the paper, transcribed by han
 from its page images (2027-01-01) and read twice. The paper lists the numbers
 the Bright Star Catalogue's fourth edition lacks; its other numbers are that
 catalogue's and need no row. The paper itself is never committed.
+Terms: the publisher's copyright, no open licence
+([Licences of catalogue tables](/data/README.md#licences-of-catalogue-tables)).
 
 `scripts/catalog/flamsteed/wagman-pure.test.ts` holds the transcription to the
 totals the paper states — 2,935 stars, 22 duplicates, 83 that cannot be located

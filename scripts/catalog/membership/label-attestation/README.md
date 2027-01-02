@@ -9,8 +9,9 @@ primary attesting each classical cell ([Columns](../README.md#columns)).
 ```
 scripts/catalog/membership/label-attestation/
   label-attestation-pure.ts       labelledRow: the row with its Flamsteed
-                                  number and its routes, and the unattested
-                                  outcomes. Pure.
+    (+ test)                      number and its routes, and the unattested
+                                  outcomes. attestIdentifiers: which primary
+                                  publishes each classical cell. Pure.
 ```
 
 **The Flamsteed number comes from `../../flamsteed/`, by the HD and HIP the

@@ -1,6 +1,6 @@
 """Step 1 of stellata-zsr.1 — coverage stats over AT-HYG classic-IDs subset.
 
-Reads data/athyg_33_classic_ids.csv directly (rather than the post-build
+Reads athyg_33_classic_ids.csv (see README.md#reproducing) directly (rather than the post-build
 binary) because the build pipeline substitutes the solar DEFAULT_CI=0.65
 for any star missing a `ci` field, which collapses the "missing" bucket
 into the "looks solar" bucket. The raw CSV is the only source where the
@@ -24,7 +24,7 @@ from pathlib import Path
 
 from parse_spectral import parse_spectral, temp_kelvin
 
-CSV_PATH = Path(__file__).resolve().parents[2] / "data" / "athyg_33_classic_ids.csv"
+CSV_PATH = Path(__file__).with_name("athyg_33_classic_ids.csv")
 OUT_TXT = Path(__file__).resolve().parent / "coverage.txt"
 OUT_TSV = Path(__file__).resolve().parent / "per_star.tsv"
 

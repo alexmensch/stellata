@@ -330,7 +330,7 @@ refused value places inside 25 pc, **8 are absent from CNS5** — a
 volume-complete 25 pc census whose compilers held the same DR2 data and declined
 to list them. Their only claim to proximity is the measurement that measures
 wrong. The 20 carrying GJ 3xxx/4xxx supplement numbers neither CNS5 nor V/70A
-indexes are the Gliese shortfall the spine retirement already tracks; closing it
+indexes are a Gliese shortfall; closing it
 needs a dedicated nearby-star parallax programme, not a re-pull.
 
 Records the pipeline stops producing are **presence events, not retirements**

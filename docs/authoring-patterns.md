@@ -119,9 +119,7 @@ equation, and solvers differing only in tolerance or wrap convention.
 
 Stellata's case of the generic rule "a quantity the system can compute is
 never a literal". **Trigger: writing how many stars Stellata holds.** The
-catalogue is the only thing that knows, and it has moved — binary components
-are minted beyond the AT-HYG spine, so the shipped record count exceeds the
-spine's 313,257 and drifts again on every refresh. A number typed into
+catalogue is the only thing that knows, and it moves on every refresh. A number typed into
 copy is stale from the next build.
 
 - **A surface a user reads** takes it live: `catalog.count` once the
@@ -134,9 +132,6 @@ copy is stale from the next build.
   `build-catalog/recordCount` marker that `pnpm run docs:figures`
   rewrites; a code comment says "the full catalogue" instead
   ([The catalogue's size](/scripts/doc-figures/README.md#the-catalogues-size)).
-- **The AT-HYG spine's row count is a different quantity**
-  (`inherited-spine/rows`, documented in `catalog-driver.md`). It is not
-  the number of stars drawn, and the two are not interchangeable.
 
 ### A pinned count is quoted through a marker
 
