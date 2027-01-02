@@ -307,7 +307,7 @@ where no claimant weighs it and no double-star evidence names it:
 | Code | Written for |
 | --- | --- |
 | `primary.<claimant>` | the record that carries the wings bit, under the claimant that won it: the rest of its group cited, with the `i239-ccdm` rows of a CCDM group; `ccdm_id` / `wds_id` name the group, `gcvs` the variable |
-| `primary.group-claimed` | a claimant's pick passed over: the `claimant`, the `holder` its `group` already had — the pick itself where an earlier claimant took it |
+| `primary.group-claimed` | a claimant's pick passed over: the `claimant`, the `holder` its group already had — the pick itself where an earlier claimant took it — with the group named and cited as the claimant's own row would |
 | `primary.optical` | the CCDM pick the optical-double gate refused |
 | `system.wds` / `.geometric` / `.ccdm` | a system member, under the route that placed it ([The union](../system-membership/README.md#the-union)), with its `system` and `position` |
 | `system.wds-identity` / `.wds-ambiguous` / `.wds-token-conflict` / `.ccdm-optical` / `.geometric-lent` | evidence naming the record that a gate set aside |

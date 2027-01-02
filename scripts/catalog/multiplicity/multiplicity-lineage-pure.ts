@@ -14,7 +14,7 @@ import {
 } from '../../../src/catalog-format/system-membership/system-membership-format';
 import { WDS_IDENTITY_MAX_ARCMIN } from '../system-membership/wds-trees-pure';
 import {
-  BINARY_MAX_SEP_PC, OPTICAL_DOUBLE_MIN_SEP_PC, PRIMARY_CLAIMANTS, type ClaimVerdict, type RecordGroup,
+  BINARY_MAX_SEP_PC, OPTICAL_DOUBLE_MIN_SEP_PC, PRIMARY_CLAIMANTS, type ClaimVerdict, type PrimaryClaimantName, type RecordGroup,
 } from './binary-flags-pure';
 import { HIP_CCDM_ROW_KEY } from './hip-ccdm-row-key-pure';
 
@@ -32,8 +32,8 @@ export const MULTIPLICITY_CODES = stageCodes(MULTIPLICITY_LINEAGE.stage, {
   'primary.pair-variable': withParams(outcomeCode(ADDED, 'The record carries the binary-primary flag: its GCVS type names a close pair, and no earlier claimant took it.'), { gcvs: TEXT }),
   'primary.renderable-companion': withParams(outcomeCode(ADDED, 'The record carries the binary-primary flag: it is the brightest end of its WDS system\'s drawn pairs, the other ends cited, and no earlier claimant took one.'), { wds_id: TEXT }),
   'primary.none': withParams(outcomeCode(ADDED, 'The record carries no binary-primary flag: no claimant took it, though it is in a system or evidence weighed for one names it.'), {}),
-  'primary.group-claimed': withParams(refusalCode(ADDED, 'A claimant\'s pick, passed over because its group already holds the primary params.holder names: the pick itself, or another member.'), {
-    claimant: enumParam(PRIMARY_CLAIMANTS), holder: TEXT, group: optional(TEXT),
+  'primary.group-claimed': withParams(refusalCode(ADDED, 'A claimant\'s pick, passed over because its group already holds the primary params.holder names: the pick itself, or another member. The group is cited.'), {
+    claimant: enumParam(PRIMARY_CLAIMANTS), holder: TEXT, ccdm_id: CCDM_ID, wds_id: optional(TEXT),
   }),
   'primary.optical': withParams(refusalCode(ADDED, `The CCDM claimant's pick, refused because its nearest group member lies over ${OPTICAL_DOUBLE_MIN_SEP_PC} pc from it at Gaia-quality distances.`), { ccdm_id: CCDM_ID }),
   'system.wds': withParams(outcomeCode(ADDED, 'The record sits where its WDS system\'s component tree puts it, at params.component or, with none, at the tree\'s root; the founding rows of the pairs naming it are cited.'), {
@@ -111,20 +111,31 @@ export function* multiplicityLineageRows(
     ...(id === null ? [] : members.map((i) => rowKeyText(HIP_CCDM_ROW_KEY, required(records[i].hip, i, 'HIP, though a CCDM group lists it')))),
   ];
 
+  /** A claimant's group as its rows name it: the id under its own namespace, and the members cited. */
+  const listed = (claimant: PrimaryClaimantName, group: RecordGroup): { ids: { ccdm_id?: string; wds_id?: string }; evidence: string[] } => {
+    switch (claimant) {
+      case 'ccdm': return { ids: idParam('ccdm_id', group), evidence: ccdmEvidence(group) };
+      case 'renderable-companion': return { ids: idParam('wds_id', group), evidence: group.members.map(keyOf) };
+      case 'geometric':
+      case 'pair-variable': return { ids: {}, evidence: group.members.map(keyOf) };
+    }
+  };
+
   const claimRow = (v: ClaimVerdict): LineageRow => {
     const { record, group } = v;
+    const { ids, evidence } = listed(v.claimant, group);
     switch (v.kind) {
       case 'group-claimed':
-        return row(record, 'primary.group-claimed', { claimant: v.claimant, holder: keyOf(v.holder), ...idParam('group', group) });
+        return row(record, 'primary.group-claimed', { claimant: v.claimant, holder: keyOf(v.holder), ...ids }, evidence);
       case 'optical':
-        return row(record, 'primary.optical', idParam('ccdm_id', group), ccdmEvidence(group));
+        return row(record, 'primary.optical', idParam('ccdm_id', group), evidence);
       case 'claimed':
         switch (v.claimant) {
-          case 'geometric': return row(record, 'primary.geometric', {}, group.members.map(keyOf));
-          case 'ccdm': return row(record, 'primary.ccdm', idParam('ccdm_id', group), ccdmEvidence(group));
+          case 'geometric': return row(record, 'primary.geometric', {}, evidence);
+          case 'ccdm': return row(record, 'primary.ccdm', idParam('ccdm_id', group), evidence);
           case 'pair-variable': return row(record, 'primary.pair-variable', { gcvs: required(records[record].gcvsName, record, 'GCVS name') });
           case 'renderable-companion':
-            return row(record, 'primary.renderable-companion', { wds_id: required(group.id, record, 'WDS id on its drawn group') }, group.members.map(keyOf));
+            return row(record, 'primary.renderable-companion', { wds_id: required(group.id, record, 'WDS id on its drawn group') }, evidence);
         }
     }
   };

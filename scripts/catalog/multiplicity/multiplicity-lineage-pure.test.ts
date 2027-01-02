@@ -82,7 +82,7 @@ describe('multiplicityLineageRows', () => {
 
   it('writes a claim passed over beside the holder that won the group', () => {
     expect(of(2)).toEqual([
-      ['primary.group-claimed', { claimant: 'renderable-companion', holder: 'i259:1', group: '07346+3153' }, []],
+      ['primary.group-claimed', { claimant: 'renderable-companion', holder: 'i259:1', wds_id: '07346+3153' }, ['i259:1', 'i259:0']],
       ['primary.none', {}, []],
       ['system.wds', { system, position: 'root', wds_id: '07346+3153' }, [PAIR]],
     ]);

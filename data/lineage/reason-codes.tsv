@@ -599,7 +599,7 @@ membership.v70a-listed.unidentified	membership	none	outcome	live	2027-01-01		The
 multiplicity.not-applicable	multiplicity	none	outcome	live	2027-01-02		No claimant weighs the record, and no double-star evidence names it.
 multiplicity.primary.ccdm	multiplicity	none	outcome	live	2027-01-02		The record carries the binary-primary flag: it is the brightest lit member of a CCDM or curated double no earlier claimant reached, the rest cited.
 multiplicity.primary.geometric	multiplicity	none	outcome	live	2027-01-02		The record carries the binary-primary flag: it is the brighter of a mutual nearest pair within 0.005 pc, the other cited.
-multiplicity.primary.group-claimed	multiplicity	none	refused	live	2027-01-02		A claimant's pick, passed over because its group already holds the primary params.holder names: the pick itself, or another member.
+multiplicity.primary.group-claimed	multiplicity	none	refused	live	2027-01-02		A claimant's pick, passed over because its group already holds the primary params.holder names: the pick itself, or another member. The group is cited.
 multiplicity.primary.none	multiplicity	none	outcome	live	2027-01-02		The record carries no binary-primary flag: no claimant took it, though it is in a system or evidence weighed for one names it.
 multiplicity.primary.optical	multiplicity	none	refused	live	2027-01-02		The CCDM claimant's pick, refused because its nearest group member lies over 1 pc from it at Gaia-quality distances.
 multiplicity.primary.pair-variable	multiplicity	none	outcome	live	2027-01-02		The record carries the binary-primary flag: its GCVS type names a close pair, and no earlier claimant took it.
