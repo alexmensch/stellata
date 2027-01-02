@@ -35,7 +35,7 @@ here are the published schema's
 | 35 bit 1 | is_sol | data — the `sol:sun` identifier |
 | 35 bit 2 | has_bayer | wire — derived from the `bayer` identifier |
 | 35 bit 3 | binary_companion_only | data — `record_origin = promoted` |
-| 35 bit 4 | is_binary_primary | wire — the union of the `pair` relations' `a_sid` |
+| 35 bit 4 | is_binary_primary | no column yet: the `pair` relations' `a_sid` do not give it, since a claim can name one star alone and a system takes one bit; stellata-hhaw.62.10 settles it |
 | 35 bit 5 | binary_companion_synthetic | wire — derived: a `synth` identifier and no other |
 | 35 bit 6 | no_light | data — `light` |
 | 36 | multiplicity_status | data — `multiplicity` |

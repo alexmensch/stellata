@@ -6,6 +6,7 @@ import { BUILD_CATALOG_COUNTS } from './build-catalog-expected-json.ts';
 import type { PlacementCounts, PlacementDerivedCounts } from './distance/placement-counts-pure.ts';
 import type { PromotionStats } from './companions/promotion-outcome';
 import type { PromotionCounts } from './companions/promotion-lineage/promotion-lineage-pure.ts';
+import type { RuntimePairsCounts } from './companions/relations/runtime-pairs-lineage-pure.ts';
 import type { CoherenceCounts } from './multiplicity/coherence-lineage-pure.ts';
 import type { BrightnessColourCounts } from './photometry/brightness-colour-lineage-pure.ts';
 import type { InputsCounts } from './parse/read-stars-inputs.ts';
@@ -29,12 +30,12 @@ export function committedBuildCounts(): BuildCounts {
 
 /** Every count the snapshot holds, by name: each stage's count block. */
 export type BuildCounts = InputsCounts & PlacementCounts & PlacementDerivedCounts & BrightnessColourCounts
-  & CoherenceCounts & PromotionCounts & PromotionStats & OverlapCounts & MultiplicityCounts & MultiplicityDerivedCounts & GcvsCounts & PulsationAnchorCounts & AllocationCounts
+  & CoherenceCounts & PromotionCounts & PromotionStats & RuntimePairsCounts & OverlapCounts & MultiplicityCounts & MultiplicityDerivedCounts & GcvsCounts & PulsationAnchorCounts & AllocationCounts
   & NamingCounts & NamingDerivedCounts & RecordsCounts & SearchCounts & BoundariesCounts & FiguresCounts;
 
 /** The snapshot's stage order, the build's pipeline order; its lineage stages keep LINEAGE_STAGES' order. */
 export const CATALOG_COUNT_STAGES = [
-  'inputs', 'placement', 'brightness-colour', 'coherence', 'promotion', 'overlap',
+  'inputs', 'placement', 'brightness-colour', 'coherence', 'promotion', 'runtime-pairs', 'overlap',
   'multiplicity', 'gcvs', 'pulsation-anchor', 'allocation', 'naming', 'records', 'search', 'boundaries', 'figures',
 ] as const;
 export type CatalogCountStage = (typeof CATALOG_COUNT_STAGES)[number];
