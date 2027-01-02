@@ -28,6 +28,7 @@ scripts/binaries/load/
                                and K2, as Gaia and the MSC both state them.
   msc-source.ts                MSC_ORBITS with its velocity corrections
                                applied, MSC_COMPONENTS.
+  msc-corrections-source.ts    MSC_ORBITS_CORRECTIONS, those corrections.
   msc-systems-source.ts        MSC_SYSTEMS, apart because build:catalog
                                reads it too.
   curated-pure.ts              Four of the hand-curated tables.

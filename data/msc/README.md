@@ -22,7 +22,8 @@ msc_orbits.tsv      Orbital elements per pair (4.6k): per + per_unit
 msc_components.tsv  Per-component rows (12.5k): SpT, V/B mags,
                     separation from the main component, HIP/HD, plx.
 msc_orbits_corrections.tsv  Hand-curated: K1 and K2 of four rows that sit on
-                    the wrong stars, each with its evidence
+                    the wrong stars, each with what the MSC prints and its
+                    evidence
                     (/scripts/util/tsv/README.md#cell-corrections).
 ```
 

@@ -11,7 +11,8 @@ import { GAIA_ASTROMETRY } from '../catalog/sources/gaia-astrometry-source';
 import { MEMBERSHIP_MANIFEST } from '../catalog/membership/membership-manifest-tsv';
 import { MAGNITUDE_PULL } from '../catalog/membership/magnitude-term/magnitude-pull-source';
 import { TYCHO2 } from '../catalog/tycho2-source';
-import { ORB6, WDS_SUMM } from '../wds/wds-source';
+import { ORB6 } from '../wds/orb6-source';
+import { WDS_SUMM } from '../wds/wds-source';
 import {
   COMPONENT_SPTYPE_OVERRIDES, OPTICAL_PAIR_REJECTIONS, ORB6_COMPONENT_OVERRIDES,
 } from './load/curated-source';
