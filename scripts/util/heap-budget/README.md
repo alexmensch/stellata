@@ -74,8 +74,8 @@ into the hand-off's type, so what stays live is the list of its fields.
 - **Build a hand-off as a literal**, its nested groups included, against a
   named type. The compiler refuses an undeclared field in a literal, and lets
   one through in a rest or spread object.
-- `capped-mains.test.ts` fails a capped step whose `main` binds a value or has
-  no chain.
+- `capped-mains.test.ts` fails a capped step whose `main` does anything before
+  the chain.
 - Inside a stage the same rule is a matter of functions: a stage that reads a
   table early and builds something large after is two stages.
 
