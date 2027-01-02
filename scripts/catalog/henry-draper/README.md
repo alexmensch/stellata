@@ -27,7 +27,6 @@ scripts/catalog/henry-draper/
 - **`combined` is the light of more than the entry's own star.**
 - **`remark: 'deleted'`** marks an entry its editors withdrew; it is kept, so
   its number still answers.
-- The `intensity` column is checked for and not surfaced.
 
 ## Consumed by
 
