@@ -6,7 +6,7 @@ import { prefixed } from '../../util/counts/tally-pure';
 import type { IdentityRow } from '../lineage/identity/identity-pure';
 import { identityRow } from '../lineage/identity/identity-pure';
 import type { LineageRow } from '../lineage/lineage-row-pure';
-import { indexPrimaries, type PrimaryTables } from '../spine/primaries-audit-pure';
+import { indexPrimaries, type PrimaryTables } from '../primaries/primaries-index-pure';
 import type { BindingEvidence } from './binding/binding-gate-pure';
 import { heldMoreThanOnce, ownCandidates, queuedIdentities, rowDeriver } from './binding/binding-outcomes-pure';
 import type { PositionEvidence } from './binding/binding-derivation-pure';

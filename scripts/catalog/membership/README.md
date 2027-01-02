@@ -150,7 +150,7 @@ scripts/catalog/membership/
                                   own links. Own README.
 ```
 
-The primaries load through `../spine/primaries-tables.ts`, which
+The primaries load through `../primaries/primaries-tables.ts`, which
 `build:astrometry-request` reads too.
 
 ## Columns

@@ -163,7 +163,7 @@ the newer catalogue does not retire this one.
 - `scripts/catalog/membership/seeding/v70a-cohort-pure.ts` → the records of the
   stars no Tycho-2 entry or HIP is, and the list of every row that founds none
   ([The V/70A cohort](/scripts/catalog/membership/seeding/README.md#the-v70a-cohort)).
-- `scripts/catalog/spine/association-audit-pure.ts` → the GJ↔HD link of the
+- `scripts/catalog/primaries/link-tables-pure.ts` → the GJ↔HD link of the
   spine's association audit ([The association audit](/scripts/catalog/spine/README.md#the-association-audit)),
   which is what `hd` is on the parsed row for.
 

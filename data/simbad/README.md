@@ -247,7 +247,7 @@ which is exactly what `tests/artifact-freshness.test.ts` fails on.
   spectral classifier + the `otype = '**'` unresolved-multiplicity
   flag, [Multiplicity status](/scripts/catalog/multiplicity/README.md#multiplicity-status)) +
   `build:membership` and `build:astrometry-request`, whose binding
-  derivation reads its cross-IDs (`scripts/catalog/spine/primaries-tables.ts`).
+  derivation reads its cross-IDs (`scripts/catalog/primaries/primaries-tables.ts`).
 - `simbad_tyc_hd.tsv` → `build:membership`, one of the witnesses for the HD a
   record ships ([The HD of a seed](/scripts/catalog/membership/seeding/README.md#the-hd-of-a-seed)),
   and `scripts/catalog/simbad/simbad-tyc-hd-parse.test.ts`'s adjudication.

@@ -57,7 +57,7 @@ scripts/catalog/photometry/
                                  which calls it too.
                                  The same walk lists every HIP and HD the
                                  slice publishes and its HIP → HD pairing,
-                                 which ../spine/primaries-tables.ts reads as
+                                 which ../primaries/primaries-tables.ts reads as
                                  I/239, and each double-star entry's
                                  reference component (`m_hip`'s first
                                  letter) with the other component's

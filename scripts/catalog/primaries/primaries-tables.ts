@@ -18,7 +18,7 @@ import { HIP_PHOTOMETRY } from '../photometry/hip-photometry-source';
 import { artifactRows } from '../../util/sources/source';
 import { TYCHO2 } from '../tycho2-source';
 import { loadStoredEdges } from '../../sid/stored-edges';
-import { glAliasesFromEdges, type PrimaryTables } from './primaries-audit-pure';
+import { glAliasesFromEdges, type PrimaryTables } from './primaries-index-pure';
 
 /** The 2.5 M-row TYC cross-walk is narrowed to the ids a caller can look up: IV/25's and every entry of the Tycho-2 pull. */
 export async function loadPrimaryTables(): Promise<PrimaryTables> {

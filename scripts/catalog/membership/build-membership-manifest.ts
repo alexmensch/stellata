@@ -35,7 +35,7 @@ import { readFloorSelection } from './magnitude-term/magnitude-selection';
 import { hipReadings } from './positional-witness/positional-witness-pure';
 import { magnitudeTermBlock, magnitudeTermSummary } from './magnitude-term/magnitude-term-pure';
 import { ORIGIN_KEYS } from './origin-keys';
-import { loadPrimaryTables } from '../spine/primaries-tables';
+import { loadPrimaryTables } from '../primaries/primaries-tables';
 import {
   MEMBERSHIP_COUNT_STAGES,
   decideMembership,

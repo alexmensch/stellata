@@ -31,7 +31,7 @@ scripts/catalog/sources/
   hip2-source.ts (+ test)         HIP2 and Hip2AstrometryRow. The parse also
                                   lists every HIP the table publishes,
                                   positioned or not, for
-                                  ../spine/primaries-tables.ts. A HIP on
+                                  ../primaries/primaries-tables.ts. A HIP on
                                   two rows stops the read, before
                                   hip <= 0 is dropped from the
                                   astrometry map.

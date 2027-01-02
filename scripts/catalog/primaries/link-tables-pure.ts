@@ -1,7 +1,7 @@
 // The primaries' own cross-references as lookup tables: which designations each links to one star. See README.md.
 
 import { iv25HdSets } from '../simbad/close-pair-hd-pure';
-import type { PrimaryTables } from './primaries-audit-pure';
+import type { PrimaryTables } from './primaries-index-pure';
 
 /** The primaries' own cross-references, keyed by the cell each one indexes. */
 export interface LinkTables {

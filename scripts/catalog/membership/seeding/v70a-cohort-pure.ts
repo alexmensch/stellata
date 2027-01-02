@@ -6,7 +6,7 @@ import { cns5Gl, type Cns5Row } from '../../classic-ids/classic-ids-parse';
 import type { GlieseRow } from '../../gliese-parse-pure';
 import { normaliseGjKey } from '../../simbad/simbad-namespace-ladder-pure';
 import type { SimbadXids } from '../../spectral/spectral-resolve';
-import { bareGjKey, type PrimaryIndex, type PrimaryTables } from '../../spine/primaries-audit-pure';
+import { bareGjKey, type PrimaryIndex, type PrimaryTables } from '../../primaries/primaries-index-pure';
 import type { RowDeriver } from '../binding/binding-outcomes-pure';
 import type { BindingDispositionRow } from '../binding/binding-review-dispositions-pure';
 import { bindingReviewKey, type V70aListedReason } from '../ledger-rows-pure';

@@ -11,22 +11,22 @@ source. Which source supplies what:
 ## Files in this area
 
 ```
-scripts/catalog/spine/
+scripts/catalog/primaries/
   primaries-tables.ts             loadPrimaryTables, the whole set, for
                                   build:membership and
                                   build:astrometry-request. Every table comes
                                   through the declaration the record build
                                   reads too, so one file has one parse.
-  primaries-audit-pure.ts         PrimaryTables and BindingTables; the indexes
+  primaries-index-pure.ts         PrimaryTables and BindingTables; the indexes
     (+ test)                      over them (indexPrimaries, indexCns5); and
                                   the GJ key forms: bareGjKey, the gl: ↔ gl:
                                   bridges of data/sid/sameas-overrides.tsv
                                   (glAliasesFromEdges), glKeyVariants,
                                   cns5RowFor.
-  association-audit-pure.ts       LinkTables: TYC → HD (IV/25), HIP → HD
+  link-tables-pure.ts             LinkTables: TYC → HD (IV/25), HIP → HD
     (+ test)                      (I/239, IV/27A), HR → HD (V/50), and the
                                   Gaia source each walk names.
-  primary-tables-fixture.ts       Test-only: PrimaryTables, empty but for the
+  primaries-tables-fixture.ts     Test-only: PrimaryTables, empty but for the
                                   tables a case states.
 ```
 

@@ -7,7 +7,7 @@ import {
   type OverlayEntry,
 } from '../classic-ids/classic-id-overlay-pure';
 import { parseGlieseTsv } from '../gliese-parse-pure';
-import type { PrimaryTables } from '../spine/primaries-audit-pure';
+import type { PrimaryTables } from '../primaries/primaries-index-pure';
 import { printedVLookups } from '../photometry/v-magnitude-pure';
 import { bindingEvidence } from './binding/binding-gate-pure';
 import type { Tycho2Row } from '../tycho2-parse';

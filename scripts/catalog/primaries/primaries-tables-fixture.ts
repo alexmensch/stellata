@@ -5,7 +5,7 @@ import { catalogueFixture } from '../flamsteed/flamsteed-fixture';
 import { glieseTsv } from '../gliese-fixture';
 import { parseGlieseTsv } from '../gliese-parse-pure';
 import { GLIESE } from '../gliese-source';
-import type { PrimaryTables } from './primaries-audit-pure';
+import type { PrimaryTables } from './primaries-index-pure';
 
 export function primaryTables(over: Partial<PrimaryTables> = {}): PrimaryTables {
   return {

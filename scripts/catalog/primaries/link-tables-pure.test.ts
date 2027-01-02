@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 
-import { primaryTables } from './primary-tables-fixture';
-import { linkTablesFrom } from './association-audit-pure';
+import { primaryTables } from './primaries-tables-fixture';
+import { linkTablesFrom } from './link-tables-pure';
 
 it('links each designation to every HD a primary prints beside it', () => {
   const links = linkTablesFrom(primaryTables({

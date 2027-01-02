@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { bareGjKey, cns5RowFor, glAliasesFromEdges, indexCns5 } from './primaries-audit-pure';
+import { bareGjKey, cns5RowFor, glAliasesFromEdges, indexCns5 } from './primaries-index-pure';
 
 const ALIASES = glAliasesFromEdges([
   { a: 'gl:Gl_157.1', b: 'gl:GJ_9140' },

@@ -3,7 +3,7 @@
 import type { Tyc2HdRow } from '../../classic-ids/classic-ids-parse';
 import { lookupGliese, type GlieseIndex } from '../../gliese-parse-pure';
 import { normaliseGjKey } from '../../simbad/simbad-namespace-ladder-pure';
-import { bareGjKey, type PrimaryIndex, type PrimaryTables } from '../../spine/primaries-audit-pure';
+import { bareGjKey, type PrimaryIndex, type PrimaryTables } from '../../primaries/primaries-index-pure';
 import type { KeyedOutcome } from '../membership-lineage-pure';
 import { MEMBERSHIP_MANIFEST, joinManifestValues, type ManifestRecord } from '../membership-manifest-tsv';
 

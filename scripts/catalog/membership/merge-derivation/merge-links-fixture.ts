@@ -1,6 +1,6 @@
 // Two Tycho-2 entries A and B sharing HIP 10, and the link tables the pair and seeding tests weigh them with.
 
-import type { LinkTables } from '../../spine/association-audit-pure';
+import type { LinkTables } from '../../primaries/link-tables-pure';
 import type { WitnessVerdict } from '../positional-witness/positional-witness-pure';
 
 export const A = '1-1-1';

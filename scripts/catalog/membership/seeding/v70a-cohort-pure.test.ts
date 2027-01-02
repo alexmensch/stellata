@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { glieseTsv } from '../../gliese-fixture';
 import { parseGlieseTsv } from '../../gliese-parse-pure';
 import { GLIESE } from '../../gliese-source';
-import { indexCns5, type PrimaryTables } from '../../spine/primaries-audit-pure';
+import { indexCns5, type PrimaryTables } from '../../primaries/primaries-index-pure';
 import type { Cns5Row } from '../../classic-ids/classic-ids-parse';
 import type { SimbadXids } from '../../spectral/spectral-resolve';
 import type { RowDeriver } from '../binding/binding-outcomes-pure';

@@ -125,7 +125,7 @@ scripts/catalog/classic-ids/
                                   (README.md#one-designation-two-hd-numbers). Four
                                   call sites take it — this build, the
                                   naming ladder's IV/27A tier, ../naming/'s
-                                  Bayer union and ../spine/primaries-tables.ts
+                                  Bayer union and ../primaries/primaries-tables.ts
                                   — so no reader can miss a correction.
   parity-ledger.test.ts           The classic-ID dispositions against the
                                   manifest: each route-disagreement verdict,

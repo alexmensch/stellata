@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { glieseTsv } from '../../gliese-fixture';
 import { parseGlieseTsv } from '../../gliese-parse-pure';
 import { GLIESE } from '../../gliese-source';
-import { indexPrimaries } from '../../spine/primaries-audit-pure';
-import { primaryTables } from '../../spine/primary-tables-fixture';
+import { indexPrimaries } from '../../primaries/primaries-index-pure';
+import { primaryTables } from '../../primaries/primaries-tables-fixture';
 import { tycho2Row } from '../../tycho2-fixture';
 import { attestIdentifiers, type Identifiers } from './label-attestation-pure';
 
