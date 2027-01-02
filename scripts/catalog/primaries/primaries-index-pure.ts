@@ -53,7 +53,7 @@ export interface PrimaryTables extends BindingTables {
   /** I/239's HIP → HD pairing, for the rows publishing both. */
   i239HipHd: ReadonlyMap<number, number>;
   /** The van Leeuwen 2007 (/data/papers/index.md#vanleeuwen2007) HIP2
-   *  re-reduction: every HIP it publishes, and the positions it solves. */
+   *  re-reduction. */
   hip2: Hip2Table;
   tycho2: ReadonlyMap<string, Tycho2Row>;
   flamsteed: FlamsteedIndex;

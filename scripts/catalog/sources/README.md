@@ -28,10 +28,7 @@ scripts/catalog/sources/
                                   `astrometric_params_solved`, parallax and
                                   colour disagree, or a position with no
                                   `ecl_lat`, stops the read.
-  hip2-source.ts (+ test)         HIP2 and Hip2AstrometryRow. The parse also
-                                  lists every HIP the table publishes,
-                                  positioned or not, for
-                                  ../primaries/primaries-tables.ts. A HIP on
+  hip2-source.ts (+ test)         HIP2 and Hip2AstrometryRow. A HIP on
                                   two rows stops the read, before
                                   hip <= 0 is dropped from the
                                   astrometry map.

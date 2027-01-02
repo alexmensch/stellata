@@ -18,7 +18,7 @@ export function primaryTables(over: Partial<PrimaryTables> = {}): PrimaryTables 
     hdI239: new Set(),
     i239HipHd: new Map(),
     glAliases: new Map(),
-    hip2: { hips: new Set(), astrometry: new Map() },
+    hip2: { astrometry: new Map() },
     tycho2: new Map(),
     flamsteed: flamsteedIndex({ catalogue: catalogueFixture({}), wgsn: [], iv27a: [], simbad: [] }),
     tycToSource: new Map(),
