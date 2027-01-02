@@ -131,7 +131,8 @@ entry point folds rows through the same function — `readTable` feeding it
 where the accumulator's `line` is a `tableLineReader` — so the two paths
 cannot diverge on what a row means:
 `bestNeighbourAccumulator` (`gaia-xmatch.ts`),
-`gaiaAstrometryAccumulator` (`../sources/gaia-astrometry-source.ts`),
+`gaiaAstrometryLineReader` (`../sources/gaia-astrometry-source.ts`, which
+hands each row to its caller),
 `magnitudeTermAccumulator` (`../membership/magnitude-term/`) and
 `MEMBERSHIP_MANIFEST.lineReader` (`../membership/membership-manifest-tsv.ts`) are the
 four, each paired with its whole-text sibling.
@@ -152,7 +153,7 @@ the pull's rows are filtered against it during the fold rather than collected
 and re-parsed. With the floor off, neither read happens.
 [The astrometry comes with it](../membership/magnitude-term/README.md#the-astrometry-comes-with-it).
 
-**The map is calibrated once both files are in** (`calibrateGaiaRows`,
+**Each row is calibrated as it is read** (`readCalibratedAstrometry`,
 [Gaia DR3 parallax calibration](../distance/gaia-calibration/README.md)), so
 every Gaia parallax the walk, the sibling index, system coherence and
 companion promotion read is the zero-point-corrected one with its inflated

@@ -6,7 +6,6 @@ import { GAIA_HIP_XMATCH } from '../../catalog/parse/gaia-hip-xmatch-source';
 import { gcvsLights, NO_GCVS, readGcvsIndex, type GcvsIndex } from '../../catalog/parse/gcvs/gcvs-index';
 import { GAIA_TYC_XMATCH } from '../../catalog/parse/gaia-tyc-xmatch-source';
 import type { TycSources } from '../../catalog/parse/gaia-xmatch';
-import { GAIA_ASTROMETRY } from '../../catalog/sources/gaia-astrometry-source';
 import { GAIA_NSS } from '../../catalog/sources/gaia-nss-source';
 import { HIP_CCDM } from '../../catalog/multiplicity/hip-ccdm-source';
 import { HIP_PHOTOMETRY } from '../../catalog/photometry/hip-photometry-source';
@@ -47,10 +46,9 @@ import {
 } from '../../wds/wds-pure';
 import { ORB6 } from '../../wds/orb6-source';
 import { WDS_SUMM } from '../../wds/wds-source';
-import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
-import { calibrateGaiaRows } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
+import type { CalibratedGaiaRow } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
 import { MEMBERSHIP_MANIFEST, type ManifestRecord } from '../../catalog/membership/membership-manifest-tsv';
-import { addMagnitudeTermAstrometry } from '../../catalog/membership/magnitude-term/magnitude-term';
+import { readCalibratedAstrometry } from '../../catalog/membership/magnitude-term/magnitude-term';
 import { magnitudeTermSourceIds } from '../../catalog/membership/magnitude-term/magnitude-term-pure';
 import { TYCHO2 } from '../../catalog/tycho2-source';
 import { GLIESE } from '../../catalog/gliese-source';
@@ -100,7 +98,7 @@ export interface Stage1Inputs {
   readonly hipVMag: ReadonlyMap<number, PrintedHipValue>;
   readonly tycToGaia: TycSources;
   readonly nss: ReadonlyMap<string, NssOrbitRow>;
-  readonly astrometry: ReadonlyMap<string, GaiaAstrometryRow>;
+  readonly astrometry: ReadonlyMap<string, CalibratedGaiaRow>;
   readonly astrometryExclusions: ReadonlyMap<string, string>;
   readonly opticalPairRejections: ReadonlyMap<PairRowKey, string>;
   readonly coincidentCompanions: readonly CuratedCoincidence[];
@@ -171,7 +169,7 @@ export function assembleReferenceCatalogs(inputs: Stage1Inputs): ReferenceCatalo
   const orphans = synthesizeOrb6OrphanPairs(deduped.pairs, overridden.entries);
 
   const exclusion = applyAstrometryExclusions(inputs.astrometry, inputs.astrometryExclusions);
-  const srcToAstrometry = calibrateGaiaRows(exclusion.kept);
+  const srcToAstrometry = exclusion.kept;
   const byDesignation = inputs.manifest.kind === 'withheld'
     ? { tycho2: new Map(), cns5: new Map(), gliese: emptyGlieseIndex(), simbadValues: emptySimbadValueIndex() }
     : inputs.manifest;
@@ -251,9 +249,8 @@ export async function loadReferenceCatalogs(manifest: ManifestInput['kind']): Pr
   const simbadXids = parseSimbadWdsXids(SIMBAD_WDS_XIDS.read());
   const hipMatch = GAIA_HIP_XMATCH.read();
   const hipparcos = HIP_PHOTOMETRY.read();
-  const astrometry = GAIA_ASTROMETRY.read();
   const records = manifest === 'read' ? [...artifactRows(MEMBERSHIP_MANIFEST)] : [];
-  await addMagnitudeTermAstrometry(astrometry, magnitudeTermSourceIds(records));
+  const { astrometry } = await readCalibratedAstrometry(magnitudeTermSourceIds(records));
   return assembleReferenceCatalogs({
     wdsSumm: WDS_SUMM.read(),
     orb6: ORB6.read(),

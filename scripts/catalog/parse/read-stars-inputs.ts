@@ -4,8 +4,6 @@ import type { DirectionSources } from '../distance/direction-cascade';
 import type { DustGrid } from '../distance/dust/dust-deextinction-pure';
 import { DUST_GRID } from '../distance/dust/dust-grid-source';
 import { BAILER_JONES } from '../distance/refinement/bailer-jones-source';
-import { GAIA_ASTROMETRY } from '../sources/gaia-astrometry-source';
-import { calibrateGaiaRows } from '../distance/gaia-calibration/calibrated-row-pure';
 import { GAIA_NSS, parseNssIndex } from '../sources/gaia-nss-source';
 import { HIP2 } from '../sources/hip2-source';
 import { GAIA_APSIS } from '../record/gaia-apsis-source';
@@ -31,7 +29,7 @@ import { hdSyntheticBridges } from '../../sid/sid-pure';
 import { loadStoredEdges } from '../../sid/stored-edges';
 import { bridgedCompanions, companionOwnGaiaSources, readMultiplesTsv } from '../companions/multiples-row';
 import { buildPairMemberParallaxIndex, unpulledSiblingsMessage } from '../distance/parallax/pair-member-parallax';
-import { addMagnitudeTermAstrometry, readMagnitudeTermSourceIds } from '../membership/magnitude-term/magnitude-term';
+import { readCalibratedAstrometry, readMagnitudeTermSourceIds } from '../membership/magnitude-term/magnitude-term';
 import type { ReadStarsOptions } from './stars-parse';
 import { GAIA_TYC_XMATCH } from './gaia-tyc-xmatch-source';
 import { MEMBERSHIP_MANIFEST } from '../membership/membership-manifest-tsv';
@@ -139,13 +137,13 @@ export async function loadReadStarsInputs(): Promise<ReadStarsInputs> {
     'Parsing SIMBAD bibcoded values', () => SIMBAD_VALUES.read(), (i) => `${i.rowCount} rows`,
   );
 
-  const gaiaPublished = timed('Parsing Gaia DR3 astrometry (full catalog)', () => GAIA_ASTROMETRY.read(), entries);
-  const done = timer('Parsing Gaia DR3 astrometry (magnitude term)');
-  const { added, requested } = await addMagnitudeTermAstrometry(gaiaPublished, await readMagnitudeTermSourceIds());
-  done(`${added} of ${requested} sources`);
+  const done = timer('Parsing and calibrating Gaia DR3 astrometry (full catalog, then the magnitude term)');
+  const keep = await readMagnitudeTermSourceIds();
+  const { astrometry: gaiaAstrometry, added } = await readCalibratedAstrometry(keep);
+  done(`${entries(gaiaAstrometry)}, ${added} of them off the magnitude term's ${keep.size} sources`);
 
   const directions: DirectionSources = {
-    gaiaAstrometry: calibrateGaiaRows(gaiaPublished),
+    gaiaAstrometry,
     hip2: timed('Parsing HIP2 van Leeuwen astrometry', () => HIP2.read().astrometry, entries),
     nss: timed(
       'Parsing Gaia DR3 NSS two-body source_ids', () => parseNssIndex(GAIA_NSS.read(), GAIA_NSS), (s) => `${s.size} source_ids`,
