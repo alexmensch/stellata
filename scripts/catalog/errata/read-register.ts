@@ -23,6 +23,7 @@ import { WAGMAN_CORRECTIONS } from '../flamsteed/wagman-corrections-source';
 import { BINDING_REVIEW_DISPOSITIONS } from '../membership/binding/binding-review-dispositions-source';
 import { CELL_DISPOSITIONS } from '../membership/merge-derivation/cell-dispositions-source';
 import { PAIR_REVIEW_DISPOSITIONS } from '../membership/pair-review-dispositions-source';
+import { HENRY_DRAPER } from '../henry-draper/henry-draper-source';
 import { NAME_OVERRIDES } from '../naming/name-overrides-source';
 import { WGSN_FAINTS_CORRECTIONS } from '../naming/wgsn-faints-corrections-source';
 import { WGSN_NEC_CORRECTIONS } from '../naming/wgsn-nec-corrections-source';
@@ -88,6 +89,17 @@ export const FEEDS: readonly Feed[] = [
   feed(SAMEAS_OVERRIDES, (from) => faultErrata(sourceText(SAMEAS_OVERRIDES), from, { evidence: 'note' })),
 ];
 
+/** The distinct `ptg` cells over an object naming a run of numbers, `HD 231301-240500`. */
+function henryDraperPtg(object: string): Reading {
+  const [, first, last] = /^HD (\d+)-(\d+)$/.exec(object) ?? [];
+  const cells = new Set<string>();
+  for (const row of readTable({ file: HENRY_DRAPER.file, hint: HENRY_DRAPER.hint, columns: ['hd', 'ptg'] }, sourceText(HENRY_DRAPER))) {
+    const hd = row.requiredInt('hd');
+    if (hd >= Number(first) && hd <= Number(last) && row.raw('ptg') !== '') cells.add(row.raw('ptg'));
+  }
+  return [...cells];
+}
+
 /** The cells of the catalogues' own committed tables, as printed: what an erratum's `printed` is checked against. */
 function heldCells({ iv25: iv25Rows, simbad }: PrintedTables): HeldCells {
   const iv25 = iv25HdSets(iv25Rows);
@@ -108,6 +120,7 @@ function heldCells({ iv25: iv25Rows, simbad }: PrintedTables): HeldCells {
     }],
     ['i239/HD', (object) => cell(object, 'hd')],
     ['i239/Vmag', (object) => cell(object, 'vmag')],
+    ['iii135a/Ptg', henryDraperPtg],
     ['orb6/P', orb6Periods(parseOrb6(sourceText(ORB6), ORB6).entries)],
   ]);
 }

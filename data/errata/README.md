@@ -27,6 +27,8 @@ pair by convention stay out.
 
 - **`id`** is `<catalogue>/<object>/<column>`, the cell at fault. The catalogue
   keys are `CATALOGUES` in `erratum-pure.ts`.
+  An object is one star or entry, or a run of numbers one fault covers:
+  `HD 231301-240500`.
 - **`error`** is shared by every catalogue that prints the same error: `47 Oph`
   is one error, carried by IV/27A and SIMBAD.
 - **`printed`, `corrected`** — `(absent)` is a cell that prints nothing, or should.

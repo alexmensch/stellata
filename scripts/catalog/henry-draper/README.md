@@ -31,5 +31,6 @@ scripts/catalog/henry-draper/
 
 ## Consumed by
 
-The two suites that hold a curated row's `printed` value to the catalogue
-([`crossed-hd/`](../classic-ids/crossed-hd/README.md)). No build step reads it.
+`build:errata`, which holds the register's III/135A row to the table, and the
+two suites that hold a curated row's `printed` value to the catalogue
+([`crossed-hd/`](../classic-ids/crossed-hd/README.md)).

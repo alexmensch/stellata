@@ -73,7 +73,7 @@ HD 194648 is HD 194629 entered twice, and carries `D`.
 
 ## Consumed by
 
-`scripts/catalog/henry-draper/henry-draper-source.ts`, read by the suites that
+`scripts/catalog/henry-draper/henry-draper-source.ts`, read by `build:errata` and the suites that
 check the values `data/classic-ids/tyc2_hd_corrections.tsv` and
 `data/membership/cell-dispositions.tsv` quote from the catalogue
 ([`scripts/catalog/henry-draper/`](/scripts/catalog/henry-draper/README.md)).

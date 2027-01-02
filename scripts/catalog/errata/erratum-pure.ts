@@ -25,6 +25,7 @@ export const CATALOGUES = {
   iv25: { name: 'IV/25 (Tycho-2 to HD)', recipient: 'cds-vizier', paper: 'fabricius2002a', columns: ['HD'] },
   iv27a: { name: 'IV/27A (HD-DM-GC-HR-HIP-Bayer-Flamsteed)', recipient: 'cds-vizier', paper: 'kostjuk2002', columns: ['Designation'] },
   i239: { name: 'I/239 (Hipparcos main catalogue)', recipient: 'cds-vizier', paper: 'esa1997', columns: ['HD', 'Vmag'] },
+  iii135a: { name: 'III/135A (Henry Draper catalogue)', recipient: 'cds-vizier', paper: 'cannon1918', columns: ['Ptg'] },
   v70a: { name: 'V/70A (Gliese-Jahreiss)', recipient: 'cds-vizier', paper: 'gliese1991', columns: ['position', 'parallax'] },
   wgsn: { name: 'IAU WGSN star-name lists', recipient: 'iau-wgsn', paper: null, columns: ['HIP', 'Vmag', 'Designation'] },
   msc: { name: 'Multiple Star Catalog', recipient: 'msc', paper: 'tokovinin2018', columns: ['K1,K2'] },
