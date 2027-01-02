@@ -89,12 +89,13 @@ output to show it.
   (`parseIdent`) cannot read fails the pull.
 - An override naming a component the summary does not decompose into fails
   before any query; one pinning an object SIMBAD's basic table does not hold
-  fails the pull.
+  fails the pull, and so does one pinning the object the lookup or the cascade
+  now reaches, since SIMBAD then carries the id the row stands in for.
 
 ## Overrides
 
 `data/simbad/wds_xids_overrides.tsv` (`wds_id`, `component`, `simbad_oid`,
-`reason`, `#` comments) pins an object for a component neither the lookup
+[`fault`](/data/errata/README.md#the-fault-column), `reason`, `#` comments) pins an object for a component neither the lookup
 nor the cascade reaches; [Provenance](/data/simbad/README.md#provenance)
 names today's rows. Every cell is required, `simbad_oid` is plain digits,
 and one component takes one row. The file is required too: no overrides is

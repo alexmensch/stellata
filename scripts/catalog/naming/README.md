@@ -26,7 +26,8 @@ scripts/catalog/naming/
   wgsn-nec-source.ts            WGSN_NEC and WGSN_FAINTS, declared
   wgsn-faints-source.ts         (../../util/sources/); each applies its
                                 curated corrections file, a member of the
-                                declaration.
+                                declaration, itself declared in
+                                wgsn-{nec,faints}-corrections-source.ts.
   wgsn-parse-pure.ts (+ test)   NEC.csv / wgsnFaints.csv parsers — comma
                                 CSV with quoted cells, split through
                                 ../../util/tsv/'s splitCsvLine against a

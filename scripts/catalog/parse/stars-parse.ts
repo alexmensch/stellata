@@ -14,6 +14,7 @@ import {
 } from '../../../src/catalog-format/record/catalog-pure';
 import { absoluteMagnitude } from '../../../src/astro-core/perceptual-magnitude';
 import type { CitedValue } from '../cascade-result';
+import type { ObservedMaximum } from './pulsation-anchor/pulsation-anchor-pure';
 import type { SimbadRecordKeys } from '../simbad/simbad-namespace-ladder-pure';
 import {
   SPECTRAL_UNKNOWN,
@@ -64,9 +65,11 @@ import {
   type SimbadValueIndex,
 } from '../simbad/simbad-values-parse';
 import {
+  clearerCatalogue,
   printedV,
   printedVLookups,
   resolveVMagnitude,
+  type VMagnitudeSources,
   type VVia,
 } from '../photometry/v-magnitude-pure';
 import {
@@ -75,6 +78,7 @@ import {
   type GlieseIndex,
 } from '../gliese-parse-pure';
 import { tycho2ColourOf, type MatchedEntries } from '../photometry/gaia-photometry/star-colour-pure';
+import { NO_GCVS, type GcvsIndex } from './gcvs/gcvs-index';
 import { ciIsObserved, resolveColourIndex } from '../photometry/colour-index-pure';
 import type { GspcColour } from '../photometry/gspc-parse';
 import { printedByHip, type PrintedHipValue } from '../photometry/hip-photometry-parse-pure';
@@ -91,7 +95,7 @@ import {
 import { walkStatsFold, type WalkStats } from './walk-stats-pure';
 
 /** The one curated placement is Sol, with no parallax to refine. */
-const AT_ORIGIN: RefinedDistance = { distPc: 0, bailerJones: { kind: 'not-applied' }, lmc: 'outside_cone' };
+const AT_ORIGIN: RefinedDistance = { distPc: 0, published: null, bailerJones: { kind: 'not-applied' }, lmc: 'outside_cone' };
 
 // A row still farther than this after every override fails the walk. Every
 // kinematic-override target distance must stay below it or its population
@@ -156,6 +160,8 @@ export interface WalkedStar {
    *  companion's light from a magnitude that blends the system —
    *  `vTierIsSystemBlend` in ../photometry/v-magnitude-pure.ts. */
   vVia: VVia | null;
+  /** A dust-dimmed star's published temperature, K, which the record is drawn and sized with in place of its Apsis Teff. */
+  publishedTeffK: number | null;
   /** Build-time-only synthetic identifier. See
    *  ../companions/README.md#companion-promotion-from-databinariesmultiplestsv
    *  `data/binaries/multiples.tsv`. */
@@ -204,8 +210,14 @@ export interface VariableFields {
   periodDays: number;       // 0 = not a variable known to GCVS
   amplitudeMag: number;     // 0 if not variable
   varType: number;          // VAR_TYPE_* enum from classifyGcvsVarType
+  gcvsEpochJd: number | null; // GCVS's M0, whose meaning varies by class (/data/gcvs/README.md#ingest); null when not stated
   pairComponent: boolean;   // its GCVS type names a close pair, whichever component varType took
   gcvsName: string | null;  // GCVS designation (R CrB, VY CMa, V0645 Cen); null when not cross-matched
+}
+
+/** What the pulsation anchor attaches, after GCVS. */
+export interface PhaseFields {
+  maximum: ObservedMaximum | null; // null on any star whose phase is not anchored
 }
 
 /** What the sorted stage attaches from geometric binary inference. */
@@ -213,7 +225,7 @@ export interface MultiplicityFields {
   companionIdx: number;     // the directed nearest record within BINARY_MAX_SEP_PC; -1 = none
 }
 
-export type Star = NamedStar & VariableFields & MultiplicityFields;
+export type Star = NamedStar & VariableFields & PhaseFields & MultiplicityFields;
 
 /** What a shipped row's build-log samples quote that no lineage type records. */
 export interface ShippedFacts {
@@ -299,6 +311,8 @@ export interface ReadStarsOptions {
   gliese?: GlieseIndex;
   /** Sources whose Gaia fit is curated out (`ASTROMETRY_EXCLUSIONS`), which the proper-motion rule refuses. */
   excludedGaiaFits?: ReadonlySet<string>;
+  /** Absent, no star is known to be dimmed by its own dust. */
+  gcvs?: GcvsIndex;
   /** Anchor-grade parallaxes of each record's own bound siblings — the
    *  cascade's tier below SIMBAD. Absent parks the rows it would have
    *  rescued. */
@@ -354,6 +368,7 @@ export function rowResolver({
   hipBv = new Map(),
   gliese = emptyGlieseIndex(),
   excludedGaiaFits = new Set(),
+  gcvs = NO_GCVS,
   pairMemberParallax = emptyPairMemberParallaxIndex(),
   companionGaiaSources = new Set(),
   bridgedCompanions = () => undefined,
@@ -436,12 +451,14 @@ export function rowResolver({
       gliese: simbadKeys.gl === null ? [] : [simbadKeys.gl],
     }, printedVLookup);
     const tycho2Colour = tycho2ColourOf({ sourceId: gaiaSourceId, tyc: simbadKeys.tyc }, { tycho2: directions.tycho2, matched: matchedTycs });
-    const vRes = resolveVMagnitude({
+    const vSources: VMagnitudeSources = {
       photometry: gaiaRow,
       tycho2Colour,
       printed,
       curatedV: curated?.vMagnitude ?? null,
-    });
+      dustDimmed: gcvs.dustDimmed(row),
+    };
+    const vRes = resolveVMagnitude(vSources);
     if (vRes.via === 'none') {
       return {
         kind: 'parked',
@@ -484,9 +501,10 @@ export function rowResolver({
       gaiaSourceId: isBailerJonesEligible(gaiaSourceId, plxRes.via) ? gaiaSourceId : null, parallax: plxRes.value,
       raDeg: dirRes.position.raDeg, decDeg: dirRes.position.decDeg,
       pmRaMasyr: pm.motion?.pmRaMasyr ?? null, pmDecMasyr: pm.motion?.pmDecMasyr ?? null,
+      published: vSources.dustDimmed?.published.dist_pc ?? null,
     }, bailerJones);
     const dist = refined.distPc;
-    const distVia = shippedDistVia({ parallax: plxRes, bailerJones: refined.bailerJones, lmc: refined.lmc });
+    const distVia = shippedDistVia({ ...refined, parallax: plxRes });
 
     if (dist > MAX_DIST_PC) {
       throw new Error(
@@ -525,6 +543,7 @@ export function rowResolver({
     );
     const spectInfo = spectral.via === 'none' ? SPECTRAL_UNKNOWN : spectral.value.info;
     const apsisTeff = resolveApsisTeff(apsis?.value);
+    const publishedTeff = vSources.dustDimmed?.published.teff_k ?? null;
     const citedApsisTeff = apsis === null || apsisTeff.teff === null
       ? null
       : { value: apsisTeff.teff.kelvin, ref: apsis.ref };
@@ -541,9 +560,11 @@ export function rowResolver({
       gspc,
       printedHipBv: printedByHip(hipBv, hip),
       apsisTeff: citedApsisTeff,
+      publishedTeff,
       spectralCi: spectralClassColorIsDerivable(spectInfo)
         ? { value: spectralClassCi(spectInfo), evidence: spectral.via === 'none' ? [] : spectral.evidence }
         : null,
+      clearer: clearerCatalogue(vSources),
     });
     let ci = ciRes.via === 'none' ? SOLAR_BV_FALLBACK : ciRes.value.bMinusV;
 
@@ -563,7 +584,7 @@ export function rowResolver({
       dust = { av, ciDereddened };
     }
 
-    const radius = physicalRadius(absmag, spectInfo, apsisTeff.teff);
+    const radius = physicalRadius(absmag, spectInfo, publishedTeff?.value ?? null, apsisTeff.teff);
 
     // Byte 34 is positional: the IAU boundaries partition the whole sphere,
     // so it resolves for any direction, catalogued or not.
@@ -589,6 +610,7 @@ export function rowResolver({
       plxVia: plxRes.via,
       distVia,
       vVia: vRes.via,
+      publishedTeffK: publishedTeff?.value ?? null,
       syntheticId: null,
       originKey: row.originKey,
     };
@@ -600,6 +622,7 @@ export function rowResolver({
         parallax: plxRes,
         direction,
         pmRescue: pm.rescue,
+        published: refined.published,
         bailerJones: refined.bailerJones,
         lmc: refined.lmc,
         rv: rv.rejected && rv.resolution.via !== 'none' ? { kind: 'rejected', rv: rv.resolution } : { kind: 'kept', rv: rv.resolution },
@@ -608,7 +631,7 @@ export function rowResolver({
       brightness: { kind: 'shipped', key, v: vRes, spectral, ci: ciRes, dust },
       size: {
         key,
-        radius,
+        ...(radius.route === 'published-teff' ? { radius, publishedTeff: publishedTeff!.ref } : { radius }),
         apsis: apsis === null ? null : { ref: apsis.ref, outOfWindow: apsisTeff.outOfWindow },
         classEvidence: spectral.via === 'none' ? [] : spectral.evidence,
       },

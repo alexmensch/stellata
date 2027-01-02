@@ -44,6 +44,8 @@ export function makeStar(overrides: Partial<Star> = {}): Star {
     periodDays: 0,
     amplitudeMag: 0,
     varType: 0,
+    gcvsEpochJd: null,
+    maximum: null,
     pairComponent: false,
     gcvsName: null,
     plxDistPc: null,
@@ -52,6 +54,7 @@ export function makeStar(overrides: Partial<Star> = {}): Star {
     // The production majority (310,939 of 313,257), so a test whose star must
     // read as a system blend has to opt into a printed tier explicitly.
     vVia: 'gaia_riello',
+    publishedTeffK: null,
     syntheticId: null,
     originKey: 'i259:1',
     ...overrides,

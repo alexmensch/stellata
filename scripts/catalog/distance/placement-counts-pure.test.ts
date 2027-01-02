@@ -25,6 +25,7 @@ const PLACED: PlacedPlacement = {
     refusals: [],
   },
   pmRescue: null,
+  published: null,
   bailerJones: { kind: 'not-applied' },
   lmc: 'outside_cone',
   rv: { kind: 'kept', rv: { via: 'none', refusals: [] } },
@@ -42,7 +43,7 @@ const derived = (rows: readonly PlacedPlacement[]): PlacementDerivedCounts => {
 describe('placementDerivedFold', () => {
   it('files an LMC snap and an own-parallax refusal under the tier the distance stood on before the snap', () => {
     const counts = derived([
-      placed({ parallax: GAIA_PLX, bailerJones: { kind: 'override', ref: BJ }, lmc: 'snap' }),
+      placed({ parallax: GAIA_PLX, bailerJones: { kind: 'override', ref: BJ, basis: 'preferred' }, lmc: 'snap' }),
       placed({ lmc: 'parallax_rules_out' }),
       placed({ lmc: 'pm_outside_gate' }),
       placed(),
@@ -76,7 +77,7 @@ describe('placementDerivedFold', () => {
   });
 
   it('pins the block\'s keys', () => {
-    expect(Object.keys(derived([])).length).toBe(35);
+    expect(Object.keys(derived([])).length).toBe(38);
   });
 });
 

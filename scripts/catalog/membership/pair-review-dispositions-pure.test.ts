@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest';
 
 import { parsePairDispositionsTsv, requireWitnessedKeeps } from './pair-review-dispositions-pure';
 import type { WitnessVerdict } from './positional-witness/positional-witness-pure';
+import { withOurs } from '../errata/fault-fixture';
 import { PAIR_REVIEW_DISPOSITIONS } from './pair-review-dispositions-source';
 
 const FROM = { file: 'pair-review-dispositions.tsv', hint: 'h' };
-const HEADER = 'hip\tentries\tkeep_entry\tbasis\tevidence\n';
-const parse = (...rows: string[]) => parsePairDispositionsTsv(HEADER + rows.map((r) => `${r}\n`).join(''), FROM);
+const HEADER = 'hip\tentries\tkeep_entry\tbasis\tfault\tevidence\n';
+const parse = (...rows: string[]) => parsePairDispositionsTsv(HEADER + rows.map((r) => `${withOurs(r)}\n`).join(''), FROM);
 
 describe('parsePairDispositionsTsv', () => {
   it('reads a disposition keyed on its HIP', () => {

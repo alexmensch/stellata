@@ -98,7 +98,9 @@ brightness-colour.ci.none	brightness-colour	none	outcome	live	2026-11-08		No tie
 brightness-colour.ci.printed-hip-bv	brightness-colour	none	outcome	live	2026-11-08		The printed Hipparcos B−V of the record's own HIP (I/239).
 brightness-colour.ci.refused.apsis-teff-renders	brightness-colour	none	refused	live	2026-11-08		The spectral-class colour stands down: the shader colours the record from its Apsis Teff instead.
 brightness-colour.ci.refused.colour-out-of-range	brightness-colour	none	refused	live	2026-11-08		The record's Gaia BP−RP lies outside the range the colour tier holds over.
+brightness-colour.ci.refused.dimmed-by-dust	brightness-colour	none	refused	live	2027-01-02		The record is a star its own dust dims (GCVS type RCB or RCB:, or FG Sge), and the colour comes from whichever of Gaia DR3 and Hipparcos read it brighter, which this tier is not.
 brightness-colour.ci.refused.non-finite	brightness-colour	none	refused	live	2026-11-08		The printed Hipparcos B−V is not a finite number.
+brightness-colour.ci.refused.published-teff-renders	brightness-colour	none	refused	live	2027-01-02		The spectral-class colour stands down: the record is a star its own dust dims (GCVS type RCB or RCB:, or FG Sge), and the shader colours it from its published Teff instead.
 brightness-colour.ci.refused.uncalibrated	brightness-colour	none	refused	live	2026-11-08		The record's Gaia photometry has a band missing or non-finite, or G is brighter than the saturation bound, so a Gaia colour does not apply.
 brightness-colour.ci.spectral-derived	brightness-colour	none	outcome	live	2026-11-08		The intrinsic colour of the record's spectral class, for a record with no Apsis Teff.
 brightness-colour.dust.edenhofer2024.absmag-and-ci	brightness-colour	none	outcome	live	2026-11-08		The Sol-to-star A_V through the Edenhofer 2024 (/data/papers/index.md#edenhofer2024) dust grid is subtracted from absmag, and A_V/R_V from the observed B−V.
@@ -117,10 +119,16 @@ brightness-colour.v.curated	brightness-colour	none	outcome	live	2026-11-08		Sol:
 brightness-colour.v.gaia-riello	brightness-colour	none	outcome	retired	2026-11-08	2027-01-01	Johnson V transformed from the record's own Gaia DR3 photometry through the Riello 2021 (/data/papers/index.md#riello2021) relation.
 brightness-colour.v.gaia-riello.combined-colour	brightness-colour	none	outcome	live	2027-01-01		Johnson V from the record's own Gaia DR3 G through the Riello 2021 (/data/papers/index.md#riello2021) relation, at its own BP−RP combined with the one its Tycho-2 BT−VT gives, each weighted by its error, since excess light shows a neighbour's may be mixed into Gaia's.
 brightness-colour.v.gaia-riello.gaia-colour	brightness-colour	none	outcome	live	2027-01-01		Johnson V from the record's own Gaia DR3 G through the Riello 2021 (/data/papers/index.md#riello2021) relation, at its own BP−RP.
+brightness-colour.v.gcvs-max	brightness-colour	none	outcome	live	2027-01-02		The V at maximum light GCVS prints for the record's own variable, a star its own dust dims (GCVS type RCB or RCB:, or FG Sge), where no other reading is brighter.
 brightness-colour.v.gliese	brightness-colour	none	outcome	live	2026-11-08		The printed V/70A V of the record's own GJ, where no tier above answers.
 brightness-colour.v.none	brightness-colour	none	outcome	live	2026-11-08		No V tier lights the record.
-brightness-colour.v.printed-hip	brightness-colour	none	outcome	live	2026-11-08		The printed Hipparcos V of the record's own HIP (I/239), where the Gaia relation does not apply.
+brightness-colour.v.printed-hip	brightness-colour	none	outcome	retired	2026-11-08	2027-01-02	The printed Hipparcos V of the record's own HIP (I/239), where the Gaia relation does not apply.
+brightness-colour.v.printed-hip.brightest-of-dust-dimmed	brightness-colour	none	outcome	live	2027-01-02		The printed Hipparcos V of the record's own HIP (I/239), for a star its own dust dims (GCVS type RCB or RCB:, or FG Sge), where no other reading is brighter.
+brightness-colour.v.printed-hip.gaia-not-applicable	brightness-colour	none	outcome	live	2027-01-02		The printed Hipparcos V of the record's own HIP (I/239), where the Gaia relation does not apply.
+brightness-colour.v.published	brightness-colour	none	outcome	live	2027-01-02		The published V the record holds between fades, for a star its own dust dims (GCVS type RCB or RCB:, or FG Sge).
 brightness-colour.v.refused.colour-out-of-range	brightness-colour	none	refused	live	2026-11-08		The record's Gaia BP−RP lies outside the range the Riello relation is published over.
+brightness-colour.v.refused.dimmed-by-dust	brightness-colour	none	refused	live	2027-01-02		The record is a star its own dust dims (GCVS type RCB or RCB:, or FG Sge), and another of its readings (Gaia DR3, the printed Hipparcos V, GCVS's V at maximum light) is brighter, so less dust stood before the star.
+brightness-colour.v.refused.published-level-stated	brightness-colour	none	refused	live	2027-01-02		The record is a star its own dust dims (GCVS type RCB or RCB:, or FG Sge), and a paper states the V it holds between fades, which this reading is not.
 brightness-colour.v.refused.uncalibrated	brightness-colour	none	refused	live	2026-11-08		The record's Gaia photometry has a band missing or non-finite, or G is brighter than the saturation bound, so the Riello relation does not apply.
 brightness-colour.v.tycho2	brightness-colour	none	outcome	retired	2026-11-08	2026-11-11	Johnson V reduced from the record's own Tycho-2 BT and VT, where no tier above answers.
 brightness-colour.v.tycho2.inside-bt-vt-range	brightness-colour	none	outcome	live	2026-11-11		Johnson V reduced from the record's own Tycho-2 BT and VT, where no tier above answers; BT−VT lies inside the [-0.25, 2.00] range the reduction is counted against.
@@ -770,10 +778,12 @@ placement.direction.tycho2.observed	placement	none	outcome	live	2026-11-12		The 
 placement.direction.tycho2.photocentre	placement	none	outcome	live	2026-11-12		The record's own TYC in Tycho-2, whose mean solution is the photocentre of a double it did not resolve.
 placement.distance.bailer-jones	placement	none	outcome	live	2026-10-30		The posterior distance of Bailer-Jones 2021 (/data/papers/index.md#bailerjones2021) replaces the inverted Gaia DR3 parallax.
 placement.distance.bailer-jones-absent	placement	none	outcome	live	2026-10-30		The inverted Gaia DR3 parallax is eligible for a Bailer-Jones posterior that the committed pull lacks.
+placement.distance.bailer-jones-geometric	placement	none	outcome	live	2027-01-02		The record is a star its own dust dims (GCVS type RCB or RCB:, or FG Sge), so the geometric posterior of Bailer-Jones 2021 (/data/papers/index.md#bailerjones2021) replaces the inverted Gaia DR3 parallax: the photogeometric one takes the G and colour Gaia saw for the star's own.
 placement.distance.lmc-kinematic	placement	none	outcome	live	2026-10-30		Inside the LMC cone and sharing its proper motion, the record snaps to the LMC distance.
 placement.distance.lmc-refused-by-own-parallax	placement	none	refused	live	2026-10-30		The LMC snap is refused: the record's own parallax is more than 10 sigma above the LMC's.
 placement.distance.lmc-refused-no-pm	placement	none	refused	live	2026-11-12		The LMC snap is refused: inside the LMC cone, but the record carries no proper motion to test.
 placement.distance.lmc-refused-pm-outside-gate	placement	none	refused	live	2026-11-12		The LMC snap is refused: inside the LMC cone, but the proper motion lies outside the LMC's bulk-motion window.
+placement.distance.published	placement	none	outcome	live	2027-01-02		The record is a star its own dust dims (GCVS type RCB or RCB:, or FG Sge) whose Gaia DR3 fit a paper finds not valid, so the distance that paper supports replaces the inverted parallax.
 placement.parallax.cns5-plx	placement	none	outcome	live	2026-10-30		The record's own GJ in CNS5, cited to a publication no tier above refused, above the S/N floor.
 placement.parallax.curated	placement	none	outcome	live	2026-10-30		Sol: distance zero by construction.
 placement.parallax.gaia-dr3-inversion	placement	none	outcome	live	2026-10-30		The record's own Gaia DR3 five-parameter parallax.
@@ -927,7 +937,9 @@ runtime-pairs.emitted	runtime-pairs	none	outcome	live	2026-11-15		A pair emitted
 size.apsis-teff	size	none	outcome	live	2026-11-11		Stefan-Boltzmann from the record's de-extincted absmag and its own Gaia DR3 Apsis Teff, with the class-table bolometric correction.
 size.class-teff	size	none	outcome	live	2026-11-11		Stefan-Boltzmann from the record's de-extincted absmag and the class-table Teff and bolometric correction.
 size.non-finite-luminosity	size	none	outcome	live	2026-11-11		The absmag gives a luminosity no float holds, so the record ships the 1 R☉ stand-in.
+size.published-teff	size	none	outcome	live	2027-01-02		Stefan-Boltzmann from the record's de-extincted absmag and the published Teff of a star its own dust dims, with the bolometric correction of that temperature.
 size.refused.apsis-teff-out-of-window	size	none	refused	live	2026-11-11		An Apsis Teff solution lies outside the 2–60 kK sanity window the radius chain accepts.
+size.refused.apsis-teff-published-stated	size	none	refused	live	2027-01-02		The record's Apsis Teff stands down: a paper states the temperature of this star its own dust dims.
 size.refused.apsis-teff-white-dwarf	size	none	refused	live	2026-11-11		The record's Apsis Teff stands down: a white dwarf takes the fixed radius, and Apsis does not model its atmosphere.
 size.refused.apsis-teff-wolf-rayet	size	none	refused	live	2026-11-11		The record's Apsis Teff stands down: a Wolf-Rayet keeps its own Teff ramp, and Apsis does not model its atmosphere.
 size.white-dwarf	size	none	outcome	live	2026-11-11		A white dwarf: the fixed typical white-dwarf radius, since absmag does not translate into one.

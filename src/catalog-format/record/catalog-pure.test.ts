@@ -106,15 +106,15 @@ describe('catalog-pure / binary-format constants', () => {
     expect(expected).toBe(RECORD_SIZE);
   });
 
-  it('magic + version identify the v11 format', () => {
-    expect(MAGIC).toBe('HYGB');
-    expect(BINARY_VERSION).toBe(11);
+  it('magic + version identify the v12 format', () => {
+    expect(MAGIC).toBe('HYGC');
+    expect(BINARY_VERSION).toBe(12);
   });
 
-  it('record fields cover the v11 byte plan (multiplicity uint8 at 36, amplitude uint16 at 38, Apsis 7×float32 at 52..79, sid uint32 at 80, velocity 3×float32 at 84..95, period float32 at 96)', () => {
+  it('record fields cover the v12 byte plan (multiplicity uint8 at 36, amplitude uint16 at 38, Apsis 7×float32 at 52..79, sid uint32 at 80, velocity 3×float32 at 84..95, period float32 at 96, phase float32 at 100)', () => {
     expect(RECORD_LAYOUT.gaiaSourceId).toBe(44);
     expect(RECORD_LAYOUT.gaiaSourceId + 8).toBe(52); // gaiaSourceId end
-    expect(RECORD_SIZE).toBe(100);
+    expect(RECORD_SIZE).toBe(104);
     expect(RECORD_LAYOUT.multiplicityStatus).toBe(36);
     expect(RECORD_LAYOUT.varType).toBe(37);
     expect(RECORD_LAYOUT.ampUnits).toBe(38);
@@ -239,7 +239,7 @@ describe('catalog-pure / record reader surface', () => {
     absmag: -1.75, ci: 0.5, physRadius: 12.5,
     companionIdx: 4242, nameOffset: 18,
     spectClass: 3, lumClass: 4, conIndex: 87, flags: 0x15,
-    ampUnits: 10_900, periodDays: 0.06342, varType: VAR_TYPE_ECLIPSING,
+    ampUnits: 10_900, periodDays: 0.06342, phaseAtJ2000: 0.3125, varType: VAR_TYPE_ECLIPSING,
     hip: 120_404, gaiaSourceId: 4_658_107_884_688_023_040n,
     apsis: {
       teffGspphot: 5772, loggGspphot: 4.44, mhGspphot: -0.5, azeroGspphot: 0.25,
@@ -562,6 +562,13 @@ describe('catalog-pure / transport chunking', () => {
   it('assembleCatalogChunks throws on total-bytes mismatch', () => {
     const manifest: CatalogManifest = { chunkBytes: [4], totalBytes: 8 };
     expect(() => assembleCatalogChunks([new Uint8Array(4)], manifest)).toThrow(/size mismatch/);
+  });
+});
+
+describe('hasMeasuredVariability', () => {
+  it('needs both a period and an amplitude', () => {
+    const has = (periodDays: number, amplitudeMag: number) => catalogRecord.hasMeasuredVariability({ periodDays, amplitudeMag });
+    expect([has(3, 1), has(0, 1), has(3, 0), has(NaN, 1)]).toEqual([true, false, false, false]);
   });
 });
 

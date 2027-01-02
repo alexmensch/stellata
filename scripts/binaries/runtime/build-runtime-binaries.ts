@@ -24,9 +24,9 @@ export function main(): void {
   const rows = readArtifact(MULTIPLES_TSV);
   const pairEnds = CATALOG_PAIR_ENDS.read();
   log(`pair ends: ${pairEnds.pairs.size.toLocaleString()} resolved pairs`);
-  const { bytes, pairs, fates, counts: c, nested } = encodeRuntimeBinaries(rows, pairEnds.pairs);
+  const { bytes, pairs, fates, counts: c, nested } = encodeRuntimeBinaries(rows, pairEnds);
   log(`${c.pairs_total.toLocaleString()} physical pairs; ${nested.toLocaleString()} nest inside an outer pair`);
-  log(`orbit coverage: ${c.pairs_with_orbit.toLocaleString()} with elements (${c.pairs_with_inclination.toLocaleString()} with inclination)`);
+  log(`orbit coverage: ${c.pairs_with_orbit.toLocaleString()} with elements (${c.pairs_with_inclination.toLocaleString()} with inclination); ${c.pairs_eclipsing} eclipse their GCVS star`);
   const inputs = stepInputHashes();
   const lineage = countedStageLineage(namedStageRun({
     spec: RUNTIME_PAIRS_LINEAGE, codes: RUNTIME_PAIRS_CODES, lines: () => runtimePairsLineageLines(pairs, fates),

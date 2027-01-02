@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { J2000_JD } from '../../../src/astro-core/astronomy-constants';
+import { J2000_JD, TRUNCATED_JD_TO_JD_OFFSET } from '../../../src/astro-core/astronomy-constants';
 import { componentKey } from '../component-tokens-pure';
 import { mscOrbit, mscSystem } from './load-fixture';
 import {
   buildMscLookup, mapMscLabels, mscPairKey, mscPeriodDays, mscRenderable, mscSemimajorAxis, mscT0Jd,
 } from './msc-pure';
-import { TRUNCATED_JD_TO_JD_OFFSET } from '../epochs-pure';
 
 describe('mscSemimajorAxis', () => {
   it('reads a row whose note opens "DR3 " or "NSS " as Gaia\'s photocentre a0, every other a as the relative orbit\'s', () => {

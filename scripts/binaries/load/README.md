@@ -26,8 +26,11 @@ scripts/binaries/load/
                                an `a_arcsec` is (mscSemimajorAxis).
   velocity-amplitudes-pure.ts  VelocityAmplitudes, a double-lined orbit's K1
                                and K2, as Gaia and the MSC both state them.
-  msc-source.ts                MSC_SYSTEMS, MSC_ORBITS with its velocity
-                               corrections applied, MSC_COMPONENTS.
+  msc-source.ts                MSC_ORBITS with its velocity corrections
+                               applied, MSC_COMPONENTS.
+  msc-corrections-source.ts    MSC_ORBITS_CORRECTIONS, those corrections.
+  msc-systems-source.ts        MSC_SYSTEMS, apart because build:catalog
+                               reads it too.
   curated-pure.ts              Four of the hand-curated tables.
   curated-source.ts            ORB6_COMPONENT_OVERRIDES,
                                COMPONENT_SPTYPE_OVERRIDES,
@@ -80,7 +83,8 @@ reads too, read through **its** declaration, never a second one: HIP↔CCDM (`..
 Hipparcos main slice (`../../catalog/photometry/`: the printed V the
 magnitude gate weighs, and the reference letters), HIP2,
 the Gaia astrometry pull and the NSS table (`../../catalog/sources/`), the two Gaia best-neighbour walks
-(`../../catalog/parse/`), SIMBAD's WDS cross-IDs
+(`../../catalog/parse/`), GCVS, for the stars their own dust dims
+(`indices.dustDimmed`, `../../catalog/parse/gcvs/`), SIMBAD's WDS cross-IDs
 (`../../catalog/membership/binding/`), the three the manifest's
 positions take: the membership manifest itself, the Gaia magnitude pull and
 Tycho-2, and the three behind `indices.values`: V/70A, CNS5 and the SIMBAD values pull

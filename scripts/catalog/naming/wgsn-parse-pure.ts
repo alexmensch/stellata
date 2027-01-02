@@ -39,25 +39,17 @@ export const FAINTS_HEADER = 'WGSN-ID,Name,HIP,RA2000,DE2000,Vmag,type,HR,HD,Bay
 const FAINTS_COLUMNS = FAINTS_HEADER.split(',');
 const NEC_COLUMNS = NEC_HEADER.split(',');
 
-const FAINTS_CORRECTION_COLUMNS = ['wgsn_id', 'column', 'value', 'evidence'] as const;
-
-export function parseFaintsCorrections(text: string, from: Declared): CellSet<string>[] {
-  return [...readTable({ ...from, columns: FAINTS_CORRECTION_COLUMNS, comments: true }, text)].map((row) => {
-    const key = row.requiredText('wgsn_id');
+function parseCorrections(text: string, from: Declared, keyColumn: 'wgsn_id' | 'nec', cells: readonly string[]): CellSet<string>[] {
+  const columns = [keyColumn, 'column', 'printed', 'value', 'evidence'] as const;
+  return [...readTable({ ...from, columns, comments: true }, text)].map((row) => {
+    const key = row.requiredText(keyColumn);
     evidenceOf(row, 'evidence', key);
-    return { key, cell: row.oneOf('column', FAINTS_COLUMNS), value: row.raw('value') };
+    return { key, cell: row.oneOf('column', cells), was: row.raw('printed'), value: row.raw('value') };
   });
 }
 
-const NEC_CORRECTION_COLUMNS = ['nec', 'column', 'printed', 'value', 'evidence'] as const;
-
-export function parseNecCorrections(text: string, from: Declared): CellSet<string>[] {
-  return [...readTable({ ...from, columns: NEC_CORRECTION_COLUMNS, comments: true }, text)].map((row) => {
-    const key = row.requiredText('nec');
-    evidenceOf(row, 'evidence', key);
-    return { key, cell: row.oneOf('column', NEC_COLUMNS), was: row.raw('printed'), value: row.raw('value') };
-  });
-}
+export const parseFaintsCorrections = (text: string, from: Declared): CellSet<string>[] => parseCorrections(text, from, 'wgsn_id', FAINTS_COLUMNS);
+export const parseNecCorrections = (text: string, from: Declared): CellSet<string>[] => parseCorrections(text, from, 'nec', NEC_COLUMNS);
 
 interface KeyCell {
   value: number | null;

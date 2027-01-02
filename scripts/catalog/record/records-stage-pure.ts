@@ -1,7 +1,9 @@
 // The records stage's count block over the sorted records, and the variability fields each record writes. See README.md.
 
-import { encodeAmpUnits, isPairVariable, VAR_TYPE_NAMES, VAR_TYPES, type VarTypeName } from '../../../src/catalog-format/record/catalog-pure';
+import { encodeAmpUnits, hasMeasuredVariability, isPairVariable, NO_PHASE, VAR_TYPE_NAMES, VAR_TYPES, type VarTypeName, type WireStarRecord } from '../../../src/catalog-format/record/catalog-pure';
 import { emptyTallyPartition, percentOf } from '../../util/counts/tally-pure';
+import { phaseAtJ2000 } from '../parse/pulsation-anchor/pulsation-anchor-pure';
+import type { PhaseFields } from '../parse/stars-parse';
 import type { Sorted } from './record-phase';
 
 /** The records stage's count block. */
@@ -39,7 +41,7 @@ export type RecordsCounts = {
   apsisTeffEither: number;
 };
 
-export interface RecordsStageRecord {
+export interface RecordsStageRecord extends PhaseFields {
   readonly gaiaSourceId: string | null;
   readonly periodDays: number;
   readonly amplitudeMag: number;
@@ -51,10 +53,17 @@ interface ApsisTeff {
   readonly teffGspspec: number | null;
 }
 
-/** A record's amplitude and period as written; both zero unless GCVS gave it a period and an amplitude. */
-export function wireVariability(r: Pick<RecordsStageRecord, 'periodDays' | 'amplitudeMag'>): { ampUnits: number; periodDays: number } {
-  if (!(r.periodDays > 0 && r.amplitudeMag > 0)) return { ampUnits: 0, periodDays: 0 };
-  return { ampUnits: encodeAmpUnits(r.amplitudeMag), periodDays: Math.fround(r.periodDays) };
+/** A record's variability as written: none unless GCVS gave it a period and an amplitude. The phase is formed from the period as stored. */
+export function wireVariability(
+  r: Pick<RecordsStageRecord, 'periodDays' | 'amplitudeMag' | 'maximum'>,
+): Pick<WireStarRecord, 'ampUnits' | 'periodDays' | 'phaseAtJ2000'> {
+  if (!hasMeasuredVariability(r)) return { ampUnits: 0, periodDays: 0, phaseAtJ2000: NO_PHASE };
+  const periodDays = Math.fround(r.periodDays);
+  return {
+    ampUnits: encodeAmpUnits(r.amplitudeMag),
+    periodDays,
+    phaseAtJ2000: r.maximum === null ? NO_PHASE : phaseAtJ2000(r.maximum.jd, periodDays),
+  };
 }
 
 export function recordsCounts(

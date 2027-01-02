@@ -20,7 +20,7 @@ describe('the parsers', () => {
 
   it('correct an HD cell only while it reads what the correction says was printed', () => {
     const sets = (printed: string): ReturnType<typeof parseWagmanCorrections> => (
-      parseWagmanCorrections(`designation\tcolumn\tprinted\tvalue\tevidence\n9 Lyn\thd\t${printed}\t46318|7\twhy\n`, FROM));
+      parseWagmanCorrections(`designation\tcolumn\tprinted\tvalue\tfault\tevidence\n9 Lyn\thd\t${printed}\t46318|7\tours\twhy\n`, FROM));
     const rows = stars('Lyn\t9\tstar\t\t43618\t6.5\t\t218');
     expect(correctWagmanStars(rows, sets('43618'), 'c', 't')[0].hds).toEqual([46318, 7]);
     expect(() => correctWagmanStars(rows, sets('1'), 'c', 't')).toThrow(/review it/);

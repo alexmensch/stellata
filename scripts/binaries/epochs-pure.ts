@@ -1,9 +1,8 @@
 // How the orbit catalogues' periastron epochs read as a JD: the offsets, the plausible window, the year-else-truncated-JD reading.
 
+import { TRUNCATED_JD_TO_JD_OFFSET } from '../../src/astro-core/astronomy-constants';
 import { jdOfJulianYear } from '../../src/astro-core/precession';
 
-/** The value stored is JD − 2,400,000. */
-export const TRUNCATED_JD_TO_JD_OFFSET = 2400000.0;
 export const MJD_TO_JD_OFFSET = 2400000.5;
 
 /** A fitted periastron epoch outside 1700-2600 is a misread unit. */

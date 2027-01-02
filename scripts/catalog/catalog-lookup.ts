@@ -44,6 +44,7 @@ export interface CatalogRecord {
   amplitudeMag: number;
   periodDays: number;
   varType: number;
+  phaseAtJ2000: number | null;
   hip: number | null;
   gaiaSourceId: bigint | null;
   multiplicityStatus: number; // MULTIPLICITY_*
@@ -122,6 +123,7 @@ export async function loadCatalog(opts: LoadCatalogOptions = {}): Promise<Catalo
       const v = readRecordField(view, off, name);
       apsis[name] = Number.isNaN(v) ? null : v;
     }
+    const phaseAtJ2000 = readRecordField(view, off, 'phaseAtJ2000');
     return {
       i,
       x: readRecordField(view, off, 'x'),
@@ -141,6 +143,7 @@ export async function loadCatalog(opts: LoadCatalogOptions = {}): Promise<Catalo
       amplitudeMag: readRecordField(view, off, 'ampUnits') * AMP_MAG_PER_UNIT,
       periodDays: readRecordField(view, off, 'periodDays'),
       varType: readRecordField(view, off, 'varType'),
+      phaseAtJ2000: Number.isNaN(phaseAtJ2000) ? null : phaseAtJ2000,
       hip: hip === 0 ? null : hip,
       gaiaSourceId: gaiaSourceId === 0n ? null : gaiaSourceId,
       multiplicityStatus: readRecordField(view, off, 'multiplicityStatus'),

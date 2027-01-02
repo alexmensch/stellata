@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { DUST_DIMMED_PUBLISHED } from '../parse/gcvs/dust-dimmed-source';
 import {
   GAIA_G_MINUS_B_BP_RP_MAX,
   GAIA_G_MINUS_B_BP_RP_MIN,
@@ -149,7 +150,9 @@ describe('resolveColourIndex cascade', () => {
     gspc: { bMinusV: 2.1, inValidatedRange: false, ref: GSPC_REF },
     printedHipBv: printedHipTable([[7, 1.2]]).get(7)!,
     apsisTeff: null,
+    publishedTeff: null,
     spectralCi: { value: 1.4, evidence: [SPECTRAL_REF] },
+    clearer: null,
     ...overrides,
   });
 
@@ -213,6 +216,36 @@ describe('resolveColourIndex cascade', () => {
       expect(resolveColourIndex(sources({ photometry: photometry(bands) })).refusals)
         .toEqual([{ tier: 'gaia_relation', reason: 'uncalibrated', ref: PHOTOMETRY_REF }]);
     }
+  });
+
+  describe('for a dust-dimmed star', () => {
+    it('takes the printed colour over the Gaia relation where Hipparcos read it brighter', () => {
+      expect(resolveColourIndex(sources({ photometry: atColour(1.6), clearer: 'hipparcos' }))).toEqual({
+        via: 'printed_hip_bv', value: { bMinusV: 1.2 }, evidence: [HIP_REF],
+        refusals: [{ tier: 'gaia_relation', reason: 'dimmed_by_dust', ref: PHOTOMETRY_REF }],
+      });
+    });
+
+    it('takes either Gaia colour over the printed one where Gaia read it brighter', () => {
+      expect(resolveColourIndex(sources({ photometry: atColour(0.8), clearer: 'gaia' })).via).toBe('gaia_relation');
+      expect(resolveColourIndex(sources({ photometry: atColour(2.2), clearer: 'gaia' }))).toEqual({
+        via: 'gspc', value: { bMinusV: 2.1 }, evidence: [GSPC_REF],
+        refusals: [
+          { tier: 'gaia_relation', reason: 'colour_out_of_range', ref: PHOTOMETRY_REF },
+          { tier: 'printed_hip_bv', reason: 'dimmed_by_dust', ref: HIP_REF },
+        ],
+      });
+    });
+
+    it('derives no class colour where a published temperature is drawn', () => {
+      const ref = sourceRowRef(DUST_DIMMED_PUBLISHED, { name: 'WX CrA', quantity: 'teff_k' });
+      expect(resolveColourIndex(sources({ gspc: null, printedHipBv: null, publishedTeff: { value: 5300, ref } })))
+        .toEqual({ via: 'none', refusals: [{ tier: 'spectral_derived', reason: 'published_teff_renders', ref }] });
+    });
+
+    it('falls to the other catalogue where the clearer one states no colour', () => {
+      expect(resolveColourIndex(sources({ photometry: atColour(0.8), printedHipBv: null, clearer: 'hipparcos' })).via).toBe('gaia_relation');
+    });
   });
 
   it('names every candidate it passed over, on whichever tier it lands', () => {

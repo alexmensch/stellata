@@ -52,7 +52,7 @@ distance-refinement stack below, so a star that B-J or the LMC kinematic
 override rescued from a catastrophic 1/π estimate keeps its corrected distance
 whenever that distance falls inside scope.
 
-There is no source-aware filtering. The 100-byte v9 binary record
+There is no source-aware filtering. The binary record
 keeps no source per value, so the renderer can't
 distinguish a Tycho-positioned, Gaia-distanced row from a "pure"
 Hipparcos one — every star is shaded by the same physical model
@@ -118,7 +118,9 @@ the underlying distance actually is a Gaia inverse-parallax estimate
 — i.e. records the parallax cascade placed by their own DR3 parallax
 (`gaia_dr3_inversion`; [Consumed by](/data/bailer-jones/README.md#consumed-by)
 owns the gate). For those records we take the [Bailer-Jones 2021](/data/papers/index.md#bailerjones2021) distance (photogeometric `r_med_photogeo`
-preferred, geometric `r_med_geo` as fallback when photogeo is absent);
+preferred, geometric `r_med_geo` as fallback when photogeo is absent, and
+alone for a star its own dust dims, whose G and colour are not its own, unless a
+paper [publishes its distance](/scripts/catalog/distance/refinement/README.md#a-published-distance-comes-first));
 position follows as the direction-cascade unit vector × the new distance
 ([Driver astrometry](#driver-astrometry--at-hyg-precision-findings-and-the-direct-sourcing-decision)). Brightness needs no separate correction here:
 absmag is derived once, from the cascade's V at whatever distance the

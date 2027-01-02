@@ -11,6 +11,7 @@ import { PHOTOMETRY_REF } from './photometry-fixture';
 import { GAIA_GSPC } from './gspc-source';
 import { HIP_PHOTOMETRY } from './hip-photometry-source';
 import { GAIA_APSIS } from '../record/gaia-apsis-source';
+import { GCVS } from '../parse/gcvs/gcvs-source';
 import { GLIESE } from '../gliese-source';
 import { TYCHO2 } from '../tycho2-source';
 import { SIMBAD_SPTYPE } from '../spectral/simbad-sptype-source';
@@ -26,6 +27,7 @@ const OTHER_SIMBAD_REF = sourceRowRef(SIMBAD_SPTYPE, 43);
 const APSIS_REF = sourceRowRef(GAIA_APSIS, '1000');
 const GSPC_REF = sourceRowRef(GAIA_GSPC, '1000');
 const GLIESE_REF = sourceRowRef(GLIESE, '423A');
+const GCVS_REF = sourceRowRef(GCVS, 'R CrB');
 const TYCHO2_REF = sourceRowRef(TYCHO2, '1-1-1');
 const G2V = curatedSpectralValue('G2V', (m) => { throw new Error(m); });
 
@@ -47,11 +49,31 @@ describe('brightnessColourLineageRows', () => {
     ]);
   });
 
+  it('names the reading a dust-dimmed star took and each one dust had dimmed', () => {
+    expect(summary({
+      kind: 'v-only', key: 'i259:9',
+      v: {
+        via: 'gcvs_max', value: { vMag: 5.71 }, evidence: [GCVS_REF],
+        refusals: [{ tier: 'printed_hip', reason: 'dimmed_by_dust', ref: HIP_REF }],
+      },
+    })).toEqual([
+      { role: 'refused', code: 'v.refused.dimmed-by-dust', params: { tier: 'printed_hip' }, evidence: [sourceRowRefText(HIP_REF)] },
+      { role: 'outcome', code: 'v.gcvs-max', params: {}, evidence: ['gcvs:R CrB'] },
+    ]);
+  });
+
+  it('codes the printed Hipparcos V by why it answered', () => {
+    const code = (brightestOfDustDimmed: boolean) => summary({
+      kind: 'v-only', key: KEY, v: { via: 'printed_hip', value: { vMag: 9.24, brightestOfDustDimmed }, evidence: [HIP_REF], refusals: [] },
+    }).map((r) => r.code);
+    expect([code(false), code(true)]).toEqual([['v.printed-hip.gaia-not-applicable'], ['v.printed-hip.brightest-of-dust-dimmed']]);
+  });
+
   it('writes every step of a shipped record, each citing its rows and never the origin row', () => {
     expect(summary({
       kind: 'shipped', key: KEY,
       v: {
-        via: 'printed_hip', value: { vMag: 2.5 }, evidence: [HIP_REF],
+        via: 'printed_hip', value: { vMag: 2.5, brightestOfDustDimmed: false }, evidence: [HIP_REF],
         refusals: [{ tier: 'gaia_riello', reason: 'colour_out_of_range', ref: PHOTOMETRY_REF }],
       },
       spectral: {
@@ -66,7 +88,7 @@ describe('brightnessColourLineageRows', () => {
     })).toEqual([
       // The Gaia row IS the origin row here, so the refusal cites nothing else.
       { role: 'refused', code: 'v.refused.colour-out-of-range', params: { tier: 'gaia_riello' }, evidence: [] },
-      { role: 'outcome', code: 'v.printed-hip', params: {}, evidence: [sourceRowRefText(HIP_REF)] },
+      { role: 'outcome', code: 'v.printed-hip.gaia-not-applicable', params: {}, evidence: [sourceRowRefText(HIP_REF)] },
       {
         role: 'refused', code: 'spectral.refused.gaia-id-contradicts',
         params: { tier: 'simbad', namespace: 'source_id' }, evidence: [sourceRowRefText(OTHER_SIMBAD_REF)],
@@ -157,7 +179,7 @@ describe('the brightness-colour count block', () => {
   });
   const shipped: BrightnessColour = {
     kind: 'shipped', key: KEY,
-    v: { via: 'printed_hip', value: { vMag: 2.5 }, evidence: [HIP_REF], refusals: [] },
+    v: { via: 'printed_hip', value: { vMag: 2.5, brightestOfDustDimmed: false }, evidence: [HIP_REF], refusals: [] },
     spectral: { via: 'simbad', value: { ...G2V, namespace: 'tyc' }, evidence: [SIMBAD_REF], refusals: [] },
     ci: { via: 'gspc', value: { bMinusV: 1.9 }, evidence: [GSPC_REF], refusals: [] },
     dust: null,
@@ -180,6 +202,7 @@ describe('the brightness-colour count block', () => {
   it('logs the cascades from the block, the Tycho-2 and SIMBAD tiers summed over their codes', () => {
     const summaryLines = brightnessColourSummary(foldStageLines(BRIGHTNESS_COLOUR_CODES, lines)).split('\n');
     expect(summaryLines[0]).toContain('tycho2 2 (1 outside the counted BT−VT range)');
+    expect(summaryLines[0]).toContain('gliese 0, gcvs_max 0, published 0, curated 0, none 0');
     expect(summaryLines[1]).toContain('gspc 1');
     expect(summaryLines[2]).toContain('SIMBAD 1 (100.0%; by source_id 0, HIP 0, TYC 1, GJ 0)');
   });

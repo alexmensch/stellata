@@ -7,8 +7,8 @@ merge, standalone-row builder, display-name + catalog-designation
 rules, distance filter, emission assembly, and `localGroupPayload`, the
 rounded output with each object's SID);
 `emission-geometry-pure.ts` holds the Sérsic deprojection and each
-family's truncated-volume integral. `local-group-source.ts` declares the
-three inputs (`../util/sources/`), `local-group-parse.ts` holds their
+family's truncated-volume integral. `local-group-source.ts` and
+`lg-overrides-source.ts` declare the three inputs (`../util/sources/`), `local-group-parse.ts` holds their
 parsers, `local-group-json.ts` declares the output it serializes through
 (`local-group:<slug>` to lineage), and `local-group-inputs.test.ts` pins the step's derived
 input set, `stepInputPaths('build:local-group')` (`../util/step-inputs.ts`). The quadrature and the ρ₀ solve

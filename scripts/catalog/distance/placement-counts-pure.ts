@@ -23,6 +23,7 @@ export type LmcWeighedTier = Exclude<ShippedDistTier, 'lmc_kinematic'>;
 
 const SHIPPED_DIST_COUNT_KEY = {
   bailer_jones: 'distBailerJones',
+  published: 'distPublished',
   lmc_kinematic: 'distLmcKinematic',
   hip2_parallax: 'distHip2Parallax',
   cns5_plx: 'distCns5Plx',
@@ -81,8 +82,8 @@ export function placementDerivedFold(): { add(p: PlacedPlacement): void; result(
       if (shipped === 'gaia_dr3_inversion' || weighed === 'gaia_dr3_inversion') rawInversions.push(p.key);
       else {
         dist[shipped]++;
-        if (p.lmc === 'snap') lmcOverriddenByDistVia[weighed]++;
-        if (p.lmc === 'parallax_rules_out') lmcParallaxRefusedByDistVia[weighed]++;
+        if (shipped === 'lmc_kinematic') lmcOverriddenByDistVia[weighed]++;
+        if (p.published === null && p.lmc === 'parallax_rules_out') lmcParallaxRefusedByDistVia[weighed]++;
       }
       velocity[shippedVelocityVia(p)]++;
       if (shipsLowPrecisionParallax(p)) distLowPrecisionParallax++;
@@ -122,9 +123,10 @@ export function placementSummary(counts: PlacementCounts, derived: PlacementDeri
   const { snap, ...lmcRefusals } = LMC_BRANCHES;
   const lmcCandidates = sum(LMC_BRANCHES);
   const bjEligible = sum(BAILER_JONES_BRANCHES);
+  const bjOverridden = n(BAILER_JONES_BRANCHES.preferred) + n(BAILER_JONES_BRANCHES.geometric);
   return [
-    `  Bailer-Jones override: ${n(BAILER_JONES_BRANCHES.override)} / ${bjEligible} Gaia-inverse-distance stars `
-      + `(${percentOf(n(BAILER_JONES_BRANCHES.override), bjEligible)})`,
+    `  Bailer-Jones override: ${bjOverridden} / ${bjEligible} Gaia-inverse-distance stars `
+      + `(${percentOf(bjOverridden, bjEligible)}), ${n(BAILER_JONES_BRANCHES.geometric)} on the geometric posterior; ${n('distance.published')} more stars on a published distance`,
     `  LMC kinematic override: ${n(snap)} / ${lmcCandidates} LMC-cone stars `
       + `(${percentOf(n(snap), lmcCandidates)}); refused: ${each(lmcRefusals)}`,
     `    displacing: ${lmcPartition(derived, LMC_OVERRIDDEN)}`,

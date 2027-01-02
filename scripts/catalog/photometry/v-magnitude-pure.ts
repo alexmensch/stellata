@@ -14,6 +14,7 @@ import type { CascadeResult, CascadeRefusal, UniformValues } from '../cascade-re
 import { lookupGliese, type GlieseIndex } from '../gliese-parse-pure';
 import { printedByHip, type PrintedHipValue } from './hip-photometry-parse-pure';
 import { throughRelation, type StarColour, type Tycho2Colour } from './gaia-photometry/star-colour-pure';
+import type { DustDimmed } from '../parse/gcvs/dust-dimmed-source';
 import type { Tycho2Row } from '../tycho2-parse';
 import type { AnySourceRowRef } from '../../util/sources/row-ref-pure';
 
@@ -48,16 +49,21 @@ export function isPrintedVVia(via: string | null): via is PrintedVVia {
   return (PRINTED_V_TIERS as readonly (string | null)[]).includes(via);
 }
 
-export const V_VIA_VALUES = ['gaia_riello', ...PRINTED_V_TIERS, 'curated', 'none'] as const;
+export const V_VIA_VALUES = ['gaia_riello', ...PRINTED_V_TIERS, 'gcvs_max', 'published', 'curated', 'none'] as const;
 export type VVia = (typeof V_VIA_VALUES)[number];
 
-/** The Riello relation refusing the row's Gaia photometry. */
-export type VMagnitudeRefusal = CascadeRefusal<'gaia_riello', PhotometryRefusal>;
+/** The Riello relation refusing the row's Gaia photometry, or a dust-dimmed star's fainter reading. */
+export type VMagnitudeRefusal = CascadeRefusal<'gaia_riello', PhotometryRefusal> | CascadeRefusal<DustFreeTier, 'dimmed_by_dust' | 'published_level_stated'>;
+
+/** The readings a dust-dimmed star's V is the brightest of: README.md#dust-dimmed-stars. */
+type DustFreeTier = 'gaia_riello' | 'printed_hip' | 'gcvs_max';
 
 interface VMagnitude { readonly vMag: number }
 
-type VMagnitudeValues = UniformValues<Exclude<VVia, 'tycho2' | 'gaia_riello'>, VMagnitude> & {
+type VMagnitudeValues = UniformValues<Exclude<VVia, 'tycho2' | 'gaia_riello' | 'printed_hip'>, VMagnitude> & {
   readonly gaia_riello: VMagnitude & Pick<StarColour, 'tycho2Weight'>;
+  /** Why it answered: a dust-dimmed star's brightest reading, or the Gaia relation not applying. */
+  readonly printed_hip: VMagnitude & { readonly brightestOfDustDimmed: boolean };
   readonly tycho2: VMagnitude & Pick<Tycho2VResolution, 'outsideRange'>;
 };
 
@@ -74,6 +80,8 @@ export interface VMagnitudeSources {
   printed: PrintedV | null;
   /** The record's curated V (`../record/curated-records.ts`). */
   curatedV: number | null;
+  /** Null for every star but a dust-dimmed one. */
+  dustDimmed: DustDimmed | null;
 }
 
 /** `G − V` from the Riello cubic — the algebra alone, ungated. Callers want
@@ -212,27 +220,65 @@ export function printedV(keys: PrintedVKeys, lookups: PrintedVLookups): PrintedV
   return null;
 }
 
+function gaiaReading({ photometry, tycho2Colour }: Pick<VMagnitudeSources, 'photometry' | 'tycho2Colour'>) {
+  if (photometry === null) return null;
+  const transformed = throughRelation(photometry, tycho2Colour, rielloVAtColour);
+  if (transformed.kind === 'refused') return { kind: 'refused', reason: transformed.reason, ref: photometry.ref } as const;
+  const { value: vMag, tycho2Weight, evidence } = transformed;
+  return { kind: 'value', reading: { via: 'gaia_riello', value: { vMag, tycho2Weight }, evidence } } as const;
+}
+
+/** Every reading of a dust-dimmed star's own light, the least dimmed first; Gaia's, then Hipparcos's, ahead on a tie. */
+function dustDimmedReadings(gaia: ReturnType<typeof gaiaReading>, printed: PrintedV | null, { maxV }: DustDimmed) {
+  return [
+    ...(gaia?.kind === 'value' ? [gaia.reading] : []),
+    ...(printed?.vVia === 'printed_hip' ? [{ via: 'printed_hip', value: { vMag: printed.vMag, brightestOfDustDimmed: true }, evidence: [printed.ref] } as const] : []),
+    ...(maxV === null ? [] : [{ via: 'gcvs_max', value: { vMag: maxV.value }, evidence: [maxV.ref] } as const]),
+  ].sort((a, b) => a.value.vMag - b.value.vMag);
+}
+
+/** The catalogue that read a dust-dimmed star brighter, so through less dust; null for every other star and where neither read it. */
+export type ClearerCatalogue = 'gaia' | 'hipparcos';
+export function clearerCatalogue({ photometry, tycho2Colour, printed, dustDimmed }: VMagnitudeSources): ClearerCatalogue | null {
+  if (dustDimmed === null) return null;
+  for (const { via } of dustDimmedReadings(gaiaReading({ photometry, tycho2Colour }), printed, dustDimmed)) {
+    if (via !== 'gcvs_max') return via === 'gaia_riello' ? 'gaia' : 'hipparcos';
+  }
+  return null;
+}
+
 /** V through the cascade: Riello-transformed Gaia photometry, else the
  *  printed V `printedV` resolved, else curated. Tier rationale — why the bright
  *  tier is a condition rather than a magnitude cut, and why there is no SIMBAD
- *  tier — in README.md#the-v-cascade. */
+ *  tier — in README.md#the-v-cascade. A dust-dimmed star takes its published
+ *  level, else the brightest of its readings, first (README.md#dust-dimmed-stars). */
 export function resolveVMagnitude(
-  { photometry, tycho2Colour, printed, curatedV }: VMagnitudeSources,
+  { photometry, tycho2Colour, printed, curatedV, dustDimmed }: VMagnitudeSources,
 ): VMagnitudeResolution {
   const refusals: VMagnitudeRefusal[] = [];
-  if (photometry !== null) {
-    const transformed = throughRelation(photometry, tycho2Colour, rielloVAtColour);
-    if (transformed.kind === 'value') {
-      const { value: vMag, tycho2Weight, evidence } = transformed;
-      return { via: 'gaia_riello', value: { vMag, tycho2Weight }, evidence, refusals };
+  const gaia = gaiaReading({ photometry, tycho2Colour });
+  if (gaia?.kind === 'refused') refusals.push({ tier: 'gaia_riello', reason: gaia.reason, ref: gaia.ref });
+  if (dustDimmed !== null) {
+    const readings = dustDimmedReadings(gaia, printed, dustDimmed);
+    const stated = dustDimmed.published.v_mag;
+    if (stated !== undefined) {
+      refusals.push(...readings.map(({ via, evidence }) => ({ tier: via, reason: 'published_level_stated', ref: evidence[0] } as const)));
+      return { via: 'published', value: { vMag: stated.value }, evidence: [stated.ref], refusals };
     }
-    refusals.push({ tier: 'gaia_riello', reason: transformed.reason, ref: photometry.ref });
+    const [brightest, ...dimmer] = readings;
+    if (brightest !== undefined) {
+      refusals.push(...dimmer.map(({ via, evidence }) => ({ tier: via, reason: 'dimmed_by_dust', ref: evidence[0] } as const)));
+      return { ...brightest, refusals };
+    }
   }
+  if (gaia?.kind === 'value') return { ...gaia.reading, refusals };
   if (printed !== null) {
     const evidence = [printed.ref];
-    return printed.vVia === 'tycho2'
-      ? { via: 'tycho2', value: { vMag: printed.vMag, outsideRange: printed.outsideRange }, evidence, refusals }
-      : { via: printed.vVia, value: { vMag: printed.vMag }, evidence, refusals };
+    switch (printed.vVia) {
+      case 'printed_hip': return { via: 'printed_hip', value: { vMag: printed.vMag, brightestOfDustDimmed: false }, evidence, refusals };
+      case 'tycho2': return { via: 'tycho2', value: { vMag: printed.vMag, outsideRange: printed.outsideRange }, evidence, refusals };
+      case 'gliese': return { via: 'gliese', value: { vMag: printed.vMag }, evidence, refusals };
+    }
   }
   if (curatedV !== null && Number.isFinite(curatedV)) {
     return { via: 'curated', value: { vMag: curatedV }, evidence: [], refusals };
@@ -242,12 +288,12 @@ export function resolveVMagnitude(
 
 /** Whether a V from this tier is the whole SYSTEM's blended magnitude — every
  *  component the source catalogue failed to resolve, summed into one value.
- *  True for the printed tiers; `null` is a record no cascade ran on (a
+ *  True for the printed tiers, GCVS's and a published level; `null` is a record no cascade ran on (a
  *  minted companion), per-component by construction. Which tiers blend and
  *  why: README.md#which-tiers-give-a-system-blend--vtierissystemblend.
  *
  *  Subtracting a companion's flux from a record double-counts unless gated on
  *  this — ../companions/post-passes/README.md#anchor-flux-conservation. */
 export function vTierIsSystemBlend(via: VVia | null): boolean {
-  return isPrintedVVia(via);
+  return isPrintedVVia(via) || via === 'gcvs_max' || via === 'published';
 }

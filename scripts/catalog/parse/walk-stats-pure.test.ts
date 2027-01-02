@@ -33,6 +33,7 @@ const PLACED: PlacedPlacement = {
     refusals: [],
   },
   pmRescue: null,
+  published: null,
   bailerJones: { kind: 'not-applied' },
   lmc: 'outside_cone',
   rv: { kind: 'kept', rv: { via: 'none', refusals: [] } },
@@ -53,7 +54,7 @@ const shipped = (
   placement: { ...PLACED, ...placement },
   brightness: BRIGHTNESS,
   size: {
-    key: 'i259:1', radius: physicalRadius(4.83, SPECTRAL_UNKNOWN), apsis: null, classEvidence: [],
+    key: 'i259:1', radius: physicalRadius(4.83, SPECTRAL_UNKNOWN, null), apsis: null, classEvidence: [],
   },
   star: makeStar({ hip: 1, spectral: SPECTRAL_UNKNOWN }),
   facts: { distPc: 100, speedKmS: 30, ...facts },

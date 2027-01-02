@@ -102,7 +102,8 @@ Each source keeps its own terms: [The source data](README.md#the-source-data),
 What the files built from them are under: [The built catalogue files](README.md#the-built-catalogue-files).
 
 - **Gaia DR3** (astrometry, photometry, astrophysical parameters,
-  non-single-star orbits): ESA / DPAC, https://gea.esac.esa.int/archive/ —
+  non-single-star orbits, times of maximum light for Cepheids and
+  RR Lyrae): ESA / DPAC, https://gea.esac.esa.int/archive/ —
   [Vallenari 2023](/data/papers/index.md#vallenari2023). Licence
   [CC BY-NC 3.0 IGO](https://www.cosmos.esa.int/web/gaia-users/license). Per-source ADQL pulls under `data/gaia/`; per-table provenance in
   `data/gaia/README.md`. The roles the rest of the model rests on:
@@ -174,7 +175,8 @@ What the files built from them are under: [The built catalogue files](README.md#
   slice at `data/hipparcos/hip_main_vmag.tsv`): [ESA 1997](/data/papers/index.md#esa1997). The
   printed tier of the V-magnitude cascade for stars whose Gaia photometry
   is saturated or outside the [Riello 2021](/data/papers/index.md#riello2021) transform's validity range,
-  and the printed tier of the ci cascade below the synthetic photometry —
+  or whose own dust dimmed Gaia's reading below it
+  ([Dust-dimmed stars](scripts/catalog/photometry/README.md#dust-dimmed-stars)), and the printed tier of the ci cascade below the synthetic photometry —
   the only measured colour reaching the rows with no Gaia source at all.
   Licence [CC BY-NC 3.0 IGO](https://www.cosmos.esa.int/web/hipparcos/catalogues), credit ESA.
 - **Hipparcos, the new reduction** (`I/311/hip2`, at
