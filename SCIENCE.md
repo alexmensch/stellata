@@ -97,6 +97,9 @@ enough to see it.
 
 ## Data sources
 
+Each source keeps its own terms, stated with it below. What the files built from
+them are under: [The built catalogue files](README.md#the-built-catalogue-files).
+
 - **Gaia DR3** (astrometry, photometry, astrophysical parameters,
   non-single-star orbits): ESA / DPAC, https://gea.esac.esa.int/archive/ —
   [Vallenari 2023](/data/papers/index.md#vallenari2023). Licence
@@ -129,17 +132,6 @@ enough to see it.
       star rather than fitting a population — which is what lets it serve the
       red rows the relation's colour bound excludes
       ([The ci cascade](scripts/catalog/photometry/README.md#the-ci-cascade)).
-- **AT-HYG v3.3** (stellar catalogue): https://codeberg.org/astronexus/athyg
-  — maintained by David Nash. No build input is
-  AT-HYG's or derived from it. The frozen `data/athyg/inherited-spine.tsv`, its
-  record of which designations name one star, and the upstream
-  `data/athyg/athyg_33_classic_ids.csv` stay committed as provenance, read by two
-  audits and a guard.
-  Membership is the primaries-derived manifest at
-  `data/membership/membership-manifest.tsv`, which the record build walks;
-  every field on a record is sourced from a first-order catalogue this build
-  pulls itself. Licence CC-BY-SA-4.0 follows the subset it derives from.
-  Contract: [§ 3](docs/catalog-driver.md#3-the-inherited-spine) and [§ 3.1](docs/catalog-driver.md#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries).
 - **Classic-designation cross indexes** (HD / HR / Bayer / Flamsteed /
   Gliese), the classic-ID label overlay and part of the membership term
   it derives from — four frozen
@@ -159,8 +151,8 @@ enough to see it.
       Catalogue 5th revised ed. HR ↔ HD. No licence stated.
     - `J/A+A/670/A19/cns5` — [Golovin 2023](/data/papers/index.md#golovin2023). GJ ↔ Gaia EDR3 source_id ↔ HIP,
       volume-limited to 25 pc. CC BY 4.0.
-  Live SIMBAD/VizieR resolution is deliberately **not** used for the
-  identifier spine — the build never touches the network, and
+  Live SIMBAD/VizieR resolution is **not** used for
+  identifiers — the build never touches the network, and
   component-level cross-IDs churn between queries.
 - **IAU WGSN naked-eye catalogue + faint approved names** (`NEC.csv`,
   <!-- count:wgsn/necRows -->9,297<!-- /count --> rows; `wgsnFaints.csv`, <!-- count:wgsn/faintsRows -->132<!-- /count --> rows; 2025-05 release under

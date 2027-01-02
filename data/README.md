@@ -113,7 +113,8 @@ What each settles for the tables here, read 2026-12-28:
 | 3. AAS journals (*AJ*, *ApJ*, *ApJS*), before 2021-10-11 and not gold open access: MSC `J/ApJS/235/6` | [AAS copyright](https://journals.aas.org/article-charges-and-copyright): cite the publication; permission is through IOP Publishing. Later articles are CC BY |
 | None of the three: `IV/27A`, `V/50`, `V/70A`, and SB9 `B/sb9`, whose tables *A&A* describes but did not publish | none stated; CDS's scientific-use rule is all there is |
 
-Each folder's README names its table's origin and terms.
+Each folder's README names its table's origin and terms. What the files built
+from them are under: [The built catalogue files](/README.md#the-built-catalogue-files).
 
 ## Reference epoch and proper motion
 

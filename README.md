@@ -294,6 +294,23 @@ rationale and how to write a useful bug report or feature request.
 The code in this repository is licensed under AGPL-3.0-only. See
 [`LICENSE`](./LICENSE).
 
+### The built catalogue files
+
+`catalog.bin` and `search-index.json`, as the build writes them:
+
+- **Our own work in them** is licensed under
+  [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
+- **The source data in them keep their own terms**, listed by source
+  [below](#the-source-data). Gaia, Hipparcos and Tycho-2 are ESA's, under
+  [CC BY-NC 3.0 IGO](https://creativecommons.org/licenses/by-nc/3.0/igo/):
+  credit "ESA/Gaia/DPAC" for Gaia and "ESA" for the other two.
+- **Three tables are not ours to license**, their publishers holding the
+  copyright: the new Hipparcos reduction (`I/311`), the Tycho-2 `HD`
+  identifications (`IV/25`) and the Multiple Star Catalog. Sharing or adapting
+  their data needs the publisher's permission.
+
+### Citing Stellata
+
 To cite Stellata, use the metadata in
 [`CITATION.cff`](./CITATION.cff) — GitHub's *Cite this repository*
 sidebar renders it as APA or BibTeX. Every release since v3.44.2 is
@@ -301,17 +318,12 @@ archived on Zenodo with its own DOI; quote the concept DOI
 [10.5281/zenodo.22392528](https://doi.org/10.5281/zenodo.22392528),
 which resolves to the latest.
 
-Data sources retain their own licences. Tables pulled through VizieR are under
+### The source data
+
+Each source keeps its own licence. Tables pulled through VizieR are under
 the terms of their origin, set out in
 [Licences of catalogue tables](/data/README.md#licences-of-catalogue-tables):
 
-- **AT-HYG v3.3** — David Nash,
-  [Codeberg](https://codeberg.org/astronexus/athyg), CC-BY-SA-4.0.
-  No longer a source of any shipped value: which stars are the same
-  object, and which Gaia source each is bound to, are the merge
-  decisions it still contributes, and every field is now sourced from
-  the first-order catalogues below. The generated `catalog.bin` and
-  `search-index.json` remain derivatives and carry the same licence.
 - **Gaia DR3** (astrometry, broadband and synthetic photometry,
   astrophysical parameters, NSS orbits) —
   ESA / Gaia / DPAC, [Gaia archive](https://gea.esac.esa.int/archive/),
@@ -339,7 +351,7 @@ the terms of their origin, set out in
   carries. `IV/25` is *A&A* copyright; the origins of `IV/27A` and `V/50` state
   no licence.
 - **IAU Working Group on Star Names** (approved proper names) —
-  [IAU WGSN](https://www.pas.rochester.edu/~emamajek/WGSN/),
+  [IAU WGSN](https://www.pas.rochester.edu/~emamajek/WGSN/), CC BY 4.0;
   the naming authority for every star that displays a proper name.
 - [**Riello 2021**](/data/papers/index.md#riello2021) (Gaia EDR3 photometric relations —
   the `G` → Johnson `V` transform every star's brightness is derived
