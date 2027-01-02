@@ -1,10 +1,10 @@
 // multiples.tsv + the catalogue row-index map → binaries.bin bytes. See README.md#runtime-side-artifact.
 
 import {
-  FLAG_HAS_INCLINATION, FLAG_HAS_ORBIT, FLAG_IS_INNER_OF_HIERARCHY, NO_PARENT, encodeBinaries,
+  FLAG_ECLIPSES, FLAG_HAS_INCLINATION, FLAG_HAS_ORBIT, FLAG_IS_INNER_OF_HIERARCHY, NO_PARENT, encodeBinaries,
   hasRenderableOrbit, type BinaryRecord,
 } from '../../../src/catalog-format/binaries/binaries-format';
-import type { PairEnds } from '../../catalog/companions/record-index/pair-ends-pure';
+import type { CatalogPairEnds, EclipsingPairs, PairEnds } from '../../catalog/companions/record-index/pair-ends-pure';
 import { distinctEnds } from '../../catalog/companions/record-index/pair-resolution-pure';
 import { compoundContains, relatedHier } from '../component-tokens-pure';
 import {
@@ -18,6 +18,7 @@ export type RuntimeBinariesCounts = {
   pairs_with_orbit: number;
   pairs_with_inclination: number;
   pairs_inner_of_hierarchy: number;
+  pairs_eclipsing: number;
 };
 
 /** What became of one pair: README.md#runtime-pairs-lineage. `kept` is the input index of the pair that won its relation. */
@@ -58,6 +59,7 @@ export function planRecords(
   parents: readonly number[],
   walkOrder: readonly number[],
   ends: readonly PairEnds[],
+  eclipsing: EclipsingPairs,
 ): { records: BinaryRecord[]; fates: PairFate[]; counts: RuntimeBinariesCounts } {
   assertVisitsEachOnce(walkOrder, pairs.length);
   const addresses = ends.map(addressed);
@@ -80,7 +82,7 @@ export function planRecords(
   });
 
   const counts: RuntimeBinariesCounts = {
-    pairs_total: pairs.length, pairs_with_orbit: 0, pairs_with_inclination: 0, pairs_inner_of_hierarchy: 0,
+    pairs_total: pairs.length, pairs_with_orbit: 0, pairs_with_inclination: 0, pairs_inner_of_hierarchy: 0, pairs_eclipsing: 0,
   };
   const records: BinaryRecord[] = [];
   const inputToOutput = new Map<number, number>();
@@ -96,8 +98,13 @@ export function planRecords(
     if (hasOrbit) { flags |= FLAG_HAS_ORBIT; counts.pairs_with_orbit++; }
     if (hasInclination) { flags |= FLAG_HAS_INCLINATION; counts.pairs_with_inclination++; }
     if (parentRelation !== NO_PARENT) { flags |= FLAG_IS_INNER_OF_HIERARCHY; counts.pairs_inner_of_hierarchy++; }
+    const eclipsed = eclipsing.get(p.systemId);
+    if (eclipsed !== undefined) { for (const end of eclipsed) flags |= FLAG_ECLIPSES[end]; counts.pairs_eclipsing++; }
     inputToOutput.set(i, records.length);
     records.push({ primaryIdx, secondaryIdx, flags, parentRelation, ...p.elements });
+  }
+  if (counts.pairs_eclipsing !== eclipsing.size) {
+    throw new Error(`planRecords: ${eclipsing.size} pairs eclipse, ${counts.pairs_eclipsing} of them emitted; a card would name no companion`);
   }
   return { records, fates, counts };
 }
@@ -126,15 +133,15 @@ export interface RuntimeBinaries {
 /** See README.md#runtime-side-artifact. */
 export function encodeRuntimeBinaries(
   rows: readonly PairRow[],
-  pairEnds: ReadonlyMap<string, PairEnds>,
+  pairEnds: Pick<CatalogPairEnds, 'pairs' | 'eclipsing'>,
 ): RuntimeBinaries {
   const pairs = pairsFromRows(rows);
   const parents = assignParentRelations(pairs);
   const ends = pairs.map((p) => {
-    const e = pairEnds.get(p.systemId);
+    const e = pairEnds.pairs.get(p.systemId);
     if (e === undefined) throw new Error(`catalog pair ends: no resolved ends for pair ${p.systemId}`);
     return e;
   });
-  const { records, fates, counts } = planRecords(pairs, parents, topologicalWalkOrder(parents), ends);
+  const { records, fates, counts } = planRecords(pairs, parents, topologicalWalkOrder(parents), ends, pairEnds.eclipsing);
   return { bytes: encodeBinaries(records), pairs, fates, counts, nested: parents.filter((p) => p !== NO_PARENT).length };
 }

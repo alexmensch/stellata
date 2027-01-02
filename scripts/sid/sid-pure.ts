@@ -195,6 +195,7 @@ export function canonicalKeyOf(designations: Iterable<string>): string {
 export type { LedgerRow };
 
 const SAMEAS_COLUMNS = ['a', 'b', 'note'] as const;
+const SAMEAS_OVERRIDE_COLUMNS = ['a', 'b', 'fault', 'note'] as const;
 const OBJECT_MINT_COLUMNS = ['key', 'kind'] as const;
 
 export const LEDGER_HEADER = LEDGER_COLUMNS.join('\t');
@@ -225,9 +226,8 @@ export function registryFile<C extends string, R>(
   return { rows: rows.map(decode), lines: rows.map((row) => row.rawLine) };
 }
 
-/** `from` is the file read: the curated overrides or one bridges/ file. */
-export function parseSameasTsv(text: string, from: Declared): SameasEdge[] {
-  return registryRows({ ...from, columns: SAMEAS_COLUMNS }, text).map((row) => {
+function sameasEdges(columns: readonly ('a' | 'b' | 'fault' | 'note')[], text: string, from: Declared): SameasEdge[] {
+  return registryRows({ ...from, columns }, text).map((row) => {
     const a = row.raw('a');
     const b = row.raw('b');
     parseDesignation(a);
@@ -235,6 +235,12 @@ export function parseSameasTsv(text: string, from: Declared): SameasEdge[] {
     return { a, b };
   });
 }
+
+/** One bridges/ file. */
+export const parseSameasTsv = (text: string, from: Declared): SameasEdge[] => sameasEdges(SAMEAS_COLUMNS, text, from);
+
+/** The curated overrides, whose `fault` only the errata register reads (/data/errata/README.md#the-fault-column). */
+export const parseSameasOverridesTsv = (text: string, from: Declared): SameasEdge[] => sameasEdges(SAMEAS_OVERRIDE_COLUMNS, text, from);
 
 export interface SolObjectRow {
   key: string;

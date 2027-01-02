@@ -6,7 +6,8 @@ import { galacticDirToIcrs } from '../../astro-core/galactic-coords';
 import { J2000_JD } from '../../astro-core/astronomy-constants';
 import type { SearchEntry } from '../typeahead/search';
 import type { BinariesData, BinaryRelation } from '../binaries/binaries-loader';
-import { NO_PARENT } from '../../catalog-format/binaries/binaries-format';
+import { FLAG_ECLIPSES, FLAG_HAS_ORBIT, NO_PARENT } from '../../catalog-format/binaries/binaries-format';
+import { makeBinaries, makeRelation } from '../binaries/binary-relation-fixture';
 import { FLAG_NO_LIGHT, VAR_TYPE_ECLIPSING, VAR_TYPE_MIRA } from '../../catalog-format/record/catalog-pure';
 import type { LateState } from '../util/late/late';
 import { KMS_PER_PC_YR } from '../format/velocity-format';
@@ -126,6 +127,24 @@ describe('createStarFocusProvider', () => {
     const { rows } = createStarFocusProvider(config).format(0);
     expect(rowValue(rows, 'Eclipsing binary')).toBe('Period 2.87 d · Δmag 1.30');
     expect(rowValue(rows, 'Variable')).toBeUndefined();
+  });
+
+  it('names the eclipsing companion, not the wider one, and none where no pair is flagged (Algol-like)', () => {
+    const eclipsingRow = (flags: number) => {
+      const binaries = makeBinaries([
+        makeRelation({ secondaryIdx: 2, flags: FLAG_HAS_ORBIT, pDays: 680 }),
+        makeRelation({ secondaryIdx: 1, flags: FLAG_HAS_ORBIT | flags, pDays: 2.867 }),
+      ]);
+      const config = buildConfig({ binaries: () => ({ status: 'ready', value: binaries }) });
+      config.catalog.varType[0] = VAR_TYPE_ECLIPSING;
+      config.catalog.periodDays[0] = 2.867;
+      config.catalog.amplitudeMag[0] = 1.3;
+      const provider = createStarFocusProvider(config);
+      return { value: rowValue(provider.format(0).rows, 'Eclipsing binary'), companion: provider.format(1).name };
+    };
+    const { value, companion } = eclipsingRow(FLAG_ECLIPSES.primary);
+    expect(value).toMatch(new RegExp(` · with ${companion}$`));
+    expect(eclipsingRow(0).value).not.toContain('with');
   });
 
   it('renders velocity from the catalog space motion', () => {

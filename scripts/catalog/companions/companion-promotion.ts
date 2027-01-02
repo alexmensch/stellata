@@ -443,7 +443,7 @@ function recurateExistingMember(
       pass: 'recurated', source: 'held', absmag: member.absmag, fromPc: dOld, toPc: dNew, avFrom: avOld, avTo: avNew,
     };
   }
-  const radius = physicalRadius(member.absmag, spectral);
+  const radius = physicalRadius(member.absmag, spectral, member.publishedTeffK);
   member.physicalRadius = radius.rSun;
   recordRewrite(state, member, 'recurated', radius, change);
   state.recuratedMembers.set(memberIdx, change.source);
@@ -513,7 +513,7 @@ function litPhotometry(
     && isOwnBrightnessSource(imputed.source);
   const spectral = spectMsFromOwnAbsmag ? { info: spectralFromAbsmag(absmag), display: null } : rowSpectral;
   const ci = companionCi(row, spectral.info, av);
-  const radius = physicalRadius(absmag, spectral.info);
+  const radius = physicalRadius(absmag, spectral.info, null);
   return {
     kind: 'lit', absmag, ci: ci.value, physicalRadius: radius.rSun, spectral, radius, av,
     brightness: { source: imputed.source, spectMsFromOwnAbsmag, ci: ci.via, av, adjustment: null },
@@ -657,6 +657,7 @@ function promoteRow(
     plxVia: null,
     distVia: inheritAnchor?.distVia ?? null,
     vVia: null,
+    publishedTeffK: null,
     syntheticId: usesSynth ? synthId : null,
     originKey: promotionOriginKey(row),
   });

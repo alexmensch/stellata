@@ -21,6 +21,7 @@ import { measured } from '../astrometry/astrometry-fixture';
 import type { ComponentPlacement, SystemPlacement } from '../placement/placement-pure';
 import { posteriors } from '../placement/posterior-fixture';
 import { elements, evidence } from './stage6-fixture';
+import { orbitOn } from '../orbits/orbit-fixture';
 
 const placed = (parallaxMas: number): ComponentPlacement => ({ parallax: { parallaxMas, parallaxErrorMas: 0.1 }, distPc: 1000 / parallaxMas, basis: 'sound', pm: null, direction: unitVectorFromRaDec(0, 0) });
 
@@ -71,7 +72,7 @@ describe('wdsYearToJd', () => {
 });
 
 describe('orbitFields — the estimated-element backstops', () => {
-  const nss = (over: Parameters<typeof elements>[0] = {}) => ({ orbitVia: 'gaia_nss' as const, elements: elements(over) });
+  const nss = (over: Parameters<typeof elements>[0] = {}) => orbitOn('gaia_nss', elements(over));
 
   it('derives a Kepler a at the default q', () => {
     const f = orbitFields(nss(), evidence('G2V', '')).fields;
@@ -121,7 +122,7 @@ describe('orbitFields — the estimated-element backstops', () => {
 });
 
 describe('orbitFields — the masses read', () => {
-  const nss = (over: Parameters<typeof elements>[0] = {}) => ({ orbitVia: 'gaia_nss' as const, elements: elements(over) });
+  const nss = (over: Parameters<typeof elements>[0] = {}) => orbitOn('gaia_nss', elements(over));
   const reads = (m: PairMassReads) => [m.primary && [m.primary.mass.kind, m.primary.q, m.primary.a], m.secondary && [m.secondary.mass.kind, m.secondary.q, m.secondary.a]];
 
   it('reads both sides for q and the primary again for the Kepler a', () => {

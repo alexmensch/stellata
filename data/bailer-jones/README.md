@@ -24,7 +24,9 @@ bailer-jones-dr3.asked.tsv   ~1 MB, LFS. The request's ids asked for by id,
   column names. [Why the pull is Gaia-side](#why-the-pull-is-gaia-side).
 - **Columns ingested**: `source_id`, `r_med_photogeo`, `r_med_geo`.
   Photogeometric (`r_med_photogeo`) is preferred; geometric
-  (`r_med_geo`) is the fallback when photogeo is absent.
+  (`r_med_geo`) is the fallback when photogeo is absent, and the only one
+  read for a star its own dust dims
+  ([Layer 1](/scripts/catalog/distance/refinement/README.md#layer-1--bailer-jones-dr3-override)).
 - **Licence**: CC BY 4.0, on the authors' own release of the
   [catalogue](http://dc.g-vo.org/tableinfo/gedr3dist.main). The copy here came from
   ESA's archive, whose data are CC BY-NC 3.0 IGO
@@ -45,7 +47,8 @@ resting on one Gaia parallax
 ([Parallax to distance](/scripts/binaries/placement/README.md#parallax-to-distance)). A record placed by Hipparcos, CNS5, Gliese, SIMBAD or a bound
 sibling is excluded deliberately: regressing a non-Gaia parallax onto B-J's
 Galactic-density prior discards a measurement for one computed from a
-different, worse one. Coverage pins as `placement.distance.bailer-jones` in
+different, worse one. Coverage pins as `placement.distance.bailer-jones` and
+`placement.distance.bailer-jones-geometric` in
 `scripts/catalog/build-catalog-expected.json`, and **an eligible record the
 table lacks fails the build**, named by placement lineage's
 `placement.distance.bailer-jones-absent` invariant: an eligible record has its own

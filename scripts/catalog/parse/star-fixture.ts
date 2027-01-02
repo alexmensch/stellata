@@ -52,6 +52,7 @@ export function makeStar(overrides: Partial<Star> = {}): Star {
     // The production majority (310,939 of 313,257), so a test whose star must
     // read as a system blend has to opt into a printed tier explicitly.
     vVia: 'gaia_riello',
+    publishedTeffK: null,
     syntheticId: null,
     originKey: 'i259:1',
     ...overrides,

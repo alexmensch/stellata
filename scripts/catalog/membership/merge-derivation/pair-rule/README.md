@@ -69,7 +69,8 @@ Gaia source is the HIP's), or `gate_refused` (above). It is a view of the `seed.
 
 `data/membership/pair-review-dispositions.tsv` is hand-written and read by
 `build:membership`, which never writes it: `hip`, `entries` (the queue row's,
-restated), `keep_entry`, `basis` and `evidence`, the shape of the binding
+restated), `keep_entry`, `basis`,
+[`fault`](/data/errata/README.md#the-fault-column) and `evidence`, the shape of the binding
 queue's dispositions ([A disposition is the authority](../../binding/README.md#a-disposition-is-the-authority-wherever-one-keys-a-row))
 with a closed `basis` set of its own (`PAIR_DISPOSITION_BASES`):
 `tycho2_photometry` and `hip2_position`, both recomputed below, and

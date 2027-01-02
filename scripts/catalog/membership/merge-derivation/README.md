@@ -23,7 +23,8 @@ scripts/catalog/membership/merge-derivation/
 `data/membership/cell-dispositions.tsv` is hand-written and read by
 `build:membership`, which never writes it: one row per reviewed cell, with
 the record's `tyc`, the `divergence` (the question the row answers), the
-`cell`, a `basis` and the `evidence`. This section covers `hd` cells; an
+`cell`, a `basis`, a [`fault`](/data/errata/README.md#the-fault-column) and the
+`evidence`. This section covers `hd` cells; an
 `unlinked` row is [Disposing an unlinked cell](#disposing-an-unlinked-cell)'s.
 
 A `differs` row answers which of several HDs an entry ships: `ships` is the

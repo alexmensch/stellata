@@ -36,7 +36,7 @@ scripts/catalog/companions/post-passes/
                                 (#anchor-flux-conservation). Every candidate
                                 gets one AnchorDimVerdict, and the
                                 companionBlendDim* counts fold from them.
-  held-record.ts                starDistPc and recordSpectralInfo: what
+  held-record.ts                starDistPc, recordSpectralInfo: what
                                 promotion — these passes and the walk's
                                 re-curation — reads back off a record
                                 already built (#reading-a-records-class-back).

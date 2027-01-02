@@ -16,6 +16,7 @@ export const CATALOG_SCENE_EPOCH = 2016.0;
 // and not parallax tiers. `resolveParallax` never returns either.
 export const DIST_VIA_VALUES = [
   'bailer_jones',
+  'published',
   'lmc_kinematic',
   'gaia_dr3_inversion',
   'hip2_parallax',
@@ -74,6 +75,11 @@ export const VAR_TYPE_ELLIPSOIDAL = VAR_TYPES.ellipsoidal;
 /** The light varies because a close pair turns, not because a star's own output changes. */
 export function isPairVariable(varType: number): boolean {
   return varType === VAR_TYPE_ECLIPSING || varType === VAR_TYPE_ELLIPSOIDAL;
+}
+
+/** GCVS gives the record both a period and an amplitude: the test every reader of its variability takes. */
+export function hasMeasuredVariability(r: { readonly periodDays: number; readonly amplitudeMag: number }): boolean {
+  return r.periodDays > 0 && r.amplitudeMag > 0;
 }
 
 // Multiplicity status stored at RECORD_LAYOUT.multiplicityStatus.

@@ -67,6 +67,8 @@ scripts/catalog/companions/
   placement/                      Where a component sits and what measured
                                   it: own fit, orbit, WDS pair or root offset
                                   (placement/README.md).
+  eclipsing-pair/                 Which drawn companion eclipses each
+                                  eclipsing star (eclipsing-pair/README.md).
   post-passes/                    Inner-pair re-home, systemic velocity,
                                   system motion, blend split, anchor flux conservation
                                   (post-passes/README.md).

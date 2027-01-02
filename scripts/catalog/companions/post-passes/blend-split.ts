@@ -26,7 +26,7 @@ export function splitBlends<C extends BlendSplitCandidate>(
     const splitMag = 2.5 * Math.log10(bucket.length);
     for (const cand of bucket) {
       cand.star.absmag += splitMag;
-      const radius = physicalRadius(cand.star.absmag, cand.spectral);
+      const radius = physicalRadius(cand.star.absmag, cand.spectral, cand.star.publishedTeffK);
       cand.star.physicalRadius = radius.rSun;
       splits.push({ cand, n: bucket.length, radius });
     }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { sourceRowRef } from '../../../util/sources/row-ref-pure';
+import { DUST_DIMMED_PUBLISHED } from '../../parse/gcvs/dust-dimmed-source';
 import { BAILER_JONES } from './bailer-jones-source';
 import { DIST_VIA_VALUES } from '../../../../src/catalog-format/record/catalog-pure';
 import { MAX_DIST_PC } from '../../parse/stars-parse';
@@ -24,7 +25,7 @@ import {
 } from './distance-overrides-pure';
 
 /** A posterior short of the Cloud, for the star `lmc`. */
-const LMC_POSTERIOR = { source: BAILER_JONES, distPc: new Map([['lmc', 8000]]) };
+const LMC_POSTERIOR = { source: BAILER_JONES, geometric: new Set<string>(), distPc: new Map([['lmc', 8000]]) };
 
 describe('applyBailerJonesOverride', () => {
   // Tier-A fixtures: real pre-override + Bailer-Jones 2021
@@ -46,7 +47,7 @@ describe('applyBailerJonesOverride', () => {
     { label: 'HIP 46144', ra: 9.41038175, dec:  62.43823034, mag: 10.14, sourceId: '1040043514891491968', preOverrideDist:  9189.7878, bjDist: 7515.496 },
     { label: 'HIP 23785', ra: 5.11164486, dec: -50.94139857, mag:  8.39, sourceId: '4773096563064098432', preOverrideDist:    93.1801, bjDist:   92.871 },
   ];
-  const bjMap = { source: BAILER_JONES, distPc: new Map(FIVE_HIPS.map((f) => [f.sourceId, f.bjDist] as const)) };
+  const bjMap = { source: BAILER_JONES, geometric: new Set<string>(), distPc: new Map(FIVE_HIPS.map((f) => [f.sourceId, f.bjDist] as const)) };
 
   it('returns null when source_id is missing or absent from the map', () => {
     expect(applyBailerJonesOverride(null, bjMap)).toBeNull();
@@ -58,7 +59,7 @@ describe('applyBailerJonesOverride', () => {
     for (const f of FIVE_HIPS) {
       const out = applyBailerJonesOverride(f.sourceId, bjMap);
       expect(out, f.label).not.toBeNull();
-      expect(out, f.label).toEqual({ distPc: f.bjDist, ref: sourceRowRef(BAILER_JONES, f.sourceId) });
+      expect(out, f.label).toEqual({ distPc: f.bjDist, ref: sourceRowRef(BAILER_JONES, f.sourceId), basis: 'preferred' });
     }
   });
 
@@ -312,10 +313,10 @@ describe('applyLmcKinematicOverride', () => {
 
   it('ordering: LMC_KIN wins over BJ for an LMC-cone star with both', () => {
     const f = LMC_HITS[0]; // HD 268749
-    const star = { gaiaSourceId: 'lmc', parallax: { mas: 0.1, errMas: 0.02 }, raDeg: f.ra * 15, decDeg: f.dec, pmRaMasyr: f.pmRa, pmDecMasyr: f.pmDec } as const;
-    const posterior = { kind: 'override', ref: sourceRowRef(BAILER_JONES, 'lmc') };
-    expect(refineDistance(star, LMC_POSTERIOR)).toEqual({ distPc: LMC_DISTANCE_PC, bailerJones: posterior, lmc: 'snap' });
-    expect(refineDistance({ ...star, pmRaMasyr: 20 }, LMC_POSTERIOR)).toEqual({ distPc: 8000, bailerJones: posterior, lmc: 'pm_outside_gate' });
+    const star = { gaiaSourceId: 'lmc', parallax: { mas: 0.1, errMas: 0.02 }, raDeg: f.ra * 15, decDeg: f.dec, pmRaMasyr: f.pmRa, pmDecMasyr: f.pmDec, published: null } as const;
+    const posterior = { kind: 'override', ref: sourceRowRef(BAILER_JONES, 'lmc'), basis: 'preferred' };
+    expect(refineDistance(star, LMC_POSTERIOR)).toEqual({ distPc: LMC_DISTANCE_PC, published: null, bailerJones: posterior, lmc: 'snap' });
+    expect(refineDistance({ ...star, pmRaMasyr: 20 }, LMC_POSTERIOR)).toEqual({ distPc: 8000, published: null, bailerJones: posterior, lmc: 'pm_outside_gate' });
   });
 
   it('boundary: PM tolerance is per-component, not radial', () => {
@@ -342,17 +343,34 @@ describe('applyLmcKinematicOverride', () => {
 });
 
 describe('refineDistance', () => {
-  const star = { gaiaSourceId: 's', parallax: { mas: 2, errMas: 1 }, raDeg: 0, decDeg: 0, pmRaMasyr: null, pmDecMasyr: null } as const;
+  const star = { gaiaSourceId: 's', parallax: { mas: 2, errMas: 1 }, raDeg: 0, decDeg: 0, pmRaMasyr: null, pmDecMasyr: null, published: null } as const;
+
+  it('takes a published distance over every layer, whichever catalogue measured the parallax', () => {
+    const ref = sourceRowRef(DUST_DIMMED_PUBLISHED, { name: 'R CrB', quantity: 'dist_pc' });
+    const published = { value: 1250, ref };
+    const inCloud = { raDeg: LMC_CENTRE_RA_HOURS * 15, decDeg: LMC_CENTRE_DEC_DEG, pmRaMasyr: LMC_PM_RA_CENTRE, pmDecMasyr: LMC_PM_DEC_CENTRE };
+    for (const measured of [{ ...star, gaiaSourceId: 'lmc' }, { ...star, gaiaSourceId: null }, { ...star, ...inCloud, gaiaSourceId: 'lmc' }]) {
+      const refined = refineDistance({ ...measured, published }, LMC_POSTERIOR);
+      expect(refined).toMatchObject({ distPc: 1250, published: ref });
+      expect(winningLayer(refined)).toBe('published');
+    }
+  });
+
+  it('reads a dust-dimmed star\'s posterior as its geometric one', () => {
+    const geometric = refineDistance(star, { source: BAILER_JONES, distPc: new Map([['s', 736]]), geometric: new Set(['s']) });
+    expect(geometric).toMatchObject({ distPc: 736, published: null, bailerJones: { basis: 'geometric' } });
+    expect(winningLayer(geometric)).toBe('bailer_jones');
+  });
 
   it('names the layer that won, the Cloud over a posterior over the inversion', () => {
-    const posterior = { kind: 'override', ref: sourceRowRef(BAILER_JONES, 's') } as const;
-    expect(winningLayer({ bailerJones: posterior, lmc: 'snap' })).toBe('lmc_kinematic');
-    expect(winningLayer({ bailerJones: posterior, lmc: 'parallax_rules_out' })).toBe('bailer_jones');
-    expect(winningLayer({ bailerJones: { kind: 'absent' }, lmc: 'no_pm' })).toBe('inversion');
+    const posterior = { kind: 'override', ref: sourceRowRef(BAILER_JONES, 's'), basis: 'preferred' } as const;
+    expect(winningLayer({ published: null, bailerJones: posterior, lmc: 'snap' })).toBe('lmc_kinematic');
+    expect(winningLayer({ published: null, bailerJones: posterior, lmc: 'parallax_rules_out' })).toBe('bailer_jones');
+    expect(winningLayer({ published: null, bailerJones: { kind: 'absent' }, lmc: 'no_pm' })).toBe('inversion');
   });
 
   it('inverts the parallax where neither layer applies, and names an eligible star with no posterior', () => {
-    expect(refineDistance(star, LMC_POSTERIOR)).toEqual({ distPc: 500, bailerJones: { kind: 'absent' }, lmc: 'outside_cone' });
-    expect(refineDistance({ ...star, gaiaSourceId: null }, LMC_POSTERIOR)).toEqual({ distPc: 500, bailerJones: { kind: 'not-applied' }, lmc: 'outside_cone' });
+    expect(refineDistance(star, LMC_POSTERIOR)).toEqual({ distPc: 500, published: null, bailerJones: { kind: 'absent' }, lmc: 'outside_cone' });
+    expect(refineDistance({ ...star, gaiaSourceId: null }, LMC_POSTERIOR)).toEqual({ distPc: 500, published: null, bailerJones: { kind: 'not-applied' }, lmc: 'outside_cone' });
   });
 });

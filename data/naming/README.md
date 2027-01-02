@@ -22,7 +22,8 @@ simbad_short_forms.tsv  Hand-curated. Columns: simbad_prefix,
                     to compare with a name (`LAL` → `Lalande`); a test
                     fails on a row no eponym cites.
 name_overrides.tsv  Hand-curated, three rows. Columns: sid,
-                    display_name, reason, source. Keyed on the frozen
+                    display_name, fault (/data/errata/README.md#the-fault-column),
+                    reason, source. Keyed on the frozen
                     Stellata ID (/docs/sid.md#7-storage--sid-in-every-artifact) — a record's identity
                     survives re-indexing, and a no-Gaia record has no
                     source_id to key on. Applied as ladder tier 1, above

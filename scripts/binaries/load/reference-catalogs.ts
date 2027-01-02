@@ -3,6 +3,7 @@
 import type { Hip2AstrometryRow } from '../../catalog/sources/hip2-source';
 import { HIP2 } from '../../catalog/sources/hip2-source';
 import { GAIA_HIP_XMATCH } from '../../catalog/parse/gaia-hip-xmatch-source';
+import { dustDimmedStars, NO_GCVS, readGcvsIndex, type GcvsIndex } from '../../catalog/parse/gcvs/gcvs-index';
 import { GAIA_TYC_XMATCH } from '../../catalog/parse/gaia-tyc-xmatch-source';
 import type { TycSources } from '../../catalog/parse/gaia-xmatch';
 import { GAIA_ASTROMETRY } from '../../catalog/sources/gaia-astrometry-source';
@@ -32,7 +33,8 @@ import {
 import {
   buildMscLookup, type MscComponentRow, type MscOrbitRow, type MscSystemRow,
 } from './msc-pure';
-import { MSC_COMPONENTS, MSC_ORBITS, MSC_SYSTEMS } from './msc-source';
+import { MSC_COMPONENTS, MSC_ORBITS } from './msc-source';
+import { MSC_SYSTEMS } from './msc-systems-source';
 import { joinSimbadWdsSpectra, parseSimbadWdsXids, typedWdsSources, type SimbadWdsXid, type TypedWdsObject } from './simbad-pure';
 import { SIMBAD_WDS_SPTYPE } from './simbad-wds-sptype-source';
 import {
@@ -43,7 +45,8 @@ import {
   dedupWdsPairRows, type Orb6Entry, type Orb6GradeOutcome, type Orb6Parse, type WdsDedupDecision,
   type WdsPair,
 } from '../../wds/wds-pure';
-import { ORB6, WDS_SUMM } from '../../wds/wds-source';
+import { ORB6 } from '../../wds/orb6-source';
+import { WDS_SUMM } from '../../wds/wds-source';
 import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
 import { calibrateGaiaRows } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
 import { MEMBERSHIP_MANIFEST, type ManifestRecord } from '../../catalog/membership/membership-manifest-tsv';
@@ -77,7 +80,7 @@ export const ROW_BANDS = {
 export type ManifestInput =
   | {
     readonly kind: 'read'; readonly records: Iterable<ManifestRecord>; readonly tycho2: ReadonlyMap<string, Tycho2Row>;
-    readonly gliese: GlieseIndex; readonly cns5: ReadonlyMap<string, Cns5Astrometry>; readonly simbadValues: SimbadValueIndex;
+    readonly gliese: GlieseIndex; readonly cns5: ReadonlyMap<string, Cns5Astrometry>; readonly simbadValues: SimbadValueIndex; readonly gcvs: GcvsIndex;
   }
   | { readonly kind: 'withheld' };
 
@@ -191,6 +194,7 @@ export function assembleReferenceCatalogs(inputs: Stage1Inputs): ReferenceCatalo
     hipToManifestGaia: manifest.hipToGaia,
     manifestHds: manifest.hds,
     manifestDesignations: manifest.designations,
+    dustDimmed: inputs.manifest.kind === 'withheld' ? dustDimmedStars([], NO_GCVS) : dustDimmedStars(inputs.manifest.records, inputs.manifest.gcvs),
     manifestMotions: manifest.motionless,
     manifestHips: manifest.hips,
     values,
@@ -268,7 +272,7 @@ export async function loadReferenceCatalogs(manifest: ManifestInput['kind']): Pr
     componentSptypeOverrides: COMPONENT_SPTYPE_OVERRIDES.read(),
     msc: { systems: MSC_SYSTEMS.read(), orbits: MSC_ORBITS.read(), components: MSC_COMPONENTS.read() },
     manifest: manifest === 'read'
-      ? { kind: 'read', records, tycho2: TYCHO2.read(), gliese: GLIESE.read(), cns5: cns5AstrometryByGj(CNS5.read()), simbadValues: SIMBAD_VALUES.read() }
+      ? { kind: 'read', records, tycho2: TYCHO2.read(), gliese: GLIESE.read(), cns5: cns5AstrometryByGj(CNS5.read()), simbadValues: SIMBAD_VALUES.read(), gcvs: readGcvsIndex(hipMatch.sources) }
       : { kind: 'withheld' },
   });
 }

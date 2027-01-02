@@ -112,7 +112,9 @@ that puts it (`distPc`). Stage 5 weighs parallaxes against their errors, so it
 reads the first; Stage 4 sizes an orbit and Stage 6 draws on the second.
 
 - **A group resting on one parallax sits where the catalogue puts that star
-  alone** (`distanceAlone`): a Gaia one at its Bailer-Jones posterior, a member
+  alone** (`distanceAlone`): at a
+  [published distance](/scripts/catalog/distance/refinement/README.md#a-published-distance-comes-first)
+  where the star has one, else a Gaia one at its Bailer-Jones posterior, a member
   of the Large Magellanic Cloud at the Cloud's distance, both by the
   catalogue's own `refineDistance`
   ([Multi-layer distance refinement](/scripts/catalog/distance/refinement/README.md#multi-layer-distance-refinement)).
@@ -180,7 +182,7 @@ A row is keyed on a component's row in the first pair naming it
 
 | Code | Written for |
 | --- | --- |
-| `system-placement.placed` | each group of two or more with a distance: its components, parallax and error, its distance (`pc`) and the route to it (`pc_via`: `inversion`, `bailer_jones`, `lmc_kinematic`), the rows averaged and any posterior as evidence |
+| `system-placement.placed` | each group of two or more with a distance: its components, parallax and error, its distance (`pc`) and the route to it (`pc_via`, one of `DISTANCE_LAYERS`), the rows averaged and any posterior or published distance as evidence |
 | `system-placement.apart` | each group real depth sets off from its system, the same fields |
 | `system-placement.unplaced.primary-unmeasured` / `.nothing-measured` | each group with no distance |
 | `system-placement.left-out` | each component whose parallax disagrees with the distance it is drawn at, beside the group's |
