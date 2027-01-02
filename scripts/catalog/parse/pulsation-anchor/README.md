@@ -2,16 +2,19 @@
 
 Holds each Cepheid and RR Lyrae star to an observed time of maximum light, so
 the viewer draws it where it really is in its cycle on the model clock's date.
-Called by `../../stages/sorted-stage.ts`, straight after the
-[GCVS cross-match](../gcvs/README.md).
+Called by `../../stages/sorted-stage.ts`, after the
+[GCVS cross-match](../gcvs/README.md) and
+[Gaia's variability](../gaia-variability/README.md) have given each star its
+period.
 
 ## Files in this area
 
 ```
 scripts/catalog/parse/pulsation-anchor/
   gaia-pulsators-source.ts    GAIA_VARI_CEPHEID and GAIA_VARI_RRLYRAE, each
-                              read as source_id → the Julian Date of a
-                              G-band maximum (epoch_g + 2,455,197.5).
+                              read as source_id → its period (pf, else
+                              p1_o) and the Julian Date of a G-band
+                              maximum (epoch_g + 2,455,197.5).
   pulsation-anchor-pure.ts    holdsPhase, the classes anchored;
     (+ test)                  anchorPulsations, which attaches PhaseFields
                               and returns PulsationAnchorCounts, the

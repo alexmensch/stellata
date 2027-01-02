@@ -4,7 +4,7 @@ import { J2000_JD } from '../../../../src/astro-core/astronomy-constants';
 import { VAR_TYPE_CEPHEID, VAR_TYPE_ECLIPSING, VAR_TYPE_MIRA, VAR_TYPE_RR_LYRAE } from '../../../../src/catalog-format/record/catalog-pure';
 import { enterPhase } from '../../record/record-phase';
 import { makeStar } from '../star-fixture';
-import { GAIA_VARI_CEPHEID, parseGaiaMaxima } from './gaia-pulsators-source';
+import { GAIA_VARI_CEPHEID, parseGaiaPulsators } from './gaia-pulsators-source';
 import { anchorPulsations, phaseAtJ2000 } from './pulsation-anchor-pure';
 
 const GCVS_JD = 2_455_479.905;
@@ -15,7 +15,7 @@ const variable = (over: Parameters<typeof makeStar>[0]) => makeStar({
 });
 
 const anchor = (...stars: ReturnType<typeof makeStar>[]) => anchorPulsations(
-  enterPhase('sorted', stars), [new Map([['1', GAIA_JD]]), new Map([['2', GAIA_JD + 1]])],
+  enterPhase('sorted', stars), [new Map([['1', { maximumJd: GAIA_JD }]]), new Map([['2', { maximumJd: GAIA_JD + 1 }]])],
 );
 
 describe('anchorPulsations', () => {
@@ -64,10 +64,14 @@ describe('phaseAtJ2000', () => {
   });
 });
 
-describe('parseGaiaMaxima', () => {
-  it('reads epoch_g from Gaia\'s zero, and no maximum from an empty cell', () => {
+describe('parseGaiaPulsators', () => {
+  it('reads epoch_g from Gaia\'s zero and the fundamental period before the overtone, an empty cell as null', () => {
     const text = 'source_id\tpf\tp1_o\tepoch_g\tepoch_g_error\n'
-      + '2200153454733285248\t5.36615354\t\t1683.14806\t0.00015\n7\t1.5\t\t\t\n';
-    expect([...parseGaiaMaxima(text, GAIA_VARI_CEPHEID)]).toEqual([['2200153454733285248', GAIA_JD]]);
+      + '2200153454733285248\t5.36615354\t\t1683.14806\t0.00015\n7\t1.5\t1.1\t\t\n8\t\t0.3\t\t\n';
+    expect([...parseGaiaPulsators(text, GAIA_VARI_CEPHEID)]).toEqual([
+      ['2200153454733285248', { periodDays: 5.36615354, maximumJd: GAIA_JD }],
+      ['7', { periodDays: 1.5, maximumJd: null }],
+      ['8', { periodDays: 0.3, maximumJd: null }],
+    ]);
   });
 });

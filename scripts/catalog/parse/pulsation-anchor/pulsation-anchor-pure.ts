@@ -4,6 +4,7 @@ import { DAYS_PER_JULIAN_YEAR, J2000_JD } from '../../../../src/astro-core/astro
 import { VAR_TYPE_CEPHEID, VAR_TYPE_RR_LYRAE } from '../../../../src/catalog-format/record/catalog-pure';
 import { quantile } from '../../../util/quantile-pure';
 import { attach, type Sorted } from '../../record/record-phase';
+import type { GaiaPulsator } from './gaia-pulsators-source';
 import type { NamedStar, PhaseFields, VariableFields } from '../stars-parse';
 
 export type AnchorSource = 'gaia' | 'gcvs';
@@ -66,14 +67,14 @@ function gcvsMiss(misses: readonly Miss[]): GcvsMiss {
 
 export function anchorPulsations<S extends AnchorInputs>(
   records: Sorted<S>,
-  gaiaMaxima: readonly ReadonlyMap<string, number>[],
+  gaiaPulsators: readonly ReadonlyMap<string, Pick<GaiaPulsator, 'maximumJd'>>[],
 ): { records: Sorted<S & PhaseFields>; counts: PulsationAnchorCounts } {
   const pulsationAnchors = { gaia: 0, gcvs: 0, none: 0 };
   const cepheids: Miss[] = [];
   const rrLyrae: Miss[] = [];
   const observed = (s: S): ObservedMaximum | null => {
-    const gaia = gaiaMaxima.map((maxima) => (s.gaiaSourceId === null ? undefined : maxima.get(s.gaiaSourceId)))
-      .find((jd) => jd !== undefined);
+    const gaia = gaiaPulsators.map((table) => (s.gaiaSourceId === null ? null : table.get(s.gaiaSourceId)?.maximumJd ?? null))
+      .find((jd) => jd !== null);
     if (gaia !== undefined) return { jd: gaia, from: 'gaia' };
     return s.gcvsEpochJd === null ? null : { jd: s.gcvsEpochJd, from: 'gcvs' };
   };
