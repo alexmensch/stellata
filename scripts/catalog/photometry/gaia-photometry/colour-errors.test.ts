@@ -2,6 +2,8 @@
 
 import { beforeAll, describe, expect, it } from 'vitest';
 
+import { isReadable } from '../../../util/sources/source';
+import { MAGNITUDE_PULL } from '../../membership/magnitude-term/magnitude-pull-source';
 import { readMagnitudeTermAstrometry } from '../../membership/magnitude-term/magnitude-term';
 import { GAIA_TYC_XMATCH } from '../../parse/gaia-tyc-xmatch-source';
 import { GAIA_ASTROMETRY } from '../../sources/gaia-astrometry-source';
@@ -47,7 +49,7 @@ function chanceWithin(pair: ColourPair): number {
   return neighbourCases(pair, COLOUR_ERRORS).reduce((sum, { variance }, i) => sum + shares[i] * erf(Math.abs(pair.difference) / Math.sqrt(2 * variance)), 0);
 }
 
-describe('COLOUR_ERRORS', () => {
+describe.skipIf(![TYCHO2, GAIA_TYC_XMATCH, GAIA_ASTROMETRY, MAGNITUDE_PULL].every(isReadable))('COLOUR_ERRORS', () => {
   let pairs: readonly ColourPair[];
 
   beforeAll(async () => {
