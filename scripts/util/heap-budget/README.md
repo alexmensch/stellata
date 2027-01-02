@@ -149,6 +149,20 @@ PIPELINE_STEP_INPUTS=build/catalog-inputs.json PIPELINE_STEP=build:catalog \
   node --max-old-space-size=<N> --import tsx scripts/util/launch.ts scripts/catalog/build-catalog.ts --any-baseline
 ```
 
+For a wide diff, write an altered copy of the current lineage outside `build/`
+and run the same command with `--against <dir>` in place of `--any-baseline`.
+`n=8` alters every line of one key in eight, `n=1` every line:
+
+```bash
+for f in build/lineage/*.tsv.gz; do
+  gunzip -c "$f" | awk -F'\t' -v n=8 'NR > 1 && $2 != key { key = $2; k++ }
+    NR > 1 && k % n == 1 % n { $0 = $0 ($NF == "" ? "i259:1" : "x") } 1' | gzip -1 > "<dir>/$(basename "$f")"
+done
+```
+
+A run rewrites `build/lineage/` and `public/`, so copy both aside first and
+put them back, or rebuild the step.
+
 ### build:membership
 
 `build:membership` completes at `--max-old-space-size=2700` and runs out of
