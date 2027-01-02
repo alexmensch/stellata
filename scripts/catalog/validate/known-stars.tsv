@@ -76,14 +76,9 @@
 #                           variability (varType, period, amplitude all
 #                           zero). Empty = no varType assertion.
 # var_period_days           Optional GCVS published period in days,
-#                           UNQUANTISED. The test applies the build's
-#                           encoding (round(P × 10) into uint16, 0.1 d
-#                           quanta, 6553.5 d clamp) before comparing to
-#                           record.periodDays.
+#                           compared to record.periodDays at float32.
 # var_amp_mag               Optional GCVS amplitude (max − min, mag),
-#                           unquantised. Encoded as round(amp × 20)
-#                           into uint8 (0.05 mag quanta, 12.75 clamp)
-#                           before comparing to record.amplitudeMag.
+#                           compared to record.amplitudeMag.
 # tier                      Required regression-tier tag. Enum, rejected
 #                           at load when blank or unrecognised:
 #                             standard            no distance-refinement
@@ -126,8 +121,8 @@
 #   companion hip / gaia_id   exact match
 #   orbital_period_days       ±5% (only checked when row has a value)
 #   var_type                  exact enum match ("none" = all three zero)
-#   var_period_days           exact after uint16 0.1 d quantisation
-#   var_amp_mag               exact after uint8 0.05 mag quantisation
+#   var_period_days           exact at float32
+#   var_amp_mag               exact
 #
 # ---- Authoring discipline ----------------------------------------------
 #

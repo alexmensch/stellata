@@ -62,15 +62,18 @@ export function makeFrameCtx(
   };
 }
 
-/** A still camera on a one-second sim step, nothing riding — the neutral
+/** A still camera on a one-second sim step, its frustum refreshed, nothing riding — the neutral
  *  frame a layer's cadence report sees. Override `cameraVelPcPerSimS` for
  *  a ride, `simDtS` for a different step. */
 export function makeCadenceCtx(
   camera: THREE.PerspectiveCamera,
   overrides: Partial<CadenceCtx> = {},
 ): CadenceCtx {
+  const frustum = new FrameFrustum();
+  frustum.refresh(camera);
   return {
     camera,
+    frustum,
     frameId: 1,
     pxPerRadian: ACCEPTANCE_PX_PER_RADIAN,
     simDtS: 1,

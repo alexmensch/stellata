@@ -58,14 +58,9 @@ export interface Catalog {
   periodDays: Float32Array;      // length = count, 0 = not variable
   amplitudeMag: Float32Array;    // length = count, 0 = not variable
   varType: Uint8Array;           // length = count, VAR_TYPE_* (catalog-pure.ts)
-  // Per-star pulsation params derived from varType at load
-  // (buildPulsationParams). pulsRho = peak-to-peak physical-radius ratio;
-  // pulsColorSwing = peak-to-peak B−V swing. Consumed by the star shader
-  // (iPulsRho/iPulsColorSwing) and the CPU disc mirror (renderedSizePx /
-  // peakAmplitudeFactor). Inert on non-variables — the shader gates
-  // radius modulation on period/amplitude/suppress.
+  // Derived at load; see ../star-pipeline/pulsation/README.md.
   pulsRho: Float32Array;         // length = count
-  pulsColorSwing: Float32Array;  // length = count
+  phasePerBlock: Float32Array;   // length = count
   hip: Uint32Array;              // length = count, 0 = no HIP
   // Frozen Stellata ID per record (/docs/sid.md#7-storage--sid-in-every-artifact). 0 = NO_SID, which
   // never ships (the build hard-fails on unallocated records) but is

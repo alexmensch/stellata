@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CADENCE_BRIGHTNESS_STEPS,
   CADENCE_CAP_SIM_S,
-  CADENCE_JND_FLUX_FRAC,
-  CADENCE_JND_MAG,
   CADENCE_MOTION_THRESHOLD_DEVICE_PX,
   CADENCE_REPORT_STILL,
   CADENCE_SAFETY_FACTOR,
@@ -12,7 +11,6 @@ import {
   clockFrameDue,
   fasterRate,
   maxCadenceReport,
-  pulsationCadenceBudgetS,
   type CadenceReport,
 } from './clock-cadence-pure';
 
@@ -26,9 +24,8 @@ describe('the thresholds', () => {
     expect(CADENCE_MOTION_THRESHOLD_DEVICE_PX).toBe(0.25);
   });
 
-  it('a JND is one percent in both units', () => {
-    expect(CADENCE_JND_FLUX_FRAC).toBe(0.01);
-    expect(CADENCE_JND_MAG).toBe(0.01);
+  it('brightness schedules at one visible step', () => {
+    expect(CADENCE_BRIGHTNESS_STEPS).toBe(1);
   });
 
   it('the cap is 30 sim seconds', () => {
@@ -72,21 +69,21 @@ describe('fasterRate / maxCadenceReport', () => {
 
   it('reduces each of the four channels independently', () => {
     const out = maxCadenceReport(
-      report({ screenPxPerSimS: 5, fluxFracPerSimS: 0.001, observedPx: 0.4 }),
-      report({ screenPxPerSimS: 1, fluxFracPerSimS: 0.02, observedFluxFrac: 0.7 }),
+      report({ screenPxPerSimS: 5, brightnessStepsPerSimS: 0.001, observedPx: 0.4 }),
+      report({ screenPxPerSimS: 1, brightnessStepsPerSimS: 0.02, observedBrightnessSteps: 0.7 }),
     );
     expect(out).toEqual({
       screenPxPerSimS: 5,
-      fluxFracPerSimS: 0.02,
+      brightnessStepsPerSimS: 0.02,
       observedPx: 0.4,
-      observedFluxFrac: 0.7,
+      observedBrightnessSteps: 0.7,
     });
   });
 });
 
 describe('cadenceSimBudgetS', () => {
   it('nothing moving lands on the cap', () => {
-    expect(cadenceSimBudgetS(CADENCE_REPORT_STILL, Number.POSITIVE_INFINITY, 2))
+    expect(cadenceSimBudgetS(CADENCE_REPORT_STILL, 2))
       .toBe(CADENCE_CAP_SIM_S);
   });
 
@@ -94,60 +91,25 @@ describe('cadenceSimBudgetS', () => {
     // A layer reports CSS px; a device pixel at ratio 2 is half a CSS px,
     // so the same reported rate buys half the budget.
     const r = report({ screenPxPerSimS: 1 });
-    expect(cadenceSimBudgetS(r, Number.POSITIVE_INFINITY, 1)).toBeCloseTo(0.25, 12);
-    expect(cadenceSimBudgetS(r, Number.POSITIVE_INFINITY, 2)).toBeCloseTo(0.125, 12);
+    expect(cadenceSimBudgetS(r, 1)).toBeCloseTo(0.25, 12);
+    expect(cadenceSimBudgetS(r, 2)).toBeCloseTo(0.125, 12);
   });
 
   it('a sub-1 pixel ratio cannot lengthen the budget', () => {
     const r = report({ screenPxPerSimS: 1 });
-    expect(cadenceSimBudgetS(r, Number.POSITIVE_INFINITY, 0.5))
-      .toBe(cadenceSimBudgetS(r, Number.POSITIVE_INFINITY, 1));
+    expect(cadenceSimBudgetS(r, 0.5))
+      .toBe(cadenceSimBudgetS(r, 1));
   });
 
   it('the brightness channel binds when it is the tighter one', () => {
-    const r = report({ screenPxPerSimS: 0.001, fluxFracPerSimS: 0.05 });
-    // 0.01 / 0.05 = 0.2 s, against 0.25 / (0.001 * 2) = 125 s on motion.
-    expect(cadenceSimBudgetS(r, Number.POSITIVE_INFINITY, 2)).toBeCloseTo(0.2, 12);
-  });
-
-  it('the pulsation bound binds only when it undercuts the cap', () => {
-    expect(cadenceSimBudgetS(CADENCE_REPORT_STILL, 32.36, 2)).toBe(CADENCE_CAP_SIM_S);
-    expect(cadenceSimBudgetS(CADENCE_REPORT_STILL, 12, 2)).toBe(12);
+    const r = report({ screenPxPerSimS: 0.001, brightnessStepsPerSimS: 5 });
+    // 1 / 5 = 0.2 s, against 0.25 / (0.001 * 2) = 125 s on motion.
+    expect(cadenceSimBudgetS(r, 2)).toBeCloseTo(0.2, 12);
   });
 
   it('trust multiplies the result, so a wrong declaration shortens it', () => {
-    expect(cadenceSimBudgetS(CADENCE_REPORT_STILL, Number.POSITIVE_INFINITY, 2, 0.25))
+    expect(cadenceSimBudgetS(CADENCE_REPORT_STILL, 2, 0.25))
       .toBe(CADENCE_CAP_SIM_S / 4);
-  });
-});
-
-describe('pulsationCadenceBudgetS', () => {
-  it('the fastest variable bounds every other', () => {
-    // Slope peaks at A·pi/P; the JND over it is the budget.
-    const budget = pulsationCadenceBudgetS([1, 10], [0.5, 2]);
-    const fastest = (0.5 * Math.PI) / 86400;
-    expect(budget).toBeCloseTo(CADENCE_JND_MAG / fastest, 9);
-  });
-
-  it('a catalogue with no pulsator never binds', () => {
-    expect(pulsationCadenceBudgetS([0, 5], [1, 0])).toBe(Number.POSITIVE_INFINITY);
-    expect(pulsationCadenceBudgetS([], [])).toBe(Number.POSITIVE_INFINITY);
-  });
-
-  it('suppressed records are excluded — an eclipser never pulsates', () => {
-    const p = [0.1, 40];
-    const a = [1, 0.2];
-    const unmasked = pulsationCadenceBudgetS(p, a);
-    const masked = pulsationCadenceBudgetS(p, a, [1, 0]);
-    expect(masked).toBeGreaterThan(unmasked);
-    expect(masked).toBeCloseTo(CADENCE_JND_MAG / ((0.2 * Math.PI) / (40 * 86400)), 6);
-  });
-
-  it('the mask is read at 0.5, matching the float attribute it comes from', () => {
-    const p = [0.1];
-    const a = [1];
-    expect(pulsationCadenceBudgetS(p, a, [0.4])).toBeLessThan(Number.POSITIVE_INFINITY);
-    expect(pulsationCadenceBudgetS(p, a, [0.5])).toBe(Number.POSITIVE_INFINITY);
   });
 });
 

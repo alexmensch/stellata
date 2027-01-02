@@ -229,6 +229,9 @@ export const COMPUTE_ROW = 'compute';
 /** Row-key suffix of the main-thread time per tick (README.md#cpu-and-gpu-apart). */
 export const CPU_ROW = 'cpu';
 
+/** Every row-key suffix. `../perf-section-check.sh` `row_key` repeats the list. */
+export const SUB_ROWS = [COMPUTE_ROW, CPU_ROW] as const;
+
 /** README.md#cpu-and-gpu-apart */
 export const THROUGHPUT_WINDOW_FRAMES = 8;
 export const CPU_BOUND_SHARE = 0.8;

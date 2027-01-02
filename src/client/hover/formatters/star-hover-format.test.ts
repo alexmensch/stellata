@@ -152,7 +152,7 @@ describe('formatStarHover', () => {
     expect(out.lines).toEqual([
       'Cetus · 87.7 pc',
       'M5-9e',
-      'Variable · Period 332d · Δmag 7.6',
+      'Variable · Period 332 d · Δmag 7.60',
     ]);
   });
 
@@ -178,7 +178,7 @@ describe('formatStarHover', () => {
     ]);
   });
 
-  it('uses the short-period format (toFixed(2)) below 10 days', () => {
+  it('writes a period under a day in hours', () => {
     // RR Lyrae-style short-period variable: period 0.567 days.
     const ctx = buildCtx({
       varType: new Uint8Array([VAR_TYPE_RR_LYRAE, 0, 0]),
@@ -186,7 +186,7 @@ describe('formatStarHover', () => {
       amplitudeMag: new Float32Array([1.0, 0, 0]),
     });
     const out = formatStarHover(0, D_CAM, ctx);
-    expect(out.lines).toContain('Variable · Period 0.57d · Δmag 1.0');
+    expect(out.lines).toContain('Variable · Period 13.6 h · Δmag 1.00');
   });
 
   it('labels an eclipsing system "Eclipsing binary", not "Variable" (Algol-like)', () => {
@@ -196,7 +196,7 @@ describe('formatStarHover', () => {
       amplitudeMag: new Float32Array([1.3, 0, 0]),
     });
     const out = formatStarHover(0, D_CAM, ctx);
-    expect(out.lines).toContain('Eclipsing binary · Period 2.87d · Δmag 1.3');
+    expect(out.lines).toContain('Eclipsing binary · Period 2.87 d · Δmag 1.30');
     expect(out.lines.some((l) => l.startsWith('Variable'))).toBe(false);
   });
 
@@ -252,7 +252,7 @@ describe('formatStarHover — binary companions', () => {
     const out = formatStarHover(1, D_CAM, ctx);
     expect(out.name).toBe('Sirius B');
     expect(out.lines).toContain('Orbits Sirius A · ρ = 4.8 AU');
-    expect(out.lines).toContain('P = 79.91 yr · e = 0.52');
+    expect(out.lines).toContain('P = 79.9 yr · e = 0.52');
   });
 
   it('Tier 2: secondary card flags the unknown plane, and still quotes ρ, P and e', () => {
@@ -272,7 +272,7 @@ describe('formatStarHover — binary companions', () => {
     const out = formatStarHover(1, D_CAM, ctx);
     expect(out.name).toBe('Sirius B');
     expect(out.lines).toContain('Orbits Sirius A · ρ = 6.5 AU');
-    expect(out.lines).toContain('P = 9.21 yr · e = 0.35 (unknown orbital plane)');
+    expect(out.lines).toContain('P = 9.2 yr · e = 0.35 (unknown orbital plane)');
   });
 
   it('Tier 3: secondary card quotes the static sep + PA at its epoch', () => {

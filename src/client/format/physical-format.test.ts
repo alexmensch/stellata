@@ -7,16 +7,14 @@ import {
   formatKm,
   formatMagnitude,
   formatSolarRadii,
+  formatPeriod,
   formatVariability,
 } from './physical-format';
-import * as catalogRecord from '../../catalog-format/record/catalog-pure';
+import {
+  isPairVariable, VAR_TYPE_ECLIPSING, VAR_TYPE_ELLIPSOIDAL, VAR_TYPE_MIRA, VAR_TYPE_UNKNOWN, VAR_TYPES,
+} from '../../catalog-format/record/catalog-pure';
 
-const { VAR_TYPE_ECLIPSING, VAR_TYPE_ELLIPSOIDAL, VAR_TYPE_MIRA, VAR_TYPE_RR_LYRAE, VAR_TYPE_UNKNOWN } = catalogRecord;
-
-const INTRINSIC_VAR_TYPES = Object.entries(catalogRecord)
-  .filter(([name]) => name.startsWith('VAR_TYPE_'))
-  .map(([, code]) => code as number)
-  .filter((code) => !catalogRecord.isPairVariable(code));
+const INTRINSIC_VAR_TYPES = Object.values(VAR_TYPES).filter((code) => !isPairVariable(code));
 
 describe('formatSolarRadii', () => {
   it('widens precision as the value shrinks', () => {
@@ -61,19 +59,42 @@ describe('appMagCameraDisplay', () => {
 });
 
 describe('formatVariability', () => {
-  it('formats period + amplitude, day precision widening below 10d', () => {
-    expect(formatVariability(VAR_TYPE_MIRA, 332, 7.6)?.value).toBe('Period 332d · Δmag 7.6');
-    expect(formatVariability(VAR_TYPE_RR_LYRAE, 0.567, 1.0)?.value).toBe('Period 0.57d · Δmag 1.0');
+  const value = (periodDays: number, amplitudeMag: number) =>
+    formatVariability(VAR_TYPE_MIRA, Math.fround(periodDays), Math.fround(amplitudeMag))?.value;
+
+  it.each([
+    ['Alpha Circini', 0.004737, 0.03, 'Period 6.8 min · Δmag 0.03'],
+    ['Gamma Equulei', 0.00868, 0.19, 'Period 12.5 min · Δmag 0.19'],
+    ['Altair', 0.0634, 0.004, 'Period 1.5 h · Δmag 0.004'],
+    ['a swing of exactly 0.01', 0.0542, 0.01, 'Period 1.3 h · Δmag 0.01'],
+    ['RR Lyrae', 0.56686776, 1.06, 'Period 13.6 h · Δmag 1.06'],
+    ['Delta Cephei', 5.366, 0.89, 'Period 5.37 d · Δmag 0.89'],
+    ['Mira', 329, 8.5, 'Period 329 d · Δmag 8.50'],
+    ['Epsilon Aurigae', 9884, 0.96, 'Period 27.1 yr · Δmag 0.96'],
+  ])('%s', (_, periodDays, amplitudeMag, expected) => {
+    expect(value(periodDays, amplitudeMag)).toBe(expected);
+  });
+
+  it('a period that rounds up to the next unit is written in it', () => {
+    expect(value(59.97 / 1440, 1)).toBe('Period 1.0 h · Δmag 1.00');
+    expect(value(23.97 / 24, 1)).toBe('Period 1.00 d · Δmag 1.00');
+    expect(value(9.997, 1)).toBe('Period 10 d · Δmag 1.00');
+    expect(value(365.2, 1)).toBe('Period 365 d · Δmag 1.00');
+    expect(value(365.6, 1)).toBe('Period 1.0 yr · Δmag 1.00');
+  });
+
+  it('writes the longest orbits in years', () => {
+    expect(formatPeriod(79.91 * 365.25)).toBe('79.9 yr');
   });
 
   it('labels each pair class by name and every other type "Variable"', () => {
     expect(formatVariability(VAR_TYPE_ECLIPSING, 2.867, 1.3)).toEqual({
       label: 'Eclipsing binary',
-      value: 'Period 2.87d · Δmag 1.3',
+      value: 'Period 2.87 d · Δmag 1.30',
     });
     expect(formatVariability(VAR_TYPE_ELLIPSOIDAL, 4.0146, 0.1)).toEqual({
       label: 'Ellipsoidal variable',
-      value: 'Period 4.01d · Δmag 0.1',
+      value: 'Period 4.01 d · Δmag 0.10',
     });
     expect(INTRINSIC_VAR_TYPES).toContain(VAR_TYPE_MIRA);
     for (const varType of INTRINSIC_VAR_TYPES) {

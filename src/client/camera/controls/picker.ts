@@ -21,7 +21,7 @@ import {
   type ResolvedCandidate,
   type StarPickCandidate,
 } from './star-geometry';
-import { activePulsationAmp } from './star-physics';
+import { activePulsationAmp } from '../../star-pipeline/pulsation/pulsation-phase-pure';
 import {
   bestVisibleHitBy,
   type PickVisibility,
