@@ -162,6 +162,14 @@ about +0.9 ms the cheap mode does reach the scaled cut, and the row then reads
 low but still far past its band. What the row cannot see is a cost confined to
 the cheap samples; the `floor` column prints the p10 beside it.
 
+**A dearer group past about 10 % of the samples becomes what the row reads.**
+It then holds the p90, which lifts the cut over the ordinary dear mode: 1 ms
+added to 8 % of a sol dwell's samples moves `dear-p50` by 0.011, and added to
+10 % by 1.001. Under that share only `spread` shows it. So a `✗` with a large
+`spread` move beside it is a tail near the boundary as readily as a cost: read
+the samples before accepting it. No archived dwell at these three vantages has
+such a group.
+
 At mw120 and mw50 the order reverses: the cheap mode holds 59–90 % of the
 stream, so the p10 sits in it on every run, and the samples above the cut are
 a tail whose membership changes.
@@ -176,7 +184,8 @@ A cost that every frame pays shifts every percentile with it, so for that
 kind of cost the choice is of which scatter to band, not of what the row can
 see. A cost confined to some frames is another matter, and unmeasured here:
 it moves whichever percentiles those frames occupy, so it can lift the
-median and leave the p10 or the reverse. Work spread across frames, as the
+median and leave the p10 or the reverse, and a tail past a tenth of the
+samples moves `dear-p50` whole ([above](#the-dear-mode-median)). Work spread across frames, as the
 extinction refill is, reads first in `spread`, which is printed on every row
 and never gated. Where the gated statistic is `dear-p50`, the `floor` column prints the p10's
 move, which is how a mode crossing reads on a table: a large floor move under

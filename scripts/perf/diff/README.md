@@ -55,7 +55,8 @@ quantised to the refresh interval exactly as the median is, and on a
 **The `spread` column is `p90 − p10`, and never marks either.** It is the
 reading the gated statistic is chosen not to follow: some frames got dearer
 while the rest did not. A pass spread deliberately across frames moves it and
-leaves `delta`; so does a coincidence of timing, which is why no verdict
+leaves `delta`, up to a tenth of the samples on a `compute-dear-p50` row
+([The dear mode's median](../floors/README.md#the-dear-mode-median)); so does a coincidence of timing, which is why no verdict
 rests on it. What the two tables do differently is only the note: the pin
 calls out a `✗` whose floor did not follow ([Reading](../pins/README.md#reading---against-pin)
 `--against-pin`), and this table has no note column to say it in.

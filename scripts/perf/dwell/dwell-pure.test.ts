@@ -341,6 +341,12 @@ describe('dearModeMedian', () => {
     }
   });
 
+  it('ignores a dearer tail under a tenth of the samples, and reads the tail past it', () => {
+    const withTail = (tail: number) => mix(5).map((ms, i) => (i >= 100 - tail ? ms + 1 : ms));
+    expect(dearModeMedian(withTail(8))).toBeCloseTo(dearModeMedian(mix(5))!, 9);
+    expect(dearModeMedian(withTail(12))).toBeGreaterThan(1.9);
+  });
+
   it('is null with no samples', () => {
     expect([dearModeMedian([]), dearModeMedian(null), dearModeMedian(undefined)]).toEqual([null, null, null]);
   });

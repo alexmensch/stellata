@@ -177,7 +177,8 @@ statistic: [The compute floor](../floors/README.md#the-compute-floor).
 stream, and its delta sits beside every dwell row in both tables. A pass that
 genuinely costs more on some frames than others — work deliberately spread
 across frames, as the extinction refill is — lifts that column and leaves the
-gated statistic, which is a reading worth having rather than scatter to divide out. What
+gated statistic — at a `dear-p50` row, only while those frames are under a tenth
+of the samples ([The dear mode's median](../floors/README.md#the-dear-mode-median)) — which is a reading worth having rather than scatter to divide out. What
 the gate refuses to do is mark on it, because a coincidence of timing moves
 the same number.
 
@@ -368,7 +369,7 @@ a pin run reads `steady`.
   marked, on any row: it is the reading that says some frames got dearer
   while the rest did not — a pass deliberately spread across frames, or a
   class of frame that costs more — which the gated statistic is chosen not to
-  follow.
+  follow, up to the share [The compute row](#the-compute-row) names.
 - **Ceiling.** A row's gated value — GPU-stream p50, throughput mean or CPU
   p50 — over `PIN_CEILING_MS` (33.4 ms, two 60 Hz
   intervals of hardware time) is `✗` whatever the band says — and on an
