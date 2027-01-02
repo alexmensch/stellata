@@ -6,7 +6,8 @@ import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 
 import { REPO_ROOT } from '../util/paths';
-import { EVERY_INPUT_ENV, groupOf, parsePart, READS_BUILD_MARK, splitByTime, type TestPart } from './test-groups-pure';
+import { EVERY_INPUT_ENV } from './every-input';
+import { groupOf, parsePart, READS_BUILD_MARK, splitByTime, type TestPart } from './test-groups-pure';
 import { secondsOf } from './test-seconds';
 import { filesAstray, testsNotRun, type VitestJsonReport } from './vitest-skips-pure';
 

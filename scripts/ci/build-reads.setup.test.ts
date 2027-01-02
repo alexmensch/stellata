@@ -5,7 +5,8 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 
 import { REPO_ROOT } from '../util/paths';
-import { EVERY_INPUT_ENV, READS_BUILD_MARK } from './test-groups-pure';
+import { EVERY_INPUT_ENV } from './every-input';
+import { READS_BUILD_MARK } from './test-groups-pure';
 
 const AT = JSON.stringify(REPO_ROOT);
 const READS = {

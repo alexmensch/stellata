@@ -79,9 +79,10 @@ reads the build, since the table lists what is on disk.
 **The split.** Each job takes its part by index from its matrix, so the count of
 machines is written once, in `test.yml`. Files go longest first to the machine
 with least to do, on the times in `test-seconds.ts`; every machine computes the
-same split from the commit. Each machine starts the listed files first,
-longest first (`longest-first.ts`): vitest's own order is by file size, which
-left a 105 s file running last. A part cannot finish before its longest file, so
+same split from the commit. Under `test:no-skip` the listed files
+start first, longest first (`longest-first.ts`): with no earlier run's results,
+as on a runner, vitest orders by file size, which left a 105 s file running
+last. A part cannot finish before its longest file, so
 more machines stop helping once a part's total over the runner's three vitest
 workers nears that. The times are CI's own. `slow-files.ts`
 prints each slow file's, its imports and hooks included, as a line to paste

@@ -8,7 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { afterAll, expect } from 'vitest';
 
 import { PUBLIC_DIR, REPO_ROOT } from '../util/paths';
-import { EVERY_INPUT_ENV, groupOf, groupProblem, readsBuild } from './test-groups-pure';
+import { everyInput } from './every-input';
+import { groupOf, groupProblem, readsBuild } from './test-groups-pure';
 
 const CALLS = ['access', 'copyFile', 'cp', 'exists', 'lstat', 'open', 'opendir', 'readFile', 'readdir', 'stat'];
 
@@ -65,6 +66,6 @@ watch(fs, 'mkdtempSync', () => {}, (dir) => scratch.push(resolve(String(dir))));
 syncBuiltinESMExports();
 
 afterAll(() => {
-  const problem = groupProblem(group, [...read], process.env[EVERY_INPUT_ENV] !== undefined);
+  const problem = groupProblem(group, [...read], everyInput());
   if (problem !== null) throw new Error(`${relative(REPO_ROOT, testPath)} ${problem} (/scripts/ci/README.md#test-groups)`);
 });

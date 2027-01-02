@@ -5,9 +5,6 @@ import { PUBLIC_DIR } from '../util/paths';
 
 export const READS_BUILD_MARK = '// @reads-build';
 
-/** Set where no suite may skip, since every input it gates on is there. */
-export const EVERY_INPUT_ENV = 'STELLATA_EVERY_INPUT';
-
 export const TEST_GROUPS = ['without-build', 'with-build'] as const;
 export type TestGroup = (typeof TEST_GROUPS)[number];
 
