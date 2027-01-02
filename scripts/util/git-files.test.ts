@@ -3,7 +3,27 @@ import { mkdtempSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { gitFiles, presentFiles } from './git-files';
+import { filesChangedSince, gitFiles, presentFiles } from './git-files';
+
+describe('filesChangedSince', () => {
+  it('lists edited, deleted and untracked files, names git would quote included, narrowed by literal paths', () => {
+    const root = mkdtempSync(join(tmpdir(), 'git-changed-'));
+    try {
+      const git = (...args: string[]) => execFileSync('git', args, { cwd: root, stdio: 'ignore' });
+      git('init', '-q');
+      for (const name of ['same.md', 'é.md', 'deleted.md']) writeFileSync(join(root, name), 'a');
+      git('add', '.');
+      git('-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', 'commit', '-qm', 'base');
+      writeFileSync(join(root, 'é.md'), 'b');
+      unlinkSync(join(root, 'deleted.md'));
+      writeFileSync(join(root, 'new.md'), 'c');
+      expect(filesChangedSince(root, 'HEAD').sort()).toEqual(['deleted.md', 'new.md', 'é.md']);
+      expect(filesChangedSince(root, 'HEAD', ['new.md', '*.md'])).toEqual(['new.md']);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
 
 describe('gitFiles + presentFiles', () => {
   let root: string;
