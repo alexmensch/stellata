@@ -23,6 +23,9 @@ annotates the same cloud's silhouette is annotation and lives in the parent
   (`clouds.json`), carried on each `CloudAbsorptionSpec`. The **dither** is owned by
   `../../../astro-core/tonemap/tonemap-pure.ts` and read from there.
 
+- `cloud-dimming-pure.ts` (+ test) — whether a cloud's dimming can be seen
+  at all ([When a cloud's dimming is skipped](#when-a-clouds-dimming-is-skipped)).
+
 The materials that consume these — the seam, the per-cloud
 `CloudAbsorptionSpec`, and the brick texture's lifetime — stay in the
 parent: `../cloud-materials.ts` and [The material seam](../README.md#the-material-seam).
@@ -68,6 +71,24 @@ identically zero outside it; a mass-budget-tightened cloud like Orion λ at
 uEnv 0.22 discards ~95% of its projected disc in one dot product), the step
 count adapts to the chord's projected pixel extent (capped by the `uSteps`
 lever), and the march breaks once the column saturates the alpha cap.
+
+## When a cloud's dimming is skipped
+
+Only where no sightline through the cloud can show it, so the test
+(`canDimVisibly`) is a bound rather than an estimate:
+
+- **How much it can dim.** The resolve averages the diffuse light over the
+  eye's summation patch ([Rod summation](../../hdr/summation/README.md)), so what shows
+  is the light the cloud removes from one patch. `1 − exp(−τ) ≤ τ`, and τ
+  integrated across the silhouette is τ integrated over the volume, which
+  is the same from every side. That volume integral over the patch's area
+  at the cloud's near edge, capped at `ALPHA_CAP`, is the bound. Camera
+  inside the envelope → the cap.
+- **Whether that can be seen.** It is compared with
+  [the visible step](../../visible-step/README.md) at the envelope's width plus the
+  patch's.
+
+What lies behind the cloud does not enter: the bound assumes light is there.
 
 ## Render order, and the attachment that is easy to drop
 

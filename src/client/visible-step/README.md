@@ -49,6 +49,8 @@ between two frames is to notice is not in either.
 - [The clock cadence](../render-gate/cadence/README.md#the-thresholds) — every
   brightness rate a layer reports, at the width it draws: pulsating stars,
   eclipse dips on stars and on planets.
+- [A molecular cloud's dimming](../molecular-clouds/absorption/README.md#when-a-clouds-dimming-is-skipped):
+  the absorption draw is skipped once the most it can dim is under the step.
 - **Whole-screen decisions take the floor**, as `VISIBLE_STEP_FLOOR_MAG`: the
   render gate's wake on an exposure change
   ([Render gate](../render-gate/README.md#the-decision-in-priority-order)), and

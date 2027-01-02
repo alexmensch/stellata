@@ -24,12 +24,9 @@ Both stay visible during warp by design (flying past Taurus is a
 feature, not noise).
 
 The module declares `contribution: { kind: 'gated' }` on
-`anyCloudLegible` ([Declaring what a layer can put on screen](../scene/README.md#declaring-what-a-layer-can-put-on-screen)):
-the whole layer skips once **no** cloud's silhouette clears
-`FEATURE_LEGIBILITY_MIN_PX`, which from a few hundred parsecs out takes
-the absorption raymarch and the rim pass with it. One cloud of ninety-six
-behind the camera is per-instance culling instead, inside the draw
-([§ 1](/docs/render-rules.md#1-draw-at-visible-count-not-catalogue-count)). Being above the orbit lock, the layer may
+`anyCloudDraws` ([Declaring what a layer can put on screen](../scene/README.md#declaring-what-a-layer-can-put-on-screen)):
+the whole layer skips once [Which clouds draw](#which-clouds-draw) would
+leave every cloud undrawn. Being above the orbit lock, the layer may
 not gate on the frustum at all — [Declaring what a layer can put on screen](../scene/README.md#declaring-what-a-layer-can-put-on-screen)
 carries why. `setContributing(false)` clears
 `rimGroup.visible` as well as the parent group, because the pick gate
@@ -62,6 +59,25 @@ when any sid is missing or duplicated — a pre-stamp `clouds.json` needs
 `pnpm run build:clouds`. The resolver's `cloud` SID domain is the
 module's `sidDomain()` leg, attached by main.ts's roster loop (see
 `../util/sid-resolver/README.md`).
+
+## Which clouds draw
+
+`update` decides each cloud's two halves separately, every frame, from the
+live camera ([§ 1](/docs/render-rules.md#1-draw-at-visible-count-not-catalogue-count)):
+
+- **Rim** — drawn while the shell's own radius (`focusExtentPc`) clears
+  `FEATURE_LEGIBILITY_MIN_PX`. It is an annotation, so under that floor it
+  says nothing. **Chart mode draws every rim**, because the chart names
+  every cloud whatever its size.
+- **Absorption** — drawn while the most the cloud could dim the light
+  behind it is a visible step
+  ([When a cloud's dimming is skipped](absorption/README.md#when-a-clouds-dimming-is-skipped)).
+  It is physics, and dims visibly well under the rim's floor.
+
+**Each test takes its own half's extent.** The absorption envelope runs to
+many times the traced shell (16× for NGC 6604, whose shell is under the
+floor from Sol while its envelope spans 170 px), so the shell's radius
+would hide dimming that fills the view.
 
 ## Files
 
@@ -239,7 +255,9 @@ the smallest (`../hover/README.md` Rule 3).
 
 <a id="the-permit-that-gates-the-rim-gates-the-pick"></a>**The permit that gates the rim gates the pick.** `pick` returns null
 whenever `rimGroup.visible` is false, so below the `representational`
-floor a cloud is neither hoverable nor clickable. Three raycasts hidden
+floor a cloud is neither hoverable nor clickable; a cloud whose own rim is
+skipped ([Which clouds draw](#which-clouds-draw)) is left out of the raycast
+the same way. Three raycasts hidden
 objects, so without that read the layer answered the cursor from states
 where it painted nothing — parked at the Moon, black sky raised a cloud
 card. The rim/outline is the only mark this layer paints for itself:

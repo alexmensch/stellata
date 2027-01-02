@@ -124,12 +124,11 @@ export function createCloudKindModule(): CloudKindModule {
         timeBehaviour: { kind: 'static' },
         contribution: {
           kind: 'gated',
-          skip: (fc) => layer!.anyCloudLegible(
-            fc.worldOffset, fc.camera.position, fc.pxPerRadian) ? null : 'legibility',
+          skip: (fc) => (layer!.anyCloudDraws(fc) ? null : 'legibility'),
           setContributing: (on) => layer!.setContributing(on),
         },
         update: (fc) =>
-          layer!.update(fc.worldOffset, kindCtx.detailPermits('molecularCloudEllipsoids')),
+          layer!.update(fc, kindCtx.detailPermits('molecularCloudEllipsoids')),
         setMonochrome: (on) => layer!.setMonochrome(on),
         dispose: () => {
           disposeLabels?.();

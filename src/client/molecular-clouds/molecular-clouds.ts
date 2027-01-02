@@ -14,6 +14,8 @@ import type { HoverHit } from '../hover/hover-types';
 import { applyRimParams, type RimParams } from '../fresnel-shell/fresnel-shell';
 import { setRawChromeColour } from '../hdr/chrome/chrome-colour';
 import type { EmitterMaterial } from '../scene/emitter-material';
+import type { FrameCtx } from '../scene/scene-layer';
+import { brickAvAreaMagPc2, canDimVisibly, modelAvAreaMagPc2 } from './absorption/cloud-dimming-pure';
 import {
   type CloudAbsorptionSpec,
   type CloudFieldSpec,
@@ -48,6 +50,9 @@ const ABSORPTION_RENDER_ORDER = -2;
 // Rim shells draw with the reference wireframes at −1 — annotation
 // chrome, deliberately NOT extincted by the absorption pass.
 const RIM_RENDER_ORDER = -1;
+
+/** What the per-cloud draw tests read off the frame. */
+export type CloudFrame = Pick<FrameCtx, 'camera' | 'worldOffset' | 'pxPerRadian' | 'exposure'>;
 
 /**
  * Molecular-cloud layer — two decoupled components per cloud:
@@ -101,6 +106,11 @@ export class MolecularClouds {
    *  NOT pick — their ellipsoid is only the raymarch domain, far larger than
    *  the shell for complex clouds (Aquila Rift). */
   private pickMeshes: THREE.Mesh[] = [];
+  /** In catalog order, like `pickMeshes`. */
+  private absorptionMeshes: THREE.Mesh[] = [];
+  /** Not interchangeable with `focusExtents`: README.md#which-clouds-draw. */
+  private absorptionRadiiPc: number[] = [];
+  private avAreasMagPc2: number[] = [];
 
   // Pick-path scratch — valid only inside one `pick()` call.
   private readonly pickRaycaster = new THREE.Raycaster();
@@ -109,8 +119,8 @@ export class MolecularClouds {
   private readonly pickViewDir = new THREE.Vector3();
   private readonly pickScreen: [number, number] = [0, 0];
 
-  // Contribution-test scratch — valid only inside one `anyCloudLegible()`.
-  private readonly tmpLegible = new THREE.Vector3();
+  // Draw-test scratch — valid only inside one per-cloud test.
+  private readonly tmpDrawTest = new THREE.Vector3();
 
   // User-tunable from the dev console via `stellata.kinds.cloud.layer.set*()`.
   private rimGain = RIM_GAIN_DEFAULT;
@@ -147,8 +157,13 @@ export class MolecularClouds {
       const c = this.clouds[i];
 
       const surfaceForCloud = surfaces?.get(c.sid);
-      const absorptionSurface = this.materials.absorption(
-        this.absorptionSpec(c, surfaceForCloud));
+      const spec = this.absorptionSpec(c, surfaceForCloud);
+      this.absorptionRadiiPc.push(Math.max(...c.axes) * spec.uEnv);
+      this.avAreasMagPc2.push(surfaceForCloud
+        ? brickAvAreaMagPc2(surfaceForCloud.brick)
+        : modelAvAreaMagPc2(
+          c.axes, c.n0Cal, c.rflatPc, c.p, spec.uEnv, this.envelopeFadeStart));
+      const absorptionSurface = this.materials.absorption(spec);
       this.absorptionSurfaces.push(absorptionSurface);
       const mesh = new THREE.Mesh(this.absorptionGeometry, absorptionSurface.material);
       mesh.position.copy(c.centerAbs);
@@ -157,6 +172,7 @@ export class MolecularClouds {
       mesh.frustumCulled = false; // group origin is offset per frame
       mesh.renderOrder = ABSORPTION_RENDER_ORDER;
       this.absorptionGroup.add(mesh);
+      this.absorptionMeshes.push(mesh);
 
       const rimMesh = this.makeRimMesh(c, surfaceForCloud);
       rimMesh.userData.cloudIdx = i;
@@ -249,21 +265,34 @@ export class MolecularClouds {
     return out.set(s[i * 3], s[i * 3 + 1], s[i * 3 + 2]).sub(worldOffset);
   }
 
-  /** Whether any cloud's silhouette still clears the shared legibility
-   *  floor — the layer-level contribution test (`/docs/render-rules.md#2-contribution-gated-liveness`),
-   * so the whole population has to fail it. One cloud of ninety-six
-   *  behind the camera is rule 1's per-instance territory instead. */
-  anyCloudLegible(
-    worldOffset: Readonly<THREE.Vector3>,
-    cameraPos: Readonly<THREE.Vector3>,
-    pxPerRadian: number,
-  ): boolean {
+  /** The layer-level contribution test (`/docs/render-rules.md#2-contribution-gated-liveness`):
+   *  false only when `update` would leave every cloud undrawn. */
+  anyCloudDraws(frame: CloudFrame): boolean {
     for (let i = 0; i < this.clouds.length; i++) {
-      if (!this.cloudLocalPositionInto(i, worldOffset, this.tmpLegible)) continue;
-      const dCam = this.tmpLegible.distanceTo(cameraPos);
-      if (isFeatureLegible(this.focusExtentPc(i), dCam, pxPerRadian)) return true;
+      if (this.isRimLegible(i, frame)) return true;
+      if (!this.mono && this.canDimVisibly(i, frame)) return true;
     }
     return false;
+  }
+
+  private isRimLegible(cloudIdx: number, frame: CloudFrame): boolean {
+    const dCam = this.cameraDistancePc(this.focusCenters[cloudIdx], frame);
+    return isFeatureLegible(this.focusExtents[cloudIdx], dCam, frame.pxPerRadian);
+  }
+
+  private canDimVisibly(cloudIdx: number, frame: CloudFrame): boolean {
+    if (!frame.exposure) return true;
+    return canDimVisibly(
+      this.avAreasMagPc2[cloudIdx],
+      this.absorptionRadiiPc[cloudIdx],
+      this.cameraDistancePc(this.clouds[cloudIdx].centerAbs, frame),
+      frame.pxPerRadian,
+      frame.exposure.omegaSummationArcsec2,
+    );
+  }
+
+  private cameraDistancePc(abs: Readonly<THREE.Vector3>, frame: CloudFrame): number {
+    return this.tmpDrawTest.copy(abs).sub(frame.worldOffset).distanceTo(frame.camera.position);
   }
 
   /** Contribution gate. `rimGroup` is cleared as well as the parent
@@ -276,16 +305,19 @@ export class MolecularClouds {
   }
 
   isAbsorptionDrawn(): boolean {
-    return this.group.visible && this.absorptionGroup.visible;
+    return this.group.visible && this.absorptionGroup.visible
+      && this.absorptionMeshes.some((m) => m.visible);
   }
 
-  /** Per-frame: rebase to the floating origin and gate the rim shells on
-   *  the declutter permit. Absorption is physics — it stays on in
-   *  realistic mode regardless of `rimPermitted`. */
-  update(worldOffset: THREE.Vector3, rimPermitted: boolean) {
-    this.group.position.copy(worldOffset).negate();
+  /** See README.md#which-clouds-draw. */
+  update(frame: CloudFrame, rimPermitted: boolean) {
+    this.group.position.copy(frame.worldOffset).negate();
     this.absorptionGroup.visible = !this.mono && this.absorptionEnabled;
     this.rimGroup.visible = rimPermitted;
+    for (let i = 0; i < this.clouds.length; i++) {
+      this.pickMeshes[i].visible = this.mono || this.isRimLegible(i, frame);
+      this.absorptionMeshes[i].visible = this.canDimVisibly(i, frame);
+    }
   }
 
   /** The cloud provider's localPositionInto leg: writes the cloud's
@@ -368,8 +400,8 @@ export class MolecularClouds {
    * is in, and the cross-layer comparator ranks that answer against every
    * other kind (`../hover/hover-pick-disambiguator.ts`).
    *
-   * Returns null whenever the rim shells are not permitted — the rim is
-   * the only mark the layer paints for itself (README.md#picking--hover).
+   * Answers only for a cloud whose rim is drawn — the rim is the only mark
+   * the layer paints for itself (README.md#picking--hover).
    */
   pick(
     camera: THREE.PerspectiveCamera,
@@ -388,7 +420,8 @@ export class MolecularClouds {
       -((cursorY / rect.height) * 2 - 1),
     );
     this.pickRaycaster.setFromCamera(this.pickNdc, camera);
-    const hits = this.pickRaycaster.intersectObjects(this.pickMeshes, false);
+    const hits = this.pickRaycaster.intersectObjects(
+      this.pickMeshes.filter((m) => m.visible), false);
     if (hits.length === 0) return null;
 
     const centre = this.pickCentreLocal;

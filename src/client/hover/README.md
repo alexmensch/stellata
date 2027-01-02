@@ -217,8 +217,9 @@ inside the layer.
   `isVisible()` (mirrors `group.visible` — the actual rendered state), so
   a decluttered / chart-hidden / camera-inside shell isn't hoverable.
 - For molecular clouds: `MolecularClouds.pick` gates on
-  `rimGroup.visible`, written by the same `update` from the
-  `molecularCloudEllipsoids` permit. The absorption raymarch paints no
+  `rimGroup.visible` and on each rim mesh's own `visible`, written by the
+  same `update` from the `molecularCloudEllipsoids` permit and the
+  per-cloud legibility test. The absorption raymarch paints no
   mark of its own, so the rim/outline is both the depiction and the
   pick geometry ([Picking + hover](../molecular-clouds/README.md#picking--hover)).
 - For deep-space probes: the probe kind module's hover pick

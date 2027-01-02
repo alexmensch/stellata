@@ -49,7 +49,9 @@ own threshold is stricter must use that instead. The star core mask stamps
 down to `RESOLVED_DISC_MIN_PX`; the planet mesh gates at
 `TEXTURE_PREFETCH_PX`, half a pixel *below* its own 1 px crossfade floor,
 because its `update` is where the texture fetch that feeds the band starts
-([Planet mesh LOD](../../solar-system/planets/README.md#planet-mesh-lod)). The shared 6 px
+([Planet mesh LOD](../../solar-system/planets/README.md#planet-mesh-lod)). The
+molecular clouds stay on for as long as any cloud's dimming is a visible
+step, which outlasts its outline. The shared 6 px
 floor would reject frames both layers do work on. What is forbidden is a
 second projected-size *helper* ([§ 2](/docs/render-rules.md#2-contribution-gated-liveness)), not a second
 threshold — and a layer may gate looser than it draws, since admitting a
@@ -204,7 +206,8 @@ otherwise, which is the conservative direction.
 
 **The contract is per layer.** Per-instance culling inside a layer —
 one cloud of ninety-six behind the camera — is [§ 1](/docs/render-rules.md#1-draw-at-visible-count-not-catalogue-count)'s
-territory and lives in the layer's own `update`; the layer-level
+territory and lives in the layer's own `update`
+([Which clouds draw](../../molecular-clouds/README.md#which-clouds-draw)); the layer-level
 verdict fires only when the whole population fails one test.
 
 **No hysteresis, in any of the four.** The geometric three cross their

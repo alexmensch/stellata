@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
-import { MolecularClouds, renderedCloudSizePx } from './molecular-clouds';
+import { MolecularClouds, renderedCloudSizePx, type CloudFrame } from './molecular-clouds';
+import { makeFrameCtx } from '../scene/frame-ctx-mock';
 import type { Cloud, CloudCatalog } from './cloud-loader';
 import type { CloudSurface } from './cloud-surfaces-loader';
 import {
@@ -15,6 +16,15 @@ function makeCloud(axes: [number, number, number], id = 'test'): Cloud {
 // levers all run with more than one cloud.
 function makeCatalog(): CloudCatalog {
   return makeMockCatalog([makeCloud([10, 10, 10], 'A'), makeCloud([22, 19, 9.5], 'B')]);
+}
+
+function frameAt(
+  position: THREE.Vector3 = new THREE.Vector3(),
+  worldOffset: THREE.Vector3 = new THREE.Vector3(),
+): CloudFrame {
+  const camera = new THREE.PerspectiveCamera();
+  camera.position.copy(position);
+  return makeFrameCtx(camera, { worldOffset });
 }
 
 const SURFACE_ENVELOPE_U = 1.1;
@@ -71,10 +81,10 @@ describe('MolecularClouds / absorption material contract', () => {
 
   it('stays visible regardless of the rim declutter permit (physics, always on)', () => {
     const { c } = makeClouds(makeCatalog());
-    c.update(new THREE.Vector3(), false);
+    c.update(frameAt(), false);
     expect(absorptionGroup(c).visible).toBe(true);
     expect(rimGroup(c).visible).toBe(false);
-    c.update(new THREE.Vector3(), true);
+    c.update(frameAt(), true);
     expect(absorptionGroup(c).visible).toBe(true);
     expect(rimGroup(c).visible).toBe(true);
   });
@@ -82,11 +92,11 @@ describe('MolecularClouds / absorption material contract', () => {
   it('hides only in chart mode', () => {
     const { c } = makeClouds(makeCatalog());
     c.setMonochrome(true);
-    c.update(new THREE.Vector3(), true);
+    c.update(frameAt(), true);
     expect(absorptionGroup(c).visible).toBe(false);
     expect(rimGroup(c).visible).toBe(true); // the stippled outline
     c.setMonochrome(false);
-    c.update(new THREE.Vector3(), true);
+    c.update(frameAt(), true);
     expect(absorptionGroup(c).visible).toBe(true);
   });
 
@@ -246,7 +256,7 @@ describe('MolecularClouds / picking geometry', () => {
     dir: THREE.Vector3,
     rimPermitted = true,
   ): number | null {
-    c.update(ORIGIN, rimPermitted);
+    c.update(frameAt(origin), rimPermitted);
     c.group.updateMatrixWorld(true);
     const cam = cameraAt(origin, origin.clone().add(dir));
     const hit = c.pick(cam, ORIGIN, rect, VIEWPORT_W / 2, VIEWPORT_H / 2, pxPerRad, 0);
@@ -255,7 +265,7 @@ describe('MolecularClouds / picking geometry', () => {
 
   function liveClouds(cat: CloudCatalog, worldOffset: THREE.Vector3 = ORIGIN): MolecularClouds {
     const { c } = makeClouds(cat);
-    c.update(worldOffset, true);
+    c.update(frameAt(ORIGIN, worldOffset), true);
     c.group.updateMatrixWorld(true);
     return c;
   }
@@ -524,7 +534,7 @@ describe('effective focus geometry', () => {
 describe('MolecularClouds / what the cloudAbsorption lever may price', () => {
   const drawnAfter = (mutate: (c: MolecularClouds) => void) => {
     const { c } = makeClouds(makeCatalog());
-    c.update(new THREE.Vector3(), false);
+    c.update(frameAt(), false);
     mutate(c);
     return c.isAbsorptionDrawn();
   };
@@ -545,11 +555,109 @@ describe('MolecularClouds / what the cloudAbsorption lever may price', () => {
   it('does not draw once the kill switch has reached the group', () => {
     expect(drawnAfter((c) => {
       c.setAbsorptionEnabled(false);
-      c.update(new THREE.Vector3(), false);
+      c.update(frameAt(), false);
     })).toBe(false);
   });
 
   it('does not draw in chart mode', () => {
     expect(drawnAfter((c) => c.setMonochrome(true))).toBe(false);
+  });
+});
+
+describe('MolecularClouds / each cloud draws on its own merits', () => {
+  // From 5 kpc at the acceptance plate scale: the complex is ~100 px in
+  // radius, the two 10 pc clouds ~2 px.
+  const far = new THREE.Vector3(0, 0, 5000);
+  const population = makeMockCatalog([
+    makeMockCloud({ id: 'complex', sid: 1, axes: [500, 500, 500] }),
+    makeMockCloud({ id: 'thick', sid: 2, axes: [10, 10, 10], n0Cal: 3000, rflatPc: 10 }),
+    makeMockCloud({ id: 'thin', sid: 3, axes: [10, 10, 10], n0Cal: 1e-3 }),
+  ]);
+  const thickOnly = makeMockCatalog([population.clouds[1]]);
+  const visible = (g: THREE.Group) => g.children.map((m) => m.visible);
+
+  it('a sub-floor outline is not drawn while a legible sibling keeps the layer on', () => {
+    const { c } = makeClouds(population);
+    expect(c.anyCloudDraws(frameAt(far))).toBe(true);
+    c.update(frameAt(far), true);
+    expect(rimGroup(c).visible).toBe(true);
+    expect(visible(rimGroup(c))).toEqual([true, false, false]);
+  });
+
+  it('a sub-floor cloud keeps dimming until its dimming is invisible', () => {
+    const { c } = makeClouds(population);
+    c.update(frameAt(far), true);
+    expect(visible(absorptionGroup(c))).toEqual([true, true, false]);
+  });
+
+  it('draws them again on approach', () => {
+    const { c } = makeClouds(population);
+    c.update(frameAt(far), true);
+    c.update(frameAt(new THREE.Vector3(0, 0, 100)), true);
+    expect(visible(rimGroup(c))).toEqual([true, true, true]);
+  });
+
+  it('measures both tests across the floating origin', () => {
+    const { c } = makeClouds(population);
+    c.update(frameAt(new THREE.Vector3(), far), true);
+    expect(visible(rimGroup(c))).toEqual([true, false, false]);
+    expect(visible(absorptionGroup(c))).toEqual([true, true, false]);
+  });
+
+  it('keeps every outline in chart mode', () => {
+    const { c } = makeClouds(population);
+    c.setMonochrome(true);
+    c.update(frameAt(far), true);
+    expect(visible(rimGroup(c))).toEqual([true, true, true]);
+  });
+
+  it('sizes the dimming on the absorption volume, not the traced shell', () => {
+    // A ~1 pc shell traced inside a 100 pc envelope.
+    const catalog = makeMockCatalog([makeMockCloud({ axes: [100, 100, 100] })]);
+    const { c } = makeClouds(catalog, new Map([[1, makeSurface()]]));
+    c.update(frameAt(new THREE.Vector3(0, 0, 90)), true);
+    expect(visible(absorptionGroup(c))).toEqual([true]);
+  });
+
+  describe('the layer gate', () => {
+    it('stays open for dimming alone', () => {
+      const { c } = makeClouds(thickOnly);
+      c.update(frameAt(far), true);
+      expect(visible(rimGroup(c))).toEqual([false]);
+      expect(c.anyCloudDraws(frameAt(far))).toBe(true);
+    });
+
+    it('closes once neither half of any cloud can be seen', () => {
+      const { c } = makeClouds(makeMockCatalog([population.clouds[2]]));
+      expect(c.anyCloudDraws(frameAt(far))).toBe(false);
+    });
+
+    it('ignores dimming in chart mode, where none is drawn', () => {
+      const { c } = makeClouds(thickOnly);
+      c.setMonochrome(true);
+      expect(c.anyCloudDraws(frameAt(far))).toBe(false);
+    });
+  });
+
+  it('answers a pick only for a cloud whose outline is drawn', () => {
+    const rect = { left: 0, top: 0, width: 800, height: 600 } as DOMRect;
+    const camera = new THREE.PerspectiveCamera(50, 800 / 600, 1e-3, 1e6);
+    camera.position.copy(far);
+    camera.lookAt(0, 0, 0);
+    camera.updateMatrixWorld();
+    const pickCentre = (c: MolecularClouds) => {
+      c.update(makeFrameCtx(camera), true);
+      c.group.updateMatrixWorld(true);
+      return c.pick(camera, new THREE.Vector3(), rect, 400, 300, 700, 0)?.idx ?? null;
+    };
+    // The 10 pc clouds sit at the complex's centre and would win on size.
+    expect(pickCentre(makeClouds(population).c)).toBe(0);
+    expect(pickCentre(makeClouds(thickOnly).c)).toBeNull();
+  });
+
+  it('reports no absorption to price once every cloud is skipped', () => {
+    const { c } = makeClouds(makeMockCatalog([population.clouds[2]]));
+    c.update(frameAt(far), false);
+    expect(c.isAbsorptionDrawn()).toBe(false);
   });
 });
