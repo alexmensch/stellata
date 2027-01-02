@@ -40,6 +40,8 @@ export const DATA_FILES = {
   gaiaHipXmatch: 'data/gaia/gaia_dr3_hip_xmatch.tsv',
   gaiaTycXmatch: 'data/gaia/gaia_dr3_tyc_xmatch.tsv',
   gaiaNssTwoBody: 'data/gaia/gaia_dr3_nss_two_body.tsv',
+  gaiaVariCepheid: 'data/gaia/gaia_dr3_vari_cepheid.tsv',
+  gaiaVariRrlyrae: 'data/gaia/gaia_dr3_vari_rrlyrae.tsv',
   gaiaAstrometry: 'data/gaia/gaia_dr3_astrometry.tsv',
   gaiaAstrometryAsked: 'data/gaia/gaia_dr3_astrometry.asked.tsv',
   gaiaGspc: 'data/gaia/gaia_dr3_gspc.tsv',
