@@ -2,7 +2,8 @@
 // the component ledger and the binding review queue, plus the label
 // merge's review queue. See README.md.
 
-import { emitArtifacts, type Check } from '../../util/emit-artifacts';
+import { emitArtifacts, type Check, type Emission } from '../../util/emit-artifacts';
+import { stageChain } from '../../util/heap-budget/stage-chain';
 import { stepInputHashes } from '../../util/step-input-hashes';
 import { artifactRows } from '../../util/sources/source';
 import { MEMBERSHIP_OUTPUTS } from './membership-manifest-outputs';
@@ -41,6 +42,7 @@ import {
   decideMembership,
   membershipRecords,
   type MembershipDecisions,
+  type MembershipResult,
 } from './membership-manifest-pure';
 import { COMPONENT_LEDGER } from './component-ledger-tsv';
 import { BINDING_REVIEW } from './binding-review-tsv';
@@ -67,10 +69,20 @@ function baselineBindingRows(baselineDir: string): Iterable<LineageRow> {
   return existsSync(file) ? streamLineageRows(file) : [];
 }
 
-/** A function of its own so the tables it reads are unreachable once it returns: README.md#heap. */
-export async function loadAndDecide(): Promise<{
-  decisions: MembershipDecisions; tycho2Check: Check; magnitudeBlock: ReturnType<typeof magnitudeTermBlock>;
-}> {
+interface TableVerdicts {
+  readonly tycho2Check: Check;
+  readonly magnitudeBlock: ReturnType<typeof magnitudeTermBlock>;
+}
+
+interface DecidedMembership extends TableVerdicts {
+  readonly decisions: MembershipDecisions;
+}
+
+interface RecordedMembership extends TableVerdicts {
+  readonly result: MembershipResult;
+}
+
+async function loadAndDecide(): Promise<DecidedMembership> {
   const tables = await loadPrimaryTables();
   const { evidence, gaiaAstrometry, wdsXids } = loadBindingEvidence(
     printedVLookups(loadHipVMag(), tables.tycho2, tables.gliese),
@@ -104,11 +116,14 @@ export async function loadAndDecide(): Promise<{
   return { decisions, tycho2Check: tycho2Cover(shippedTycs, tables.tycho2), magnitudeBlock: magnitudeTermBlock(magnitudeTerm) };
 }
 
-export async function main(): Promise<void> {
-  const { decisions, tycho2Check, magnitudeBlock } = await loadAndDecide();
+function recordMembership({ decisions, tycho2Check, magnitudeBlock }: DecidedMembership): RecordedMembership {
   console.log(magnitudeTermSummary(magnitudeBlock));
-  const result = membershipRecords(decisions);
+  return { result: membershipRecords(decisions), tycho2Check, magnitudeBlock };
+}
 
+function membershipEmission(
+  { result, tycho2Check, magnitudeBlock }: RecordedMembership,
+): Emission<keyof typeof MEMBERSHIP_OUTPUTS.files> {
   const lineage = countedStageLineage({
     layout: LINEAGE_LAYOUT,
     spec: MEMBERSHIP_LINEAGE,
@@ -135,7 +150,7 @@ export async function main(): Promise<void> {
     console.log(`lineage diff: ${KEY_CHANGE_KINDS.map((k) => `${tally[k]} ${k}`).join(', ')} keys`);
   }
 
-  emitArtifacts({
+  return {
     outputs: MEMBERSHIP_OUTPUTS,
     files: {
       labelFlips: LABEL_FLIPS.serialize(result.flips),
@@ -158,7 +173,11 @@ export async function main(): Promise<void> {
       ]),
       failureLabel: 'membership-manifest count',
     })],
-  });
+  };
+}
+
+export async function main(): Promise<void> {
+  emitArtifacts(await stageChain(loadAndDecide, recordMembership, membershipEmission));
   for (const f of Object.values(MEMBERSHIP_OUTPUTS.files)) console.log(`wrote ${f}`);
 }
 

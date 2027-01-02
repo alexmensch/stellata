@@ -1,5 +1,6 @@
 [
   { "version": "0.1", "hash": "23e1a2e5e9ed6621b275d3e6013c87f3565facc5879504543b3dd60735ca4607" },
   { "version": "0.2", "hash": "66e26c6f67c344e6b402d1808b6d84d60bfccca3b1c31a0bcc53d7792eb16047" },
-  { "version": "0.3", "hash": "39132f672d099b4bae758e34b5c0bf75b64d6c856e5aaa85ab779833991669d4" }
+  { "version": "0.3", "hash": "39132f672d099b4bae758e34b5c0bf75b64d6c856e5aaa85ab779833991669d4" },
+  { "version": "0.4", "hash": "bceb4a792e48fc204feac15e503dbec2810d62e72ebac3225b5352675678b25c" }
 ]

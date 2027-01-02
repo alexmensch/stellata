@@ -3,7 +3,7 @@
 // specialized per pass (star-pass.ts).
 
 import {
-  Fn, If, atan, clamp, cos, distance, dot, float, fract, instanceIndex, int,
+  Fn, If, atan, clamp, cos, distance, dot, float, floor, fract, instanceIndex, int,
   log, max, min, mix, pow, select, smoothstep, sqrt, texture, uint,
   varyingProperty, vec2, vec4, cameraProjectionMatrix, modelViewMatrix,
 } from 'three/tsl';
@@ -172,13 +172,14 @@ export function solveStarTsl(
   If(pulsating, () => {
     const clock = u.uPulsationClock;
     const perBlock = stat('iPhasePerBlock');
+    const code = stat('iPulsationCode').toVar();
     const phase = select(
       periodDays.lessThan(clock.z),
       flooredPhase(NODE_ARITHMETIC, clock.w, perBlock, float(FLOOR_OFFSET_BLOCKS)),
-      splitClockPhase(NODE_ARITHMETIC, clock.x, clock.y, perBlock, periodDays),
+      splitClockPhase(NODE_ARITHMETIC, clock.x, clock.y, perBlock, periodDays, code),
     );
     const c = cos(phase.mul(2 * Math.PI));
-    const params = pulsationParamsTsl(stat('iVarType'));
+    const params = pulsationParamsTsl(floor(code));
     appMag.addAssign(stat('iAmplitudeMag').mul(-0.5).mul(c));
     radiusFactor.assign(pow(params.x, c.mul(-0.5)));
     ciMod.assign(params.y.mul(-0.5).mul(c));

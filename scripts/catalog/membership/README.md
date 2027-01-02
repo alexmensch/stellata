@@ -303,8 +303,9 @@ keyed outcome per decision — admission, a primary's row that founds no record,
 binding derivation's verdict with every candidate it refused, a disposition,
 each label flip and Flamsteed number — and
 `membershipLineageRow` is the one serialiser, its `switch` exhaustive so a
-new variant without a row fails typecheck. `ParamsOf` declares each code's
-params beside the codes; the writer and the views both read through it, so
+new variant without a row fails typecheck. Each live code
+[declares its params](../lineage/reason-codes/README.md#declared-params);
+the writer and the views both read through that type, so
 a renamed key fails typecheck on both sides. Every record gets an admission
 row. `membershipLedgers` generates the ledgers from those rows and the
 identity rows alone; `pair-review.tsv` was born a view
@@ -332,8 +333,12 @@ and a primaries record keyed on its Gaia id alone, each throw.
 
 ## Heap
 
-`loadAndDecide` in `build-membership-manifest.ts` loads the tables and runs
-`decideMembership`, returning only `MembershipDecisions` and the Tycho-2
+`main` is a chain of stages
+([A step is a chain of stages](../../util/heap-budget/README.md#a-step-is-a-chain-of-stages)):
+`loadAndDecide`, `recordMembership`, `membershipEmission`. `loadAndDecide`
+loads the tables and runs
+`decideMembership`, returning only `MembershipDecisions`, the magnitude term's
+count block and the Tycho-2
 cover's verdict (`tycho2Cover`: a shipped entry with no Tycho-2 row fails the
 build, since `refresh:tycho2` [may be owed](../../pipeline/README.md#an-owed-re-pull)), so the tables and
 the phases' indexes are unreachable before `membershipRecords` builds the

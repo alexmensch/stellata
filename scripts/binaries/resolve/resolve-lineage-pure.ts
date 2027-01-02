@@ -201,21 +201,39 @@ function touchParams({ verdict, sourceId }: VerdictTouch): LineageParams {
   };
 }
 
+type IdParams = { readonly gaia?: string; readonly hip?: string };
+
 /** A Gaia source bare and a HIP as `hip:`, where bound: the forms trace matches a query on. */
-export function idParams(gaia: string | null, hip: number | null): LineageParams {
+export function idParams(gaia: string | null, hip: number | null): IdParams {
   return {
     ...(gaia === null ? {} : { gaia }),
     ...(hip === null ? {} : { hip: hipDesignation(hip) }),
   };
 }
 
-export function componentIdParams(c: Pick<ResolvedComponent, 'gaia' | 'hip'>): LineageParams {
+export function componentIdParams(c: Pick<ResolvedComponent, 'gaia' | 'hip'>): IdParams {
   return idParams(valueOf(c.gaia), valueOf(c.hip));
 }
 
-type LineageInputs = Pick<Stage2Result, 'pairs' | 'refusals' | 'touches' | 'splitCopies' | 'unconfirmedHips' | 'heldSources'> & { readonly simbad: Pick<Stage2Result['simbad'], 'displaced' | 'xids'> };
+type ResolveFields = Pick<Stage2Result, 'pairs' | 'refusals' | 'touches' | 'splitCopies' | 'unconfirmedHips' | 'heldSources'>;
 
-export function* resolveLineageRows(result: LineageInputs): Generator<LineageRow> {
+/** What the resolve stage writes up, holding no SIMBAD table. */
+export interface ResolveDecisions extends ResolveFields {
+  /** SIMBAD's objects another one keeps their letter from, and those under a pair row's letter. */
+  readonly simbad: { readonly displaced: readonly SimbadWdsXid[]; readonly onPairRows: readonly SimbadWdsXid[] };
+}
+
+export function resolveDecisions(
+  { pairs, refusals, touches, splitCopies, unconfirmedHips, heldSources, simbad }: ResolveFields & { readonly simbad: Pick<Stage2Result['simbad'], 'displaced' | 'xids'> },
+): ResolveDecisions {
+  const onPairRows = new Set(componentSides(pairs).map(({ component: c }) => componentKey(c.wdsId, c.component)));
+  return {
+    pairs, refusals, touches, splitCopies, unconfirmedHips, heldSources,
+    simbad: { displaced: simbad.displaced, onPairRows: [...simbad.xids].flatMap(([key, x]) => (onPairRows.has(key) ? [x] : [])) },
+  };
+}
+
+export function* resolveLineageRows(result: ResolveDecisions): Generator<LineageRow> {
   for (const { row, component: c } of componentSides(result.pairs)) {
     yield stageRow(RESOLVE_CODES, rowKey(row, c.component), tierBranch(resolveViaOf(c)), componentIdParams(c), []);
     if (c.gaia !== null && result.heldSources.has(c.gaia.value)) {
@@ -243,8 +261,7 @@ export function* resolveLineageRows(result: LineageInputs): Generator<LineageRow
     RESOLVE_CODES, rowKey({ wdsId: x.wdsId, components: `_${x.component}` }, x.component), code, idParams(x.gaiaSourceId, x.hip), [],
   );
   for (const x of result.simbad.displaced) yield simbadRow(x, isBound(x) ? 'simbad.displaced' : 'simbad.unheld');
-  const onPairRows = new Set(componentSides(result.pairs).map(({ component: c }) => componentKey(c.wdsId, c.component)));
-  for (const [key, x] of result.simbad.xids) if (onPairRows.has(key) && !isBound(x)) yield simbadRow(x, 'simbad.unheld');
+  for (const x of result.simbad.onPairRows) if (!isBound(x)) yield simbadRow(x, 'simbad.unheld');
   for (const c of result.splitCopies) {
     yield stageRow(RESOLVE_CODES, rowKey(c.pair, c.component), 'copy.donor-holds-another', { gaia: c.gaia }, []);
   }
@@ -254,7 +271,7 @@ export function* resolveLineageRows(result: LineageInputs): Generator<LineageRow
   }
 }
 
-export function resolveLineageLines(result: LineageInputs): LineageLine[] {
+export function resolveLineageLines(result: ResolveDecisions): LineageLine[] {
   return stageLines(RESOLVE_CODES, resolveLineageRows(result));
 }
 

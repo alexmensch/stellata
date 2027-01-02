@@ -1,10 +1,10 @@
-// The whole-table Gaia DR3 pulls: the HIP and TYC best-neighbour cross-walks and the NSS two-body orbits. See README.md.
+// The whole-table Gaia DR3 pulls: the HIP and TYC best-neighbour cross-walks, the NSS two-body orbits and the two pulsator tables. See README.md.
 
 import type { Column, SortKey } from '../pull/columns-pure';
 import { near, type RowBand, type SpotRow } from '../pull/gates-pure';
 import type { PullTable } from '../pull/pull';
 import { GAIA_SLICE_ROWS } from '../pull/tap/tap-pure';
-import { HIP_XMATCH_EDGES, NSS_EDGES, TYC_XMATCH_EDGES } from './slice-edges';
+import { HIP_XMATCH_EDGES, NSS_EDGES, TYC_XMATCH_EDGES, VARI_RRLYRAE_EDGES } from './slice-edges';
 
 const pinned = (value: number) => near(value, 0.001);
 
@@ -107,3 +107,30 @@ export const NSS_TWO_BODY: PullTable = {
     },
   ],
 };
+
+/** `epoch_g` counts days from BJD 2455197.5. */
+const PULSATOR_COLUMNS: readonly [Column, ...Column[]] = [
+  { name: 'source_id' },
+  { name: 'pf', format: { fixed: 8 } },
+  { name: 'p1_o', format: { fixed: 8 } },
+  { name: 'epoch_g', format: { fixed: 6 } },
+  { name: 'epoch_g_error', format: { fixed: 7, float32: true } },
+];
+
+const pulsatorTable = (
+  from: string, scope: PullTable['scope'], band: RowBand, spotRows: readonly [SpotRow, ...SpotRow[]],
+): PullTable => ({ from, columns: PULSATOR_COLUMNS, sortBy: [{ column: 'source_id', as: 'integer' }], scope, band, spotRows });
+
+const fundamentalSpot = (sourceId: string, pf: number, epochG: number): SpotRow => ({
+  key: 'source_id', value: sourceId, cells: { pf: near(pf, 1e-6), p1_o: null, epoch_g: near(epochG, 1e-4) },
+});
+
+/** Delta Cephei. */
+export const VARI_CEPHEID = pulsatorTable('gaiadr3.vari_cepheid', { kind: 'whole-table' }, { min: 15_000, max: 15_040 }, [
+  fundamentalSpot('2200153454733285248', 5.366154, 1683.14806),
+]);
+
+/** RR Lyrae. */
+export const VARI_RRLYRAE = pulsatorTable('gaiadr3.vari_rrlyrae', bySourceId(VARI_RRLYRAE_EDGES), { min: 271_500, max: 272_000 }, [
+  fundamentalSpot('2125982599343482624', 0.566773, 1765.22946),
+]);

@@ -37,8 +37,10 @@ scripts/catalog/parse/gcvs/
 `parseGcvsMain` + `parseGcvsCrossref` read two files from `data/`:
 
 - `gcvs5.txt` — pipe-delimited fixed-width; we pull the GCVS designation,
-  period (days), magnitude amplitude (from max-mag / min-mag-I), and the
-  maximum where the row's band is V: a `p` or `B` maximum is no V.
+  period (days), magnitude amplitude (from max-mag / min-mag-I), the
+  maximum where the row's band is V (a `p` or `B` maximum is no V), and the
+  epoch (`M0`, as the Julian Date `gcvsEpochJd`, null where the cell is blank;
+  [Pulsation anchors](../pulsation-anchor/README.md) reads it).
   A row without a parseable period, or with zero amplitude, keeps its entry
   and states no variability (constant stars, supernovae, irregular variables
   we can't render periodically).
