@@ -81,6 +81,7 @@ measured budget sits beside its contract: [component-binding's](/scripts/binarie
 [allocation's](/scripts/sid/README.md#sid-events),
 [promotion's](../../companions/promotion-lineage/README.md#promotion-lineage),
 [overlap's](../../overlap/README.md#overlap-lineage),
+[multiplicity's](../../multiplicity/README.md#multiplicity-lineage),
 [placement's](../../distance/README.md#placement-lineage),
 [brightness-colour's](../../photometry/README.md#brightness-colour-lineage),
 [size's](../../spectral/README.md#size-lineage),

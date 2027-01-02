@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { isMemberName } from '../util/emit-artifacts';
 import { REPO_ROOT } from '../util/paths';
-import { CATALOG_OUTPUTS } from './catalog-outputs';
+import { CATALOG_LINEAGE, CATALOG_OUTPUTS } from './catalog-outputs';
 import { PARKED_LEDGER } from './distance/parallax/parked-ledger-tsv';
 import { SIMBAD_SOURCED_DISTANCES } from './distance/parallax/simbad-sourced-ledger-tsv';
 import { catalogChunkFilename } from '../../src/catalog-format/record/catalog-pure';
@@ -20,10 +20,7 @@ describe('CATALOG_OUTPUTS', () => {
 
   it('declares the transport chunks as one stamped family in public/, beside each lineage stage\'s unstamped baseline and diff', () => {
     expect(CATALOG_OUTPUTS.families.map((f) => repoRelative(f.dir))).toEqual([
-      'public', 'build/lineage.previous', 'build/lineage-diff', 'build/lineage.previous', 'build/lineage-diff',
-      'build/lineage.previous', 'build/lineage-diff', 'build/lineage.previous', 'build/lineage-diff',
-      'build/lineage.previous', 'build/lineage-diff', 'build/lineage.previous', 'build/lineage-diff',
-      'build/lineage.previous', 'build/lineage-diff', 'build/lineage.previous', 'build/lineage-diff',
+      'public', ...CATALOG_LINEAGE.flatMap(() => ['build/lineage.previous', 'build/lineage-diff']),
     ]);
     const families = (name: string) => CATALOG_OUTPUTS.families
       .filter((f) => isMemberName(f, name)).map((f) => repoRelative(f.dir));

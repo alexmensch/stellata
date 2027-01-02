@@ -107,6 +107,11 @@ export const OVERLAP_LINEAGE: StageLineageSpec<'overlap', 'overlap'> = {
   files: ['overlap'],
 };
 
+export const MULTIPLICITY_LINEAGE: StageLineageSpec<'multiplicity', 'multiplicity'> = {
+  stage: 'multiplicity',
+  files: ['multiplicity'],
+};
+
 /** Allocation's key -> SID file: not `identity`, which names the rows of records a stage founds. */
 export const ALLOCATION_SIDS_STEM = 'allocation.sids';
 

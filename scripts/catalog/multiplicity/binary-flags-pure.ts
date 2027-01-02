@@ -5,7 +5,7 @@ import {
   type DistVia,
 } from '../../../src/catalog-format/record/catalog-pure';
 import { ascending } from '../../../src/astro-core/order-pure';
-import type { MultiplicityCounts } from './multiplicity-stage-pure';
+import type { MultiplicityDerivedCounts } from './multiplicity-stage-pure';
 import type { Sorted } from '../record/record-phase';
 
 // Pairs within this 3D distance are flagged as a physical binary/multiple
@@ -43,54 +43,77 @@ export function pickBrightest(
   return bestIdx;
 }
 
-/** The records one claimant picks as their system's primary, with the counts it reports. */
-export interface PrimaryClaims<C> {
-  readonly claims: readonly number[];
-  readonly counts: C;
+/** What may set FLAG_BINARY_PRIMARY, in precedence order. README.md#binary-primary-claims. */
+export const PRIMARY_CLAIMANTS = ['geometric', 'ccdm', 'pair-variable', 'renderable-companion'] as const;
+export type PrimaryClaimantName = (typeof PRIMARY_CLAIMANTS)[number];
+
+/** Records some evidence lists together; `id` is the key the evidence lists them under, null where it has none. */
+export interface RecordGroup {
+  readonly id: string | null;
+  readonly members: readonly number[];
 }
 
+/** One claimant's answer for one group: `record` is the member it picks. */
+export type PrimaryVerdict = { readonly record: number; readonly group: RecordGroup } & (
+  | { readonly kind: 'claimed' }
+  /** The group already holds a primary, `holder`. */
+  | { readonly kind: 'group-claimed'; readonly holder: number }
+  | { readonly kind: 'optical' }
+);
+
 /** A claimant, handed every record an earlier claimant took. Holds no reference to it past the call. */
-export type PrimaryClaimant<C> = (claimed: ReadonlySet<number>) => PrimaryClaims<C>;
+export type PrimaryClaimant = (claimed: ReadonlySet<number>) => readonly PrimaryVerdict[];
+
+export type ClaimVerdict = PrimaryVerdict & { readonly claimant: PrimaryClaimantName };
+
+export function claimedRecords(verdicts: readonly PrimaryVerdict[]): number[] {
+  return verdicts.filter((v) => v.kind === 'claimed').map((v) => v.record);
+}
 
 /** README.md#binary-primary-claims. */
-export function binaryPrimaries<T extends readonly unknown[]>(
-  ...claimants: { readonly [K in keyof T]: PrimaryClaimant<T[K]> }
-): { readonly primaries: ReadonlySet<number>; readonly counts: T } {
-  const claimed = new Set<number>();
-  const counts = claimants.map((claimant: PrimaryClaimant<unknown>) => {
-    const r = claimant(claimed);
-    for (const i of r.claims) claimed.add(i);
-    return r.counts;
-  });
-  return { primaries: claimed, counts: counts as unknown as T };
+export function binaryPrimaries(
+  claimants: Readonly<Record<PrimaryClaimantName, PrimaryClaimant>>,
+): { readonly primaries: ReadonlySet<number>; readonly verdicts: readonly ClaimVerdict[] } {
+  const primaries = new Set<number>();
+  const verdicts: ClaimVerdict[] = [];
+  for (const claimant of PRIMARY_CLAIMANTS) {
+    const answered = claimants[claimant](primaries);
+    for (const record of claimedRecords(answered)) primaries.add(record);
+    for (const v of answered) verdicts.push({ ...v, claimant });
+  }
+  return { primaries, verdicts };
 }
 
 // Vetoes a freshly-picked primary before it is claimed — the CCDM
 // optical-double gate (see isOpticalDoubleMember).
-export type SuppressPredicate = (
+export type OpticalPredicate = (
   primaryIdx: number,
   memberIndices: readonly number[],
 ) => boolean;
 
-/** README.md#ccdm-double-star-cross-match. */
+/** README.md#ccdm-double-star-cross-match. A group with no lit member gets no verdict. */
 export function groupPrimaryClaims(
   stars: readonly Pick<BinaryStar, 'absmag' | 'flags'>[],
-  groups: readonly (readonly number[])[],
+  groups: readonly RecordGroup[],
   claimed: ReadonlySet<number>,
-  suppress?: SuppressPredicate,
-): PrimaryClaims<{ systems: number; flagged: number; suppressed: number }> {
-  const claims: number[] = [];
+  isOptical?: OpticalPredicate,
+): PrimaryVerdict[] {
+  const verdicts: PrimaryVerdict[] = [];
   const mine = new Set<number>();
-  let suppressed = 0;
-  for (const indices of groups) {
-    if (indices.some((i) => claimed.has(i) || mine.has(i))) continue;
-    const bestIdx = pickBrightest(stars, indices);
-    if (bestIdx === -1) continue;
-    if (suppress?.(bestIdx, indices)) { suppressed++; continue; }
-    claims.push(bestIdx);
-    mine.add(bestIdx);
+  for (const group of groups) {
+    const record = pickBrightest(stars, group.members);
+    if (record === -1) continue;
+    const holders = group.members.filter((i) => claimed.has(i) || mine.has(i));
+    if (holders.length > 0) {
+      verdicts.push({ kind: 'group-claimed', record, group, holder: pickBrightest(stars, holders) });
+    } else if (isOptical?.(record, group.members)) {
+      verdicts.push({ kind: 'optical', record, group });
+    } else {
+      verdicts.push({ kind: 'claimed', record, group });
+      mine.add(record);
+    }
   }
-  return { claims, counts: { systems: groups.length, flagged: claims.length, suppressed } };
+  return verdicts;
 }
 
 // When the same HIP appears on multiple rows (rare; binary companions sharing
@@ -109,15 +132,15 @@ export function buildHipToIndex(
   return m;
 }
 
-/** Each group's in-catalogue records, ascending and deduplicated; a group with none is dropped. */
+/** Each HIP group's in-catalogue records, ascending and deduplicated, under its id; a group with none is dropped. */
 export function resolveGroups(
-  groups: Iterable<Iterable<number>>,
+  groups: Iterable<readonly [id: string | null, hips: Iterable<number>]>,
   hipToIndex: ReadonlyMap<number, number>,
-): number[][] {
-  const out: number[][] = [];
-  for (const hips of groups) {
-    const indices = [...new Set([...hips].flatMap((h) => hipToIndex.get(h) ?? []))].sort(ascending);
-    if (indices.length > 0) out.push(indices);
+): RecordGroup[] {
+  const out: RecordGroup[] = [];
+  for (const [id, hips] of groups) {
+    const members = [...new Set([...hips].flatMap((h) => hipToIndex.get(h) ?? []))].sort(ascending);
+    if (members.length > 0) out.push({ id, members });
   }
   return out;
 }
@@ -209,7 +232,7 @@ export function inferBinaries(
   stars: Sorted<BinaryStar>,
 ): {
   nearest: Int32Array;
-  counts: Pick<MultiplicityCounts, 'binaryPairs' | 'binaryMutualPairs'>;
+  counts: Pick<MultiplicityDerivedCounts, 'binaryPairs' | 'binaryMutualPairs'>;
   mutual: (readonly [number, number])[];
 } {
   const cell = BINARY_MAX_SEP_PC;
@@ -282,14 +305,20 @@ export function mutualPairs(nearest: ArrayLike<number>): (readonly [number, numb
   return out;
 }
 
-/** See ./README.md#binary-primary-claims. */
-export function pairVariableClaims(
-  stars: Sorted<{ readonly pairComponent: boolean; readonly flags: number }>,
+/** The brighter of each mutual pair. README.md#geometric-binary-inference. */
+export function geometricClaims(
+  stars: readonly Pick<BinaryStar, 'absmag' | 'flags'>[],
+  mutual: readonly (readonly [number, number])[],
   claimed: ReadonlySet<number>,
-): PrimaryClaims<Pick<MultiplicityCounts, 'pairVariableWinged'>> {
-  const claims: number[] = [];
-  stars.forEach((s, i) => {
-    if (s.pairComponent && recordHasLight(s.flags) && !claimed.has(i)) claims.push(i);
-  });
-  return { claims, counts: { pairVariableWinged: claims.length } };
+): PrimaryVerdict[] {
+  return groupPrimaryClaims(stars, mutual.map((members) => ({ id: null, members })), claimed);
+}
+
+/** Each pair variable, as a group of its own. README.md#binary-primary-claims. */
+export function pairVariableClaims(
+  stars: Sorted<Pick<BinaryStar, 'absmag' | 'flags'> & { readonly pairComponent: boolean }>,
+  claimed: ReadonlySet<number>,
+): PrimaryVerdict[] {
+  const alone = stars.flatMap((s, i): RecordGroup[] => (s.pairComponent ? [{ id: null, members: [i] }] : []));
+  return groupPrimaryClaims(stars, alone, claimed);
 }

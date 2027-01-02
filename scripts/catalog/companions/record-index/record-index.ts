@@ -1,8 +1,8 @@
 // The row-index sidecar and the post-sort readers of resolvePairs. See README.md.
 
 import type { SystemOf } from '../identity/system-members-pure';
-import { groupPrimaryClaims, type PrimaryClaims } from '../../multiplicity/binary-flags-pure';
-import type { MultiplicityCounts } from '../../multiplicity/multiplicity-stage-pure';
+import { groupPrimaryClaims, type PrimaryVerdict } from '../../multiplicity/binary-flags-pure';
+import type { MultiplicityDerivedCounts } from '../../multiplicity/multiplicity-stage-pure';
 import { isMoreCanonicalAnchor, tokenLetters } from '../../../binaries/component-tokens-pure';
 import { hasRenderableOrbit } from '../../../../src/catalog-format/binaries/binaries-format';
 import type { CatalogRowIndexMap } from './catalog-row-index-map-pure';
@@ -63,7 +63,7 @@ export function renderableCompanionClaims(
   resolved: readonly ResolvedPair[],
   stars: Sorted,
   claimed: ReadonlySet<number>,
-): PrimaryClaims<Pick<MultiplicityCounts, 'renderableCompanionWinged'>> {
+): PrimaryVerdict[] {
   const drawnPerSystem = new Map<string, Set<number>>();
   for (const { pair, rendered } of resolved) {
     if (!distinctEnds(rendered)) continue;
@@ -73,8 +73,7 @@ export function renderableCompanionClaims(
     drawn.add(rendered.secondary);
   }
 
-  const { claims, counts } = groupPrimaryClaims(stars, [...drawnPerSystem.values()].map((drawn) => [...drawn]), claimed);
-  return { claims, counts: { renderableCompanionWinged: counts.flagged } };
+  return groupPrimaryClaims(stars, [...drawnPerSystem].map(([id, drawn]) => ({ id, members: [...drawn] })), claimed);
 }
 
 // ---- Component-letter search designations ------------------------------
@@ -97,7 +96,7 @@ type AnchoredPair = ResolvedPair & { readonly own: { readonly primary: number; r
 export function buildComponentDesignations(
   resolved: readonly ResolvedPair[],
   systemOf: SystemOf,
-): Pick<MultiplicityCounts, 'componentDesignations'> & { designations: Map<number, ComponentDesignation> } {
+): Pick<MultiplicityDerivedCounts, 'componentDesignations'> & { designations: Map<number, ComponentDesignation> } {
   const anchored = resolved.filter((r): r is AnchoredPair => r.own.primary !== null);
   const anchors = new Map<string, { comp: string; idx: number; system: number }>();
   for (const { pair, own: { primary } } of anchored) {

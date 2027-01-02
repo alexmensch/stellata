@@ -8,7 +8,7 @@ import {
   type CatalogManifest,
 } from '../../../src/catalog-format/record/catalog-pure';
 import {
-  ALLOCATION_LINEAGE, BRIGHTNESS_COLOUR_LINEAGE, COHERENCE_LINEAGE, NAMING_LINEAGE, OVERLAP_LINEAGE, PLACEMENT_LINEAGE,
+  ALLOCATION_LINEAGE, BRIGHTNESS_COLOUR_LINEAGE, COHERENCE_LINEAGE, MULTIPLICITY_LINEAGE, NAMING_LINEAGE, OVERLAP_LINEAGE, PLACEMENT_LINEAGE,
   PROMOTION_LINEAGE, SIZE_LINEAGE, type StageLineageSpec,
 } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
 import { CATALOG_PARTITION } from '../../../src/catalog-format/pipeline-outputs/data-files';
@@ -136,6 +136,7 @@ export function catalogEmission(
       coherence: naming.coherenceEmission,
       promotion: promotionEmission,
       overlap: passes.overlapEmission,
+      multiplicity: passes.multiplicityEmission,
       allocation: allocated.emission,
       naming: final.namingEmission,
     },
@@ -143,7 +144,8 @@ export function catalogEmission(
       { stage: 'inputs', block: { kind: 'counted', counts: built.inputsCounts } },
       { stage: 'placement', block: { kind: 'counted', counts: walk.placementEmission.counts } },
       { stage: derivedStage('placement'), block: { kind: 'counted', counts: walk.stats.placementDerived } },
-      { stage: 'multiplicity', block: { kind: 'counted', counts: passes.multiplicity } },
+      { stage: 'multiplicity', block: { kind: 'counted', counts: passes.multiplicityEmission.counts } },
+      { stage: derivedStage('multiplicity'), block: { kind: 'counted', counts: passes.multiplicityDerived } },
       { stage: 'gcvs', block: { kind: 'counted', counts: passes.gcvsCounts } },
       { stage: 'pulsation-anchor', block: { kind: 'counted', counts: passes.pulsationAnchorCounts } },
       { stage: 'allocation', block: { kind: 'counted', counts: allocated.emission.counts } },
@@ -187,6 +189,7 @@ interface CatalogEmissionInputs extends Pick<PreAllocation, 'sortedKey'> {
     readonly coherence: EmissionOf<typeof COHERENCE_LINEAGE>;
     readonly promotion: EmissionOf<typeof PROMOTION_LINEAGE>;
     readonly overlap: EmissionOf<typeof OVERLAP_LINEAGE>;
+    readonly multiplicity: EmissionOf<typeof MULTIPLICITY_LINEAGE>;
     readonly allocation: EmissionOf<typeof ALLOCATION_LINEAGE>;
     readonly naming: EmissionOf<typeof NAMING_LINEAGE>;
   };

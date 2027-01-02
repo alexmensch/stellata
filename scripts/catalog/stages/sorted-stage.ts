@@ -2,7 +2,7 @@
 // figures, variability, multiplicity, pair resolution, overlaps and system
 // membership. See README.md#the-phases.
 
-import { OVERLAP_LINEAGE } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
+import { MULTIPLICITY_LINEAGE, OVERLAP_LINEAGE } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
 import { serializeSystemMembership } from '../../../src/catalog-format/system-membership/system-membership-format';
 import { pairsFromRows } from '../../binaries/pairs-pure';
 import type { FileHashes } from '../../util/build-stamp';
@@ -14,11 +14,12 @@ import {
   resolvedMemberIndices,
 } from '../companions/record-index/record-index';
 import {
-  binaryPrimaries, buildHipToIndex, pairVariableClaims, groupPrimaryClaims, inferBinaries,
+  binaryPrimaries, buildHipToIndex, geometricClaims, inferBinaries, pairVariableClaims,
 } from '../multiplicity/binary-flags-pure';
 import { HIP_CCDM } from '../multiplicity/hip-ccdm-source';
+import { MULTIPLICITY_CODES, MULTIPLICITY_LINEAGE_BUDGET, multiplicityLineageLines } from '../multiplicity/multiplicity-lineage-pure';
 import {
-  multiplicityStatuses, multiplicitySummary, type MultiplicityCounts,
+  multiplicityStatuses, multiplicitySummary, type MultiplicityDerivedCounts,
 } from '../multiplicity/multiplicity-stage-pure';
 import {
   ccdmClaims, collectPhysicalPairKeys, doublesEvidence, parseHipCcdm,
@@ -40,7 +41,7 @@ import type { ReadStarsInputs } from '../parse/read-stars-inputs';
 import type { MultiplicityFields, NamedStar } from '../parse/stars-parse';
 import { attach, type Sorted } from '../record/record-phase';
 import { SIMBAD_OTYPE_MULTIPLE } from '../spectral/spectral-resolve';
-import { buildSystemMembership, lentDistanceRecords, systemMembershipSummary } from '../system-membership/system-membership-pure';
+import { buildSystemMembership, lentDistanceRecords } from '../system-membership/system-membership-pure';
 import { catalogCountedStageLineage } from './catalog-stage-lineage';
 import { stopwatch } from '../../util/stopwatch';
 
@@ -78,12 +79,12 @@ export function sortedPasses(sorted: Sorted, inputs: SortedPassInputs) {
 
   const rowIndexMap = buildCatalogRowIndexMap(records, inputs.synthGaiaBridges);
   const resolvedPairs = resolvePairs(pairsFromRows(inputs.multiplesRows), rowIndexMap);
-  const { primaries: binaryPrimaryIndices, counts: [, ccdm, pairVariables, renderableWings] } = binaryPrimaries(
-    (claimed) => groupPrimaryClaims(records, binaries.mutual, claimed),
-    (claimed) => ccdmClaims(records, doubles, claimed),
-    (claimed) => pairVariableClaims(records, claimed),
-    (claimed) => renderableCompanionClaims(resolvedPairs, records, claimed),
-  );
+  const primaries = binaryPrimaries({
+    geometric: (claimed) => geometricClaims(records, binaries.mutual, claimed),
+    ccdm: (claimed) => ccdmClaims(records, doubles, claimed),
+    'pair-variable': (claimed) => pairVariableClaims(records, claimed),
+    'renderable-companion': (claimed) => renderableCompanionClaims(resolvedPairs, records, claimed),
+  });
 
   const overlaps = physicalOverlaps(
     records, shippedPosition, orbitChainExemption(renderableOrbitRelations(resolvedPairs)),
@@ -106,16 +107,20 @@ export function sortedPasses(sorted: Sorted, inputs: SortedPassInputs) {
     records, multiplicityStatus: statuses.status, wdsPairs: resolvedPairs, doubles,
     geometricPairs: binaries.mutual, lentDistance: lentDistanceRecords(records, inputs.movedRecords),
   });
-  console.log(`  ${systemMembershipSummary(systems.counts)}`);
-  const multiplicity: MultiplicityCounts = {
-    ...binaries.counts, ...ccdm, ...pairVariables, ...renderableWings,
+  const multiplicityEmission = catalogCountedStageLineage({
+    spec: MULTIPLICITY_LINEAGE, codes: MULTIPLICITY_CODES,
+    lines: () => multiplicityLineageLines({ claims: primaries.verdicts, systems: systems.membership.systems, routes: systems.routes, refusals: systems.refusals }, records),
+    budget: MULTIPLICITY_LINEAGE_BUDGET, invariants: [], inputs: inputs.stepInputs,
+  });
+  const multiplicityDerived: MultiplicityDerivedCounts = {
+    ...binaries.counts, ccdmGroups: doubles.ccdmGroupCount, ccdmResolved: doubles.groups.length,
     ...componentCount, ...statuses.counts, ...systems.counts,
   };
-  console.log(`  ${multiplicitySummary(multiplicity)}`);
+  console.log(`  ${multiplicitySummary(multiplicityEmission.counts, multiplicityDerived)}`);
 
   return {
-    records, figureLines, gcvsCounts, pulsationAnchorCounts, componentDesignations, rowIndexMap, resolvedPairs, overlapEmission, multiplicity,
-    binaryPrimaries: binaryPrimaryIndices,
+    records, figureLines, gcvsCounts, pulsationAnchorCounts, componentDesignations, rowIndexMap, resolvedPairs, overlapEmission, multiplicityEmission, multiplicityDerived,
+    binaryPrimaries: primaries.primaries,
     multiplicityStatus: statuses.status,
     systemMembership: serializeSystemMembership(systems.membership),
   };
