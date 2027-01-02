@@ -22,7 +22,7 @@ import { MANUAL_STEPS } from './manual-step-outputs';
 import { pipelineTree } from '../pipeline-tree';
 import { pullInputProblems } from './pull-inputs';
 import { deriveRepoInputs, loadedRepoTable } from './repo-table';
-import { describesItself, isBuild, selectSteps, type Edge } from './step-table-pure';
+import { describesItself, isBuild, isRerunBake, selectSteps, type Edge } from './step-table-pure';
 import { MIRROR_STEPS, STEPS } from './steps';
 
 const CNS5 = CNS5_SOURCE.file;
@@ -82,6 +82,14 @@ describe('the step table', () => {
       ...readdirSync(workflows).filter((f) => f.endsWith('.yml')).map((f) => readFileSync(join(workflows, f), 'utf8')),
     ];
     expect(STEPS.steps.map((s) => s.entry).filter((entry) => texts.some((text) => text.includes(entry)))).toEqual([]);
+  });
+
+  it('has every workflow that builds the data check the committed records: no CI run re-runs a stale bake', () => {
+    const workflows = join(REPO_ROOT, '.github/workflows');
+    const building = readdirSync(workflows).filter((f) => f.endsWith('.yml'))
+      .flatMap((f) => readFileSync(join(workflows, f), 'utf8').split('\n').filter((line) => /pnpm run (build|build:data|dev|deploy)(?![:\w])/.test(line)));
+    expect(building.length).toBeGreaterThan(0);
+    expect(building.filter((line) => !/pnpm run build:data --verify-committed/.test(line))).toEqual([]);
   });
 
   it('keeps loops only through a manual step, and sets aside exactly the registry edges between the three allocating steps', () => {
@@ -163,6 +171,10 @@ describe('the step table', () => {
 
   const describingBakes = MANUAL_STEPS.filter((s) => s.kind === 'bake' && describesItself(s));
 
+  it('lets the runner run one bake', () => {
+    expect(MANUAL_STEPS.filter(isRerunBake).map((s) => s.name)).toEqual(['measure:band-resolved']);
+  });
+
   it('lists the describing bakes', () => {
     expect(describingBakes.map((s) => s.name)).toEqual(['measure:band-resolved', 'build:cloud-surfaces']);
   });
@@ -178,7 +190,10 @@ describe('the step table', () => {
     it.skipIf(!projected.every((path) => existsSync(tree.abs(path))))(
       'describes itself: Python under python3 -I -S, TypeScript through tsx',
       () => {
-        expect(describeStep(step, tree)).toMatchObject({ kind: 'bake', request: expect.any(Array) });
+        expect(describeStep(step, tree)).toMatchObject({
+          kind: 'bake', request: expect.any(Array),
+          ...(step.kind === 'bake' && step.rerunAfter !== undefined ? { requestFrom: step.rerunAfter } : {}),
+        });
       },
     );
   });

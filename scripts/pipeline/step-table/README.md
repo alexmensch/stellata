@@ -17,9 +17,12 @@ step, pull or bake (each `tsManual` entry in `manual-step-outputs.ts`), names it
 does, and one that describes itself exports `describe`
 ([util/README.md](../../util/README.md), `emit-artifacts.ts` entry); a Python
 one lists its files, plus any families.
+A bake the runner may run itself states `rerunAfter`, the files its `describe`
+names in `requestFrom` (`steps.test.ts` compares the two;
+[Step kinds](../README.md#step-kinds)).
 `package.json` keeps one-line targets that call the runner (`build:catalog` →
 `run.ts build:catalog`, `build:data` → `run.ts
-data`, every build step on the table) or `record.ts` (every manual step), and
+data`, every step the runner runs) or `record.ts` (every manual step), and
 never names a table step's entry file; `util/step-inputs.ts`'s `stepEntries`
 reads it from `steps.ts`.
 
@@ -97,7 +100,8 @@ The runner rejects the table, before running anything, when:
 
 - two steps declare the same output path (one writer per file, no
   exceptions);
-- the derived order among `build` steps has a cycle, other than through
+- the derived order among the steps the runner runs (`build` steps and
+  `rerunAfter` bakes) has a cycle, other than through
   the SID registry files (the registry loop, below);
 - a `build` step's declared output is a symlink on disk (the "never symlink
   `public/`" rule becomes this check);
@@ -121,7 +125,7 @@ A manual step sits in the derived order like any other: it is checked once
 the `build` steps that write its inputs have run, so a pull is judged against
 the request the run just rebuilt, and its readers run only after that check,
 so a stale pull is caught before anything builds on it. The one exception is
-an edge from a manual step's output that would close a loop. Those back edges
+an edge from the output of a step the runner never runs that would close a loop. Those back edges
 are dropped, and they are exactly the kept loops
 ([Loops through committed files](../README.md#loops-through-committed-files)), which the
 runner lists at load. In a kept loop the reader builds first and the pull's

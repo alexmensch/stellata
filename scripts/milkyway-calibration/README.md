@@ -10,14 +10,20 @@ pnpm run measure:band-resolved              # needs a built public/catalog.bin, 
 pnpm run measure:band-resolved -- --manifest path/to/catalog-manifest.json
 ```
 
-It is a TypeScript manual bake on the step table
-([Step kinds](../pipeline/README.md#step-kinds)), so `record.ts` runs it and
-writes `data/stamps/measure-band-resolved.json`. Its record holds a hash of
+It is a TypeScript bake on the step table
+([Step kinds](../pipeline/README.md#step-kinds)), recorded in
+`data/stamps/measure-band-resolved.json`. Its record holds a hash of
 each catalogue column in `STAR_FIELDS`, never the catalogue's bytes
 (`describe`, through `catalogColumnsProjection`): a catalogue rebuild that
-moves any measured column (any membership change does) stops the build and
-names this command, and one that moves only a name or an unread field
-leaves it fresh. A `--manifest` run measures another catalogue and writes no
+moves any measured column (any membership change does) stales it, as an edit
+to the code it imports does, and one that moves only a name or an unread field
+leaves it fresh.
+
+**A local `pnpm run build:data` reruns it when it is stale** and prints whether
+`resolved-hole-table.ts` moved; the record is to be committed either way, and a
+moved table also owes the re-pins [below](#what-the-run-says-and-what-it-does-not).
+CI never reruns it: a stale record fails the build there, naming the first
+command above. A `--manifest` run measures another catalogue and writes no
 record, so the table reads stale until a plain run.
 
 ```

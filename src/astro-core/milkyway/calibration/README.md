@@ -320,8 +320,8 @@ where they are non-uniform, on a layer that is pure fill.
 Half rather than single: `r16float` is core-filterable, where `r32float`
 needs the optional `float32-filterable` device feature.
 
-Regenerate the underlying table with `pnpm run measure:band-resolved` on a
-floor-on build when the build stops on it: the bake's record holds the
+The underlying table is `pnpm run measure:band-resolved`'s, which a local
+`build:data` reruns when it is stale: the bake's record holds the
 catalogue columns it measured, so a membership or photometry change
 stales it ([Band calibration measurements](/scripts/milkyway-calibration/README.md)). `MilkyWay.setResolvedHoleStrength(0)` — the `resolvedHole`
 slider in the debug panel — switches the hole off for an A/B, rebuilding the
@@ -355,8 +355,8 @@ The <!-- count:milkyway-sightlines/ngpResidual d2 -->25.28<!-- /count --> is *no
 `resolved-hole-table.ts` beside the hole** (`scripts/milkyway-calibration/`), and the residual moves
 with them. At V ≤ 11 the pole cap reads <!-- count:milkyway-sightlines/capNgp d3 -->24.160<!-- /count --> and the centre's <!-- count:milkyway-sightlines/capGc d3 -->22.300<!-- /count -->, so
 the star field carries **<!-- count:milkyway-sightlines/catalogueShareOfPoleTotalPct sig2 -->74<!-- /count --> %** of [Leinert 1998](/data/papers/index.md#leinert1998)'s pole total. **A record
-has to land INSIDE a 10° cap to move a row**, so a re-run the build demands
-can leave both rows where they were; when to re-run is the build's stop, not
+has to land INSIDE a 10° cap to move a row**, so a re-run can
+leave both rows where they were; the bake's record decides when to re-run, not
 the caps.
 
 [Leinert 1998](/data/papers/index.md#leinert1998)'s table is a sky model ([Wainscoat 1992](/data/papers/index.md#wainscoat1992)) for *all* stars,

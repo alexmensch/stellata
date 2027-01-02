@@ -14,14 +14,17 @@ import type { LoadedTable } from './step-table/load-table';
 import { holdStepLocks, LOCKS_LOST, type HeldLocks } from './locks/locks';
 import { pipelineTree, type PipelineTree } from './pipeline-tree';
 import { runTs } from './processes';
+import { recordStep, type RecordOptions } from './record-step';
 import {
-  claims, isBuild, selectSteps,
+  claims, isBuild, isRerunBake, selectSteps,
   type BuildStep, type OutputClaims, type ResolvedStep, type StepGraph,
 } from './step-table/step-table-pure';
 
 export type Verdict =
   | { readonly kind: 'fresh' }
   | { readonly kind: 'built' }
+  /** A bake run because it was stale; `moved` is the outputs that changed. */
+  | { readonly kind: 'rebaked'; readonly moved: readonly string[] }
   | { readonly kind: 'owed'; readonly bead: string }
   | { readonly kind: 'stale'; readonly changed: readonly Change[] }
   | { readonly kind: 'failed'; readonly reason: string }
@@ -33,11 +36,15 @@ export interface RunOptions {
   readonly force: boolean;
   readonly updateSnapshots: boolean;
   readonly verifyCommitted: boolean;
+  /** A TypeScript bake's input files, absolute, from its entry: what its record holds if the runner runs it. */
+  readonly deriveInputs: RecordOptions['deriveInputs'];
   readonly log: (line: string) => void;
 }
 
 
 const blocks = (v: Verdict): boolean => v.kind === 'stale' || v.kind === 'failed' || v.kind === 'skipped';
+
+const thrown = (err: unknown): Verdict => ({ kind: 'failed', reason: err instanceof Error ? err.message : String(err) });
 
 function rehashed(inputs: FileHashes, paths: readonly string[] | 'all', tree: PipelineTree): FileHashes {
   const keys = paths === 'all' ? Object.keys(inputs) : paths.map(tree.rel).filter((k) => k in inputs);
@@ -67,11 +74,35 @@ class Run {
     for (const name of selectSteps(this.graph, this.options.targets)) {
       const behind = this.blocker(name);
       const resolved = this.loaded.steps.get(name)!;
-      const verdict: Verdict = behind !== null ? { kind: 'skipped', behind } : await this.visit(resolved);
+      const verdict: Verdict = behind !== null ? { kind: 'skipped', behind } : await this.settle(resolved);
       this.verdicts.set(name, verdict);
-      this.options.log(describeVerdict(name, verdict));
+      this.options.log(describeVerdict(name, verdict, resolved, this.tree));
     }
     return this.verdicts;
+  }
+
+  private async settle(resolved: ResolvedStep): Promise<Verdict> {
+    const verdict = await this.visit(resolved);
+    return verdict.kind === 'stale' && isRerunBake(resolved.step) && !this.options.verifyCommitted
+      ? this.rebake(resolved.step.name)
+      : verdict;
+  }
+
+  /** Takes the bake's own locks, so `visit`'s are released first, and judges it again under them. */
+  private async rebake(name: string): Promise<Verdict> {
+    const { root, deriveInputs, log } = this.options;
+    try {
+      const outcome = await recordStep(this.loaded, { root, step: name, rerun: 'stale', args: [], deriveInputs, log });
+      switch (outcome.kind) {
+        case 'fresh':
+        case 'failed': return outcome;
+        case 'recorded': return { kind: 'rebaked', moved: outcome.moved };
+        case 'settled':
+        case 'partial': throw new Error(`a bake run whole came back ${outcome.kind}`);
+      }
+    } catch (err) {
+      return thrown(err);
+    }
   }
 
   private async visit(resolved: ResolvedStep): Promise<Verdict> {
@@ -83,7 +114,7 @@ class Run {
         : manualFreshness(step, resolved.outputs, this.tree, manualDescription(step, this.tree));
       return verdict.kind === 'failed' || await held.stillHeld() ? verdict : LOCKS_LOST;
     } catch (err) {
-      return { kind: 'failed', reason: err instanceof Error ? err.message : String(err) };
+      return thrown(err);
     } finally {
       await held.release();
     }
@@ -142,10 +173,13 @@ function movedCommittedOutputs(tree: PipelineTree, outputs: OutputClaims): strin
 }
 
 
-function describeVerdict(name: string, verdict: Verdict): string {
+function describeVerdict(name: string, verdict: Verdict, { outputs }: ResolvedStep, tree: PipelineTree): string {
   switch (verdict.kind) {
     case 'fresh': return `· ${name} fresh`;
     case 'built': return `✓ ${name} built`;
+    case 'rebaked': return verdict.moved.length === 0
+      ? `✓ ${name} re-recorded: ${stampedOutputs(outputs).map(tree.rel).join(', ')} unchanged; commit its record`
+      : `✓ ${name} re-recorded: ${verdict.moved.join(', ')} moved; re-pin the tests and figures that read it, and commit it with its record`;
     case 'owed': return `! ${name} owed: built on its last answers, though its request has moved since; re-pull owed in ${verdict.bead}`;
     case 'stale': return `✗ ${name} stale (${verdict.changed.map(describeChange).join(', ')}): run ${rerunCommand(name)}`;
     case 'failed': return `✗ ${name} failed: ${verdict.reason}`;

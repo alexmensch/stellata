@@ -34,7 +34,7 @@ flowchart TD
     JPL["JPL Horizons<br/>planet orbits · deep-space probes"]
   end
 
-  PULL["Every network pull and offline bake is a step<br/>with a committed record. A stale one stops the<br/>build, which names the command to run.<br/>The build itself never touches the network."]
+  PULL["Every network pull and offline bake is a step<br/>with a committed record. A stale one stops the<br/>build, which names the command to run;<br/>one bake a local build re-runs itself.<br/>The build itself never touches the network."]
   PULL -.-> SRC
 
   subgraph MULT["Multiple-star assembly"]

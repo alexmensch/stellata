@@ -1,8 +1,8 @@
 // Every WDS pair row the binaries pipeline decides, keyed on its founding row, as the `pairs` lineage stage. See README.md#pairs-lineage.
 
 import { identityRow, recordKeyCells, type IdentityRow } from '../catalog/lineage/identity/identity-pure';
-import { stageLines, stageRow, type LineageLine, type LineageParams, type LineageRow } from '../catalog/lineage/lineage-row-pure';
-import { enumParam, optional, textParam } from '../catalog/lineage/reason-codes/code-params-pure';
+import { stageLines, stageRow, type LineageLine, type LineageRow } from '../catalog/lineage/lineage-row-pure';
+import { enumParam, optional, paramPerName, textParam, type ParamValues } from '../catalog/lineage/reason-codes/code-params-pure';
 import { exactDates, kebab, outcomeCode, retired, stageCodes, taggedCodes, withParams, type StageCounts } from '../catalog/lineage/reason-codes/reason-codes-pure';
 import { synthDesignation } from '../sid/sid-pure';
 import { sourceRowRefText } from '../util/sources/row-ref-pure';
@@ -14,11 +14,11 @@ import type { ReferenceCatalogs } from './load/reference-catalogs';
 import type { Stage6Result } from './multiples/attach-multiples';
 import type { MultiplesRecord } from './multiples-record-pure';
 import type { Stage5Result } from './optical/attach-optical';
-import { ANSWERS } from './optical/evidence-pure';
+import { ANSWERS, type Answer } from './optical/evidence-pure';
 import {
   DISAGREE_TAGS, DISAGREEMENTS, disagreementOf, HEARD_WITNESSES, isRejectedVia, OPTICAL_KEPT_VIA, OPTICAL_REJECT_VIA,
   OPTICAL_VIA_PROPERTIES, tagOf,
-  type Judgement, type OpticalVia, type RejectedVia,
+  type Judgement, type OpticalVia, type RejectedVia, type HeardWitness,
 } from './optical/witnesses-pure';
 import type { DecomposedPair, ResolvedComponent } from './resolve/components-pure';
 import { componentIdParams } from './resolve/resolve-lineage-pure';
@@ -64,12 +64,19 @@ const TIER_REJECTED_VIA = TIER_REJECTED.map((t) => `${t}_rejected` as const);
 
 const DEPARTED = 'A component it names that no kept pair names leaves multiples.tsv, so a SID keyed on that component\'s synthetic key retires.';
 
-/** `pairParams`' declaration. */
-const PAIR_PARAMS = {
-  primary: textParam(), primary_gaia: optional(textParam()), primary_hip: optional(textParam()),
-  secondary: textParam(), secondary_gaia: optional(textParam()), secondary_hip: optional(textParam()),
-};
-const DISAGREE_PARAMS = { ...PAIR_PARAMS, ...Object.fromEntries(HEARD_WITNESSES.map((name) => [name, optional(enumParam(ANSWERS))])) };
+type Side = 'primary' | 'secondary';
+type SideDeclarations<S extends Side> =
+  Readonly<Record<S, ReturnType<typeof textParam>> & Record<`${S}_gaia` | `${S}_hip`, typeof OPTIONAL_TEXT>>;
+
+const OPTIONAL_TEXT = optional(textParam());
+
+/** `sideParams`' declaration. */
+function sideDeclarations<S extends Side>(side: S): SideDeclarations<S> {
+  return { [side]: textParam(), [`${side}_gaia`]: OPTIONAL_TEXT, [`${side}_hip`]: OPTIONAL_TEXT } as SideDeclarations<S>;
+}
+
+const PAIR_PARAMS = { ...sideDeclarations('primary'), ...sideDeclarations('secondary') };
+const DISAGREE_PARAMS = { ...PAIR_PARAMS, ...paramPerName(HEARD_WITNESSES, optional(enumParam(ANSWERS))) };
 
 const DISAGREE_ADDED = exactDates(DISAGREE_TAGS, {
   fitting_orbit_over_motion: '2026-12-28', fitting_orbit_over_parallax_gap: '2026-12-28', fitting_orbit_over_separation: '2026-12-28',
@@ -80,9 +87,9 @@ const DISAGREE_ADDED = exactDates(DISAGREE_TAGS, {
 });
 
 export const PAIRS_CODES = stageCodes(PAIRS_LINEAGE.stage, {
-  'duplicate-row': outcomeCode('2026-11-15', 'A WDS summary row repeating another\'s wds_id, discoverer and components; the more-observed row is kept.'),
+  'duplicate-row': withParams(outcomeCode('2026-11-15', 'A WDS summary row repeating another\'s wds_id, discoverer and components; the more-observed row is kept.'), {}),
   'one-star': withParams(outcomeCode('2027-01-01', 'A WDS entry naming the star another entry of its primary names; the star ships under the earlier letter, and a SID keyed on this entry\'s letter merges into it.', 'merge'), {}),
-  ...taggedCodes('blank-', Object.keys(UNPAIRED_BLANKS) as UnpairedBlank[], { deferred: '2026-11-15', donor: '2026-11-15', enumerated: '2026-11-15' }, (added, b) => outcomeCode(added, UNPAIRED_BLANKS[b])),
+  ...taggedCodes('blank-', Object.keys(UNPAIRED_BLANKS) as UnpairedBlank[], { deferred: '2026-11-15', donor: '2026-11-15', enumerated: '2026-11-15' }, (added, b) => withParams(outcomeCode(added, UNPAIRED_BLANKS[b]), {})),
   ...taggedCodes('optical.', OPTICAL_KEPT_VIA, {
     fitting_orbit_kept: '2026-12-28', gaia_pair_kept: '2026-12-28', magnitude_kept: '2026-12-28', mixed_parallax_kept: '2026-12-28',
     motion_kept: '2026-12-28', moved_apart_kept: '2026-12-28', wds_flag_kept: '2026-12-28', wide_binary_kept: '2026-12-28',
@@ -126,18 +133,18 @@ export interface PairDecisions {
   };
 }
 
-function sideParams(side: 'primary' | 'secondary', c: ResolvedComponent): LineageParams {
+function sideParams<S extends Side>(side: S, c: ResolvedComponent): ParamValues<SideDeclarations<S>> {
   const ids = Object.entries(componentIdParams(c)).map(([key, value]) => [`${side}_${key}`, value]);
-  return { [side]: c.component, ...Object.fromEntries(ids) };
+  return { [side]: c.component, ...Object.fromEntries(ids) } as ParamValues<SideDeclarations<S>>;
 }
 
 /** Each side's letter, Gaia source and `hip:`, the forms trace matches a pair on. */
-export function pairParams(p: DecomposedPair): LineageParams {
+export function pairParams(p: DecomposedPair): ParamValues<typeof PAIR_PARAMS> {
   return { ...sideParams('primary', p.primary), ...sideParams('secondary', p.secondary) };
 }
 
 /** What every witness heard on the pair said, by its name. */
-function answerParams({ decider, heard }: Judgement): LineageParams {
+function answerParams({ decider, heard }: Judgement): Readonly<Partial<Record<HeardWitness, Answer>>> {
   return Object.fromEntries([decider, ...heard].map(({ witness, answer }) => [witness, answer]));
 }
 

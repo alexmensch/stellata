@@ -154,10 +154,10 @@ function symlinkedOutputs(root: string, outputs: OutputClaims): string[] {
 
 async function readsOf(step: StepEntry, tree: PipelineTree, options: LoadOptions): Promise<readonly string[]> {
   if (step.kind !== 'build') {
+    const declared = step.kind === 'bake' ? step.rerunAfter ?? [] : [];
     const read = readManualRecord(step, tree.manualStamp(step.name));
-    if (read.kind !== 'read') return [];
-    const { record } = read;
-    return [...Object.keys(record.stamp.inputs), ...record.requestFrom].map(tree.abs);
+    const recorded = read.kind === 'read' ? [...Object.keys(read.record.stamp.inputs), ...read.record.requestFrom] : [];
+    return [...new Set([...recorded, ...declared])].map(tree.abs);
   }
   return options.deriveInputs(tree.abs(step.entry));
 }

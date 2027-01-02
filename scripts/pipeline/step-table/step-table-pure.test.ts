@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  ALL_BUILD_STEPS, deriveGraph, expandTargets, selectSteps, writersOf,
+  ALL_RUN_STEPS, deriveGraph, expandTargets, selectSteps, writersOf,
   type Derived, type ResolvedStep, type StepGraph,
 } from './step-table-pure';
 
@@ -16,6 +16,14 @@ function ts(name: string, outputs: string[], reads: string[] = []): ResolvedStep
 function pull(name: string, outputs: string[], reads: string[]): ResolvedStep {
   return {
     step: { name, kind: 'pull', inputs: [], language: 'python', entry: `/r/${name}.py`, outputs },
+    outputs: { files: outputs, families: [] },
+    reads,
+  };
+}
+
+function rerunBake(name: string, outputs: string[], reads: string[]): ResolvedStep {
+  return {
+    step: { name, kind: 'bake', describes: true, rerunAfter: reads, language: 'python', entry: `/r/${name}.py`, outputs },
     outputs: { files: outputs, families: [] },
     reads,
   };
@@ -78,7 +86,7 @@ describe('deriveGraph', () => {
 
   it('rejects a cycle among build steps, naming it', () => {
     const d = deriveGraph([ts('a', ['/r/a'], ['/r/b']), ts('b', ['/r/b'], ['/r/a'])], []);
-    expect(problems(d)).toEqual(['the build steps form a cycle: a → b → a']);
+    expect(problems(d)).toEqual(['the steps the runner runs form a cycle: a → b → a']);
   });
 
   it('rejects two steps whose names give one stamp and lock file', () => {
@@ -121,10 +129,23 @@ describe('deriveGraph', () => {
   });
 });
 
+describe('a bake the runner runs', () => {
+  it('rejects a loop through its output, which would leave the reader built on the last one', () => {
+    const catalog = ts('catalog', ['/r/catalog.bin'], ['/r/table.ts']);
+    expect(problems(deriveGraph([catalog, rerunBake('measure', ['/r/table.ts'], ['/r/catalog.bin'])], [])))
+      .toEqual(['the steps the runner runs form a cycle: catalog → measure → catalog']);
+  });
+});
+
 describe('expandTargets', () => {
-  it('reads the whole-table target as every build step, in table order, once', () => {
+  it('reads the whole-table target as every build step and every bake the runner runs, never a pull', () => {
+    const steps = [ts('a', ['/r/a']), rerunBake('bake', ['/r/t'], ['/r/a']), pull('p', ['/r/p'], [])].map((s) => s.step);
+    expect(expandTargets(steps, [ALL_RUN_STEPS])).toEqual(['a', 'bake']);
+  });
+
+  it('keeps table order and names a target once', () => {
     const steps = [ts('a', ['/r/a']), ts('b', ['/r/b'])].map((s) => s.step);
-    expect(expandTargets(steps, [ALL_BUILD_STEPS, 'b'])).toEqual(['a', 'b']);
+    expect(expandTargets(steps, [ALL_RUN_STEPS, 'b'])).toEqual(['a', 'b']);
     expect(expandTargets(steps, ['b'])).toEqual(['b']);
   });
 });

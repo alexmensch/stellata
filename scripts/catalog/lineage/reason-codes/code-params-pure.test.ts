@@ -1,9 +1,9 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import {
-  declaredParams, decimalParam, enumParam, optional, textParam, type ParamValues,
+  declaredParams, decimalParam, enumParam, optional, optionalTexts, textParam, textParams, type ParamValues,
 } from './code-params-pure';
-import { outcomeCode, stageCodes, withParams, type CodeParams } from './reason-codes-pure';
-import { stageRow, type LineageParams, type RowParams } from '../lineage-row-pure';
+import { outcomeCode, retired, stageCodes, taggedCodes, withParams, type CodeParams } from './reason-codes-pure';
+import { rowParamsAs, stageRow, type LineageParams, type RowParams } from '../lineage-row-pure';
 
 const DECLARED = {
   absmag: decimalParam(2),
@@ -37,12 +37,27 @@ describe('declaredParams', () => {
     }
   });
 
+  it('refuses an empty text, required or optional', () => {
+    expect(() => declaredParams(textParams('note'), { note: '' }, () => 'w')).toThrow('w: param "note" = ""');
+    expect(() => declaredParams(DECLARED, { absmag: '1.00', kind: 'a', note: '' }, () => 'w')).toThrow('w: param "note" = ""');
+  });
+
   it('holds no params for a code declaring none', () => {
     expect(declaredParams({}, {}, () => 'w')).toEqual({});
   });
 });
 
 describe('the declaration constructors', () => {
+  it('declares a required text param per name, in order', () => {
+    expect(Object.entries(textParams('b', 'a'))).toEqual([['b', textParam()], ['a', textParam()]]);
+    expectTypeOf<ParamValues<ReturnType<typeof textParams<'a' | 'b'>>>>().toEqualTypeOf<{ readonly a: string; readonly b: string }>();
+  });
+
+  it('declares an optional text param per name, in order', () => {
+    expect(Object.entries(optionalTexts('b', 'a'))).toEqual([['b', optional(textParam())], ['a', optional(textParam())]]);
+    expectTypeOf<ParamValues<ReturnType<typeof optionalTexts<'a' | 'b'>>>>().toEqualTypeOf<{ readonly a?: string; readonly b?: string }>();
+  });
+
   it('refuses a decimal with no places and an enum with no values', () => {
     expect(() => decimalParam(0)).toThrow();
     expect(() => enumParam([])).toThrow();
@@ -65,6 +80,27 @@ describe('the param type derives from the declaration', () => {
     expectTypeOf<RowParams<typeof mixed, 'declared'>>().toEqualTypeOf<LineageParams>();
   });
 
+  it('admits no param of a code declaring none', () => {
+    const codes = stageCodes('demo', { bare: withParams(outcomeCode('2026-01-01', 'A code with no params.'), {}) });
+    // @ts-expect-error the code declares no params
+    expect(() => stageRow(codes, 'k', 'bare', { extra: 'x' }, [])).toThrow('param "extra" is not declared');
+  });
+
+  it('asks no params of a retired code, which no live row carries', () => {
+    const codes = stageCodes('demo', {
+      declared: withParams(outcomeCode('2026-01-01', 'A declared code.'), DECLARED),
+      gone: outcomeCode('2026-01-01', 'A retired code.', 'none', retired('2026-01-02')),
+    });
+    expectTypeOf<RowParams<typeof codes, 'declared'>>().toEqualTypeOf<ParamValues<typeof DECLARED>>();
+    expectTypeOf<RowParams<typeof codes, 'gone'>>().toEqualTypeOf<never>();
+  });
+
+  it('keeps the declaration of a code built per tag', () => {
+    const codes = stageCodes('demo', taggedCodes('by.', ['one_way', 'other'], { one_way: '2026-01-01', other: '2026-01-01' },
+      (added, tag) => withParams(outcomeCode(added, `Decided ${tag}.`), DECLARED)));
+    expectTypeOf<RowParams<typeof codes, 'by.one-way'>>().toEqualTypeOf<ParamValues<typeof DECLARED>>();
+  });
+
   it('reads a stage code\'s declared params', () => {
     const codes = stageCodes('demo', { declared: withParams(outcomeCode('2026-01-01', 'A declared code.'), DECLARED) });
     expectTypeOf<CodeParams<typeof codes, 'declared'>>().toEqualTypeOf<ParamValues<typeof DECLARED>>();
@@ -83,6 +119,12 @@ describe('stageRow over a code that declares its params', () => {
 
   it('refuses params its declaration does not admit, naming the code and key', () => {
     expect(() => stageRow(codes, 'k', 'declared', { kind: 'z', absmag: '1.25' }, [])).toThrow('demo.declared (key k): param "kind"');
+  });
+
+  it('reads a row back under its own code only', () => {
+    const row = stageRow(codes, 'k', 'declared', { kind: 'a', absmag: '1.25' }, []);
+    expect(rowParamsAs(codes, row, 'declared')).toEqual({ kind: 'a', absmag: '1.25' });
+    expect(() => rowParamsAs(codes, row, 'undeclared')).toThrow('k: demo.declared read as undeclared');
   });
 
   it('writes an undeclared code\'s params as given', () => {
