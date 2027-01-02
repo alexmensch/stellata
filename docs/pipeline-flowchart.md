@@ -324,12 +324,12 @@ across the model.
 **Brightness and colour index.** A star's visual (Johnson V) magnitude is
 transformed from Gaia's own broadband measurements through a published
 relation ([Riello 2021](/data/papers/index.md#riello2021)), which covers
-<!-- count:build-catalog/brightness-colour.v.gaia-riello.gaia-colour -->956,571<!-- /count --> stars at Gaia's own colour and
-<!-- count:build-catalog/brightness-colour.v.gaia-riello.combined-colour -->7,239<!-- /count --> more at Gaia's and Tycho-2's combined, where a close neighbour's
+<!-- count:build-catalog/brightness-colour.v.gaia-riello.gaia-colour -->956,603<!-- /count --> stars at Gaia's own colour and
+<!-- count:build-catalog/brightness-colour.v.gaia-riello.combined-colour -->7,240<!-- /count --> more at Gaia's and Tycho-2's combined, where a close neighbour's
 light may be mixed into Gaia's. Gaia's detectors saturate on the brightest stars, so
-those fall back to Hipparcos's printed V (<!-- count:build-catalog/brightness-colour.v.printed-hip -->966<!-- /count -->), then Tycho-2
-(<!-- count:build-catalog/brightness-colour.v.tycho2.inside-bt-vt-range -->186<!-- /count --> inside its colour range, <!-- count:build-catalog/brightness-colour.v.tycho2.outside-bt-vt-range -->6<!-- /count --> outside)
-and the Gliese catalogue (<!-- count:build-catalog/brightness-colour.v.gliese -->21<!-- /count -->). The B−V colour index follows a similar
+those fall back to Hipparcos's printed V (<!-- count:build-catalog/brightness-colour.v.printed-hip -->951<!-- /count -->), then Tycho-2
+(<!-- count:build-catalog/brightness-colour.v.tycho2.inside-bt-vt-range -->187<!-- /count --> inside its colour range, <!-- count:build-catalog/brightness-colour.v.tycho2.outside-bt-vt-range -->6<!-- /count --> outside)
+and the Gliese catalogue (<!-- count:build-catalog/brightness-colour.v.gliese -->22<!-- /count -->). The B−V colour index follows a similar
 ladder: a published Gaia colour relation, then Hipparcos's printed B−V,
 then Gaia's synthetic photometry, then the colour implied by the
 spectral class. Intrinsic brightness is always *derived* from the
@@ -365,7 +365,7 @@ genuinely measured depth (Alpha Centauri and Proxima) survives.
 **Missing companions.** Thousands of well-known companions — Sirius B,
 the components of Algol — have no entry of their own in general star
 catalogues. These are minted as first-class objects from the
-multiple-star table (<!-- count:build-catalog/promotion.minted.keyed -->4,193<!-- /count --> keyed on an identifier of their own, <!-- count:build-catalog/promotion.minted.synthetic -->11,663<!-- /count --> addressed by a synthetic key), positioned by
+multiple-star table (<!-- count:build-catalog/promotion.minted.keyed -->4,190<!-- /count --> keyed on an identifier of their own, <!-- count:build-catalog/promotion.minted.synthetic -->11,662<!-- /count --> addressed by a synthetic key), positioned by
 their own measurement, else by their orbit or measured separation off their
 primary ([Position](/scripts/catalog/companions/placement/README.md#position)), and given an honest brightness:
 a companion never inherits its primary's full brightness, and a row with
