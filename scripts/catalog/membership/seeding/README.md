@@ -106,7 +106,7 @@ founds no record, a designation of the record concerned, and why, as the
 
 | `reason` | Rows | What the named record is |
 |---|---|---|
-| `every_hd` | <!-- count:membership-manifest/membership.on-record.every-hd -->336<!-- /count --> | the holder of every HD IV/25 gives the entry ([above](#an-entry-that-is-a-component)). The entry may still have a Gliese number of its own (`stellata-hooj.46.10`) |
+| `every_hd` | <!-- count:membership-manifest/membership.on-record.every-hd -->337<!-- /count --> | the holder of every HD IV/25 gives the entry ([above](#an-entry-that-is-a-component)). The entry may still have a Gliese number of its own (`stellata-hooj.46.10`) |
 | `same_number` | <!-- count:membership-manifest/membership.on-record.same-number -->0<!-- /count --> | the star of an earlier CNS5 row of the number |
 | `same_source` | <!-- count:membership-manifest/membership.on-record.same-source -->0<!-- /count --> | the star on the Gaia source the row binds |
 | `same_hip` | <!-- count:membership-manifest/membership.on-record.same-hip -->0<!-- /count --> | the star of the HIP the row prints, the row binding no source |
@@ -221,8 +221,9 @@ Every HD that is not simply IV/25's for the entry writes a `seed.hd.*` lineage
 row saying why, and a withheld one names the entry that holds it. Where SIMBAD
 was never asked about the HIP's own entry, which only a build on an
 [owed](../../../pipeline/README.md#an-owed-re-pull) pull meets, an HD it could still
-name there stays off the record under `seed.hd.unasked`: HD 348058 stays with
-TYC 1571-96-1, IV/25's entry, and not with HIP 89018's 1571-704-1.
+name there stays off the record under `seed.hd.unasked`. Once SIMBAD names it on
+that entry, the HIP's record takes it: HD 348058 is HIP 89018's (XZ Her, TYC
+1571-704-1), though IV/25 prints it on TYC 1571-96-1.
 
 ### A ruling that no longer holds
 

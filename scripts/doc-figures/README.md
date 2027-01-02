@@ -53,7 +53,7 @@ rewrite-doc-figures.ts     pnpm run docs:figures. Rewrites stale figures in
 <!-- count:<stem>/<json.path>[ sigN|kN|dN] -->FIGURE<!-- /count -->
 ```
 
-In prose the marker is invisible: "<!-- count:membership-manifest/membership.on-record.every-hd -->336<!-- /count -->
+In prose the marker is invisible: "<!-- count:membership-manifest/membership.on-record.every-hd -->337<!-- /count -->
 entries found no record" reads as a plain sentence, its figure
 owned by `membership-manifest/membership.on-record.every-hd`.
 
