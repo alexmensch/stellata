@@ -18,6 +18,8 @@ scripts/catalog/companions/eclipsing-pair/
                                    eclipsing solutions (multiples.tsv's
                                    gaia_solution), the MSC's pairs, and the
                                    counts.
+  coincidence-rate-gate.test.ts    What each coincidence rate would cost on the
+                                   built catalogue (#the-coincidence-rate).
   eclipse-geometry-pure.ts         Whether an orbit of known tilt brings its
     (+ test)                       two stars in line as seen from Sol.
   eclipse-geometry-gate.test.ts    That, on the built file's eclipsing pairs
@@ -55,15 +57,16 @@ when each is the other's nearest in period, beyond coincidence.
 one sought, the error rate the owner accepts
 ([§ 9](/docs/catalog-driver.md#9-settling-a-disputed-fact-and-testing-a-rule-before-building-it)).
 `coincidenceOdds` counts it from every drawn orbit's period, so it moves with
-the data. Measured 2027-01-01 on 1,446 eclipse periods against 3,999 drawn
-orbits:
+the data. An unrelated orbit under 30 d is the likeliest to pass, since most
+eclipse periods are that short. `coincidence-rate-gate.test.ts` measures each
+rate on the built catalogue:
 
-| Rate | Unrelated orbits passing | of those under 30 d | 37 true pairs kept | 25 others named |
+| Rate | Unrelated orbits under 30 d passing | Flagged companions the period also names | Flagged stars it names otherwise | Unflagged stars named |
 | --- | --- | --- | --- | --- |
-| 0.3 % | 0.27 % | 2.4 % | 35 | 0 |
-| 0.5 % | 0.48 % | 4.2 % | 37 | 0 |
-| 1 % | 0.98 % | 8.7 % | 37 | 0 |
-| 5 % | 5.0 % | 44 % | 37 | 1 |
+| 0.3 % | 2.9 % | 26 | 0 | 10 |
+| 0.5 % | 4.7 % | 26 | 0 | 11 |
+| 1 % | 9.1 % | 26 | 0 | 11 |
+| 5 % | 44.6 % | 26 | 0 | 12 |
 
 ## The double check
 

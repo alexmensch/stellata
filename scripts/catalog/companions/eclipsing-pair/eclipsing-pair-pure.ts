@@ -57,20 +57,21 @@ export function coincidenceOdds(orbit: Timed, periodDays: number, tries: number,
 
 /** Each listed pair that is a drawn orbit: each the other's nearest in period, beyond coincidence. */
 function listedAsDrawn(
-  listed: readonly ListedPair[], drawn: readonly DrawnOrbit[], all: readonly DrawnOrbit[],
+  listed: readonly ListedPair[], drawn: readonly DrawnOrbit[], all: readonly DrawnOrbit[], rate: number,
 ): ReadonlyMap<ListedPair, DrawnOrbit> {
   const out = new Map<ListedPair, DrawnOrbit>();
   for (const pair of listed) {
     const orbit = nearest(drawn, pair.periodDays);
     if (orbit === null || nearest(listed, orbit.periodDays) !== pair) continue;
-    if (coincidenceOdds(orbit, pair.periodDays, drawn.length, all) < COINCIDENCE_RATE) out.set(pair, orbit);
+    if (coincidenceOdds(orbit, pair.periodDays, drawn.length, all) < rate) out.set(pair, orbit);
   }
   return out;
 }
 
-/** One verdict per star that is an end of a drawn orbit. */
+/** One verdict per star that is an end of a drawn orbit; `rate` is another than the accepted one only to measure it. */
 export function eclipseVerdicts(
   stars: readonly EclipsingStar[], all: readonly DrawnOrbit[], listedOf: (wdsId: string) => readonly ListedPair[],
+  rate = COINCIDENCE_RATE,
 ): EclipseVerdict[] {
   const byRecord = new Map<number, DrawnOrbit[]>();
   for (const o of all) for (const end of o.ends) pushTo(byRecord, end, o);
@@ -81,14 +82,14 @@ export function eclipseVerdicts(
     const systems = [...new Set(own.map((o) => o.wdsId))];
     const matches = systems.map((wdsId) => {
       const listed = listedOf(wdsId);
-      return { listed, asDrawn: listedAsDrawn(listed, bySystem.get(wdsId) ?? [], all) };
+      return { listed, asDrawn: listedAsDrawn(listed, bySystem.get(wdsId) ?? [], all, rate) };
     });
 
     const undrawn = matches.flatMap(({ listed, asDrawn }) => listed.filter((p) => !asDrawn.has(p)));
     const closest = nearest<DrawnOrbit | ListedPair>([...own, ...undrawn], periodDays);
     const ownClosest = own.find((o) => o === closest);
     const byPeriod = ownClosest !== undefined
-      && coincidenceOdds(ownClosest, periodDays, own.length, all) < COINCIDENCE_RATE ? ownClosest : null;
+      && coincidenceOdds(ownClosest, periodDays, own.length, all) < rate ? ownClosest : null;
 
     const flagged = matches.flatMap(({ listed, asDrawn }) => listed.filter((p) => p.eclipsing).map((p) => asDrawn.get(p) ?? null));
     const ownOf = (orbits: readonly (DrawnOrbit | null)[]) => nearest(own.filter((o) => orbits.includes(o)), periodDays);
