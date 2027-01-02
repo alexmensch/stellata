@@ -12,7 +12,10 @@ import { MULTIPLICITY_LINEAGE } from '../../../src/catalog-format/pipeline-outpu
 import {
   nodeRecords, type MembershipSystem, type SystemNode,
 } from '../../../src/catalog-format/system-membership/system-membership-format';
-import { PRIMARY_CLAIMANTS, type ClaimVerdict, type RecordGroup } from './binary-flags-pure';
+import { WDS_IDENTITY_MAX_ARCMIN } from '../system-membership/wds-trees-pure';
+import {
+  BINARY_MAX_SEP_PC, OPTICAL_DOUBLE_MIN_SEP_PC, PRIMARY_CLAIMANTS, type ClaimVerdict, type RecordGroup,
+} from './binary-flags-pure';
 import { HIP_CCDM_ROW_KEY } from './hip-ccdm-row-key-pure';
 
 export const MULTIPLICITY_LINEAGE_BUDGET = { gzipBytes: 10_200_000, writeMs: 18_000 };
@@ -24,7 +27,7 @@ const CCDM_ID = optional(TEXT);
 const PLACE = { system: TEXT, position: TEXT };
 
 export const MULTIPLICITY_CODES = stageCodes(MULTIPLICITY_LINEAGE.stage, {
-  'primary.geometric': withParams(outcomeCode(ADDED, 'The record carries the binary-primary flag: it is the brighter of a mutual nearest pair within 0.005 pc, the other cited.'), {}),
+  'primary.geometric': withParams(outcomeCode(ADDED, `The record carries the binary-primary flag: it is the brighter of a mutual nearest pair within ${BINARY_MAX_SEP_PC} pc, the other cited.`), {}),
   'primary.ccdm': withParams(outcomeCode(ADDED, 'The record carries the binary-primary flag: it is the brightest lit member of a CCDM or curated double no earlier claimant reached, the rest cited.'), { ccdm_id: CCDM_ID }),
   'primary.pair-variable': withParams(outcomeCode(ADDED, 'The record carries the binary-primary flag: its GCVS type names a close pair, and no earlier claimant took it.'), { gcvs: TEXT }),
   'primary.renderable-companion': withParams(outcomeCode(ADDED, 'The record carries the binary-primary flag: it is the brightest end of its WDS system\'s drawn pairs, the other ends cited, and no earlier claimant took one.'), { wds_id: TEXT }),
@@ -32,17 +35,17 @@ export const MULTIPLICITY_CODES = stageCodes(MULTIPLICITY_LINEAGE.stage, {
   'primary.group-claimed': withParams(refusalCode(ADDED, 'A claimant\'s pick, passed over because its group already holds the primary params.holder names: the pick itself, or another member.'), {
     claimant: enumParam(PRIMARY_CLAIMANTS), holder: TEXT, group: optional(TEXT),
   }),
-  'primary.optical': withParams(refusalCode(ADDED, 'The CCDM claimant\'s pick, refused because its nearest group member lies over 1 pc from it at Gaia-quality distances.'), { ccdm_id: CCDM_ID }),
+  'primary.optical': withParams(refusalCode(ADDED, `The CCDM claimant's pick, refused because its nearest group member lies over ${OPTICAL_DOUBLE_MIN_SEP_PC} pc from it at Gaia-quality distances.`), { ccdm_id: CCDM_ID }),
   'system.wds': withParams(outcomeCode(ADDED, 'The record sits where its WDS system\'s component tree puts it, at params.component or, with none, at the tree\'s root; the founding rows of the pairs naming it are cited.'), {
     ...PLACE, wds_id: TEXT, component: optional(TEXT),
   }),
-  'system.geometric': withParams(outcomeCode(ADDED, 'The record joins its system beside the mutual nearest neighbour cited, within 0.005 pc; no WDS tree places it.'), PLACE),
+  'system.geometric': withParams(outcomeCode(ADDED, `The record joins its system beside the mutual nearest neighbour cited, within ${BINARY_MAX_SEP_PC} pc; no WDS tree places it.`), PLACE),
   'system.ccdm': withParams(outcomeCode(ADDED, 'The record joins its system at the root through a CCDM or curated double; no WDS tree or geometric pair places it.'), { ...PLACE, ccdm_id: CCDM_ID }),
   'system.none': withParams(outcomeCode(ADDED, 'The record is in no system, though a claimant weighed it or evidence naming it was set aside.'), {}),
-  'system.wds-identity': withParams(refusalCode(ADDED, 'A WDS id set aside: several ids claim the record, and this one\'s coordinates lie over 30 arcminutes from it.'), { wds_id: TEXT }),
-  'system.wds-ambiguous': withParams(refusalCode(ADDED, 'A WDS id set aside: it is one of several within 30 arcminutes that claim the record, so none places it.'), { wds_id: TEXT }),
-  'system.ccdm-optical': withParams(refusalCode(ADDED, 'A CCDM group the record leaves: its nearest member lies over 1 pc from it at Gaia-quality distances.'), { ccdm_id: CCDM_ID }),
-  'system.geometric-lent': withParams(refusalCode(ADDED, 'A mutual nearest pair within 0.005 pc set aside because one of the two stands at a distance taken from another record; the other is cited.'), {}),
+  'system.wds-identity': withParams(refusalCode(ADDED, `A WDS id set aside: several ids claim the record, and this one's coordinates lie over ${WDS_IDENTITY_MAX_ARCMIN} arcminutes from it.`), { wds_id: TEXT }),
+  'system.wds-ambiguous': withParams(refusalCode(ADDED, `A WDS id set aside: it is one of several within ${WDS_IDENTITY_MAX_ARCMIN} arcminutes that claim the record, so none places it.`), { wds_id: TEXT }),
+  'system.ccdm-optical': withParams(refusalCode(ADDED, `A CCDM group the record leaves: its nearest member lies over ${OPTICAL_DOUBLE_MIN_SEP_PC} pc from it at Gaia-quality distances.`), { ccdm_id: CCDM_ID }),
+  'system.geometric-lent': withParams(refusalCode(ADDED, `A mutual nearest pair within ${BINARY_MAX_SEP_PC} pc set aside because one of the two stands at a distance taken from another record; the other is cited.`), {}),
   'not-applicable': withParams(outcomeCode(ADDED, 'No claimant weighs the record and no evidence puts it in a system.'), {}),
 });
 
