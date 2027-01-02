@@ -4,7 +4,10 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-import { launchArgs, tsxCommand } from '../pipeline/processes';
+import { buildFreshness } from '../pipeline/freshness';
+import { pipelineTree } from '../pipeline/pipeline-tree';
+import { loadedRepoTable } from '../pipeline/step-table/repo-table';
+import { isBuild } from '../pipeline/step-table/step-table-pure';
 import { REPO_ROOT } from '../util/paths';
 
 export interface SavedBuild {
@@ -17,7 +20,7 @@ export interface RestoreOptions {
   readonly own: SavedBuild | null;
   readonly main: SavedBuild | null;
   /** How many build steps the files now under `root` leave stale. */
-  readonly countStale: () => number;
+  readonly countStale: () => Promise<number>;
   readonly log: (line: string) => void;
 }
 
@@ -33,25 +36,25 @@ function extract(root: string, { tar }: SavedBuild): string[] {
   return names;
 }
 
-function staleUnder(options: RestoreOptions, build: SavedBuild): number {
+async function staleUnder(options: RestoreOptions, build: SavedBuild): Promise<number> {
   const extracted = extract(options.root, build);
   try {
-    return options.countStale();
+    return await options.countStale();
   } finally {
     for (const name of extracted) rmSync(resolve(options.root, name));
   }
 }
 
-function choose(options: RestoreOptions): SavedBuild | null {
+async function choose(options: RestoreOptions): Promise<SavedBuild | null> {
   const { own, main, log } = options;
   if (own === null || main === null) return own ?? main;
-  const stale = { own: staleUnder(options, own), main: staleUnder(options, main) };
+  const stale = { own: await staleUnder(options, own), main: await staleUnder(options, main) };
   log(`build steps left stale: ${stale.own} by this PR's own build (${own.key}), ${stale.main} by main's (${main.key})`);
   return stale.main < stale.own ? main : own;
 }
 
-export function restoreBuild(options: RestoreOptions): void {
-  const chosen = choose(options);
+export async function restoreBuild(options: RestoreOptions): Promise<void> {
+  const chosen = await choose(options);
   if (chosen === null) {
     options.log('no saved build: starting cold');
     return;
@@ -60,21 +63,21 @@ export function restoreBuild(options: RestoreOptions): void {
   options.log(`starting from ${chosen.key}`);
 }
 
-/** A process of its own per count: the step table reads the disk as it loads. */
-function countStaleOnDisk(): number {
-  const [command, args] = tsxCommand(launchArgs('scripts/ci/stale-count.ts'));
-  const printed = execFileSync(command, args, { cwd: REPO_ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] }).trim();
-  if (!/^\d+$/.test(printed)) throw new Error(`stale-count.ts printed no count: ${printed}`);
-  return Number(printed);
+/** Loads the table itself: the files a step reads depend on which build is on disk. */
+async function countStaleOnDisk(): Promise<number> {
+  const tree = pipelineTree(REPO_ROOT);
+  const { steps } = await loadedRepoTable();
+  return [...steps.values()].filter((resolved) => isBuild(resolved.step)
+    && buildFreshness(resolved.step, resolved, tree).freshness.kind === 'stale').length;
 }
 
 /** An empty key is a cache that held no such build. */
 const savedBuild = (key: string | undefined, tar: string): SavedBuild | null => (key ? { key, tar } : null);
 
-export function main(): void {
+export async function main(): Promise<void> {
   const [ownTar, mainTar] = process.argv.slice(2);
   if (mainTar === undefined) throw new Error('usage: OWN_KEY=… MAIN_KEY=… restore-build.ts <own tar> <main tar>');
-  restoreBuild({
+  await restoreBuild({
     root: REPO_ROOT,
     own: savedBuild(process.env.OWN_KEY, ownTar),
     main: savedBuild(process.env.MAIN_KEY, mainTar),

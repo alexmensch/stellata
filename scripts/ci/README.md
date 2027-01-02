@@ -5,8 +5,7 @@ Scripts that `.github/workflows/` runs.
 - `saved-build.ts` — prints, NUL-separated, the files `test.yml` saves as
   its data build ([The data build cache](#the-data-build-cache)).
 - `restore-build.ts` (+ test, which also pins `test.yml`'s restore steps) —
-  picks between two saved builds and extracts one; `stale-count.ts` is the
-  count it picks by.
+  picks between two saved builds and extracts one.
 - `python_tests.py` (+ test) — the Python suites' runner, below; locally
   `pnpm run test:py`.
 - `vitest-no-skip.ts`, `vitest-skips-pure.ts` (+ test) — the whole vitest

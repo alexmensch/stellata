@@ -24,13 +24,13 @@ describe('restoreBuild', () => {
     return { key: `${name}-key`, tar };
   };
   const text = (path: string): string => readFileSync(join(root, path), 'utf8');
-  const restore = (builds: readonly ('own' | 'main')[], stale: Record<string, number> = {}): string[] => {
+  const restore = async (builds: readonly ('own' | 'main')[], stale: Record<string, number> = {}): Promise<string[]> => {
     const counted: string[] = [];
-    restoreBuild({
+    await restoreBuild({
       root,
       own: builds.includes('own') ? saved('own') : null,
       main: builds.includes('main') ? saved('main') : null,
-      countStale: () => {
+      countStale: async () => {
         const on = text('public/out.bin');
         expect(['own', 'main'].filter((name) => existsSync(join(root, `build/${name}-only.json`)))).toEqual([on]);
         counted.push(on);
@@ -61,19 +61,19 @@ describe('restoreBuild', () => {
     ['its own, which leaves fewer stale', { own: 1, main: 4 }, 'own'],
     ["main's, which leaves fewer stale", { own: 5, main: 2 }, 'main'],
     ['its own on a tie', { own: 3, main: 3 }, 'own'],
-  ] as const)('restores %s, and logs both counts', (_, stale, chosen) => {
-    expect(restore(['own', 'main'], stale).sort()).toEqual(['main', 'own']);
+  ] as const)('restores %s, and logs both counts', async (_, stale, chosen) => {
+    expect((await restore(['own', 'main'], stale)).sort()).toEqual(['main', 'own']);
     expectOnly(chosen);
     expect(log[0]).toBe(`build steps left stale: ${stale.own} by this PR's own build (own-key), ${stale.main} by main's (main-key)`);
   });
 
-  it.each(['own', 'main'] as const)('restores the %s build uncounted when it is the only one', (only) => {
-    expect(restore([only])).toEqual([]);
+  it.each(['own', 'main'] as const)('restores the %s build uncounted when it is the only one', async (only) => {
+    expect(await restore([only])).toEqual([]);
     expectOnly(only);
   });
 
-  it('restores nothing when there is neither', () => {
-    expect(restore([])).toEqual([]);
+  it('restores nothing when there is neither', async () => {
+    expect(await restore([])).toEqual([]);
     expect(existsSync(join(root, 'public/out.bin'))).toBe(false);
     expect(log).toEqual(['no saved build: starting cold']);
   });
