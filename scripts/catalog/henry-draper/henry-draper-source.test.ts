@@ -1,11 +1,11 @@
 import { resolve } from 'node:path';
 
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 import { lfsContentReadable, REPO_ROOT } from '../../util/paths';
 import { sourceRowRef } from '../../util/sources/row-ref-pure';
 import { henryDraperTsv } from './henry-draper-fixture';
-import { HENRY_DRAPER, parseHenryDraperTsv } from './henry-draper-source';
+import { HENRY_DRAPER, parseHenryDraperTsv, type HdCatalogueRow } from './henry-draper-source';
 
 const parse = (...rows: string[]) => parseHenryDraperTsv(henryDraperTsv(...rows), HENRY_DRAPER);
 
@@ -43,9 +43,36 @@ describe('parseHenryDraperTsv', () => {
 });
 
 describe.skipIf(!lfsContentReadable(resolve(REPO_ROOT, HENRY_DRAPER.file)))('the committed catalogue', () => {
+  let rows: HdCatalogueRow[];
+  beforeAll(() => { rows = [...HENRY_DRAPER.read().values()]; });
+
+  const tally = (keys: readonly string[]): Record<string, number> => {
+    const counts: Record<string, number> = {};
+    for (const key of keys) counts[key] = (counts[key] ?? 0) + 1;
+    return counts;
+  };
+  const kinds = (band: 'photovisual' | 'photographic') => tally(rows.map((r) => {
+    const m = r[band];
+    return m === null ? 'none' : m.kind === 'magnitude' ? m.basis : m.kind;
+  }));
+  const combined = (band: 'photovisual' | 'photographic') => rows.filter((r) => r[band]?.kind === 'magnitude' && r[band].combined).length;
+
   it('holds every number from 1 to 272150 once', () => {
-    const hds = [...HENRY_DRAPER.read().keys()];
-    expect(hds).toHaveLength(272_150);
-    expect([hds[0], hds[hds.length - 1]]).toEqual([1, 272_150]);
+    expect(rows).toHaveLength(272_150);
+    expect(rows.every((r, i) => r.hd === i + 1)).toBe(true);
+  });
+
+  it('holds the magnitudes, words and blanks /data/henry-draper/README.md counts', () => {
+    expect(kinds('photovisual')).toEqual({ measured: 207_860, inferred: 24_257, none: 38_921, nebula: 107, variable: 927, nova: 21, cluster: 57 });
+    expect(kinds('photographic')).toEqual({ measured: 149_311, inferred: 111_125, unstated: 1, none: 10_565, nebula: 116, variable: 955, nova: 21, cluster: 56 });
+    expect([combined('photovisual'), combined('photographic')]).toEqual([796, 802]);
+  });
+
+  it('holds the blanks and remarks that README counts', () => {
+    expect(rows.filter((r) => r.dm === null)).toHaveLength(18_881);
+    expect(rows.filter((r) => r.spectralType === null)).toHaveLength(4);
+    expect(tally(rows.map((r) => String(r.remark)))).toEqual({
+      null: 247_405, multiple_images: 15_750, printed_remark: 6_931, plate_edge: 1_801, type_of_cluster_or_nebula: 135, agk1_position: 115, deleted: 13,
+    });
   });
 });

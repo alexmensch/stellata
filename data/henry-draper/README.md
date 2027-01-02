@@ -21,7 +21,7 @@ catalogue, and is not in this table.
 | `ra_b1900_deg`, `de_b1900_deg` | equinox and epoch 1900, in degrees. Printed to 0.1 minute of RA and 1′ of Dec, so a place is good to ±45″ of RA (at the equator) and ±30″ of Dec at best |
 | `ptm`, `ptg` | photovisual and photographic magnitude, or a code ([What a magnitude cell holds](#what-a-magnitude-cell-holds)) |
 | `q_ptm`, `q_ptg` | `0` measured, `1` computed from the other magnitude and the type, blank where the table does not say |
-| `n_ptm`, `n_ptg` | `C`: a combined value, of this entry and a neighbour's (798 and 804 rows) |
+| `n_ptm`, `n_ptg` | `C`: a combined value, of this entry and a neighbour's (796 and 802 magnitudes, and two codes of each column) |
 | `sp` | spectral type, in the catalogue's own classes (`Ma`, `Nb`, `Pec`); blank on 4 rows |
 | `intensity` | photographic intensity of the spectrum, 1 to 10. As published: `14` once, `B` twice, and a leading zero on some |
 | `remark` | `D` entry deleted (13 rows), `E` image at the plate's edge, `G` place taken from AGK1, `M` multiple images used, `R` a remark is printed in the volumes, `*` the type is a cluster's, a nebula's or a nebulous star's |
