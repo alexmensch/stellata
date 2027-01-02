@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { DUST_DIMMED_PUBLISHED } from '../parse/gcvs/dust-dimmed-source';
 import {
   GAIA_G_MINUS_B_BP_RP_MAX,
   GAIA_G_MINUS_B_BP_RP_MIN,
@@ -149,6 +150,7 @@ describe('resolveColourIndex cascade', () => {
     gspc: { bMinusV: 2.1, inValidatedRange: false, ref: GSPC_REF },
     printedHipBv: printedHipTable([[7, 1.2]]).get(7)!,
     apsisTeff: null,
+    publishedTeff: null,
     spectralCi: { value: 1.4, evidence: [SPECTRAL_REF] },
     clearer: null,
     ...overrides,
@@ -233,6 +235,12 @@ describe('resolveColourIndex cascade', () => {
           { tier: 'printed_hip_bv', reason: 'dimmed_by_dust', ref: HIP_REF },
         ],
       });
+    });
+
+    it('derives no class colour where a published temperature is drawn', () => {
+      const ref = sourceRowRef(DUST_DIMMED_PUBLISHED, { name: 'WX CrA', quantity: 'teff_k' });
+      expect(resolveColourIndex(sources({ gspc: null, printedHipBv: null, publishedTeff: { value: 5300, ref } })))
+        .toEqual({ via: 'none', refusals: [{ tier: 'spectral_derived', reason: 'published_teff_renders', ref }] });
     });
 
     it('falls to the other catalogue where the clearer one states no colour', () => {

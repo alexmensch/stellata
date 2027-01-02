@@ -131,6 +131,21 @@ const BC_TABLES: ClassTables = {
   unknown: 0,
 };
 
+// O0 to M9 as one sequence, hottest first: both tables share their subclass anchors.
+const BC_BY_TEFF: readonly (readonly [teffK: number, bc: number])[] = T_TABLES.byLetter.flatMap(
+  (row, letter) => row.map(([, teffK], i) => [teffK, BC_TABLES.byLetter[letter][i][1]] as const),
+);
+
+/** The bolometric correction of the MK class a temperature falls in, for a star whose own class has no usable one. */
+export function boloCorrAtTeff(teffK: number): number {
+  const i = BC_BY_TEFF.findIndex(([t]) => t <= teffK);
+  if (i === 0) return BC_BY_TEFF[0][1];
+  if (i === -1) return BC_BY_TEFF[BC_BY_TEFF.length - 1][1];
+  const [hotT, hotBc] = BC_BY_TEFF[i - 1];
+  const [coolT, coolBc] = BC_BY_TEFF[i];
+  return coolBc + (hotBc - coolBc) * ((teffK - coolT) / (hotT - coolT));
+}
+
 export function boloCorr(info: SpectralInfo): number {
   if (info.kind === 'white-dwarf') {
     // WDs have large BCs that depend strongly on T; a single value is a lie
@@ -210,6 +225,15 @@ export type RadiusResolution =
     readonly clamp: RadiusClamp | null;
   }
   | {
+    readonly route: 'published-teff';
+    readonly rSun: number;
+    readonly absmag: number;
+    readonly teffK: number;
+    readonly clamp: RadiusClamp | null;
+    /** The Apsis Teff it displaces. */
+    readonly refusedTeff: ApsisTeff | null;
+  }
+  | {
     readonly route: 'class-teff';
     readonly rSun: number;
     readonly absmag: number;
@@ -229,6 +253,26 @@ function classIndex(info: Exclude<SpectralInfo, { kind: 'white-dwarf' }>): Class
   return info.kind === 'unknown' ? 'unknown-class' : info.subclass === null ? 'default' : 'stated';
 }
 
+/** Stefan-Boltzmann, clamped to the empirical stellar range; null where no float holds the luminosity. */
+function radiusOf(absmag: number, bc: number, teffK: number): { readonly rSun: number; readonly clamp: RadiusClamp | null } | null {
+  const L = Math.pow(10, (MBOL_SUN - (absmag + bc)) / 2.5); // L/L☉
+  if (!Number.isFinite(L) || L <= 0) return null;
+  const R = Math.sqrt(L) * (T_SUN / teffK) * (T_SUN / teffK);
+  // Red dwarfs bottom around 0.08 R☉, extreme supergiants top around
+  // ~2000 R☉. Beyond these is bad catalog data.
+  if (R < RADIUS_FLOOR_R_SUN) return { rSun: RADIUS_FLOOR_R_SUN, clamp: 'floor' };
+  if (R > RADIUS_CEILING_R_SUN) return { rSun: RADIUS_CEILING_R_SUN, clamp: 'ceiling' };
+  return { rSun: R, clamp: null };
+}
+
+const standIn = (absmag: number): RadiusResolution => ({ route: 'non-finite-luminosity', rSun: NON_FINITE_LUMINOSITY_RADIUS_R_SUN, absmag });
+
+/** The radius of a star whose temperature a paper states, whatever its class: README.md#the-radius-chain. */
+export function publishedTeffRadius(absmag: number, teffK: number, refusedTeff: ApsisTeff | null = null): RadiusResolution {
+  const radius = radiusOf(absmag, boloCorrAtTeff(teffK), teffK);
+  return radius === null ? standIn(absmag) : { route: 'published-teff', ...radius, absmag, teffK, refusedTeff };
+}
+
 // A measured Teff replaces the class-table Teff when present; BC stays
 // class-table (class-table BC against a measured T still beats class-table
 // both). White dwarfs and Wolf-Rayets keep their dedicated treatments —
@@ -244,20 +288,11 @@ export function physicalRadius(
   }
   const teff = info.kind === 'wolf-rayet' ? null : measuredTeff;
   const T = teff !== null ? teff.kelvin : tempKelvin(info);
-  const BC = boloCorr(info);
-  const Mbol = absmag + BC;
-  const L = Math.pow(10, (MBOL_SUN - Mbol) / 2.5); // L/L☉
-  if (!Number.isFinite(L) || L <= 0) {
-    return { route: 'non-finite-luminosity', rSun: NON_FINITE_LUMINOSITY_RADIUS_R_SUN, absmag };
-  }
-  const R = Math.sqrt(L) * (T_SUN / T) * (T_SUN / T);
-  // Empirical stellar range: red dwarfs bottom around 0.08 R☉, extreme
-  // supergiants top around ~2000 R☉. Beyond these is bad catalog data.
-  const clamp: RadiusClamp | null = R < RADIUS_FLOOR_R_SUN ? 'floor' : R > RADIUS_CEILING_R_SUN ? 'ceiling' : null;
-  const rSun = clamp === 'floor' ? RADIUS_FLOOR_R_SUN : clamp === 'ceiling' ? RADIUS_CEILING_R_SUN : R;
+  const radius = radiusOf(absmag, boloCorr(info), T);
+  if (radius === null) return standIn(absmag);
   return teff !== null
-    ? { route: 'apsis-teff', rSun, absmag, teff, classIndex: classIndex(info), clamp }
-    : { route: 'class-teff', rSun, absmag, teffK: T, classIndex: classIndex(info), clamp, refusedTeff: measuredTeff };
+    ? { route: 'apsis-teff', ...radius, absmag, teff, classIndex: classIndex(info) }
+    : { route: 'class-teff', ...radius, absmag, teffK: T, classIndex: classIndex(info), refusedTeff: measuredTeff };
 }
 
 // Absolute visual magnitude M_V by spectral class + subclass, calibrated

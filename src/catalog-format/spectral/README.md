@@ -63,7 +63,7 @@ R/R☉    = sqrt(L/L☉) × (T_sun/T)²
 
 `physicalRadius` returns a `RadiusResolution`, the radius with the route
 that produced it, so no caller infers the method after the fact:
-`white-dwarf`, `apsis-teff` or `class-teff` (each Stefan–Boltzmann route
+`white-dwarf`, `published-teff`, `apsis-teff` or `class-teff` (each Stefan–Boltzmann route
 carrying the absmag it used, the Teff, how the tables read the class index —
 `stated`, `default` for a subclass the source did not state, or the
 `unknown-class` neutral row — and which bound clamped it), or
@@ -72,6 +72,13 @@ Teff as an `ApsisTeff` (kelvin and solution): the `apsis-teff` route carries
 the one it used, and a white dwarf or Wolf-Rayet, whose own treatment
 overrides it, carries it back as `refusedTeff`. The size lineage
 stage serialises it ([Size lineage](/scripts/catalog/spectral/README.md#size-lineage)).
+
+`publishedTeffRadius` sizes a star its own dust dims ([which stars](/scripts/catalog/parse/gcvs/README.md#dust-dimmed-stars))
+from the temperature a paper states, before any Apsis one. Most of them are typed
+as carbon stars, whose table row is a cool giant's: about 3,000 K and a
+correction of −3, which drew RY Sgr, 7,250 K, at 1,597 R☉. Its correction is
+therefore the one the MK classes have at that temperature (`boloCorrAtTeff`,
+the two class tables read against each other), and its class takes no part.
 
 `resolveApsisTeff` supplies the measured Teff (2–60 kK sanity window), naming
 the solution it took and each one it refused as out of window;

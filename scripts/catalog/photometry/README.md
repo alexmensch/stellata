@@ -328,6 +328,8 @@ the star brighter (`clearerCatalogue`): R CrB takes Hipparcos's 0.608, not the
 1.34 Gaia saw through the minimum, and RS Tel keeps Gaia's. That catalogue's
 tiers go first (`CLEARER_CI_TIERS`), Gaia's relation and its synthetic colour
 both ahead of the printed one where Gaia is the clearer; GCVS states no colour.
+The viewer draws the star from its published temperature, where there is one,
+as it draws any other from its Apsis one.
 
 ## Which tiers give a system blend — `vTierIsSystemBlend`
 

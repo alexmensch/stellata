@@ -134,7 +134,7 @@ export function ciIsObserved(via: CiVia): boolean {
  *  Teff instead; that refusal cites the Apsis row. */
 export type ColourIndexRefusal = CascadeRefusal<
   Exclude<CiVia, 'none'>,
-  PhotometryRefusal | 'non_finite' | 'apsis_teff_renders' | 'dimmed_by_dust'
+  PhotometryRefusal | 'non_finite' | 'apsis_teff_renders' | 'published_teff_renders' | 'dimmed_by_dust'
 >;
 
 interface ColourIndex { readonly bMinusV: number }
@@ -168,6 +168,8 @@ export interface ColourIndexSources {
   printedHipBv: PrintedHipValue | null;
   /** Non-null suppresses the derived tier — see below. */
   apsisTeff: CitedValue<number> | null;
+  /** A dust-dimmed star's, drawn in place of any Apsis one; non-null suppresses the derived tier too. */
+  publishedTeff: CitedValue<number> | null;
   /** `spectralClassCi`, or null where the class yields no real colour, with
    *  the rows the spectral class rests on. */
   spectralCi: { readonly value: number; readonly evidence: readonly AnySourceRowRef[] } | null;
@@ -190,7 +192,7 @@ export interface ColourIndexSources {
  *  Apsis star will never render is work whose only effect would be to move the
  *  routing counts. */
 export function resolveColourIndex(
-  { photometry, tycho2Colour, gspc, printedHipBv, apsisTeff, spectralCi, clearer }: ColourIndexSources,
+  { photometry, tycho2Colour, gspc, printedHipBv, apsisTeff, publishedTeff, spectralCi, clearer }: ColourIndexSources,
 ): ColourIndexResolution {
   const attempts: Record<MeasuredCiTier, () => ColourAttempt | null> = {
     gaia_relation: () => {
@@ -229,8 +231,9 @@ export function resolveColourIndex(
     refusals.push(attempt);
   }
   if (spectralCi !== null) {
-    if (apsisTeff === null) return { via: 'spectral_derived', value: { bMinusV: spectralCi.value }, evidence: spectralCi.evidence, refusals };
-    refusals.push(refused('spectral_derived', 'apsis_teff_renders', apsisTeff.ref));
+    if (apsisTeff === null && publishedTeff === null) return { via: 'spectral_derived', value: { bMinusV: spectralCi.value }, evidence: spectralCi.evidence, refusals };
+    refusals.push(publishedTeff !== null
+      ? refused('spectral_derived', 'published_teff_renders', publishedTeff.ref) : refused('spectral_derived', 'apsis_teff_renders', apsisTeff!.ref));
   }
   return { via: 'none', refusals };
 }

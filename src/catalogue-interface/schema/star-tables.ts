@@ -40,10 +40,11 @@ const measuredLight = {
   spectral: group({ spectral_text: text, spectral_source: tag('curated', 'simbad', 'gspspec') }),
   temperature: group({
     teff_k: real,
-    teff_route: tag('apsis-gspphot', 'apsis-gspspec', 'class-table', 'white-dwarf-sion', 'wolf-rayet-ramp'),
+    teff_route: tag('apsis-gspphot', 'apsis-gspspec', 'published', 'class-table', 'white-dwarf-sion', 'wolf-rayet-ramp'),
   }),
   radius_route: union({
     'apsis-teff': { radius },
+    'published-teff': { radius },
     'class-teff': { radius: nullable(radius) },
     'white-dwarf': { radius_rsun: real },
     'non-finite-luminosity': {},

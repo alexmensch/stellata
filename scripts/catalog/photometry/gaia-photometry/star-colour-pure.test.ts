@@ -141,7 +141,7 @@ describe('a mixed colour through both cascades', () => {
     const sources = { photometry: gaia, tycho2Colour: separatedColour(tycho2) };
     return {
       v: resolveVMagnitude({ ...sources, printed: null, curatedV: null, dustDimmed: null }),
-      ci: resolveColourIndex({ ...sources, gspc: null, printedHipBv: null, apsisTeff: null, spectralCi: null, clearer: null }),
+      ci: resolveColourIndex({ ...sources, gspc: null, printedHipBv: null, apsisTeff: null, publishedTeff: null, spectralCi: null, clearer: null }),
     };
   };
 

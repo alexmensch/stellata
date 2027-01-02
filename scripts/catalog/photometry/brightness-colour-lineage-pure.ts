@@ -82,6 +82,7 @@ const CI_REFUSAL_BRANCHES = {
   non_finite: 'ci.refused.non-finite',
   apsis_teff_renders: 'ci.refused.apsis-teff-renders',
   dimmed_by_dust: 'ci.refused.dimmed-by-dust',
+  published_teff_renders: 'ci.refused.published-teff-renders',
 } as const satisfies Record<ColourIndexResolution['refusals'][number]['reason'], string>;
 
 const SPECTRAL_BRANCHES = {
@@ -149,6 +150,10 @@ export const BRIGHTNESS_COLOUR_CODES = stageCodes(BRIGHTNESS_COLOUR_LINEAGE.stag
   'ci.refused.apsis-teff-renders': refusalCode('2026-11-08', 'The spectral-class colour stands down: the shader colours the record from its Apsis Teff instead.'),
   'ci.refused.dimmed-by-dust': withParams(
     refusalCode('2027-01-02', `The record is ${DUST_DIMMED}, and the colour comes from whichever of Gaia DR3 and Hipparcos read it brighter, which this tier is not.`),
+    { tier: enumParam(CI_VIA_VALUES) },
+  ),
+  'ci.refused.published-teff-renders': withParams(
+    refusalCode('2027-01-02', `The spectral-class colour stands down: the record is ${DUST_DIMMED}, and the shader colours it from its published Teff instead.`),
     { tier: enumParam(CI_VIA_VALUES) },
   ),
   'spectral.curated': outcomeCode('2026-11-08', 'The curated MK type: the record\'s own (Sol) or the hand-curated override for its HIP.'),

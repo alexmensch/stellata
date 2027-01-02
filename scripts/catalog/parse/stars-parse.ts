@@ -27,6 +27,7 @@ import {
 } from '../spectral/spectral-resolve';
 import {
   physicalRadius,
+  publishedTeffRadius,
   resolveApsisTeff,
   spectralClassCi,
   spectralClassColorIsDerivable,
@@ -159,6 +160,8 @@ export interface WalkedStar {
    *  companion's light from a magnitude that blends the system —
    *  `vTierIsSystemBlend` in ../photometry/v-magnitude-pure.ts. */
   vVia: VVia | null;
+  /** A dust-dimmed star's published temperature, K, which the record is drawn and sized with in place of its Apsis Teff. */
+  publishedTeffK: number | null;
   /** Build-time-only synthetic identifier. See
    *  ../companions/README.md#companion-promotion-from-databinariesmultiplestsv
    *  `data/binaries/multiples.tsv`. */
@@ -536,6 +539,7 @@ export function rowResolver({
     );
     const spectInfo = spectral.via === 'none' ? SPECTRAL_UNKNOWN : spectral.value.info;
     const apsisTeff = resolveApsisTeff(apsis?.value);
+    const publishedTeff = vSources.dustDimmed?.published.teff_k ?? null;
     const citedApsisTeff = apsis === null || apsisTeff.teff === null
       ? null
       : { value: apsisTeff.teff.kelvin, ref: apsis.ref };
@@ -552,6 +556,7 @@ export function rowResolver({
       gspc,
       printedHipBv: printedByHip(hipBv, hip),
       apsisTeff: citedApsisTeff,
+      publishedTeff,
       spectralCi: spectralClassColorIsDerivable(spectInfo)
         ? { value: spectralClassCi(spectInfo), evidence: spectral.via === 'none' ? [] : spectral.evidence }
         : null,
@@ -575,7 +580,8 @@ export function rowResolver({
       dust = { av, ciDereddened };
     }
 
-    const radius = physicalRadius(absmag, spectInfo, apsisTeff.teff);
+    const radius = publishedTeff === null
+      ? physicalRadius(absmag, spectInfo, apsisTeff.teff) : publishedTeffRadius(absmag, publishedTeff.value, apsisTeff.teff);
 
     // Byte 34 is positional: the IAU boundaries partition the whole sphere,
     // so it resolves for any direction, catalogued or not.
@@ -601,6 +607,7 @@ export function rowResolver({
       plxVia: plxRes.via,
       distVia,
       vVia: vRes.via,
+      publishedTeffK: publishedTeff?.value ?? null,
       syntheticId: null,
       originKey: row.originKey,
     };
@@ -623,6 +630,7 @@ export function rowResolver({
         radius,
         apsis: apsis === null ? null : { ref: apsis.ref, outOfWindow: apsisTeff.outOfWindow },
         classEvidence: spectral.via === 'none' ? [] : spectral.evidence,
+        publishedTeff: publishedTeff?.ref ?? null,
       },
       star,
       facts: {

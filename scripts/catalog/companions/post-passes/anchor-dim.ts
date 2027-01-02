@@ -2,12 +2,12 @@
 
 import { absoluteMagnitude, apparentMagnitude } from '../../../../src/astro-core/perceptual-magnitude';
 import { recordHasLight } from '../../../../src/catalog-format/record/catalog-pure';
-import { physicalRadius, type RadiusResolution } from '../../../../src/catalog-format/spectral/physical-radius';
+import type { RadiusResolution } from '../../../../src/catalog-format/spectral/physical-radius';
 import type { SpectralInfo } from '../../../../src/catalog-format/spectral/spectral-classify';
 import { parentComponentToken } from '../../../binaries/component-tokens-pure';
 import type { NamedStar } from '../../parse/stars-parse';
 import { RIELLO_G_MINUS_V_SIGMA, vTierIsSystemBlend } from '../../photometry/v-magnitude-pure';
-import { recordSpectralInfo, starDistPc } from './held-record';
+import { heldRadius, recordSpectralInfo, starDistPc } from './held-record';
 
 // A member at M_blend + 0.05 carries ~95% of the blend's flux; anything
 // brighter leaves no residual for the anchor to keep.
@@ -201,11 +201,11 @@ function dimAnchor<C extends AnchorDimCandidate>(anchor: NamedStar, cands: reado
   const reSplit: AnchorDim<C>['reSplit'] = [];
   for (const { cand, delta } of relatives) {
     cand.member.absmag = anchor.absmag + delta;
-    const radius = physicalRadius(cand.member.absmag, cand.memberSpectral);
+    const radius = heldRadius(cand.member, cand.memberSpectral);
     cand.member.physicalRadius = radius.rSun;
     reSplit.push({ cand, absmag: cand.member.absmag, radius });
   }
-  const anchorRadius = physicalRadius(anchor.absmag, recordSpectralInfo(anchor));
+  const anchorRadius = heldRadius(anchor, recordSpectralInfo(anchor));
   anchor.physicalRadius = anchorRadius.rSun;
   for (const c of independents) judge(c, 'subtracted');
   for (const { cand } of relatives) judge(cand, 're-split');

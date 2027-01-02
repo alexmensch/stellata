@@ -15,7 +15,9 @@ import {
   WHITE_DWARF_RADIUS_R_SUN,
   absmagFromSpectral,
   boloCorr,
+  boloCorrAtTeff,
   physicalRadius,
+  publishedTeffRadius,
   resolveApsisTeff,
   spectralClassCi,
   spectralClassColorIsDerivable,
@@ -26,6 +28,26 @@ import {
 function info(letter: MkLetter, subclass: number, lumClass: MkLumClass | null = 2): SpectralInfo {
   return { kind: 'mk', letter, subclass, lumClass };
 }
+
+describe('publishedTeffRadius', () => {
+  it('sizes a star on its temperature and that temperature\'s own correction, whatever its class', () => {
+    expect(publishedTeffRadius(-5.43, 7250)).toMatchObject({ route: 'published-teff', teffK: 7250, clamp: null, rSun: expect.closeTo(72, 0) });
+    expect(physicalRadius(-5.43, classifyFromSimbad('Cpec')!).rSun).toBeGreaterThan(1500);
+  });
+
+  it('agrees with the class chain where a class\'s own temperature is the one published', () => {
+    for (const type of ['F5Ib', 'G0Ib', 'K0Ib', 'B5Ib']) {
+      const mk = classifyFromSimbad(type)!;
+      expect(boloCorrAtTeff(tempKelvin(mk)), type).toBeCloseTo(boloCorr(mk), 12);
+      expect(publishedTeffRadius(-4, tempKelvin(mk)).rSun, type).toBeCloseTo(physicalRadius(-4, mk).rSun, 9);
+    }
+  });
+
+  it('holds the end corrections past either end of the classes, and the stand-in where no float holds the light', () => {
+    expect([boloCorrAtTeff(90_000), boloCorrAtTeff(1_000)]).toEqual([-4.9, -4.1]);
+    expect(publishedTeffRadius(-2000, 7000).route).toBe('non-finite-luminosity');
+  });
+});
 
 describe('spectralClassCi', () => {
   it('derives a hot-blue B−V for an early-type class (tier 4)', () => {

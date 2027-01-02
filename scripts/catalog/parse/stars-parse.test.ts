@@ -820,14 +820,14 @@ describe('the walk\'s V, colour and distance for a dust-dimmed star', () => {
     })(records[0]);
     if (outcome.kind !== 'shipped' || outcome.brightness.ci.via === 'none') throw new Error(outcome.kind);
     const { v, ci } = outcome.brightness;
-    return { vVia: v.via, v: v.value.vMag, ciVia: ci.via, ci: ci.value.bMinusV, pc: outcome.facts.distPc };
+    return { teffK: outcome.star.publishedTeffK, sized: outcome.size.radius.route, vVia: v.via, v: v.value.vMag, ciVia: ci.via, ci: ci.value.bMinusV, pc: outcome.facts.distPc };
   };
 
   it('are the star\'s own, a published value first', () => {
-    expect(shipped('R CrB', GCVS_ROWS, PUBLISHED)).toEqual({ vVia: 'published', v: 5.8, ciVia: 'printed_hip_bv', ci: 0.608, pc: 1250 });
-    expect(shipped('R CrB', GCVS_ROWS)).toEqual({ vVia: 'gcvs_max', v: 5.71, ciVia: 'printed_hip_bv', ci: 0.608, pc: 735.74 });
-    expect(shipped('FG Sge', GCVS_ROWS, PUBLISHED)).toEqual({ vVia: 'printed_hip', v: 9.24, ciVia: 'printed_hip_bv', ci: 1.91, pc: 2277.677 });
-    expect(shipped('RS Tel', GCVS_ROWS, PUBLISHED)).toEqual({ vVia: 'gcvs_max', v: 9, ciVia: 'gaia_relation', ci: expect.closeTo(0.734, 3), pc: 4970.968 });
+    expect(shipped('R CrB', GCVS_ROWS, PUBLISHED)).toEqual({ teffK: 6750, sized: 'published-teff', vVia: 'published', v: 5.8, ciVia: 'printed_hip_bv', ci: 0.608, pc: 1250 });
+    expect(shipped('R CrB', GCVS_ROWS)).toEqual({ teffK: null, sized: 'class-teff', vVia: 'gcvs_max', v: 5.71, ciVia: 'printed_hip_bv', ci: 0.608, pc: 735.74 });
+    expect(shipped('FG Sge', GCVS_ROWS, PUBLISHED)).toEqual({ teffK: 5500, sized: 'published-teff', vVia: 'printed_hip', v: 9.24, ciVia: 'printed_hip_bv', ci: 1.91, pc: 2277.677 });
+    expect(shipped('RS Tel', GCVS_ROWS, PUBLISHED)).toEqual({ teffK: 6750, sized: 'published-teff', vVia: 'gcvs_max', v: 9, ciVia: 'gaia_relation', ci: expect.closeTo(0.734, 3), pc: 4970.968 });
   });
 
   it('are Gaia\'s where GCVS gives the same star any other type', () => {

@@ -53,7 +53,7 @@ import { SystemIndex, type PairCursor, type SystemAnchor } from './identity/syst
 import { copiesAnchor, isRowStar, MintedIds, resolveRowIdentity } from './identity/row-identity';
 import type { RefusalIndex } from './identity/refusal-index';
 import type { DeferredIdentity, RowDesignations } from '../parse/stars-parse';
-import { recordSpectralInfo, starDistPc } from './post-passes/held-record';
+import { heldRadius, recordSpectralInfo, starDistPc } from './post-passes/held-record';
 import { splitBlends, type BlendSplitCandidate } from './post-passes/blend-split';
 import { SystemicGroups } from './post-passes/systemic-velocity';
 import { lendSystemMotion, type SystemMember } from './post-passes/system-motion';
@@ -443,7 +443,7 @@ function recurateExistingMember(
       pass: 'recurated', source: 'held', absmag: member.absmag, fromPc: dOld, toPc: dNew, avFrom: avOld, avTo: avNew,
     };
   }
-  const radius = physicalRadius(member.absmag, spectral);
+  const radius = heldRadius(member, spectral);
   member.physicalRadius = radius.rSun;
   recordRewrite(state, member, 'recurated', radius, change);
   state.recuratedMembers.set(memberIdx, change.source);
@@ -657,6 +657,7 @@ function promoteRow(
     plxVia: null,
     distVia: inheritAnchor?.distVia ?? null,
     vVia: null,
+    publishedTeffK: null,
     syntheticId: usesSynth ? synthId : null,
     originKey: promotionOriginKey(row),
   });

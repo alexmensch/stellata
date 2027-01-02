@@ -54,7 +54,7 @@ function lightOf({ gaia, hip, tyc, gl }: PhotometryKeys, { light: { photometry }
   if (v.via === 'none') return null;
   const ci = resolveColourIndex({
     photometry: gaia, tycho2Colour, gspc: gaia === null ? null : photometry.gspc.get(gaia.ref.row) ?? null,
-    printedHipBv: hip === null ? null : photometry.hipBv.get(hip) ?? null, apsisTeff: null, spectralCi: null, clearer: clearerCatalogue(sources),
+    printedHipBv: hip === null ? null : photometry.hipBv.get(hip) ?? null, apsisTeff: null, publishedTeff: null, spectralCi: null, clearer: clearerCatalogue(sources),
   });
   return { vMag: v.value.vMag, ci: ci.via === 'none' ? null : ci.value.bMinusV, via: v.via };
 }

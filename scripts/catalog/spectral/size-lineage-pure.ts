@@ -22,6 +22,9 @@ export const ABSMAG_PARAM_DECIMALS = 4;
 /** Decimal places of a radius scale factor: 1e-6, finer than the 0.1 mmag absmag step it follows from. */
 export const RADIUS_FACTOR_PARAM_DECIMALS = 6;
 
+/** Decimal places of `params.teff_k`: the fewest a decimal param holds, and published temperatures are whole tens. */
+const TEFF_PARAM_DECIMALS = 1;
+
 const absmag = decimalParam(ABSMAG_PARAM_DECIMALS);
 const solution = enumParam(APSIS_SOLUTIONS);
 const class_index = enumParam(CLASS_INDEXES);
@@ -30,10 +33,12 @@ const clamp = optional(enumParam(RADIUS_CLAMPS));
 export const SIZE_CODES = stageCodes(SIZE_LINEAGE.stage, {
   'white-dwarf': withParams(outcomeCode('2026-11-11', 'A white dwarf: the fixed typical white-dwarf radius, since absmag does not translate into one.'), {}),
   'apsis-teff': withParams(outcomeCode('2026-11-11', 'Stefan-Boltzmann from the record\'s de-extincted absmag and its own Gaia DR3 Apsis Teff, with the class-table bolometric correction.'), { absmag, solution, class_index, clamp }),
+  'published-teff': withParams(outcomeCode('2027-01-02', 'Stefan-Boltzmann from the record\'s de-extincted absmag and the published Teff of a star its own dust dims, with the bolometric correction of that temperature.'), { absmag, teff_k: decimalParam(TEFF_PARAM_DECIMALS), clamp }),
   'class-teff': withParams(outcomeCode('2026-11-11', 'Stefan-Boltzmann from the record\'s de-extincted absmag and the class-table Teff and bolometric correction.'), { absmag, class_index, clamp }),
   'non-finite-luminosity': withParams(outcomeCode('2026-11-11', `The absmag gives a luminosity no float holds, so the record ships the ${NON_FINITE_LUMINOSITY_RADIUS_R_SUN} R☉ stand-in.`), { absmag }),
   'refused.apsis-teff-out-of-window': withParams(refusalCode('2026-11-11', `An Apsis Teff solution lies outside the ${APSIS_TEFF_MIN_K / 1000}–${APSIS_TEFF_MAX_K / 1000} kK sanity window the radius chain accepts.`), { solution }),
   'refused.apsis-teff-white-dwarf': withParams(refusalCode('2026-11-11', 'The record\'s Apsis Teff stands down: a white dwarf takes the fixed radius, and Apsis does not model its atmosphere.'), { solution }),
+  'refused.apsis-teff-published-stated': withParams(refusalCode('2027-01-02', 'The record\'s Apsis Teff stands down: a paper states the temperature of this star its own dust dims.'), { solution }),
   'refused.apsis-teff-wolf-rayet': withParams(refusalCode('2026-11-11', 'The record\'s Apsis Teff stands down: a Wolf-Rayet keeps its own Teff ramp, and Apsis does not model its atmosphere.'), { solution }),
 });
 
@@ -52,6 +57,7 @@ const ROUTE_PARAMS: { readonly [R in Route]: (radius: Extract<RadiusResolution, 
   'apsis-teff': (r) => ({
     absmag: absmagText(r.absmag), solution: r.teff.solution, class_index: r.classIndex, ...clampParam(r.clamp),
   }),
+  'published-teff': (r) => ({ absmag: absmagText(r.absmag), teff_k: r.teffK.toFixed(TEFF_PARAM_DECIMALS), ...clampParam(r.clamp) }),
   'class-teff': (r) => ({ absmag: absmagText(r.absmag), class_index: r.classIndex, ...clampParam(r.clamp) }),
   'non-finite-luminosity': (r) => ({ absmag: absmagText(r.absmag) }),
 };
@@ -71,11 +77,13 @@ export interface Size {
   readonly radius: RadiusResolution;
   readonly apsis: { readonly ref: AnySourceRowRef; readonly outOfWindow: readonly ApsisSolution[] } | null;
   readonly classEvidence: readonly AnySourceRowRef[];
+  /** The row a `published-teff` radius read its temperature from. */
+  readonly publishedTeff: AnySourceRowRef | null;
 }
 
 /** Every row one record's Size serialises to; the `switch` is exhaustive, so
  *  a new route without rows fails typecheck. */
-export function sizeLineageRows({ key, radius, apsis, classEvidence }: Size): LineageRow[] {
+export function sizeLineageRows({ key, radius, apsis, classEvidence, publishedTeff }: Size): LineageRow[] {
   const out: LineageRow[] = [];
   const push = <B extends Branch>(branch: B, params: SizeParams<B>, refs: readonly AnySourceRowRef[]): void => {
     out.push(stageRow(SIZE_CODES, key, branch, params, refs.map(sourceRowRefText)));
@@ -93,6 +101,12 @@ export function sizeLineageRows({ key, radius, apsis, classEvidence }: Size): Li
       return out;
     case 'apsis-teff':
       push('apsis-teff', ROUTE_PARAMS['apsis-teff'](radius), [...apsisRefs, ...classEvidence]);
+      return out;
+    case 'published-teff':
+      if (radius.refusedTeff !== null) {
+        push('refused.apsis-teff-published-stated', { solution: radius.refusedTeff.solution }, apsisRefs);
+      }
+      push('published-teff', ROUTE_PARAMS['published-teff'](radius), publishedTeff === null ? [] : [publishedTeff]);
       return out;
     case 'class-teff':
       if (radius.refusedTeff !== null) {

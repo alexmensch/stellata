@@ -100,6 +100,7 @@ brightness-colour.ci.refused.apsis-teff-renders	brightness-colour	none	refused	l
 brightness-colour.ci.refused.colour-out-of-range	brightness-colour	none	refused	live	2026-11-08		The record's Gaia BP−RP lies outside the range the colour tier holds over.
 brightness-colour.ci.refused.dimmed-by-dust	brightness-colour	none	refused	live	2027-01-02		The record is a star its own dust dims (GCVS type RCB or RCB:, or FG Sge), and the colour comes from whichever of Gaia DR3 and Hipparcos read it brighter, which this tier is not.
 brightness-colour.ci.refused.non-finite	brightness-colour	none	refused	live	2026-11-08		The printed Hipparcos B−V is not a finite number.
+brightness-colour.ci.refused.published-teff-renders	brightness-colour	none	refused	live	2027-01-02		The spectral-class colour stands down: the record is a star its own dust dims (GCVS type RCB or RCB:, or FG Sge), and the shader colours it from its published Teff instead.
 brightness-colour.ci.refused.uncalibrated	brightness-colour	none	refused	live	2026-11-08		The record's Gaia photometry has a band missing or non-finite, or G is brighter than the saturation bound, so a Gaia colour does not apply.
 brightness-colour.ci.spectral-derived	brightness-colour	none	outcome	live	2026-11-08		The intrinsic colour of the record's spectral class, for a record with no Apsis Teff.
 brightness-colour.dust.edenhofer2024.absmag-and-ci	brightness-colour	none	outcome	live	2026-11-08		The Sol-to-star A_V through the Edenhofer 2024 (/data/papers/index.md#edenhofer2024) dust grid is subtracted from absmag, and A_V/R_V from the observed B−V.
@@ -915,7 +916,9 @@ runtime-pairs.emitted	runtime-pairs	none	outcome	live	2026-11-15		A pair emitted
 size.apsis-teff	size	none	outcome	live	2026-11-11		Stefan-Boltzmann from the record's de-extincted absmag and its own Gaia DR3 Apsis Teff, with the class-table bolometric correction.
 size.class-teff	size	none	outcome	live	2026-11-11		Stefan-Boltzmann from the record's de-extincted absmag and the class-table Teff and bolometric correction.
 size.non-finite-luminosity	size	none	outcome	live	2026-11-11		The absmag gives a luminosity no float holds, so the record ships the 1 R☉ stand-in.
+size.published-teff	size	none	outcome	live	2027-01-02		Stefan-Boltzmann from the record's de-extincted absmag and the published Teff of a star its own dust dims, with the bolometric correction of that temperature.
 size.refused.apsis-teff-out-of-window	size	none	refused	live	2026-11-11		An Apsis Teff solution lies outside the 2–60 kK sanity window the radius chain accepts.
+size.refused.apsis-teff-published-stated	size	none	refused	live	2027-01-02		The record's Apsis Teff stands down: a paper states the temperature of this star its own dust dims.
 size.refused.apsis-teff-white-dwarf	size	none	refused	live	2026-11-11		The record's Apsis Teff stands down: a white dwarf takes the fixed radius, and Apsis does not model its atmosphere.
 size.refused.apsis-teff-wolf-rayet	size	none	refused	live	2026-11-11		The record's Apsis Teff stands down: a Wolf-Rayet keeps its own Teff ramp, and Apsis does not model its atmosphere.
 size.white-dwarf	size	none	outcome	live	2026-11-11		A white dwarf: the fixed typical white-dwarf radius, since absmag does not translate into one.
