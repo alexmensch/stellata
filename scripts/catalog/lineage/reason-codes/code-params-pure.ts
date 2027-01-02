@@ -13,7 +13,6 @@ export interface ParamDeclaration<T extends ParamType = ParamType, Opt extends b
 /** A code's params in the order its rows write them. */
 export type ParamDeclarations = Readonly<Record<string, ParamDeclaration>>;
 
-/** Free text, never empty: a param with no value is declared optional and left out. */
 export function textParam(): ParamDeclaration<{ readonly kind: 'text' }, false> {
   return { type: { kind: 'text' }, optional: false };
 }
