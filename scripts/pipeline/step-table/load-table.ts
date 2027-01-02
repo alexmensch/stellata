@@ -13,7 +13,7 @@ import { treeOf, treeRoots, type Tree } from '../../util/source-trees';
 import { readManualRecord } from '../freshness';
 import { pipelineTree, type PipelineTree } from '../pipeline-tree';
 import {
-  claimsOf, deriveGraph,
+  claimsOf, deriveGraph, rerunAfter,
   type OutputClaims, type OutputsRef, type ResolvedStep, type StepEntry, type StepGraph, type StepTable,
 } from './step-table-pure';
 
@@ -154,10 +154,9 @@ function symlinkedOutputs(root: string, outputs: OutputClaims): string[] {
 
 async function readsOf(step: StepEntry, tree: PipelineTree, options: LoadOptions): Promise<readonly string[]> {
   if (step.kind !== 'build') {
-    const declared = step.kind === 'bake' ? step.rerunAfter ?? [] : [];
     const read = readManualRecord(step, tree.manualStamp(step.name));
     const recorded = read.kind === 'read' ? [...Object.keys(read.record.stamp.inputs), ...read.record.requestFrom] : [];
-    return [...new Set([...recorded, ...declared])].map(tree.abs);
+    return [...new Set([...recorded, ...rerunAfter(step) ?? []])].map(tree.abs);
   }
   return options.deriveInputs(tree.abs(step.entry));
 }

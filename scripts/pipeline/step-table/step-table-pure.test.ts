@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   ALL_RUN_STEPS, deriveGraph, expandTargets, selectSteps, writersOf,
-  type Derived, type ResolvedStep, type StepGraph,
+  type Derived, type RerunAfter, type ResolvedStep, type StepGraph,
 } from './step-table-pure';
 
 function ts(name: string, outputs: string[], reads: string[] = []): ResolvedStep {
@@ -21,7 +21,7 @@ function pull(name: string, outputs: string[], reads: string[]): ResolvedStep {
   };
 }
 
-function rerunBake(name: string, outputs: string[], reads: string[]): ResolvedStep {
+function rerunBake(name: string, outputs: string[], reads: RerunAfter): ResolvedStep {
   return {
     step: { name, kind: 'bake', describes: true, rerunAfter: reads, language: 'python', entry: `/r/${name}.py`, outputs },
     outputs: { files: outputs, families: [] },

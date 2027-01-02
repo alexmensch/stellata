@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { gitIn } from '../util/git-provenance';
 import { downstreamOf, stalesLine, staleSteps, withoutBranch } from './stale-steps';
 import type { LoadedTable } from './step-table/load-table';
-import { deriveGraph, type ResolvedStep } from './step-table/step-table-pure';
+import { deriveGraph, type RerunAfter, type ResolvedStep } from './step-table/step-table-pure';
 
 const LINES = Array.from({ length: 30 }, (_, i) => `${i + 1}\n`).join('');
 
@@ -55,7 +55,7 @@ function step(name: string, reads: readonly string[], out: string, kind: 'build'
   const kinds = {
     build: { kind: 'build' },
     pull: { kind: 'pull', inputs: [] },
-    'rerun-bake': { kind: 'bake', describes: true, rerunAfter: reads },
+    'rerun-bake': { kind: 'bake', describes: true, rerunAfter: reads as RerunAfter },
   } as const;
   return {
     step: { name, language: 'ts', entry, outputs: { module: entry, name: 'OUT' }, ...kinds[kind] },

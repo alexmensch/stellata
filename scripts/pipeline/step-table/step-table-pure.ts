@@ -23,6 +23,8 @@ export interface BuildStep extends StepBase {
   readonly heap?: 'ci-budget';
 }
 
+export type RerunAfter = readonly [string, ...string[]];
+
 /** A pull always describes itself; a bake does only when it reads a file
  *  through a projection of it (`--describe` prints the projection). */
 export type ManualKind =
@@ -33,11 +35,12 @@ export type ManualKind =
     /** Its readers take a key it never asked as no answer, never as the service's silence, or a build check fails on one. See ../README.md#an-owed-re-pull. */
     readonly owable?: true;
   }
+  | { readonly kind: 'bake'; readonly describes: false }
   | {
     readonly kind: 'bake';
-    readonly describes: boolean;
+    readonly describes: true;
     /** Set when the runner may run the stale bake itself: the files its `--describe` names in `requestFrom`, which order it even when its record cannot be read. See ../README.md#step-kinds. */
-    readonly rerunAfter?: readonly string[];
+    readonly rerunAfter?: RerunAfter;
   };
 
 export type PythonManualStep = StepBase & ManualKind & {
@@ -100,7 +103,10 @@ export type Derived =
 
 export const isBuild = (step: StepEntry): step is BuildStep => step.kind === 'build';
 
-export const isRerunBake = (step: StepEntry): boolean => step.kind === 'bake' && step.rerunAfter !== undefined;
+/** The files a bake the runner may run follows; null for every other step. */
+export const rerunAfter = (step: StepEntry): readonly string[] | null => (step.kind === 'bake' && step.describes ? step.rerunAfter ?? null : null);
+
+export const isRerunBake = (step: StepEntry): boolean => rerunAfter(step) !== null;
 
 /** A step the runner runs when it is stale, rather than stopping on it. */
 export const runnerRuns = (step: StepEntry): boolean => isBuild(step) || isRerunBake(step);

@@ -22,7 +22,7 @@ import { MANUAL_STEPS } from './manual-step-outputs';
 import { pipelineTree } from '../pipeline-tree';
 import { pullInputProblems } from './pull-inputs';
 import { deriveRepoInputs, loadedRepoTable } from './repo-table';
-import { describesItself, isBuild, isRerunBake, selectSteps, type Edge } from './step-table-pure';
+import { describesItself, isBuild, isRerunBake, rerunAfter, selectSteps, type Edge } from './step-table-pure';
 import { MIRROR_STEPS, STEPS } from './steps';
 
 const CNS5 = CNS5_SOURCE.file;
@@ -184,7 +184,7 @@ describe('the step table', () => {
       () => {
         expect(describeStep(step, tree)).toMatchObject({
           kind: 'bake', request: expect.any(Array),
-          ...(step.kind === 'bake' && step.rerunAfter !== undefined ? { requestFrom: step.rerunAfter } : {}),
+          ...(isRerunBake(step) ? { requestFrom: rerunAfter(step) } : {}),
         });
       },
     );

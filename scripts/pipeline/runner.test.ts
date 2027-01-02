@@ -20,7 +20,7 @@ import { buildFiles } from './build-files';
 import { LOCKS_LOST } from './locks/locks';
 import { pipelineTree } from './pipeline-tree';
 import { runSteps, type RunOptions, type Verdict } from './runner';
-import type { StepEntry, StepTable } from './step-table/step-table-pure';
+import type { RerunAfter, StepEntry, StepTable } from './step-table/step-table-pure';
 
 const hooks = vi.hoisted(() => ({ afterHashing: (): void => {}, afterJudging: (): void => {} }));
 vi.mock(import('./freshness'), async (importOriginal) => {
@@ -683,7 +683,7 @@ if sys.argv[1:] == ["--describe"]:
 
 describe('runSteps — a stale bake', () => {
   /** A bake measuring the first word of `cat.out`, which `cat` builds from `cat.in`. */
-  function measure(rerunAfter?: readonly string[]): StepEntry {
+  function measure(rerunAfter?: RerunAfter): StepEntry {
     write('steps/measure.ts', `
 import { readFileSync, writeFileSync } from 'node:fs';
 const word = (): string => readFileSync(${JSON.stringify(at('cat.out'))}, 'utf8').split(' ')[0];
@@ -705,7 +705,7 @@ export const OUT = declareOutputs({ out: ${JSON.stringify(at('table.txt'))} });
 
   const TARGETS = ['measure', 'reader'];
   const MEASURE_RECORD = 'data/stamps/measure.json';
-  const table = (rerunAfter?: readonly string[]): StepEntry[] => [
+  const table = (rerunAfter?: RerunAfter): StepEntry[] => [
     measure(rerunAfter), tsStep('reader', 'reader.out', ['table.txt']), tsStep('cat', 'cat.out', ['cat.in']),
   ];
   const record = (): string => readFileSync(pipelineTree(root).manualStamp('measure'), 'utf8');
@@ -765,7 +765,7 @@ export const OUT = declareOutputs({ out: ${JSON.stringify(at('table.txt'))} });
     expect([read('table.txt'), record()]).toEqual(['7', before]);
   });
 
-  it.each([['lets it run', ['cat.out']], ['does not', undefined]] as const)(
+  it.each<[string, RerunAfter | undefined]>([['lets it run', ['cat.out']], ['does not', undefined]])(
     'under --verify-committed stops on one the table %s, and never runs it',
     async (_, rerunAfter) => {
       const before = record();
