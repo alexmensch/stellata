@@ -47,8 +47,8 @@ photometry (no `source_id`, or one DR3 does not publish), Hipparcos no entry.
 pull carry fluxes in `B`, `J`, `H`, `K`, `R`, `g`, `r`, `i` and `G` and no `V`
 at all, so this is not the bibcode policy biting and no re-pull would fix it.
 
-Without this tier those rows lose their V, and V is a membership gate
-: the 16 would park.
+Without this tier those rows lose their V, and V is a membership gate:
+the 16 would park.
 
 ## AT-HYG's printed cell was this table
 
