@@ -16,11 +16,11 @@ scripts/catalog/sources/
                                   catalogue table reads it whole
                                   (parseGaiaAstrometryTsv), and the
                                   magnitude term streams its pull through it
-                                  with a keep-set (gaiaAstrometryAccumulator,
-                                  `../parse/README.md#streaming-a-committed-table`),
-                                  and the SIMBAD values pull streams it row by
-                                  row without holding it
-                                  (gaiaAstrometryLineReader). The binaries
+                                  with a keep-set, and the SIMBAD values pull
+                                  row by row without holding it
+                                  (gaiaAstrometryLineReader,
+                                  `../parse/README.md#streaming-a-committed-table`).
+                                  The binaries
                                   read their rows through the same fold.
                                   A row's `solution` is a union: 2p, or a
                                   5p / 6p fit carrying the colour it used

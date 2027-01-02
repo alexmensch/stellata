@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  GAIA_ASTROMETRY, gaiaAstrometryAccumulator, gaiaAstrometryLineReader, parseGaiaAstrometryTsv,
+  GAIA_ASTROMETRY, gaiaAstrometryLineReader, parseGaiaAstrometryTsv, type GaiaAstrometryRow,
 } from './gaia-astrometry-source';
 import { MAGNITUDE_PULL } from '../membership/magnitude-term/magnitude-pull-source';
 import { sourceRowRef } from '../../util/sources/row-ref-pure';
@@ -29,6 +29,13 @@ const SIX_PAR = line({
   source_id: '789', ra: '1.0', dec: '2.0', parallax: '3.0', parallax_error: '0.3', ref_epoch: '2016.0',
   astrometric_params_solved: '95', pseudocolour: '1.4012', ecl_lat: '1.0',
 });
+
+function streamed(lines: readonly string[], keep: ReadonlySet<string>): Map<string, GaiaAstrometryRow> {
+  const rows = new Map<string, GaiaAstrometryRow>();
+  const read = gaiaAstrometryLineReader(MAGNITUDE_PULL, (sourceId, row) => rows.set(sourceId, row), keep);
+  for (const l of lines) read(l);
+  return rows;
+}
 
 describe('gaia-astrometry-source', () => {
   it('parseGaiaAstrometryTsv decodes rows and null cells, each solution with the colour its fit used', () => {
@@ -83,10 +90,8 @@ describe('gaia-astrometry-source', () => {
     expect(() => parseGaiaAstrometryTsv('source_id\tra\tdec\n', GAIA_ASTROMETRY)).toThrow(/missing required columns/);
   });
 
-  it('gaiaAstrometryAccumulator keeps only the requested sources', () => {
-    const acc = gaiaAstrometryAccumulator(MAGNITUDE_PULL, new Set(['456']));
-    for (const l of [HEADER, FIVE_PAR, TWO_PAR]) acc.line(l);
-    const map = acc.result();
+  it('gaiaAstrometryLineReader keeps only the requested sources', () => {
+    const map = streamed([HEADER, FIVE_PAR, TWO_PAR], new Set(['456']));
     expect([...map.keys()]).toEqual(['456']);
     expect(map.get('456')?.raDeg).toBe(200.0);
   });
@@ -99,14 +104,11 @@ describe('gaia-astrometry-source', () => {
     expect(seen).toEqual(parseGaiaAstrometryTsv(lines.join('\n'), GAIA_ASTROMETRY));
   });
 
-  it('gaiaAstrometryAccumulator resolves source_id by name, not by position', () => {
+  it('gaiaAstrometryLineReader resolves source_id by name, not by position', () => {
     const swap = (l: string): string => {
       const [a, b, ...rest] = l.split('\t');
       return [b, a, ...rest].join('\t');
     };
-    const acc = gaiaAstrometryAccumulator(MAGNITUDE_PULL, new Set(['123']));
-    acc.line(swap(HEADER));
-    acc.line(swap(FIVE_PAR));
-    expect(acc.result().get('123')?.raDeg).toBe(100.5);
+    expect(streamed([swap(HEADER), swap(FIVE_PAR)], new Set(['123'])).get('123')?.raDeg).toBe(100.5);
   });
 });

@@ -119,20 +119,6 @@ export function gaiaAstrometryLineReader(
   return tableLineReader({ ...from, columns: ASTROMETRY_COLUMNS }, (row) => foldAstrometryRow(row, onRow, from, keep));
 }
 
-export function gaiaAstrometryAccumulator(
-  from: Declared & RowKeyed<string>,
-  keep?: ReadonlySet<string>,
-): {
-  line: (raw: string) => void;
-  result: () => Map<string, GaiaAstrometryRow>;
-} {
-  const out = new Map<string, GaiaAstrometryRow>();
-  return {
-    line: gaiaAstrometryLineReader(from, (sourceId, row) => out.set(sourceId, row), keep),
-    result: () => out,
-  };
-}
-
 export function parseGaiaAstrometryTsv(
   text: string,
   from: Declared & RowKeyed<string>,
