@@ -8,7 +8,7 @@ import type { MeasuredAstrometry } from '../astrometry/routes-pure';
 export interface PlacedDistance {
   readonly distPc: number;
   readonly via: DistanceLayer;
-  /** The posterior it is read off; null on any other route. */
+  /** The posterior or published distance it is read off; null on any other route. */
   readonly posterior: AnySourceRowRef | null;
 }
 
@@ -31,5 +31,5 @@ export function distanceAlone(star: MeasuredAstrometry, parallax: Parallax, gaia
   if (via === 'inversion' && step.kind === 'absent') {
     throw new Error(`system placement: Gaia ${gaiaSourceId} measures a parallax and has no Bailer-Jones posterior on file. Re-run \`pnpm run refresh:bailer-jones\`.`);
   }
-  return { distPc, via, posterior: via === 'bailer_jones' && step.kind === 'override' ? step.ref : null };
+  return { distPc, via, posterior: step.kind === 'override' && (via === 'bailer_jones' || via === 'published') ? step.ref : null };
 }

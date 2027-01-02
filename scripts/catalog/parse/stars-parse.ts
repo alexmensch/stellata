@@ -496,6 +496,9 @@ export function rowResolver({
     const dist = refined.distPc;
     const distVia = shippedDistVia({ parallax: plxRes, bailerJones: refined.bailerJones, lmc: refined.lmc });
 
+    if (vSources.dustDimmed?.published.dist_pc !== undefined && distVia !== 'published') {
+      throw new Error(`readStars: ${row.originKey} has a published distance, yet ships ${distVia}'s (/data/dust-dimmed/README.md)`);
+    }
     if (dist > MAX_DIST_PC) {
       throw new Error(
         `readStars: ${row.originKey} settles at ${dist.toFixed(0)} pc via ${distVia}, past ` +

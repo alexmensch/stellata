@@ -167,8 +167,8 @@ export async function loadReadStarsInputs(): Promise<ReadStarsInputs> {
 
   const bailerJones = timed(
     'Parsing Bailer-Jones DR3 distance posteriors',
-    () => BAILER_JONES.read(new Set(dustDimmedStars(artifactRows(MEMBERSHIP_MANIFEST), gcvs).bySource.keys())),
-    (b) => `${entries(b.distPc)}, ${b.dustDimmed.size} dust-dimmed stars on the geometric one`,
+    () => BAILER_JONES.read(dustDimmedStars(artifactRows(MEMBERSHIP_MANIFEST), gcvs).bySource),
+    (b) => `${entries(b.distPc)}, ${b.dustDimmed.size} dust-dimmed stars on the geometric or a published one`,
   );
 
   const multiples = readMultiplesTsv();

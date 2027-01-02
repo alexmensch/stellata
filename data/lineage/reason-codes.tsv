@@ -761,6 +761,7 @@ placement.distance.lmc-kinematic	placement	none	outcome	live	2026-10-30		Inside 
 placement.distance.lmc-refused-by-own-parallax	placement	none	refused	live	2026-10-30		The LMC snap is refused: the record's own parallax is more than 10 sigma above the LMC's.
 placement.distance.lmc-refused-no-pm	placement	none	refused	live	2026-11-12		The LMC snap is refused: inside the LMC cone, but the record carries no proper motion to test.
 placement.distance.lmc-refused-pm-outside-gate	placement	none	refused	live	2026-11-12		The LMC snap is refused: inside the LMC cone, but the proper motion lies outside the LMC's bulk-motion window.
+placement.distance.published	placement	none	outcome	live	2027-01-02		The record is a star its own dust dims (GCVS type RCB or RCB:, or FG Sge) whose Gaia DR3 fit a paper finds not valid, so the distance that paper supports replaces the inverted parallax.
 placement.parallax.cns5-plx	placement	none	outcome	live	2026-10-30		The record's own GJ in CNS5, cited to a publication no tier above refused, above the S/N floor.
 placement.parallax.curated	placement	none	outcome	live	2026-10-30		Sol: distance zero by construction.
 placement.parallax.gaia-dr3-inversion	placement	none	outcome	live	2026-10-30		The record's own Gaia DR3 five-parameter parallax.

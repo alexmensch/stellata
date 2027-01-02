@@ -16,6 +16,7 @@ export const CATALOG_SCENE_EPOCH = 2016.0;
 // and not parallax tiers. `resolveParallax` never returns either.
 export const DIST_VIA_VALUES = [
   'bailer_jones',
+  'published',
   'lmc_kinematic',
   'gaia_dr3_inversion',
   'hip2_parallax',

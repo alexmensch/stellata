@@ -64,7 +64,7 @@ export const STAR = {
     }),
     radial_velocity: group({ rv_sol_km_s: real, rv_source: tag('gaia_dr3', 'simbad') }),
     distance_source: nullable(tag(
-      'bailer_jones', 'lmc_kinematic', 'gaia_dr3_inversion', 'hip2_parallax', 'cns5_plx', 'gliese_plx',
+      'bailer_jones', 'published', 'lmc_kinematic', 'gaia_dr3_inversion', 'hip2_parallax', 'cns5_plx', 'gliese_plx',
       'simbad_plx', 'pair_member_parallax', 'gliese_photometric_plx', 'curated',
     )),
     direction_source: tag(

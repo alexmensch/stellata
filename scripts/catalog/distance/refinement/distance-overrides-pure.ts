@@ -2,15 +2,20 @@
 
 import type { DistVia } from '../../../../src/catalog-format/record/catalog-pure';
 import { parallaxSignalToNoise, type MeasuredParallax } from '../../cited-parallax';
-import { sourceRowRef, type AnySourceRowRef, type RowKeyed, type OneRowRef } from '../../../util/sources/row-ref-pure';
+import type { DustDimmed } from '../../photometry/v-magnitude-pure';
+import { sourceRowRef, type AnySourceRowRef, type RowKeyed } from '../../../util/sources/row-ref-pure';
 
 /** Bailer-Jones posteriors by Gaia DR3 source_id, with the declaration their rows cite. */
 export interface BailerJonesIndex {
   readonly source: RowKeyed<string>;
   readonly distPc: ReadonlyMap<string, number>;
-  /** The sources of dust-dimmed stars, whose distance here is the geometric median. */
-  readonly dustDimmed: ReadonlySet<string>;
+  /** The dust-dimmed stars by source: their distance here is the geometric median, or a published one. */
+  readonly dustDimmed: ReadonlyMap<string, Pick<DustDimmed, 'published'>>;
 }
+
+/** Which distance stands in for the inverted parallax: README.md#layer-1--bailer-jones-dr3-override. */
+export const POSTERIOR_BASES = ['preferred', 'geometric', 'published'] as const;
+export type PosteriorBasis = (typeof POSTERIOR_BASES)[number];
 
 /** Whether a record is eligible for the Bailer-Jones override: it resolves to a
  *  Gaia DR3 source_id AND the parallax its own cascade settled on is Gaia's.
@@ -41,10 +46,13 @@ export function isBailerJonesEligible(
 export function applyBailerJonesOverride(
   gaiaSourceId: string | null,
   bailerJones: BailerJonesIndex,
-): { distPc: number; ref: OneRowRef<string>; dustDimmed: boolean } | null {
+): { distPc: number; ref: AnySourceRowRef; basis: PosteriorBasis } | null {
   if (!gaiaSourceId) return null;
+  const dimmed = bailerJones.dustDimmed.get(gaiaSourceId);
+  const published = dimmed?.published.dist_pc;
+  if (published !== undefined) return { distPc: published.value, ref: published.ref, basis: 'published' };
   const distPc = bailerJones.distPc.get(gaiaSourceId);
-  return distPc === undefined ? null : { distPc, ref: sourceRowRef(bailerJones.source, gaiaSourceId), dustDimmed: bailerJones.dustDimmed.has(gaiaSourceId) };
+  return distPc === undefined ? null : { distPc, ref: sourceRowRef(bailerJones.source, gaiaSourceId), basis: dimmed === undefined ? 'preferred' : 'geometric' };
 }
 
 // ---- LMC kinematic distance override -------------------------------------
@@ -144,7 +152,7 @@ export function applyLmcKinematicOverride(
 
 /** What Layer 1 did to a star's distance; `absent` is an eligible star with no posterior on file. */
 export type BailerJonesStep =
-  | { readonly kind: 'override'; readonly ref: AnySourceRowRef; readonly dustDimmed: boolean }
+  | { readonly kind: 'override'; readonly ref: AnySourceRowRef; readonly basis: PosteriorBasis }
   | { readonly kind: 'absent' }
   | { readonly kind: 'not-applied' };
 
@@ -166,13 +174,14 @@ export interface RefinedDistance {
 }
 
 /** What a star's distance was read off once both layers had run. */
-export const DISTANCE_LAYERS = ['inversion', 'bailer_jones', 'lmc_kinematic'] as const;
+export const DISTANCE_LAYERS = ['inversion', 'bailer_jones', 'published', 'lmc_kinematic'] as const;
 export type DistanceLayer = (typeof DISTANCE_LAYERS)[number];
 
 /** The one order the layers win in. */
 export function winningLayer({ bailerJones, lmc }: Pick<RefinedDistance, 'bailerJones' | 'lmc'>): DistanceLayer {
   if (lmc === 'snap') return 'lmc_kinematic';
-  return bailerJones.kind === 'override' ? 'bailer_jones' : 'inversion';
+  if (bailerJones.kind !== 'override') return 'inversion';
+  return bailerJones.basis === 'published' ? 'published' : 'bailer_jones';
 }
 
 /** The distance a star's own parallax gives it: the inversion, then Layers 1 and 2 in their one valid order. */
@@ -181,11 +190,11 @@ export function refineDistance(star: StarParallax, bailerJones: BailerJonesIndex
   const posterior = applyBailerJonesOverride(gaiaSourceId, bailerJones);
   const lmc = applyLmcKinematicOverride(star.raDeg / 15, star.decDeg, star.pmRaMasyr, star.pmDecMasyr, parallax);
   const steps: Pick<RefinedDistance, 'bailerJones' | 'lmc'> = {
-    bailerJones: posterior !== null ? { kind: 'override', ref: posterior.ref, dustDimmed: posterior.dustDimmed } : { kind: gaiaSourceId === null ? 'not-applied' : 'absent' },
+    bailerJones: posterior !== null ? { kind: 'override', ref: posterior.ref, basis: posterior.basis } : { kind: gaiaSourceId === null ? 'not-applied' : 'absent' },
     lmc: lmc.kind,
   };
   const distPc: Record<DistanceLayer, () => number> = {
-    lmc_kinematic: () => LMC_DISTANCE_PC, bailer_jones: () => posterior!.distPc, inversion: () => 1000 / parallax.mas,
+    lmc_kinematic: () => LMC_DISTANCE_PC, bailer_jones: () => posterior!.distPc, published: () => posterior!.distPc, inversion: () => 1000 / parallax.mas,
   };
   return { distPc: distPc[winningLayer(steps)](), ...steps };
 }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { sourceRowRef } from '../../../util/sources/row-ref-pure';
+import { DUST_DIMMED_PUBLISHED, type PublishedValues } from '../../parse/gcvs/dust-dimmed-source';
 import { BAILER_JONES } from './bailer-jones-source';
 import { DIST_VIA_VALUES } from '../../../../src/catalog-format/record/catalog-pure';
 import { MAX_DIST_PC } from '../../parse/stars-parse';
@@ -24,7 +25,7 @@ import {
 } from './distance-overrides-pure';
 
 /** A posterior short of the Cloud, for the star `lmc`. */
-const LMC_POSTERIOR = { source: BAILER_JONES, dustDimmed: new Set<string>(), distPc: new Map([['lmc', 8000]]) };
+const LMC_POSTERIOR = { source: BAILER_JONES, dustDimmed: new Map(), distPc: new Map([['lmc', 8000]]) };
 
 describe('applyBailerJonesOverride', () => {
   // Tier-A fixtures: real pre-override + Bailer-Jones 2021
@@ -46,7 +47,7 @@ describe('applyBailerJonesOverride', () => {
     { label: 'HIP 46144', ra: 9.41038175, dec:  62.43823034, mag: 10.14, sourceId: '1040043514891491968', preOverrideDist:  9189.7878, bjDist: 7515.496 },
     { label: 'HIP 23785', ra: 5.11164486, dec: -50.94139857, mag:  8.39, sourceId: '4773096563064098432', preOverrideDist:    93.1801, bjDist:   92.871 },
   ];
-  const bjMap = { source: BAILER_JONES, dustDimmed: new Set<string>(), distPc: new Map(FIVE_HIPS.map((f) => [f.sourceId, f.bjDist] as const)) };
+  const bjMap = { source: BAILER_JONES, dustDimmed: new Map(), distPc: new Map(FIVE_HIPS.map((f) => [f.sourceId, f.bjDist] as const)) };
 
   it('returns null when source_id is missing or absent from the map', () => {
     expect(applyBailerJonesOverride(null, bjMap)).toBeNull();
@@ -58,7 +59,7 @@ describe('applyBailerJonesOverride', () => {
     for (const f of FIVE_HIPS) {
       const out = applyBailerJonesOverride(f.sourceId, bjMap);
       expect(out, f.label).not.toBeNull();
-      expect(out, f.label).toEqual({ distPc: f.bjDist, ref: sourceRowRef(BAILER_JONES, f.sourceId), dustDimmed: false });
+      expect(out, f.label).toEqual({ distPc: f.bjDist, ref: sourceRowRef(BAILER_JONES, f.sourceId), basis: 'preferred' });
     }
   });
 
@@ -313,7 +314,7 @@ describe('applyLmcKinematicOverride', () => {
   it('ordering: LMC_KIN wins over BJ for an LMC-cone star with both', () => {
     const f = LMC_HITS[0]; // HD 268749
     const star = { gaiaSourceId: 'lmc', parallax: { mas: 0.1, errMas: 0.02 }, raDeg: f.ra * 15, decDeg: f.dec, pmRaMasyr: f.pmRa, pmDecMasyr: f.pmDec } as const;
-    const posterior = { kind: 'override', ref: sourceRowRef(BAILER_JONES, 'lmc'), dustDimmed: false };
+    const posterior = { kind: 'override', ref: sourceRowRef(BAILER_JONES, 'lmc'), basis: 'preferred' };
     expect(refineDistance(star, LMC_POSTERIOR)).toEqual({ distPc: LMC_DISTANCE_PC, bailerJones: posterior, lmc: 'snap' });
     expect(refineDistance({ ...star, pmRaMasyr: 20 }, LMC_POSTERIOR)).toEqual({ distPc: 8000, bailerJones: posterior, lmc: 'pm_outside_gate' });
   });
@@ -344,8 +345,20 @@ describe('applyLmcKinematicOverride', () => {
 describe('refineDistance', () => {
   const star = { gaiaSourceId: 's', parallax: { mas: 2, errMas: 1 }, raDeg: 0, decDeg: 0, pmRaMasyr: null, pmDecMasyr: null } as const;
 
+  it('takes a dust-dimmed star\'s published distance in the posterior\'s place, and its geometric one where none is published', () => {
+    const star = { gaiaSourceId: 's', parallax: { mas: 2, errMas: 0.1 }, raDeg: 10, decDeg: 10, pmRaMasyr: 0, pmDecMasyr: 0 };
+    const ref = sourceRowRef(DUST_DIMMED_PUBLISHED, { name: 'R CrB', quantity: 'dist_pc' });
+    const index = (published: PublishedValues) => ({ source: BAILER_JONES, distPc: new Map([['s', 736]]), dustDimmed: new Map([['s', { published }]]) });
+    const cited = refineDistance(star, index({ dist_pc: { value: 1250, ref } }));
+    expect(cited).toEqual({ distPc: 1250, bailerJones: { kind: 'override', ref, basis: 'published' }, lmc: 'outside_cone' });
+    expect(winningLayer(cited)).toBe('published');
+    const geometric = refineDistance(star, index({}));
+    expect(geometric).toMatchObject({ distPc: 736, bailerJones: { basis: 'geometric' } });
+    expect(winningLayer(geometric)).toBe('bailer_jones');
+  });
+
   it('names the layer that won, the Cloud over a posterior over the inversion', () => {
-    const posterior = { kind: 'override', ref: sourceRowRef(BAILER_JONES, 's'), dustDimmed: false } as const;
+    const posterior = { kind: 'override', ref: sourceRowRef(BAILER_JONES, 's'), basis: 'preferred' } as const;
     expect(winningLayer({ bailerJones: posterior, lmc: 'snap' })).toBe('lmc_kinematic');
     expect(winningLayer({ bailerJones: posterior, lmc: 'parallax_rules_out' })).toBe('bailer_jones');
     expect(winningLayer({ bailerJones: { kind: 'absent' }, lmc: 'no_pm' })).toBe('inversion');

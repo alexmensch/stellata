@@ -138,8 +138,11 @@ The pipeline:
    ([which ones](../../parse/gcvs/README.md#dust-dimmed-stars)) takes
    `r_med_geo` alone: the photogeometric posterior assumes the G and colour
    Gaia saw are the star's own, and puts R CrB at 953 pc where the geometric
-   one puts it at 736. The read takes those stars' sources as its argument
-   (`dustDimmedStars` over the manifest), so neither build can leave them out.
+   one puts it at 736. A star whose Gaia fit a paper finds not valid takes that
+   paper's distance in the posterior's place, tier `published`: R CrB alone, at
+   1,250 pc ([`dist_pc`](/data/dust-dimmed/README.md#what-each-quantity-is)). The
+   read takes those stars as its argument (`dustDimmedStars` over the manifest),
+   so neither build can leave them out.
 2. During `readStars`, every row with a non-empty `gaia` source_id
    whose parallax cascade resolved `gaia_dr3_inversion` is looked up
    in the map. `isBailerJonesEligible` is the single gate and it reads
@@ -149,7 +152,8 @@ The pipeline:
 3. On a hit, `applyBailerJonesOverride` returns the posterior and the row it
    is read off.
 4. Coverage is `placement.distance.bailer-jones` plus
-   `placement.distance.bailer-jones-geometric` (the dust-dimmed stars) over every eligible row,
+   `placement.distance.bailer-jones-geometric` (the dust-dimmed stars) and
+   `placement.distance.published` over every eligible row,
    printed per build and pinned in `../../build-catalog-expected.json`. An eligible row with no posterior
    writes `placement.distance.bailer-jones-absent`, and placement's invariant
    fails the build on any such row, naming it

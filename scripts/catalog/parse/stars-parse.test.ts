@@ -44,6 +44,7 @@ import { foldStageLines, type LineageLine } from '../lineage/lineage-row-pure';
 import { MAX_DIST_PC, readStars, rowResolver, type MultiplicityFields, type NamingFields, type VariableFields, type WalkedStar } from './stars-parse';
 import { CURATED_RECORDS } from '../record/curated-records';
 import { BAILER_JONES, parseBailerJonesTsv } from '../distance/refinement/bailer-jones-source';
+import { DUST_DIMMED_PUBLISHED } from './gcvs/dust-dimmed-source';
 import { dustDimmedStars, gcvsIndex } from './gcvs/gcvs-index';
 import { parseGcvsMain } from './gcvs/gcvs-parse';
 import { LMC_CENTRE_DEC_DEG, LMC_CENTRE_RA_HOURS } from '../distance/refinement/distance-overrides-pure';
@@ -63,7 +64,7 @@ const readStarsDiscarding = (
 const placement = (code: string): keyof PlacementCounts => `placement.${code}` as keyof PlacementCounts;
 
 const CON_ASSIGNMENT = createConstellationAssignment(iauEdgeRecords(STELLARIUM.read()));
-const BASE_OPTIONS = { conAssignment: CON_ASSIGNMENT, bailerJones: { source: BAILER_JONES, dustDimmed: new Set<string>(), distPc: new Map<string, number>() } };
+const BASE_OPTIONS = { conAssignment: CON_ASSIGNMENT, bailerJones: { source: BAILER_JONES, dustDimmed: new Map(), distPc: new Map<string, number>() } };
 const conIndexOf = (code: string): number =>
   CONSTELLATIONS.findIndex((c) => c.code.toLowerCase() === code);
 
@@ -198,7 +199,7 @@ describe('readStars Gaia source_id', () => {
       }]),
       {
         ...BASE_OPTIONS,
-        bailerJones: { source: BAILER_JONES, dustDimmed: new Set<string>(), distPc: new Map([[sourceId, 100]]) },
+        bailerJones: { source: BAILER_JONES, dustDimmed: new Map(), distPc: new Map([[sourceId, 100]]) },
         // Gaia places it (outranking Tycho-2); Tycho-2 still has to light it,
         // since this Gaia row carries no BP/RP for the Riello 2021
         // (/data/papers/index.md#riello2021) transform.
@@ -611,7 +612,7 @@ describe('readStars PM rescue', () => {
       manifestRows([{ ...MANIFEST_ROW, gaia_source_id: SOURCE_ID }]),
       {
         ...BASE_OPTIONS,
-        bailerJones: { source: BAILER_JONES, dustDimmed: new Set<string>(), distPc: new Map([[SOURCE_ID, 20]]) },
+        bailerJones: { source: BAILER_JONES, dustDimmed: new Map(), distPc: new Map([[SOURCE_ID, 20]]) },
         gliese: PARALLAXES,
         directions: sources(TYCHO2_PM, {
           gaiaAstrometry: gaiaRow({
@@ -805,14 +806,15 @@ describe('the walk\'s V, colour and distance for a dust-dimmed star', () => {
     'FG Sge': { source: '1828750899461025408', hip: 99527, gMag: 19.336664, bpMag: 19.58774, rpMag: 17.373682, hipV: 9.24, hipBv: 1.91, posterior: '2277.677\t1397.233' },
     'RS Tel': { source: '6707783376335850624', hip: 89739, gMag: 9.894685, bpMag: 10.329651, rpMag: 9.357458, hipV: 10.67, hipBv: 2.1, posterior: '4970.968\t4852.511' },
   };
-  const shipped = (name: keyof typeof STARS, gcvsRows: string) => {
+  const PUBLISHED = new Map([...DUST_DIMMED_PUBLISHED.read()].filter(([name]) => name in STARS));
+  const shipped = (name: keyof typeof STARS, gcvsRows: string, published: typeof PUBLISHED = new Map()) => {
     const { source, hip, gMag, bpMag, rpMag, hipV, hipBv, posterior } = STARS[name];
     const records = manifestRows([{ gaia_source_id: source, hip: String(hip) }]);
-    const gcvs = gcvsIndex(parseGcvsMain(gcvsRows), { byHip: new Map([[hip, name]]), byHd: new Map(), byGaia: new Map() });
+    const gcvs = gcvsIndex(parseGcvsMain(gcvsRows), { byHip: new Map([[hip, name]]), byHd: new Map(), byGaia: new Map() }, published);
     const outcome = rowResolver({
       ...BASE_OPTIONS, gcvs, hipVMag: printedHipTable([[hip, hipV]]), hipBv: printedHipTable([[hip, hipBv]]),
       bailerJones: parseBailerJonesTsv(
-        `source_id\tr_med_geo\tr_med_photogeo\n${source}\t${posterior}\n`, BAILER_JONES, new Set(dustDimmedStars(records, gcvs).bySource.keys()),
+        `source_id\tr_med_geo\tr_med_photogeo\n${source}\t${posterior}\n`, BAILER_JONES, dustDimmedStars(records, gcvs).bySource,
       ),
       directions: tycho2Sources([], { gaiaAstrometry: new Map([[source, calibratedGaiaRow({ parallaxMas: 1, gMag, bpMag, rpMag })]]) }),
     })(records[0]);
@@ -821,10 +823,11 @@ describe('the walk\'s V, colour and distance for a dust-dimmed star', () => {
     return { vVia: v.via, v: v.value.vMag, ciVia: ci.via, ci: ci.value.bMinusV, pc: outcome.facts.distPc };
   };
 
-  it('are the star\'s own', () => {
+  it('are the star\'s own, a published value first', () => {
+    expect(shipped('R CrB', GCVS_ROWS, PUBLISHED)).toEqual({ vVia: 'published', v: 5.8, ciVia: 'printed_hip_bv', ci: 0.608, pc: 1250 });
     expect(shipped('R CrB', GCVS_ROWS)).toEqual({ vVia: 'gcvs_max', v: 5.71, ciVia: 'printed_hip_bv', ci: 0.608, pc: 735.74 });
-    expect(shipped('FG Sge', GCVS_ROWS)).toEqual({ vVia: 'printed_hip', v: 9.24, ciVia: 'printed_hip_bv', ci: 1.91, pc: 2277.677 });
-    expect(shipped('RS Tel', GCVS_ROWS)).toEqual({ vVia: 'gcvs_max', v: 9, ciVia: 'gaia_relation', ci: expect.closeTo(0.734, 3), pc: 4970.968 });
+    expect(shipped('FG Sge', GCVS_ROWS, PUBLISHED)).toEqual({ vVia: 'printed_hip', v: 9.24, ciVia: 'printed_hip_bv', ci: 1.91, pc: 2277.677 });
+    expect(shipped('RS Tel', GCVS_ROWS, PUBLISHED)).toEqual({ vVia: 'gcvs_max', v: 9, ciVia: 'gaia_relation', ci: expect.closeTo(0.734, 3), pc: 4970.968 });
   });
 
   it('are Gaia\'s where GCVS gives the same star any other type', () => {

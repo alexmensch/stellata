@@ -80,7 +80,7 @@ export async function runStages(log: (line: string) => void): Promise<StageResul
   const light = loadComponentLight(lightKeys(astrometry.pairs, reference.simbadWdsXids.values(), reference.indices), reference.indices.values, reference.typedWdsSources);
   const indices: LitIndices = { ...reference.indices, light };
   const masses = pairMasses(astrometry.pairs, indices);
-  const bailerJones = BAILER_JONES.read(new Set(reference.indices.dustDimmed.bySource.keys()));
+  const bailerJones = BAILER_JONES.read(reference.indices.dustDimmed.bySource);
   const boundSources = new Set(componentsOf(astrometry.pairs).flatMap(({ gaia }) => (gaia === null ? [] : [gaia.value])));
   const opticalReads: Stage5Reads = {
     indices: reference.indices, masses, rejections: reference.opticalPairRejections, wideBinaries: WIDE_BINARIES.read(boundSources),

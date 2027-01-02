@@ -6,6 +6,7 @@ import { MAGNITUDE_PULL } from '../membership/magnitude-term/magnitude-pull-sour
 import { GAIA_ASTROMETRY } from '../sources/gaia-astrometry-source';
 import { HIP2 } from '../sources/hip2-source';
 import { BAILER_JONES } from './refinement/bailer-jones-source';
+import type { PosteriorBasis } from './refinement/distance-overrides-pure';
 import { SIMBAD_VALUES } from '../simbad/simbad-values-source';
 import { encodeLineageLine, stageLineageLine } from '../lineage/lineage-row-pure';
 import { movingAt } from '../measured-position/measured-position-fixture';
@@ -44,7 +45,7 @@ describe('placementLineageRows', () => {
         refusals: [{ tier: 'gaia_5p', reason: 'pm_disagrees_with_hip2', ref: GAIA }],
       },
       pmRescue: null,
-      bailerJones: { kind: 'override', ref: BJ, dustDimmed: false },
+      bailerJones: { kind: 'override', ref: BJ, basis: 'preferred' },
       lmc: 'outside_cone',
       rv: {
         kind: 'kept',
@@ -273,7 +274,7 @@ describe('PLACEMENT_INVARIANTS', () => {
 
   it('names the record whose Bailer-Jones posterior the pull lacks, and passes one it covers', () => {
     const lines = [
-      ...placementLineageLines(placed('i259:4', { kind: 'override', ref: BJ, dustDimmed: false })),
+      ...placementLineageLines(placed('i259:4', { kind: 'override', ref: BJ, basis: 'preferred' })),
       ...placementLineageLines(placed('i259:5', { kind: 'absent' })),
     ];
     const [bj] = invariantViolations(PLACEMENT_INVARIANTS, lines);
@@ -283,11 +284,12 @@ describe('PLACEMENT_INVARIANTS', () => {
     expect(check.kind === 'fail' && check.message).toContain('i259:5\tplacement.distance.bailer-jones-absent');
   });
 
-  it('codes a dust-dimmed star\'s geometric posterior apart', () => {
-    const distanceRows = (dustDimmed: boolean) => placementLineageRows(placed('i259:4', { kind: 'override', ref: BJ, dustDimmed }))
+  it('codes a dust-dimmed star\'s geometric posterior and a published distance apart', () => {
+    const distanceRows = (basis: PosteriorBasis) => placementLineageRows(placed('i259:4', { kind: 'override', ref: BJ, basis }))
       .filter((r) => r.code.startsWith('placement.distance.')).map((r) => [r.code, r.evidence]);
-    expect(distanceRows(true)).toEqual([['placement.distance.bailer-jones-geometric', [`i352:${SOURCE}`]]]);
-    expect(distanceRows(false)).toEqual([['placement.distance.bailer-jones', [`i352:${SOURCE}`]]]);
+    expect(distanceRows('geometric')).toEqual([['placement.distance.bailer-jones-geometric', [`i352:${SOURCE}`]]]);
+    expect(distanceRows('published')).toEqual([['placement.distance.published', [`i352:${SOURCE}`]]]);
+    expect(distanceRows('preferred')).toEqual([['placement.distance.bailer-jones', [`i352:${SOURCE}`]]]);
   });
 });
 
@@ -298,7 +300,7 @@ describe('the shipped tiers read off a placed row', () => {
     parallax: { via: 'gaia_dr3_inversion', value: { mas: 2, errMas: 0.1 }, evidence: [GAIA], refusals: [] },
     direction: { via: 'gaia_2p', value: { ...SOLUTION, velVia: 'zero' }, evidence: [GAIA], refusals: [] },
     pmRescue: { via: 'tycho2', value: movingAt(0, 0, 2016, [1, 1]).motion, evidence: [], refusals: [] },
-    bailerJones: { kind: 'override', ref: BJ, dustDimmed: false },
+    bailerJones: { kind: 'override', ref: BJ, basis: 'preferred' },
     lmc: 'outside_cone',
     rv: {
       kind: 'kept',
