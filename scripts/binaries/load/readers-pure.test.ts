@@ -192,12 +192,13 @@ describe('MSC tables', () => {
       '21186+1134\tA,B\t28685.0\td\t\t\t\t\t\t\t13.95\t6.13\t',
     ].join('\n'), { ...MSC_ORBITS, ...FIXTURE });
     const corrected = (cells: string) => applyMscVelocityCorrections(
-      rows, parseMscVelocityCorrections(`wds_id\tsyst\tper\tk1_kms\tk2_kms\tevidence\n${cells}`, FIXTURE), FIXTURE,
+      rows, parseMscVelocityCorrections(`wds_id\tsyst\tper\tprinted_k1_kms\tprinted_k2_kms\tk1_kms\tk2_kms\tevidence\n${cells}`, FIXTURE), FIXTURE,
     )[0].velocities;
-    expect(corrected('21186+1134\tA,B\t28685\t6.13\t13.95\twhy')).toEqual({ k1Kms: 6.13, k2Kms: 13.95 });
-    expect(() => corrected('21186+1134\tA,B\t99\t6.13\t13.95\twhy')).toThrow(/matches no MSC orbit row/);
-    expect(() => corrected('21186+1134\tA,B\t28685\t13.95\t6.13\twhy')).toThrow(/remove it/);
-    expect(() => corrected('21186+1134\tA,B\t28685\t6.13\t13.95\t')).toThrow(/no evidence/);
+    expect(corrected('21186+1134\tA,B\t28685\t13.95\t6.13\t6.13\t13.95\twhy')).toEqual({ k1Kms: 6.13, k2Kms: 13.95 });
+    expect(() => corrected('21186+1134\tA,B\t99\t13.95\t6.13\t6.13\t13.95\twhy')).toThrow(/matches no MSC orbit row/);
+    expect(() => corrected('21186+1134\tA,B\t28685\t13.95\t6.13\t13.95\t6.13\twhy')).toThrow(/remove it/);
+    expect(() => corrected('21186+1134\tA,B\t28685\t12.5\t6.13\t6.13\t12.5\twhy')).toThrow(/corrects k1_kms "12\.5", but the MSC orbit states "13\.95"/);
+    expect(() => corrected('21186+1134\tA,B\t28685\t13.95\t6.13\t6.13\t13.95\t')).toThrow(/no evidence/);
   });
 
   it('founds the rows sharing wds_id and syst on one group holding only those key fields', () => {

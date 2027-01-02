@@ -24,7 +24,7 @@ describe.skipIf(isLfsPointerFile(COMMITTED) || isLfsPointerFile(resolve(REPO_ROO
       overridesFile: WDS_XIDS_OVERRIDES.file,
       requestFrom: [],
     };
-    const replayed = await replayedTable((file) => xidsPull(declareOutputs({ xids: file }), inputs), xidsFake(committed, DATA_FILES.simbadWdsXids));
+    const replayed = await replayedTable((file) => xidsPull(declareOutputs({ xids: file }), inputs), xidsFake(committed, DATA_FILES.simbadWdsXids, inputs.overrides));
     expect(replayed === committed).toBe(true);
   });
 });

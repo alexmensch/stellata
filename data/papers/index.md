@@ -886,6 +886,17 @@ Gaia Data Release 3 Documentation, Chapter 5 (Photometric data), ESA · [gea.esa
 | G − B quartic in BP − RP (with the G − V cubic gives B − V) | 0.01448, −0.6874, −0.3604, 0.06718, −0.006061; σ 0.0633 | verified | Table 5.9, Johnson-Cousins block | “G − B 0.01448 −0.6874 −0.3604 0.06718 −0.006061 0.0633” |
 | G − B validity range and M-giant-only branch | −0.5 < BP−RP < 4.0; M giants only above BP−RP 1.75 | verified | Table 5.10, note k | “G − B = f(GBP − GRP) is only valid for M giants when GBP − GRP > 1.75” |
 
+<a id="gallenne2023"></a>
+### Gallenne 2023 — The Araucaria project: High-precision orbital parallaxes and masses of binary stars. I. VLTI/GRAVITY observations of ten double-lined spectroscopic binaries
+
+A&A 672, A119 (2023) · [doi:10.1051/0004-6361/202245712](https://doi.org/10.1051/0004-6361/202245712) · [arXiv:2302.12960](https://arxiv.org/abs/2302.12960)
+
+- **Copy:** `acceptedVersion`
+
+| Claim | Value | Status | Page | Passage |
+|---|---|---|---|---|
+| orbital period of LL Aqr, the third of the five systems in the table's lower half | 20.17845(4) d | verified | p. 13, Table 6 | “10.658451(5) 46.81614(3) 20.17845(4) 14.498068(6) 15.269309(6)” |
+
 <a id="gehrz2005"></a>
 ### Gehrz 2005 — The Development of a Steady State, Asymptotic Giant Branch Type, Circumstellar Wind around the “Born Again” Star FG Sagittae
 

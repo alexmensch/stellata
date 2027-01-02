@@ -6,7 +6,8 @@ import { roundEach, roundHalfEven } from '../util/rounding/round-pure';
 import { columnTable } from '../util/tsv/table-pure';
 import { describe, expect, it } from 'vitest';
 import { parseAliases, parseLvdb, parseOverrides } from './local-group-parse';
-import { LG_ALIASES, LG_OVERRIDES, LVDB } from './local-group-source';
+import { LG_OVERRIDES } from './lg-overrides-source';
+import { LG_ALIASES, LVDB } from './local-group-source';
 import {
   applyAliasMeta,
   buildStandaloneOverride,

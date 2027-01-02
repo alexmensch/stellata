@@ -503,6 +503,14 @@
       "bytes": 21901
     }
   ],
+  "gallenne2023": [
+    {
+      "file": "gallenne2023.pdf",
+      "source_url": "https://arxiv.org/pdf/2302.12960",
+      "sha256": "02275903ffe13cb76702ca6c81dea4e980ff6d13cbe7a0286aa49d4702d3479a",
+      "bytes": 4680517
+    }
+  ],
   "gehrz2005": [
     {
       "file": "gehrz2005.pdf",

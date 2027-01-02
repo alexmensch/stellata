@@ -17,8 +17,8 @@ const entry = (components: string, over: Partial<WdsPair> = {}): WdsPair => (
 const ab = entry('AB', { discoverer: 'BAL2347' });
 const ac = entry('AC', { discoverer: 'DAM1485', magSec: 12.3 });
 const elsewhere = entry('AD', { rhoLast: 9 });
-const oneStar: CuratedCoincidence = { wdsId: WDS, first: companionEntry('AB')!, second: companionEntry('AC')!, verdict: 'one-star', magnitudesFrom: 'second' };
-const twoStars: CuratedCoincidence = { wdsId: WDS, first: companionEntry('AB')!, second: companionEntry('AC')!, verdict: 'two-stars' };
+const oneStar: CuratedCoincidence = { wdsId: WDS, first: companionEntry('AB')!, second: companionEntry('AC')!, verdict: 'one-star', magnitudesFrom: 'second', reason: 'why' };
+const twoStars: CuratedCoincidence = { wdsId: WDS, first: companionEntry('AB')!, second: companionEntry('AC')!, verdict: 'two-stars', reason: 'why' };
 const NO_MSC = mscLookup();
 const MSC_BC = mscLookup({ pairMags: new Map([[mscPairKey(WDS, 'C', 'B'), { vmagPri: null, vmagSec: 14 }]]) });
 
@@ -35,7 +35,7 @@ describe('companionEntry', () => {
 describe('parseCoincidentCompanions', () => {
   it('reads each verdict, a one-star row naming the entry its magnitudes come from', () => {
     expect(parse(`${WDS}\tAB\tAC\tone-star\tAC\twhy`, `${WDS}\tAE\tAF\tundecided\t\twhy`)).toEqual([
-      oneStar, { wdsId: WDS, first: companionEntry('AE'), second: companionEntry('AF'), verdict: 'undecided' },
+      oneStar, { wdsId: WDS, first: companionEntry('AE'), second: companionEntry('AF'), verdict: 'undecided', reason: 'why' },
     ]);
   });
 

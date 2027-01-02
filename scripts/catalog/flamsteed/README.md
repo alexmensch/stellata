@@ -19,8 +19,8 @@ scripts/catalog/flamsteed/
   flamsteed-text-pure.ts          flamsteedText / parseFlamsteed, the
                                   designation's one text form. Pure.
   wagman-pure.ts (+ test)         The parsers of Flamsteed's own catalogue, and
-  wagman-source.ts                flamsteedCatalogue, which reads the HR numbers
-                                  it prints as HD through V/50. Data and
+  wagman-source.ts,               flamsteedCatalogue, which reads the HR numbers
+  wagman-corrections-source.ts    it prints as HD through V/50. Data and
                                   provenance: /data/flamsteed/README.md.
   flamsteed-refusals-pure.ts      The refused numbers on catalogue stars as
                                   ledger rows. Pure; tested through

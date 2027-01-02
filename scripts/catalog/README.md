@@ -81,6 +81,9 @@ layout, its codec, the chunk plan and the search-index wire entry — is
   build takes only the designation-constellation cascade, over `readStars`.
 - `flamsteed/` — which Flamsteed number a star carries: one rule over his
   own catalogue, the IAU list, IV/27A and SIMBAD, and the numbers it refuses.
+- `errata/` — the register of errors in published catalogues, generated from
+  every correction file (`pnpm run build:errata` → `data/errata/`), and the
+  drafts of reports to their maintainers.
 - `sources/` — the Gaia DR3 astrometry, HIP2 and Gaia NSS tables: each row
   schema with its parse and declaration, imported by every cascade that reads
   those rows.

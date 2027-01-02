@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { sourceRowRefText } from '../util/sources/row-ref-pure';
 import { wdsPair } from './wds-fixture';
-import { ORB6, WDS_SUMM } from './wds-source';
+import { ORB6 } from './orb6-source';
+import { WDS_SUMM } from './wds-source';
 
 const FIXTURE = { file: 'fixture/wds.txt', hint: 'h' } as const;
 const SUMM_FIXTURE = { ...WDS_SUMM, ...FIXTURE };

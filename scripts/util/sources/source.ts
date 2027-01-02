@@ -160,6 +160,11 @@ export function defineFolder<T, A extends unknown[] = []>(spec: FolderSpec<T, A>
   } as Source<T, A>;
 }
 
+/** The declared file as written: what its catalogue prints, before any member corrects it. */
+export function sourceText<T, A extends unknown[], K, C extends Cardinality>(source: Source<T, A, K, C>): string {
+  return openDeclared(source).text();
+}
+
 export function readArtifact<C extends string, R, K>(artifact: Artifact<C, R, K>): R[] {
   return artifact.parse(openDeclared(artifact).text());
 }
