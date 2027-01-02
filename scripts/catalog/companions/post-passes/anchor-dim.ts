@@ -5,6 +5,7 @@ import { recordHasLight } from '../../../../src/catalog-format/record/catalog-pu
 import { physicalRadius, type RadiusResolution } from '../../../../src/catalog-format/spectral/physical-radius';
 import type { SpectralInfo } from '../../../../src/catalog-format/spectral/spectral-classify';
 import { parentComponentToken } from '../../../binaries/component-tokens-pure';
+import { amplitudeOf, middleOf } from '../../parse/gcvs/gcvs-parse';
 import type { NamedStar } from '../../parse/stars-parse';
 import { RIELLO_G_MINUS_V_SIGMA, vTierIsSystemBlend } from '../../photometry/v-magnitude-pure';
 import { recordSpectralInfo, starDistPc } from './held-record';
@@ -138,6 +139,8 @@ function dimAnchor<C extends AnchorDimCandidate>(anchor: NamedStar, cands: reado
     return d > 0 ? apparentMagnitude(s.absmag, d) + av : null;
   };
   const mObs = distPc > 0 ? recordObsMag(anchor) : null;
+  // README.md#a-pulsating-anchor
+  const halfSwing = anchor.vRange === null ? 0 : amplitudeOf(anchor.vRange) / 2;
   // ONE definition of a member's light, for the fit and the subtraction alike — README.md#one-member-magnitude.
   const obsMag = (c: C): number | null => {
     if (c.source !== 'dmag_imputed') {
@@ -160,7 +163,7 @@ function dimAnchor<C extends AnchorDimCandidate>(anchor: NamedStar, cands: reado
     else if (!c.structural && !withinBlendSeparation(c.sepArcsec, maxSepArcsec)) judge(c, 'beyond-separation');
     else fitted.push(c);
   }
-  const chosen = fitted.length === 0 ? [] : fitSubset(fitted, structural, obsMag, anchorAloneMag, mObs, judge);
+  const chosen = fitted.length === 0 ? [] : fitSubset(fitted, structural, obsMag, anchorAloneMag, halfSwing > ANCHOR_DIM_MAX_FIT_RESIDUAL_MAG ? null : mObs, judge);
 
   const applied = [...structural, ...chosen];
   if (applied.length === 0) return;
@@ -169,6 +172,7 @@ function dimAnchor<C extends AnchorDimCandidate>(anchor: NamedStar, cands: reado
     return;
   }
   // Conservation is an OBSERVED-frame statement — README.md#conservation-is-observed-frame.
+  const faintest = mObs + halfSwing;
   let ownFlux = 0;
   const independents: C[] = [];
   const relatives: Array<{ cand: C; delta: number }> = [];
@@ -181,7 +185,7 @@ function dimAnchor<C extends AnchorDimCandidate>(anchor: NamedStar, cands: reado
       else judge(c, 'unapplied');
       continue;
     }
-    if (memberMObs === null || !(memberMObs > mObs + ANCHOR_DIM_MIN_DELTA_MAG)) {
+    if (memberMObs === null || !(memberMObs > faintest + ANCHOR_DIM_MIN_DELTA_MAG)) {
       judge(c, 'skipped');
       continue;
     }
@@ -190,17 +194,26 @@ function dimAnchor<C extends AnchorDimCandidate>(anchor: NamedStar, cands: reado
   }
   if (relatives.length === 0 && independents.length === 0) return;
   const residualFlux = Math.pow(10, -0.4 * mObs) - ownFlux;
-  if (!(residualFlux > 0)) {
+  const relSum = relatives.reduce((s, r) => s + Math.pow(10, -0.4 * r.delta), 0);
+  const residualMObs = -2.5 * Math.log10(residualFlux / (1 + relSum));
+  const companionFlux = ownFlux + residualFlux * relSum / (1 + relSum);
+  const without = (mag: number): number => -2.5 * Math.log10(Math.pow(10, -0.4 * mag) - companionFlux);
+  const outshinesMinimum = halfSwing > 0 && !(-2.5 * Math.log10(companionFlux) > faintest + ANCHOR_DIM_MIN_DELTA_MAG);
+  if (!(residualFlux > 0) || outshinesMinimum) {
     for (const c of independents) judge(c, 'skipped');
     for (const { cand } of relatives) judge(cand, 'unapplied');
     return;
   }
-  const relSum = relatives.reduce((s, r) => s + Math.pow(10, -0.4 * r.delta), 0);
-  const residualMObs = -2.5 * Math.log10(residualFlux / (1 + relSum));
-  anchor.absmag = absoluteMagnitude(residualMObs - av, distPc);
+  const residualAbsmag = absoluteMagnitude(residualMObs - av, distPc);
+  if (anchor.vRange === null) {
+    anchor.absmag = residualAbsmag;
+  } else {
+    anchor.vRange = { max: without(mObs - halfSwing), min: without(faintest) };
+    anchor.absmag = absoluteMagnitude(middleOf(anchor.vRange) - av, distPc);
+  }
   const reSplit: AnchorDim<C>['reSplit'] = [];
   for (const { cand, delta } of relatives) {
-    cand.member.absmag = anchor.absmag + delta;
+    cand.member.absmag = residualAbsmag + delta;
     const radius = physicalRadius(cand.member.absmag, cand.memberSpectral, cand.member.publishedTeffK);
     cand.member.physicalRadius = radius.rSun;
     reSplit.push({ cand, absmag: cand.member.absmag, radius });

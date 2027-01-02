@@ -15,6 +15,7 @@ import { lookupGliese, type GlieseIndex } from '../gliese-parse-pure';
 import { printedByHip, type PrintedHipValue } from './hip-photometry-parse-pure';
 import { throughRelation, type StarColour, type Tycho2Colour } from './gaia-photometry/star-colour-pure';
 import type { DustDimmed } from '../parse/gcvs/dust-dimmed-source';
+import { middleOf } from '../parse/gcvs/gcvs-parse';
 import type { GcvsLight } from '../parse/gcvs/gcvs-light-pure';
 import type { Tycho2Row } from '../tycho2-parse';
 import type { AnySourceRowRef } from '../../util/sources/row-ref-pure';
@@ -257,8 +258,8 @@ export function resolveVMagnitude(
   { photometry, tycho2Colour, printed, curatedV, gcvsLight }: VMagnitudeSources,
 ): VMagnitudeResolution {
   if (gcvsLight?.kind === 'pulsating') {
-    const { value: vMag, ref } = gcvsLight.middleV;
-    return { via: 'gcvs_middle', value: { vMag }, evidence: [ref], refusals: [] };
+    const { value: range, ref } = gcvsLight.vRange;
+    return { via: 'gcvs_middle', value: { vMag: middleOf(range) }, evidence: [ref], refusals: [] };
   }
   const refusals: VMagnitudeRefusal[] = [];
   const gaia = gaiaReading({ photometry, tycho2Colour });

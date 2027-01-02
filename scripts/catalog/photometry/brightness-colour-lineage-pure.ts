@@ -132,7 +132,7 @@ export const BRIGHTNESS_COLOUR_CODES = stageCodes(BRIGHTNESS_COLOUR_LINEAGE.stag
   'v.tycho2.outside-bt-vt-range': outcomeCode('2026-11-11', `${TYCHO2}; BT−VT lies outside the ${TYCHO2_RANGE} range the reduction is counted against, and the reduction runs anyway since no tier below serves the record.`),
   'v.gliese': outcomeCode('2026-11-08', 'The printed V/70A V of the record\'s own GJ, where no tier above answers.'),
   'v.gcvs-max': withParams(outcomeCode('2027-01-02', `The V at maximum light GCVS prints for the record\'s own variable, ${DUST_DIMMED}, where no other reading is brighter.`), {}),
-  'v.gcvs-middle': withParams(outcomeCode('2027-01-02', 'The middle of the V range GCVS prints for the record\'s own variable, a star the viewer pulses, so its drawn maximum and minimum are GCVS\'s.'), {}),
+  'v.gcvs-middle': withParams(outcomeCode('2027-01-02', 'The middle of the V range GCVS prints for the record\'s own variable, a star the viewer pulses, so it is drawn between GCVS\'s maximum and minimum, any companion\'s light included.'), {}),
   'v.published': withParams(outcomeCode('2027-01-02', `The published V the record holds between fades, for ${DUST_DIMMED}.`), {}),
   'v.curated': outcomeCode('2026-11-08', 'Sol: the curated record\'s V.'),
   'v.none': outcomeCode('2026-11-08', 'No V tier lights the record.'),

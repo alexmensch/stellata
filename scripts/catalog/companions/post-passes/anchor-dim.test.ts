@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SPECTRAL_UNKNOWN } from '../../../../src/catalog-format/spectral/spectral-classify';
 import { makeStar } from '../../parse/star-fixture';
+import { middleOf, type VRange } from '../../parse/gcvs/gcvs-parse';
 import type { Star } from '../../parse/stars-parse';
 import { FLAG_NO_LIGHT } from '../../../../src/catalog-format/record/catalog-pure';
 import {
@@ -52,6 +53,39 @@ describe('dimAnchors', () => {
       return dimAnchors([candidate(makeStar({ x: 10, absmag: 6 }))], () => anchor).dims[0].anchorRadius.route;
     };
     expect([routeOf(7000), routeOf(null)]).toEqual(['published-teff', 'class-teff']);
+  });
+
+  describe('a pulsating anchor', () => {
+    const flux = (mag: number) => Math.pow(10, -0.4 * mag);
+    const split = (range: VRange, member: Partial<AnchorDimCandidate>, memberMag: number) => {
+      const anchor = makeStar({ x: 10, absmag: middleOf(range), vVia: 'gcvs_middle', vRange: range });
+      const companion = makeStar({ x: 10, absmag: memberMag });
+      const { verdicts } = dimAnchors([candidate(companion, { structural: true, ...member })], () => anchor);
+      return { anchor, companion, verdict: verdicts[0].verdict };
+    };
+
+    it.each([
+      ['measured', { source: 'wds_mag' } as const, 7],
+      ['known by its Δmag alone', { source: 'dmag_imputed', dmag: 1, anchorWdsMag: 3, memberWdsMag: 4 } as const, 6.25],
+    ])('and a companion %s together run between GCVS\'s two magnitudes', (_, member, memberMag) => {
+      const range = { max: 5, min: 5.5 };
+      const { anchor, companion } = split(range, member, memberMag);
+      const { max, min } = anchor.vRange!;
+      for (const [alone, system] of [[max, range.max], [min, range.min]]) expect(flux(alone) + flux(companion.absmag)).toBeCloseTo(flux(system), 12);
+      expect(anchor.absmag).toBeCloseTo(middleOf({ max, min }), 12);
+      expect(min - max).toBeGreaterThan(range.min - range.max);
+    });
+
+    it('keeps its range beside a companion no fainter than its minimum, as Mira does', () => {
+      const range = { max: 1.9, min: 10.4 };
+      const { anchor, companion, verdict } = split(range, { source: 'wds_mag' }, 10.4);
+      expect([verdict, anchor.vRange, anchor.absmag, companion.absmag]).toEqual(['skipped', range, middleOf(range), 10.4]);
+      expect(split({ max: 5, min: 9 }, { source: 'dmag_imputed', dmag: 0, anchorWdsMag: 3, memberWdsMag: 3 }, 7).verdict).toBe('unapplied');
+    });
+
+    it('takes no member on a fit its swing is wider than', () => {
+      expect(split({ max: 5, min: 6 }, { structural: false, source: 'wds_mag' }, 7).verdict).toBe('unfit');
+    });
   });
 
   it('leaves the anchor alone when "anchor alone" already fits', () => {

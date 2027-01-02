@@ -22,7 +22,7 @@ import { attach, type Sorted } from '../../record/record-phase';
 import type { GcvsIndex, GcvsMatch } from './gcvs-index';
 
 /** The fields the GCVS cross-match reads. */
-export type VariabilitySource = Pick<NamedStar, 'gaiaSourceId' | 'hip' | 'hd' | 'tyc' | 'gl' | 'desigCon'>;
+export type VariabilitySource = Pick<NamedStar, 'gaiaSourceId' | 'hip' | 'hd' | 'tyc' | 'gl' | 'desigCon' | 'vRange'>;
 
 export function splitPipeDelimited(text: string): string[][] {
   const out: string[][] = [];
@@ -139,11 +139,21 @@ export function isDustDimmed(name: string, rawType: string): boolean {
   return DUST_DIMMED_TYPE.test(rawType.trim().toUpperCase()) || DUST_DIMMED_BY_NAME.has(name);
 }
 
+/** The V a star swings between: its level and its amplitude in one value. */
+export interface VRange {
+  /** At maximum light, so the smaller number. */
+  readonly max: number;
+  readonly min: number;
+}
+
+export const middleOf = ({ max, min }: VRange): number => (max + min) / 2;
+export const amplitudeOf = ({ max, min }: VRange): number => min - max;
+
 export interface VarStarData {
   periodDays: number;
   amplitudeMag: number;
-  /** The V half way between the two magnitudes `amplitudeMag` spans; null where GCVS prints no V for one of them. */
-  middleV: number | null;
+  /** The two magnitudes `amplitudeMag` spans; null where GCVS prints no V for one of them. */
+  vRange: VRange | null;
   /** Encoded VAR_TYPE_* from `classifyGcvsVarType`. */
   varType: number;
   epochJd: number | null;
@@ -206,23 +216,25 @@ export function parseGcvsMain(text: string): GcvsMain {
   return entries;
 }
 
+/** What the magnitude cells say of the swing: a bracketed minimum IS the amplitude, its minimum unknown; otherwise the two are a range. */
+function swingOf(fields: readonly string[]): Pick<VarStarData, 'amplitudeMag' | 'vRange'> | null {
+  const minCell = (fields[GCVS_MAIN_COL_MIN_MAG] ?? '').trim();
+  const min = parseGcvsNumber(minCell);
+  if (min === null) return null;
+  if (minCell.startsWith('(')) return { amplitudeMag: min, vRange: null };
+  const max = parseGcvsNumber(fields[GCVS_MAIN_COL_MAX_MAG] ?? '');
+  if (max === null) return null;
+  return { amplitudeMag: amplitudeOf({ max, min }), vRange: fields[GCVS_MAIN_COL_BAND] === GCVS_V_BAND ? { max, min } : null };
+}
+
 function variabilityOf(fields: readonly string[]): VarStarData | null {
   const periodDays = parseGcvsNumber(fields[GCVS_MAIN_COL_PERIOD] ?? '');
   if (periodDays === null || periodDays <= 0) return null;
-  const minMagRaw = (fields[GCVS_MAIN_COL_MIN_MAG] ?? '').trim();
-  const maxMag = parseGcvsNumber(fields[GCVS_MAIN_COL_MAX_MAG] ?? '');
-  const minMag = parseGcvsNumber(minMagRaw);
-  // A parenthesised min-mag cell is GCVS amplitude notation: the
-  // bracketed value IS the full amplitude (minimum unknown), not a
-  // minimum magnitude — subtracting max would go negative and drop
-  // the row (β Cen: 0.045 − 0.61).
-  const printsRange = !minMagRaw.startsWith('(') && maxMag !== null && minMag !== null;
-  const amplitudeMag = printsRange ? minMag - maxMag : minMagRaw.startsWith('(') ? minMag : null;
-  if (amplitudeMag === null || amplitudeMag <= 0) return null;
+  const swing = swingOf(fields);
+  if (swing === null || swing.amplitudeMag <= 0) return null;
   const epoch = parseGcvsNumber(fields[GCVS_MAIN_COL_EPOCH] ?? '');
   return {
-    periodDays, amplitudeMag,
-    middleV: printsRange && fields[GCVS_MAIN_COL_BAND] === GCVS_V_BAND ? (maxMag + minMag) / 2 : null,
+    periodDays, ...swing,
     varType: classifyGcvsVarType(fields[GCVS_MAIN_COL_TYPE]),
     epochJd: epoch === null ? null : TRUNCATED_JD_TO_JD_OFFSET + epoch,
   };
@@ -371,7 +383,7 @@ export function applyVariability<S extends VariabilitySource>(
     const data = match.entry?.variability ?? null;
     if (data === null) return fields;
     fields.periodDays = data.periodDays;
-    fields.amplitudeMag = data.amplitudeMag;
+    fields.amplitudeMag = s.vRange === null ? data.amplitudeMag : amplitudeOf(s.vRange);
     fields.varType = data.varType;
     fields.gcvsEpochJd = data.epochJd;
     matched[match.by]++;

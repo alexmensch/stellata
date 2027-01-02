@@ -207,7 +207,9 @@ Per-row gates and resolution:
   writer's parent override own, and one copying its own companion
   (23328-1651 BC), where the pair's one entry is the primary's record and the
   companion mints.
-- **Absmag.** Preference order: `primary_absmag + WDS Δmag` when the
+- **Absmag.** Beside a pulsating primary, the row's own WDS magnitude where it
+  is in V ([A pulsating anchor](post-passes/README.md#a-pulsating-anchor)).
+  Otherwise, in order: `primary_absmag + WDS Δmag` when the
   row inherited its parent's photometry (Sirius B's row
   carried Sirius A's 1.45 absmag, not the WD's 11.36); the row's own
   (non-inherited) absmag, any other `photometry_via` tier

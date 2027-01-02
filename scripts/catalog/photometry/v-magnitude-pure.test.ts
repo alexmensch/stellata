@@ -214,9 +214,9 @@ describe('a pulsating star', () => {
     const ref = sourceRowRef(GCVS, 'R Leo');
     const sources: VMagnitudeSources = {
       photometry: photometry({ gMag: 6, bpMag: 9, rpMag: 4.5 }), tycho2Colour: null, curatedV: null,
-      printed: { vVia: 'printed_hip', vMag: 7.9, key: 1, ref: sourceRowRef(HIP_PHOTOMETRY, 1) }, gcvsLight: { kind: 'pulsating', middleV: { value: 7.85, ref } },
+      printed: { vVia: 'printed_hip', vMag: 7.9, key: 1, ref: sourceRowRef(HIP_PHOTOMETRY, 1) }, gcvsLight: { kind: 'pulsating', vRange: { value: { max: 4.5, min: 11.5 }, ref } },
     };
-    expect(resolveVMagnitude(sources)).toEqual({ via: 'gcvs_middle', value: { vMag: 7.85 }, evidence: [ref], refusals: [] });
+    expect(resolveVMagnitude(sources)).toEqual({ via: 'gcvs_middle', value: { vMag: 8 }, evidence: [ref], refusals: [] });
     expect(clearerCatalogue(sources)).toBeNull();
   });
 });

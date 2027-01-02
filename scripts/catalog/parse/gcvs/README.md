@@ -101,10 +101,13 @@ looks up the period+amp. Two independent gates:
 <a id="the-level-a-star-swings-about"></a>**A pulsating star's V comes from the same row as its amplitude.** The viewer
 swings a star half its amplitude either side of its shipped V, so the two must
 come from one source or its peak lands where nobody saw it. `variabilityOf`
-forms both, `amplitudeMag` and `middleV`, from one pair of cells, and
-`GcvsIndex.light` hands the middle to the V cascade for every class the viewer
-pulses ([Pulsating stars](../../photometry/README.md#pulsating-stars)).
-`middleV` is null where the row states an amplitude alone (a bracketed minimum)
+forms both from one pair of cells: `amplitudeMag`, and `vRange`, the two
+magnitudes it spans. `GcvsIndex.light` hands the range to the V cascade for every class the viewer
+pulses ([Pulsating stars](../../photometry/README.md#pulsating-stars)), the
+record carries it, and the amplitude it ships is that range's, since promotion
+may take a companion's light out of both ends
+([A pulsating anchor](../../companions/post-passes/README.md#a-pulsating-anchor)).
+`vRange` is null where the row states an amplitude alone (a bracketed minimum)
 or its magnitudes in another band. A minimum GCVS gives as a limit (`< 12.4`)
 counts as the minimum, as it does in the amplitude: the peak is then exact and
 the star may really fade further.

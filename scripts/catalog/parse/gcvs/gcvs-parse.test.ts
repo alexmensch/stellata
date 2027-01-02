@@ -23,6 +23,7 @@ import {
   type GcvsEntry,
   type GcvsMain,
   type VarStarData,
+  type VRange,
   type VarStarXref,
 } from './gcvs-parse';
 import {
@@ -50,9 +51,9 @@ const conIndexOf = (code: string): number =>
 
 const periodic = (variability: VarStarData): GcvsEntry => ({ variability, closePair: false, maxV: null, dustDimmed: false, place: null });
 const GCVS: GcvsMain = new Map([
-  ['R And', periodic({ periodDays: 409.2, amplitudeMag: 9.4, middleV: null, varType: 1, epochJd: null })],
-  ['S Aql', periodic({ periodDays: 146.5, amplitudeMag: 3.6, middleV: null, varType: 1, epochJd: null })],
-  ['T Vul', periodic({ periodDays: 4.4, amplitudeMag: 0.5, middleV: null, varType: 1, epochJd: null })],
+  ['R And', periodic({ periodDays: 409.2, amplitudeMag: 9.4, vRange: null, varType: 1, epochJd: null })],
+  ['S Aql', periodic({ periodDays: 146.5, amplitudeMag: 3.6, vRange: null, varType: 1, epochJd: null })],
+  ['T Vul', periodic({ periodDays: 4.4, amplitudeMag: 0.5, vRange: null, varType: 1, epochJd: null })],
 ]);
 const NO_GCVS: GcvsMain = new Map();
 
@@ -71,7 +72,7 @@ describe('gcvs-parse / parseGcvsMain amplitude notation', () => {
     expect(out.get('bet Cen')?.variability).toEqual({
       periodDays: 0.3,
       amplitudeMag: 0.045,
-      middleV: null,
+      vRange: null,
       varType: VAR_TYPE_DSCT, // BCEP → low-amplitude p-mode bucket
       epochJd: null,
     });
@@ -85,7 +86,7 @@ describe('gcvs-parse / parseGcvsMain amplitude notation', () => {
     expect(out.get('R Vir')?.variability).toEqual({
       periodDays: 145.63,
       amplitudeMag: 6.0,
-      middleV: 9.1,
+      vRange: { max: 6.1, min: 12.1 },
       varType: VAR_TYPE_MIRA, // M → Mira
       epochJd: 2_445_872,
     });
@@ -354,19 +355,19 @@ describe('gcvs-parse / applyVariability priority', () => {
   });
 });
 
-describe('a pulsating star\'s V', () => {
+describe('a pulsating star\'s V range', () => {
   const row = (name: string, type: string, max: string, min: string, band: string, period = '309.95') =>
     ['460001', `${name} *`, '', type, max, min, '', band, '44164.', '', period, '', 'M6e'].join('|');
   const light = (type: string, max: string, min: string, band: string, period?: string) => {
     const main = parseGcvsMain(gcvsMain([row('R     Leo', type, max, min, band, period)]));
     const found = gcvsIndex(main, { byHip: new Map([[48036, 'R Leo']]), byHd: new Map(), byGaia: new Map() }, new Map(), NOWHERE)
       .light({ gaiaSourceId: null, hip: 48036, hd: null, tyc: null, gl: null });
-    return found?.kind === 'pulsating' ? [found.middleV.value, sourceRowRefText(found.middleV.ref)] : found;
+    return found?.kind === 'pulsating' ? [found.vRange.value, sourceRowRefText(found.vRange.ref)] : found;
   };
 
-  it('is the middle of its V range, a limit at minimum included', () => {
-    expect(light('M', '4.4', '11.3', 'V')).toEqual([expect.closeTo(7.85, 12), 'gcvs:R Leo']);
-    expect(light('M', '8.9', '< 12.4', 'V')).toEqual([expect.closeTo(10.65, 12), 'gcvs:R Leo']);
+  it('is the two magnitudes GCVS prints, a limit at minimum included', () => {
+    expect(light('M', '4.4', '11.3', 'V')).toEqual([{ max: 4.4, min: 11.3 }, 'gcvs:R Leo']);
+    expect(light('M', '8.9', '< 12.4', 'V')).toEqual([{ max: 8.9, min: 12.4 }, 'gcvs:R Leo']);
   });
 
   it('is nothing GCVS says of an amplitude alone, another band, a turning pair or a star with no period', () => {
@@ -374,6 +375,18 @@ describe('a pulsating star\'s V', () => {
     for (const band of ['p', 'Hp', 'B', '*']) expect(light('M', '4.4', '11.3', band), band).toBeNull();
     for (const type of ['EA/SD', 'ELL']) expect(light(type, '4.4', '11.3', 'V'), type).toBeNull();
     expect(light('LB', '4.4', '11.3', 'V', '')).toBeNull();
+  });
+});
+
+describe('a shipped amplitude', () => {
+  const swing = (vRange: VRange | null) => {
+    const star = makeStar({ hip: 99, vRange });
+    applyVariability(enterPhase('sorted', [star]), gcvsIndex(GCVS, { byHip: new Map([[99, 'R And']]), byHd: new Map(), byGaia: new Map() }, new Map(), NOWHERE));
+    return star.amplitudeMag;
+  };
+
+  it('spans the range the record\'s absmag is the middle of, and is GCVS\'s where there is none', () => {
+    expect([swing({ max: 5, min: 7.5 }), swing(null)]).toEqual([2.5, 9.4]);
   });
 });
 

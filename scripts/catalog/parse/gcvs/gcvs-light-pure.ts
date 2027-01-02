@@ -2,11 +2,12 @@
 
 import type { CitedValue } from '../../cascade-result';
 import type { DustDimmed, PublishedValues } from './dust-dimmed-source';
+import type { VRange } from './gcvs-parse';
 
 export type GcvsLight =
   | ({ readonly kind: 'dust-dimmed' } & DustDimmed)
-  /** A star the viewer pulses, whose V is the middle of the range it swings over. */
-  | { readonly kind: 'pulsating'; readonly middleV: CitedValue<number> };
+  /** A star the viewer pulses, with the V range it swings over. */
+  | { readonly kind: 'pulsating'; readonly vRange: CitedValue<VRange> };
 
 /** The star's published values; none for a star no paper is read for. */
 export const publishedOf = (light: GcvsLight | null): PublishedValues => (light?.kind === 'dust-dimmed' ? light.published : {});

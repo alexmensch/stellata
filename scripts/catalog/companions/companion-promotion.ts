@@ -122,6 +122,12 @@ function rowOwnWdsMag(row: MultiplesTsvRow): number | null {
   return row.orbitRole === 'primary' ? row.magPri : row.magSec;
 }
 
+/** Whether the row's own WDS magnitude outranks its Δmag: post-passes/README.md#a-pulsating-anchor. */
+export function statesOwnV({ magPri, magSec }: MultiplesTsvRow, anchor: NamedStar | null): boolean {
+  const vRange = anchor?.vRange ?? null;
+  return vRange !== null && magPri !== null && magSec !== null && magPri >= vRange.max && magPri <= vRange.min;
+}
+
 /** The record the pair's orbit is drawn around (`PromoteRowContext.orbitPrimary`); without one no orbit of the pair can be addressed. */
 export type AnchorRecord = 'lit' | 'no_light' | 'absent';
 
@@ -420,7 +426,7 @@ function recurateExistingMember(
   member.distVia = inheritAnchor?.distVia ?? null;
   const spectral = recordSpectralInfo(member);
   const imputed = imputeCompanionAbsmag(row, anchorPrimaryRow, spectral, {
-    ...SECONDARY_ROW, anchor: anchorRecord(ctx.orbitPrimary),
+    ...SECONDARY_ROW, anchorDmagApplies: !statesOwnV(row, ctx.anchorStar), anchor: anchorRecord(ctx.orbitPrimary),
   });
   let change: HeldRecordBrightness;
   if (imputed !== null && isCuratedRecuration(imputed)) {
@@ -432,6 +438,7 @@ function recurateExistingMember(
     const ci = companionCi(row, spectral, avNew);
     member.ci = ci.value;
     member.ciObserved = companionCiIsObservedVia(ci.via);
+    member.vRange = null;
     change = { pass: 'recurated', source, absmag: member.absmag, av: avNew, ci: ci.via };
   } else {
     if (dOld > 0 && dNew > 0) {
@@ -597,7 +604,7 @@ function promoteRow(
   if (typeof position === 'string') return { kind: 'dropped', reason: position };
   const rowSpectral = resolveCompanionSpectral(row);
   const imputed = imputeCompanionAbsmag(row, anchorPrimaryRow, rowSpectral.info, {
-    anchorDmagApplies: !isPairRowPrimary,
+    anchorDmagApplies: !isPairRowPrimary && !statesOwnV(row, anchorStar),
     ownPhotometryIsAnchorBlend: isPairRowPrimary && idsInheritedFromAnchor,
     anchor: anchorRecord(ctx.orbitPrimary),
   });
@@ -657,6 +664,7 @@ function promoteRow(
     plxVia: null,
     distVia: inheritAnchor?.distVia ?? null,
     vVia: null,
+    vRange: null,
     publishedTeffK: null,
     syntheticId: usesSynth ? synthId : null,
     originKey: promotionOriginKey(row),

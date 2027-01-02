@@ -180,7 +180,8 @@ as it draws any other from its Apsis one.
 
 A star the viewer pulses ships the middle of the V range GCVS prints for it
 (`gcvs_middle`), ahead of every tier above, so the drawn maximum and minimum are
-GCVS's: <!-- count:build-catalog/brightness-colour.v.gcvs-middle -->1,902<!-- /count --> records.
+GCVS's, with the light of any companion inside them
+([A pulsating anchor](../companions/post-passes/README.md#a-pulsating-anchor)): <!-- count:build-catalog/brightness-colour.v.gcvs-middle -->1,902<!-- /count --> records.
 Gaia's V is a mean over 2014–2017, and for a star that spends most of its
 cycle faint, or changed little in those years, a mean is not the middle. Measured 2027-01-02, half the amplitude either side of the ordinary
 cascade's V put the peak more than 1 mag from GCVS's on 111 of 268 Miras, 7 of

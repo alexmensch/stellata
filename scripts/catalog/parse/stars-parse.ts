@@ -81,6 +81,7 @@ import {
 import { tycho2ColourOf, type MatchedEntries } from '../photometry/gaia-photometry/star-colour-pure';
 import { NO_GCVS, type GcvsIndex } from './gcvs/gcvs-index';
 import { publishedOf } from './gcvs/gcvs-light-pure';
+import type { VRange } from './gcvs/gcvs-parse';
 import { ciIsObserved, resolveColourIndex } from '../photometry/colour-index/colour-index-pure';
 import type { GspcColour } from '../photometry/colour-index/gspc-parse';
 import { printedByHip, type PrintedHipValue } from '../photometry/hip-photometry-parse-pure';
@@ -162,6 +163,8 @@ export interface WalkedStar {
    *  companion's light from a magnitude that blends the system —
    *  `vTierIsSystemBlend` in ../photometry/v-magnitude-pure.ts. */
   vVia: VVia | null;
+  /** The V range a pulsating star's absmag is the middle of, as seen from Sol through the dust; null where its V came from any other tier. */
+  vRange: VRange | null;
   /** A dust-dimmed star's published temperature, K, which the record is drawn and sized with in place of its Apsis Teff. */
   publishedTeffK: number | null;
   /** Build-time-only synthetic identifier. See
@@ -606,6 +609,7 @@ export function rowResolver({
       plxVia: plxRes.via,
       distVia,
       vVia: vRes.via,
+      vRange: vSources.gcvsLight?.kind === 'pulsating' ? vSources.gcvsLight.vRange.value : null,
       publishedTeffK: publishedTeff?.value ?? null,
       syntheticId: null,
       originKey: row.originKey,

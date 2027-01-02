@@ -25,7 +25,7 @@ const MEASURED = {
   },
   V: {
     gaia: ['GaiaAstrometryRow.gMag', 'GaiaPhotometry.gMag', 'CalibratedPhotometry.gMag'], hip: ['HipPhotometryTables.vmag', 'IndexInputs.hipVMag'], tycho2: ['Tycho2Row.vtMag'],
-    gliese: ['GlieseRow.vMag'], gcvs: ['GcvsEntry.maxV', 'DustDimmed.maxV', 'VarStarData.middleV'],
+    gliese: ['GlieseRow.vMag'], gcvs: ['GcvsEntry.maxV', 'DustDimmed.maxV', 'VarStarData.vRange'],
   },
   'B−V': {
     gaia: ['GaiaPhotometry.bpMag', 'GaiaAstrometryRow.bpMag', 'CalibratedPhotometry.bpMag'], hip: ['HipPhotometryTables.bv', 'PhotometrySources.hipBv'], gspc: ['GspcColour.bMinusV'],

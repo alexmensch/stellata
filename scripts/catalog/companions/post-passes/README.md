@@ -276,6 +276,28 @@ magnitudes are taken at face value, and speckle-band (non-V) pairs overstate
 a member's V share (Achernar's Δm 1.4 is H-band) — a data-curation tail,
 visible in the known-stars notes.
 
+### A pulsating anchor
+
+An anchor whose V is the middle of its GCVS range
+([Pulsating stars](../../photometry/README.md#pulsating-stars)) swings; its
+companion does not. So the companion's light leaves the maximum and the minimum
+each (`vRange`), and the anchor's level and amplitude are both re-formed from
+what is left: star and companion together run between the two magnitudes GCVS
+prints. The anchor alone swings further than the pair.
+
+- **Which companion magnitude.** A Δmag belongs to the one night it was
+  measured, not to the middle of the range. Where the WDS primary magnitude
+  lies inside the GCVS range the row is in V, and the companion takes its own
+  (`statesOwnV`: Mira B 10.4). Where it lies outside, the row is in another
+  band and only its Δmag is used, against the middle: S Mus is listed at 4.9 /
+  4.9 against a range of 5.89–6.49.
+- **A companion no fainter than the minimum** cannot be inside it, so nothing
+  is subtracted and the star keeps GCVS's range. Mira's minimum and Mira B are
+  both 10.4.
+- **No fit** where half the swing passes `ANCHOR_DIM_MAX_FIT_RESIDUAL_MAG`: one
+  night's magnitudes cannot be told from another phase's, so only structural
+  members are taken.
+
 ## Reading a record's class back
 
 The re-curation, blend-split and anchor-dim passes re-derive a radius from a

@@ -6,7 +6,7 @@ import {
   decisionRows, familyTotal, PROMOTION_CODES, promotionDecision, ownMotionRows, rewriteRows, stillMemberRow, type PromotionCounts,
 } from './promotion-lineage/promotion-lineage-pure';
 import {
-  imputeCompanionAbsmag, companionCi, promoteCompanions, SECONDARY_ROW, type CompanionAbsmag, type PromotionInputs,
+  imputeCompanionAbsmag, companionCi, promoteCompanions, SECONDARY_ROW, type CompanionAbsmag, type PromotionInputs, statesOwnV,
 } from './companion-promotion';
 import { parseMultiplesTsv, type MultiplesTsvRow } from './multiples-row';
 import { adjustMinted, recuratedRecords, type LitBrightness } from './promotion-outcome';
@@ -155,6 +155,15 @@ describe('projectFromSepPa', () => {
     const p = projectFromSepPa(primaryDist, 0, 0, 3600, 45);
     if (!p) return;
     expect(p.distPc / primaryDist - 1).toBeLessThan(1e-3);
+  });
+});
+
+describe('statesOwnV', () => {
+  it('trusts a companion\'s own WDS magnitude only where its pulsating primary\'s lies in the GCVS range', () => {
+    const beside = (vRange: NamedStar['vRange'], magPri: number | null, magSec: number | null) => statesOwnV(multiplesRow({ magPri, magSec }), makeStar({ vRange }));
+    expect(beside({ max: 1.9, min: 10.4 }, 6.8, 10.4)).toBe(true);
+    expect(beside({ max: 5.89, min: 6.49 }, 4.9, 4.9)).toBe(false);
+    expect([beside(null, 6.8, 10.4), beside({ max: 1.9, min: 10.4 }, 6.8, null), statesOwnV(multiplesRow({ magPri: 6.8, magSec: 10.4 }), null)]).toEqual([false, false, false]);
   });
 });
 
