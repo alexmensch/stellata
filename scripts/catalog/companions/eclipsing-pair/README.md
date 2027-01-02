@@ -61,7 +61,7 @@ the data. An unrelated orbit under 30 d is the likeliest to pass, since most
 eclipse periods are that short. `coincidence-rate-gate.test.ts` measures each
 rate on the built catalogue:
 
-| Rate | Unrelated orbits under 30 d passing | Flagged companions the period also names | Flagged stars it names otherwise | Unflagged stars named |
+| Rate | Unrelated orbits under 30 d passing | Companions a flag names | Flagged stars the period answers otherwise or not at all | Companions the period alone names |
 | --- | --- | --- | --- | --- |
 | 0.3 % | 2.9 % | 26 | 0 | 10 |
 | 0.5 % | 4.7 % | 26 | 0 | 11 |

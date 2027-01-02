@@ -11,10 +11,8 @@ import { publicFile } from '../../../util/paths';
 import { loadCatalog } from '../../catalog-lookup';
 import { readMultiplesTsv } from '../multiples-row';
 import { CATALOG_PAIR_ENDS } from '../record-index/catalog-pair-ends-source';
-import {
-  COINCIDENCE_RATE, coincidenceOdds, eclipseVerdicts, type DrawnOrbit, type EclipsingStar,
-} from './eclipsing-pair-pure';
-import { drawnOrbits, eclipsingStars, listedPairs } from './eclipsing-pairs';
+import { COINCIDENCE_RATE, coincidenceOdds, type DrawnOrbit, type EclipsingStar } from './eclipsing-pair-pure';
+import { decideEclipsingPairs, drawnOrbits, eclipsingStars, listedPairs } from './eclipsing-pairs';
 
 const skip = !existsSync(publicFile(CATALOG_MANIFEST_FILENAME)) || !existsSync(BUILD_FILES.catalogPairEnds);
 
@@ -26,11 +24,10 @@ interface Cost {
   readonly rate: number;
   /** Share of unrelated short orbits that pass, percent. */
   readonly shortPassing: number;
-  /** Of the stars a catalogue's flag settles: named as it names them, and named otherwise. */
-  readonly flaggedRight: number;
-  readonly flaggedWrong: number;
-  /** Stars no flag settles that the period names. */
-  readonly unflaggedNamed: number;
+  /** Companions a catalogue's flag names, stars the period alone answers otherwise or not at all, and companions only the period names. */
+  readonly namedByFlag: number;
+  readonly disagrees: number;
+  readonly namedByPeriod: number;
 }
 
 describe.skipIf(skip)('the coincidence rate on the built catalogue', () => {
@@ -62,20 +59,19 @@ describe.skipIf(skip)('the coincidence rate on the built catalogue', () => {
     const listed = listedPairs(MSC_SYSTEMS.read());
     const passing = shortPassing();
     const costs = RATES.map((rate, i): Cost => {
-      const verdicts = eclipseVerdicts(stars, orbits, (wdsId) => listed.get(wdsId) ?? [], rate);
-      const flagged = verdicts.filter((v) => v.settledBy !== 'period');
+      const { counts } = decideEclipsingPairs(stars, orbits, listed, rate);
       return {
         rate, shortPassing: passing[i],
-        flaggedRight: flagged.filter((v) => v.orbit !== null && v.orbit === v.byPeriod).length,
-        flaggedWrong: flagged.filter((v) => v.byPeriod !== null && v.orbit !== v.byPeriod).length,
-        unflaggedNamed: verdicts.filter((v) => v.settledBy === 'period' && v.orbit !== null).length,
+        namedByFlag: counts.eclipsingNamedByMsc + counts.eclipsingNamedByGaia,
+        disagrees: counts.eclipsingPeriodDisagrees,
+        namedByPeriod: counts.eclipsingNamedByPeriod,
       };
     });
     expect(costs).toEqual([
-      { rate: 0.003, shortPassing: 2.9, flaggedRight: 26, flaggedWrong: 0, unflaggedNamed: 10 },
-      { rate: COINCIDENCE_RATE, shortPassing: 4.7, flaggedRight: 26, flaggedWrong: 0, unflaggedNamed: 11 },
-      { rate: 0.01, shortPassing: 9.1, flaggedRight: 26, flaggedWrong: 0, unflaggedNamed: 11 },
-      { rate: 0.05, shortPassing: 44.6, flaggedRight: 26, flaggedWrong: 0, unflaggedNamed: 12 },
+      { rate: 0.003, shortPassing: 2.9, namedByFlag: 26, disagrees: 0, namedByPeriod: 10 },
+      { rate: COINCIDENCE_RATE, shortPassing: 4.7, namedByFlag: 26, disagrees: 0, namedByPeriod: 11 },
+      { rate: 0.01, shortPassing: 9.1, namedByFlag: 26, disagrees: 0, namedByPeriod: 11 },
+      { rate: 0.05, shortPassing: 44.6, namedByFlag: 26, disagrees: 0, namedByPeriod: 12 },
     ]);
   });
 });

@@ -9,7 +9,7 @@ import { addTo, pushTo } from '../../../util/map-buckets-pure';
 import type { EclipsingPairs } from '../record-index/pair-ends-pure';
 import { distinctEnds, type ResolvedPair } from '../record-index/pair-resolution-pure';
 import {
-  eclipseVerdicts, type DrawnOrbit, type EclipseVerdict, type EclipsingStar, type ListedPair,
+  COINCIDENCE_RATE, eclipseVerdicts, type DrawnOrbit, type EclipseVerdict, type EclipsingStar, type ListedPair,
 } from './eclipsing-pair-pure';
 
 /** /data/msc/README.md#observing-codes */
@@ -90,8 +90,9 @@ export function eclipsingPairs(verdicts: readonly EclipseVerdict[]): EclipsingPa
 
 export function decideEclipsingPairs(
   stars: readonly EclipsingStar[], orbits: readonly DrawnOrbit[], listed: ReadonlyMap<string, readonly ListedPair[]>,
+  rate = COINCIDENCE_RATE,
 ): { pairs: EclipsingPairs; verdicts: readonly EclipseVerdict[]; counts: EclipsingCounts } {
-  const verdicts = eclipseVerdicts(stars, orbits, (wdsId) => listed.get(wdsId) ?? []);
+  const verdicts = eclipseVerdicts(stars, orbits, (wdsId) => listed.get(wdsId) ?? [], rate);
   return {
     pairs: eclipsingPairs(verdicts),
     verdicts,
