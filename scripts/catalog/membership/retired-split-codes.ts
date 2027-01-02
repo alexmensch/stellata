@@ -1,6 +1,6 @@
 // The codes of build:membership's two-path derivation, AT-HYG's rows on one and the additions on the other, retired when one path took both. See README.md#membership-lineage.
 
-import { outcomeCode, refusalCode, retired, type CodeDeclaration, type Retired } from '../lineage/reason-codes/reason-codes-pure';
+import { codeEntries, outcomeCode, refusalCode, retired } from '../lineage/reason-codes/reason-codes-pure';
 import type { IsoDate } from '../../util/iso-date-pure';
 
 const ONE_PATH: IsoDate = '2027-01-01';
@@ -81,6 +81,6 @@ const RETIRED = [
   ['admit.spine.simbad-corroborated', 'outcome', '2026-11-12', ONE_PATH, 'An AT-HYG spine row becomes a manifest row on the merge decision it records. It ships the source SIMBAD\'s cross-IDs hold under its own designation, through the binding gates.'],
 ] as const satisfies readonly (readonly [string, 'outcome' | 'refused', IsoDate, IsoDate, string])[];
 
-export const RETIRED_SPLIT_CODES = Object.fromEntries(RETIRED.map(([branch, role, added, on, description]) => [
+export const RETIRED_SPLIT_CODES = codeEntries(RETIRED.map(([branch, role, added, on, description]) => [
   branch, role === 'outcome' ? outcomeCode(added, description, 'none', retired(on)) : refusalCode(added, description, retired(on)),
-])) as Record<(typeof RETIRED)[number][0], CodeDeclaration<Retired>>;
+] as const));

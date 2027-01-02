@@ -1,6 +1,6 @@
 // A stage's lineage on disk: the rotation into the baseline, gzip, git provenance. See README.md#run-to-run-diff.
 
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { gunzipSync, gzipSync } from 'node:zlib';
 
@@ -78,7 +78,12 @@ export function readIdentity(path: string): IdentityRow[] {
 }
 
 export function readStageHeader<F extends string>(dir: string, spec: StageLineageSpec<F>): HeaderRead {
-  const path = resolve(dir, stageHeaderName(spec.stage));
+  return readHeader(dir, spec.stage, spec.files.map(stageFileName));
+}
+
+/** `files`: the names to hash as they are in `dir` now. */
+export function readHeader(dir: string, stage: string, files: readonly string[]): HeaderRead {
+  const path = resolve(dir, stageHeaderName(stage));
   if (!existsSync(path)) return { kind: 'missing' };
   let header: StageHeader;
   try {
@@ -86,8 +91,24 @@ export function readStageHeader<F extends string>(dir: string, spec: StageLineag
   } catch (err) {
     return { kind: 'unreadable', reason: err instanceof Error ? err.message : String(err) };
   }
-  const paths = spec.files.map((f) => resolve(dir, stageFileName(f)));
-  return { kind: 'read', header, onDisk: fileHashes(paths, dir) };
+  return { kind: 'read', header, onDisk: fileHashes(files.map((name) => resolve(dir, name)), dir) };
+}
+
+export interface RecordedStage {
+  readonly stage: string;
+  /** The names its header records. */
+  readonly files: readonly string[];
+  readonly inputs: FileHashes;
+}
+
+/** Every stage with a header in `dir`, as that header states it; one that does not read is left out. */
+export function recordedStages(dir: string): RecordedStage[] {
+  if (!existsSync(dir)) return [];
+  const suffix = stageHeaderName('');
+  return readdirSync(dir).filter((name) => name.endsWith(suffix)).sort().flatMap((name) => {
+    const read = readHeader(dir, name.slice(0, -suffix.length), []);
+    return read.kind === 'read' ? [{ stage: read.header.stage, files: Object.keys(read.header.files), inputs: read.header.inputs }] : [];
+  });
 }
 
 export function stageProvenance<F extends string>(

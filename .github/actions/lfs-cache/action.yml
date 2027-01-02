@@ -2,6 +2,10 @@
 # prune: .github/workflows/README.md, `lfs-data`.
 name: lfs-cache
 description: Smudge LFS files from the shared Actions object cache
+inputs:
+  first-parent:
+    description: Also hold the objects HEAD's first parent lists, a pull request's merge-base. Needs a checkout that has it.
+    default: 'false'
 runs:
   using: composite
   steps:
@@ -23,7 +27,14 @@ runs:
         restore-keys: lfs-
     - run: git lfs pull
       shell: bash
-    - name: Prune objects this commit does not list
+    - name: Hold the first parent's objects
+      if: inputs.first-parent == 'true'
+      run: |
+        parent=$(git rev-parse --verify HEAD^1)
+        git lfs fetch origin "$parent"
+        git lfs ls-files -l "$parent" | cut -d' ' -f1 >> .lfs-assets-id
+      shell: bash
+    - name: Prune objects no held commit lists
       run: |
         find .git/lfs/objects -type f | { grep -vFf .lfs-assets-id || [ $? -eq 1 ]; } | xargs rm -f
         rm .lfs-assets-id

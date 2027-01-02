@@ -4,7 +4,7 @@ import { join, relative, resolve } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { fileHashes } from '../../util/build-stamp';
+import { fileHashes, type FileHashes } from '../../util/build-stamp';
 import { declareOutputs, emitArtifacts, EmissionRefused } from '../../util/emit-artifacts';
 import { headCommit } from '../../util/git-provenance';
 import { REPO_ROOT } from '../../util/paths';
@@ -12,10 +12,10 @@ import { judgeBaseline, type BaselineContext, type StageProvenance } from './bas
 import { baselineMembers, readLineage, readStageHeader, stageEmission } from './lineage-io';
 import { lineageInvariant, NO_EXCEPTIONS } from './invariants/lineage-invariant-pure';
 import { paramsText, stageLineageLine, stageLineageText } from './lineage-row-pure';
-import { countedStageLineage, inputsAtFrom, stageLineage, upstreamLineage } from './stage-lineage';
+import { countedStageLineage, inputsAtFrom, stageLineage, upstreamFilesAt } from './stage-lineage';
 import { outcomeCode, stageCodes } from './reason-codes/reason-codes-pure';
 import {
-  lineageLayout, stageFamilies, stageFile, stageFileName, stageOutputFiles, type LineageLayout,
+  lineageLayout, stageFamilies, stageFile, stageOutputFiles, type LineageLayout, type StageLineageSpec,
 } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
 
 const SPEC = { stage: 'demo', files: ['demo', 'identity'] as const };
@@ -216,35 +216,64 @@ describe('stage rotation', () => {
     run('old');
     const failing: BaselineContext = {
       base: { kind: 'fixed', commit: 'base', paths: () => { throw new Error('git diff exited 128'); } },
-      inputsAt: inputsAtFrom({}, () => ({ kind: 'known', hashes: {} })),
+      inputsAt: inputsAtFrom({}, () => ({})),
     };
     const source = { kind: 'checkout' as const, header: readStageHeader(layout.current, SPEC) };
     const verdict = judgeBaseline(source, failing, false);
     expect(verdict.kind === 'refused' && verdict.message).toMatch(/hashing them failed: git diff exited 128/);
   });
 
-  it('an upstream stage\'s files stand for a commit exactly when its header\'s inputs are that commit\'s, hashed once', () => {
-    const emitUpstream = (inputs: Readonly<Record<string, string | null>>) => {
-      const { files, members } = stageEmission(
-        layout, SPEC, { demo: text('up'), identity: text('id-up') },
-        { stage: 'demo', commit: 'up', inputs }, null, false,
-      );
-      emitArtifacts({ outputs: declareOutputs(stageOutputFiles(layout, SPEC), stageFamilies(layout, SPEC)), files, members, checks: [] });
-    };
+  describe('a git-ignored input another stage wrote', () => {
+    const UP = { stage: 'up', files: ['up', 'up.identity'] as const };
+    const MID = { stage: 'mid', files: ['mid'] as const };
     const head = headCommit();
-    emitUpstream(fileHashes([resolve(REPO_ROOT, 'package.json')]));
-    const read = readStageHeader(layout.current, SPEC);
-    const recorded = read.kind === 'read' ? read.header.files : {};
-    const upstream = upstreamLineage(layout, [SPEC]);
-    const known = upstream.filesAt(head);
-    expect(known).toEqual({
-      kind: 'known',
-      hashes: Object.fromEntries(SPEC.files.map((stem) => [
-        relative(REPO_ROOT, stageFile(layout.current, stem)), recorded[stageFileName(stem)],
-      ])),
+    const atHead = fileHashes([resolve(REPO_ROOT, 'package.json')]);
+    const pathOf = (stem: string) => relative(REPO_ROOT, stageFile(layout.current, stem));
+    const emit = <F extends string>(spec: StageLineageSpec<F>, inputs: FileHashes, { rotate = false, says = 'x' } = {}) => {
+      const texts = Object.fromEntries(spec.files.map((stem) => [stem, text(`${stem}-${says}`)])) as Record<F, Uint8Array>;
+      const { files, members } = stageEmission(layout, spec, texts, { stage: spec.stage, commit: 'any', inputs }, null, rotate);
+      emitArtifacts({ outputs: declareOutputs(stageOutputFiles(layout, spec), stageFamilies(layout, spec)), files, members, checks: [] });
+    };
+    const onDisk = (...stems: string[]) => fileHashes(stems.map((stem) => stageFile(layout.current, stem)));
+
+    // git judges what it ignores, so these files sit in the repo's own build/.
+    beforeEach(() => {
+      rmSync(dir, { recursive: true, force: true });
+      mkdirSync(resolve(REPO_ROOT, 'build'), { recursive: true });
+      dir = mkdtempSync(resolve(REPO_ROOT, 'build/lineage-rotation-'));
+      layout = lineageLayout(dir);
     });
-    expect(upstream.filesAt(head)).toBe(known);
-    emitUpstream({ 'package.json': 'not what HEAD holds' });
-    expect(upstreamLineage(layout, [SPEC]).filesAt(head)).toEqual({ kind: 'known', hashes: {} });
+
+    it('has the hash its writer\'s header recorded, whichever stage that is, when that header\'s inputs are the commit\'s', () => {
+      emit(UP, atHead);
+      emit(MID, atHead);
+      expect(upstreamFilesAt(layout)(head, [pathOf('up.identity'), pathOf('mid'), 'package.json']))
+        .toEqual(onDisk('up', 'up.identity', 'mid'));
+    });
+
+    it('has none when no stage wrote it, or its writer read something else', () => {
+      emit(UP, { 'package.json': 'not what HEAD holds' });
+      const filesAt = upstreamFilesAt(layout);
+      expect(filesAt(head, [pathOf('up')])).toEqual({});
+      expect(filesAt(head, [pathOf('mid'), 'build/other.json'])).toEqual({});
+    });
+
+    it('has the pinned baseline\'s hash once its writer was rebuilt from other inputs', () => {
+      emit(UP, atHead, { says: 'base' });
+      const base = onDisk('up', 'up.identity');
+      emit(UP, { 'package.json': 'an edit' }, { rotate: true, says: 'branch' });
+      expect(onDisk('up', 'up.identity')).not.toEqual(base);
+      expect(upstreamFilesAt(layout)(head, [pathOf('up')])).toEqual(base);
+    });
+
+    it('is followed through a writer that itself read another stage\'s file', () => {
+      const upIsHead = (inputs: FileHashes) => {
+        emit(UP, inputs);
+        emit(MID, { ...atHead, ...onDisk('up') });
+        return upstreamFilesAt(layout)(head, [pathOf('mid')]);
+      };
+      expect(upIsHead(atHead)).toEqual(onDisk('mid'));
+      expect(upIsHead({ 'package.json': 'an edit' })).toEqual({});
+    });
   });
 });

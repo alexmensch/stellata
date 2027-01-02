@@ -1,7 +1,8 @@
 // Each multiples.tsv component's Gaia and HIP binding provenance as a lineage stage: its reason codes and the one serialiser. See README.md#binding-lineage.
 
 import { stageLines, stageRow, type LineageLine, type LineageRow } from '../../catalog/lineage/lineage-row-pure';
-import { outcomeCode, stageCodes, type CodeDeclaration, type StageCounts } from '../../catalog/lineage/reason-codes/reason-codes-pure';
+import { textParam, textParams } from '../../catalog/lineage/reason-codes/code-params-pure';
+import { outcomeCode, stageCodes, taggedCodes, withParams, type StageCounts } from '../../catalog/lineage/reason-codes/reason-codes-pure';
 import type { IsoDate } from '../../util/iso-date-pure';
 import { hipDesignation } from '../../sid/sid-pure';
 import { rowKeyText } from '../../util/sources/row-ref-pure';
@@ -23,37 +24,48 @@ const COPIED: Record<InheritanceKind, string> = {
   partner: 'from its pair\'s primary at a measured or unmeasured ρ',
 };
 
-type OriginBranch = 'own' | 'unbound' | `inherited.${InheritanceKind}`;
-type Branch<I extends Identifier> = `${I}.${OriginBranch}`;
-
-function identifierCodes<I extends Identifier>(id: I, added: Readonly<Record<OriginBranch, IsoDate>>): Record<Branch<I>, CodeDeclaration> {
-  const what = IDENTIFIERS[id];
-  return Object.fromEntries([
-    [`${id}.own`, outcomeCode(added.own, `The component bound its ${what} itself.`)],
-    ...INHERITANCE_KINDS.map((how) => [`${id}.inherited.${how}`, outcomeCode(added[`inherited.${how}`], `The component's ${what} is copied ${COPIED[how]}.`)]),
-    [`${id}.unbound`, outcomeCode(added.unbound, `The component has no ${what}.`)],
-  ]) as Record<Branch<I>, CodeDeclaration>;
+interface OriginDates {
+  readonly own: IsoDate;
+  readonly inherited: Readonly<Record<InheritanceKind, IsoDate>>;
+  readonly unbound: IsoDate;
 }
 
+function identifierCodes<const I extends Identifier>(id: I, added: OriginDates) {
+  const what = IDENTIFIERS[id];
+  const value = textParams(id);
+  return {
+    ...taggedCodes(`${id}.`, ['own'], added, (on) => withParams(outcomeCode(on, `The component bound its ${what} itself.`), value)),
+    ...taggedCodes(`${id}.inherited.`, INHERITANCE_KINDS, added.inherited, (on, how) => withParams(
+      outcomeCode(on, `The component's ${what} is copied ${COPIED[how]}.`), { ...value, from: textParam() },
+    )),
+    ...taggedCodes(`${id}.`, ['unbound'], added, (on) => withParams(outcomeCode(on, `The component has no ${what}.`), {})),
+  };
+}
+
+const ADDED: OriginDates = {
+  own: '2026-11-14', unbound: '2026-11-14',
+  inherited: { blend: '2026-11-14', letter: '2026-11-14', parent: '2026-11-14', partner: '2026-11-14' },
+};
+
 export const BINDING_CODES = stageCodes(BINDING_LINEAGE.stage, {
-  ...identifierCodes('gaia', {
-    own: '2026-11-14', unbound: '2026-11-14', 'inherited.blend': '2026-11-14', 'inherited.letter': '2026-11-14', 'inherited.parent': '2026-11-14',
-    'inherited.partner': '2026-11-14',
-  }),
-  ...identifierCodes('hip', {
-    own: '2026-11-14', unbound: '2026-11-14', 'inherited.blend': '2026-11-14', 'inherited.letter': '2026-11-14', 'inherited.parent': '2026-11-14',
-    'inherited.partner': '2026-11-14',
-  }),
+  ...identifierCodes('gaia', ADDED),
+  ...identifierCodes('hip', ADDED),
 });
 
 /** Binding's count block: its lines folded per live code. */
 export type BindingCounts = StageCounts<typeof BINDING_CODES>;
 
-function identifierRow<I extends Identifier>(key: string, id: I, bound: IdentifierWithOrigin<string> | null): LineageRow {
+const VALUE_PARAMS = {
+  gaia: (gaia: string) => ({ gaia }),
+  hip: (hip: string) => ({ hip }),
+} as const satisfies Record<Identifier, (value: string) => object>;
+
+function identifierRow(key: string, id: Identifier, bound: IdentifierWithOrigin<string> | null): LineageRow {
   if (bound === null) return stageRow(BINDING_CODES, key, `${id}.unbound`, {}, []);
   const { value, origin } = bound;
-  if (origin.kind === 'own') return stageRow(BINDING_CODES, key, `${id}.own`, { [id]: value }, []);
-  return stageRow(BINDING_CODES, key, `${id}.inherited.${origin.how}`, { [id]: value, from: origin.from }, []);
+  const params = VALUE_PARAMS[id](value);
+  if (origin.kind === 'own') return stageRow(BINDING_CODES, key, `${id}.own`, params, []);
+  return stageRow(BINDING_CODES, key, `${id}.inherited.${origin.how}`, { ...params, from: origin.from }, []);
 }
 
 export function* bindingLineageRows(records: readonly MultiplesRecord[]): Generator<LineageRow> {

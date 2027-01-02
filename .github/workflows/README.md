@@ -130,8 +130,13 @@ fan-out of jobs beyond the bare checks:
   step restores the newest older entry and `git lfs pull` downloads only what
   it lacks. It is a step of its own because GitHub tries `restore-keys` in the
   pull request's scope before the exact key in main's, so a PR's stale entry
-  would hide main's exact one. Objects the commit does not list are deleted
-  before the entry is saved, or each would carry every older table.
+  would hide main's exact one. On a pull request, this job and `build-catalog`
+  also hold the objects HEAD's first parent lists (`first-parent`), because the
+  lineage verdict compares a changed table with its merge-base copy
+  ([The verdict](/scripts/catalog/lineage/baseline/README.md#the-verdict--one-map-comparison));
+  the older entry normally has them, so they cost no download. Objects neither
+  commit lists are deleted before the entry is saved, or each would carry every
+  older table.
 - `typecheck` / `test` — `pnpm run typecheck` and `pnpm test`. The bare
   `test` job has no LFS content, so data-dependent suites self-skip
   there and run for real in the jobs below.

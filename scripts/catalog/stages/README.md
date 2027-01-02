@@ -46,8 +46,8 @@ scripts/catalog/stages/
                            by mergedEmissions; and
                            startCatalogBuild, the staged-output sweep and
                            the input hashes taken before any stage runs.
-  catalog-stage-lineage.ts The lineage stages' shared declaration against
-                           membership's upstream.
+  catalog-stage-lineage.ts How each stage writes its lineage from its
+                           declaration, with or without a count block.
 ```
 
 ## The phases

@@ -74,7 +74,8 @@ scripts/catalog/lineage/
                                  which build:catalog and build:binaries
                                  build their stages with; mergedEmissions,
                                  several stages' emissions as one
-                                 emitArtifacts part.
+                                 emitArtifacts part; upstreamFilesAt, what a
+                                 git-ignored input held at the base commit.
   stage-lineage-source.ts        Membership's and pairs' current lines and
                                  identity files, declared as the sources
                                  build:catalog's allocation reads.
@@ -85,12 +86,16 @@ scripts/catalog/lineage/
                                  LineSpill. Own README.
   lineage-io.ts                  The baseline members and a stage's emission,
                                  gzip, and the header with its input map
-                                 and file hashes, re-checked on read.
+                                 and file hashes, re-checked on read;
+                                 recordedStages, every stage a folder's
+                                 headers record.
   count-block-fixture.ts         Test-only: seededCodeCheck, a stage's count
                                  block against its snapshot before and after
                                  a code is seeded, so each counted stage pins
                                  that a new code reaches the snapshot.
   lineage-core-pure.test.ts      Order, writer refusal, diff.
+  ignored-inputs.test.ts         Every git-ignored input of a step that
+                                 writes lineage is a lineage file.
   stage-merge.test.ts            stagesOutputFiles and mergedEmissions.
   lineage-rotation.test.ts       Rotation over a scratch build/: a failed or
                                  absent emission moves nothing, another
