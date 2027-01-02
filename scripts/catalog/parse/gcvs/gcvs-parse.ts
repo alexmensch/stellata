@@ -13,6 +13,7 @@ import {
   VAR_TYPE_SEMIREGULAR,
   VAR_TYPE_UNKNOWN,
 } from '../../../../src/catalog-format/record/catalog-pure';
+import { TRUNCATED_JD_TO_JD_OFFSET } from '../../../../src/astro-core/astronomy-constants';
 import { CON_INDEX } from '../constellations/constellations';
 import { ascending } from '../../../../src/astro-core/order-pure';
 import type { NamedStar, VariableFields } from '../stars-parse';
@@ -128,6 +129,7 @@ export interface VarStarData {
   amplitudeMag: number;
   /** Encoded VAR_TYPE_* from `classifyGcvsVarType`. */
   varType: number;
+  epochJd: number | null;
 }
 
 export interface GcvsEntry {
@@ -156,6 +158,7 @@ const GCVS_MAIN_COL_TYPE = 3;
 const GCVS_MAIN_COL_MAX_MAG = 4;
 const GCVS_MAIN_COL_MIN_MAG = 5;
 const GCVS_MAIN_COL_BAND = 7;
+const GCVS_MAIN_COL_EPOCH = 8;
 const GCVS_MAIN_COL_PERIOD = 10;
 
 // crossid.txt column indices (pipe-delimited).
@@ -197,7 +200,11 @@ function variabilityOf(fields: readonly string[]): VarStarData | null {
       ? minMag - maxMag // min is dimmer (higher number) than max
       : null;
   if (amplitudeMag === null || amplitudeMag <= 0) return null;
-  return { periodDays, amplitudeMag, varType: classifyGcvsVarType(fields[GCVS_MAIN_COL_TYPE]) };
+  const epoch = parseGcvsNumber(fields[GCVS_MAIN_COL_EPOCH] ?? '');
+  return {
+    periodDays, amplitudeMag, varType: classifyGcvsVarType(fields[GCVS_MAIN_COL_TYPE]),
+    epochJd: epoch === null ? null : TRUNCATED_JD_TO_JD_OFFSET + epoch,
+  };
 }
 
 export function parseGcvsCrossref(text: string): VarStarXref {
@@ -314,7 +321,7 @@ export function applyVariability<S extends VariabilitySource>(
   const matched: Record<GcvsMatch['by'], number> = { gaia: 0, hip: 0, hd: 0 };
   let named = 0;
   const records = attach(stars, (s): VariableFields => {
-    const fields: VariableFields = { periodDays: 0, amplitudeMag: 0, varType: 0, pairComponent: false, gcvsName: null };
+    const fields: VariableFields = { periodDays: 0, amplitudeMag: 0, varType: 0, gcvsEpochJd: null, pairComponent: false, gcvsName: null };
     const match = gcvs.match(s);
     if (match === null) return fields;
     fields.gcvsName = match.name;
@@ -338,6 +345,7 @@ export function applyVariability<S extends VariabilitySource>(
     fields.periodDays = data.periodDays;
     fields.amplitudeMag = data.amplitudeMag;
     fields.varType = data.varType;
+    fields.gcvsEpochJd = data.epochJd;
     matched[match.by]++;
     return fields;
   });

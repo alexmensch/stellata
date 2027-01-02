@@ -32,8 +32,8 @@ scripts/catalog/record/
   records-stage-pure.ts (+ test)  recordsCounts — RecordsCounts, the
                                   snapshot's records count block, over the
                                   sorted records — and wireVariability,
-                                  the period and amplitude each
-                                  record writes. Pure.
+                                  the period, amplitude and phase
+                                  each record writes. Pure.
   encode-catalog-pure.ts (+ test) encodeCatalog — the finalised records
                                   (their SIDs and display names), their
                                   multiplicity statuses and the
@@ -66,7 +66,7 @@ not compile:
 | `walked` | the manifest walk | `applyStarNames`, `systemCoherenceVerdicts`, `applySystemCoherence` |
 | `named` | the walked passes | `promoteCompanions` |
 | `promoted` | promotion | `sortByApparentV` |
-| `sorted` | `sortByApparentV` | `buildHipToIndex`, `inferBinaries`, `applyVariability`, `ccdmClaims`, `pairVariableClaims`, `buildCatalogRowIndexMap`, `renderableCompanionClaims`, `physicalOverlaps`, `overlapLineageLines`, `multiplicityStatuses`, `buildSystemMembership`, `lentDistanceRecords`, `multiplicityLineageLines`, `catalogSidObjects`, `recordsCounts`, `assignDisplayNames`, `namingLineageLines` |
+| `sorted` | `sortByApparentV` | `buildHipToIndex`, `inferBinaries`, `applyVariability`, `anchorPulsations`, `ccdmClaims`, `pairVariableClaims`, `buildCatalogRowIndexMap`, `renderableCompanionClaims`, `physicalOverlaps`, `overlapLineageLines`, `multiplicityStatuses`, `buildSystemMembership`, `lentDistanceRecords`, `multiplicityLineageLines`, `catalogSidObjects`, `recordsCounts`, `assignDisplayNames`, `namingLineageLines` |
 
 A reader of positions taken before the sort — `coherenceLineageLines`,
 `promotionLineage`, `movedRecords` — takes `Unsorted`, any phase but
@@ -113,7 +113,8 @@ group member on an earlier handle does not compile.
 | --- | --- | --- |
 | `NamingFields` | `desigCon`, `iauName`, `eponym`, `bayer`, `bayerSup`, `bayerComponent`, `gould`, `gouldHalf`, `aliases` | `applyStarNames`, from IV/27A's `desigCon` (`designationConstellation`) |
 | `MultiplicityFields` | `companionIdx` | `sortedPasses`, from `inferBinaries`' nearest neighbours |
-| `VariableFields` | `periodDays`, `amplitudeMag`, `varType`, `gcvsName` | `applyVariability`, in `sortedPasses` |
+| `VariableFields` | `periodDays`, `amplitudeMag`, `varType`, `gcvsEpochJd`, `pairComponent`, `gcvsName` | `applyVariability`, in `sortedPasses` |
+| `PhaseFields` | `maximum` | `anchorPulsations`, in `sortedPasses`, which reads `VariableFields` |
 
 Each phase's record type is the default of `Records<P>`: `walked` records are
 `WalkedStar`, `named`, `promoted` and `sorted` ones `NamedStar`. The groups

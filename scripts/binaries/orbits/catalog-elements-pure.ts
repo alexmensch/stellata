@@ -1,12 +1,12 @@
 // ORB6 and MSC orbit rows as canonical orbital elements, and the pick among one pair's rows. See README.md.
 
-import { DAYS_PER_JULIAN_YEAR, DEG_TO_RAD } from '../../../src/astro-core/astronomy-constants';
+import { DAYS_PER_JULIAN_YEAR, DEG_TO_RAD, TRUNCATED_JD_TO_JD_OFFSET } from '../../../src/astro-core/astronomy-constants';
 import { pyMod } from '../../../src/astro-core/angles';
 import { solveKepler } from '../../../src/astro-core/kepler-solver';
 import type { MeasuredOffset, Orb6Entry } from '../../wds/wds-pure';
 import { pairRowKey, type PairRowKey } from '../component-tokens-pure';
 import { groupBy } from '../../util/map-buckets-pure';
-import { MJD_TO_JD_OFFSET, TRUNCATED_JD_TO_JD_OFFSET, yearElseTruncatedJd } from '../epochs-pure';
+import { MJD_TO_JD_OFFSET, yearElseTruncatedJd } from '../epochs-pure';
 import { mscPeriodDays, mscT0Jd, type MscOrbitRow } from '../load/msc-pure';
 import { measuredA, type OrbitElements } from './nss-elements-pure';
 

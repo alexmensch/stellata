@@ -1,0 +1,13 @@
+{
+  "inputs": {},
+  "outputs": {
+    "data/gaia/gaia_dr3_vari_cepheid.tsv": "530d480b49d2193f99d8153f501173cd720f1e08",
+    "data/gaia/gaia_dr3_vari_rrlyrae.tsv": "c59b2ce27cdfc3a9102ab40745be48d44c3b4002"
+  },
+  "query": "ef96a14791c1b1cd672a7692bdae4770584f404c",
+  "answeredBy": [
+    "ESA-sync"
+  ],
+  "release": "Gaia DR3",
+  "requestFrom": []
+}
