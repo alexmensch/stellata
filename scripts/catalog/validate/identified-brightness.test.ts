@@ -36,8 +36,9 @@ describe.skipIf(!READY)('identity-bound records', () => {
   });
 
   // HIP 77442 is R CrB and HIP 99527 FG Sge, which Gaia read through their own dust: they ship the star's V.
+  // HIP 34356 is R Gem, 34922 L2 Pup and 95676 SW Tel, which pulsate: they ship the middle of GCVS's range.
   // HIP 92207 is parked, so it ships no record.
-  it('ship Gaia\'s V, not the printed blend, unless dust dimmed it, each pinned', () => {
+  it('ship Gaia\'s V, not the printed blend, unless dust dimmed it or it pulsates, each pinned', () => {
     expect(rows).toEqual([
       [3843, '8.53', '10.10'],
       [16742, '8.67', '10.30'],

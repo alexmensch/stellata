@@ -135,7 +135,9 @@ takes a source the magnitude gate refused, so its V moves from Hipparcos's
 printed value to Gaia's, as every Gaia-bound record's does. That move is the
 point for a blend whose companions are drawn on their own (θ¹ Ori A). A star its
 own dust dims (R CrB, FG Sge) ships its V between fades instead
-([Dust-dimmed stars](../photometry/README.md#dust-dimmed-stars)). `identified-brightness.test.ts` pins every such record's
+([Dust-dimmed stars](../photometry/README.md#dust-dimmed-stars)), and a pulsating
+one (R Gem, L2 Pup) the middle of its GCVS range
+([Pulsating stars](../photometry/README.md#pulsating-stars)). `identified-brightness.test.ts` pins every such record's
 printed and shipped V, so any move in that set fails by name. It reads the
 membership lineage and `public/catalog.bin`, and skips without them.
 
