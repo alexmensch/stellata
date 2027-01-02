@@ -120,10 +120,16 @@ writes placement's lineage with the reference tables and every walked record
 held, so the walk is where a saving would count. SID allocation's working set
 comes after the reference tables are released
 ([Heap](../../catalog/stages/README.md#heap)); beside them it pushed the step
-past the budget. A diff against
-a baseline that differs by many keys holds its changed lines briefly on top
-([Run-to-run diff](../../catalog/lineage/README.md#run-to-run-diff)), which
-this figure does not include.
+past the budget.
+
+A wide diff costs little of it, since no diff holds its changed lines
+([Run-to-run diff](../../catalog/lineage/README.md#run-to-run-diff)). Against a
+baseline altered in one key of every eight, 121,891 of placement's among them,
+the step also completes at 3,100. Against one altered in every line of every
+stage, a catalogue-wide change, it completes at 3,300 and runs out at 3,200: 5%
+under the budget. The diff texts sit outside the V8 heap and are held until the
+step's one emission: 3.0 GB of them in that last case, for a peak resident set
+of 8.5 to 10 GB (Node 26.15, 2027-01-02, `--against` the altered baseline).
 
 **A record's fields are listed where it is created.** V8 stores a field added
 later, or spread into the literal, outside the object, and past about a dozen of
