@@ -34,8 +34,10 @@ Two kinds:
   `null`, and `setContributing(on)` hides or shows the layer's own
   groups. Four reasons are admissible. Three are geometric:
   `'frustum'` (bounding volume outside `ctx.frustum`), `'legibility'`
-  (projected extent under `isFeatureLegible` /
-  `FEATURE_LEGIBILITY_MIN_PX`, via `ctx.pxPerRadian`), `'opacity'`
+  (projected extent too small to show anything, via `ctx.pxPerRadian`:
+  under `isFeatureLegible` / `FEATURE_LEGIBILITY_MIN_PX` for an
+  annotation, under [the visible step](../../visible-step/README.md) for
+  something physical), `'opacity'`
   (the layer's own authored, distance-faded opacity is zero). The
   fourth, `'brightness'`, is photometric: the layer's brightest pixel
   encodes under half an 8-bit step at the live exposure
@@ -52,7 +54,7 @@ because its `update` is where the texture fetch that feeds the band starts
 ([Planet mesh LOD](../../solar-system/planets/README.md#planet-mesh-lod)). The
 molecular clouds stay on for as long as any cloud's dimming is a visible
 step, which outlasts its outline. The shared 6 px
-floor would reject frames both layers do work on. What is forbidden is a
+floor would reject frames all three do work on. What is forbidden is a
 second projected-size *helper* ([§ 2](/docs/render-rules.md#2-contribution-gated-liveness)), not a second
 threshold — and a layer may gate looser than it draws, since admitting a
 frame that draws nothing is the direction the contract allows.
@@ -60,7 +62,7 @@ frame that draws nothing is the direction the contract allows.
 ### Which layers are gated, and which refused
 
 Eight are gated: molecular clouds, the probe fleet and the boundary
-shells on `'legibility'`; the galactic disc on `'opacity'` then
+shells on `'legibility'` (the clouds on both of its floors); the galactic disc on `'opacity'` then
 `'frustum'`; the planet mesh LOD and the star core mask on floors of
 their own; the Milky Way band and the Local Group pair on
 `'brightness'`. The refusals are the part worth writing down, because
@@ -185,7 +187,8 @@ drawing — the draw and the update saved, the frames not.
 **A skipped layer is only ever re-tested on a frame something else
 schedules**, so every reason has to answer for its own wake path.
 Frustum, legibility and opacity are functions of camera pose, and camera
-motion wakes the gate on its own — that answer is free.
+motion wakes the gate on its own — that answer is free. Legibility's other
+input, the instrument's summation area, invalidates through `onChange`.
 
 **Brightness is a function of the live exposure, not of pose**, and its
 wake is discharged by construction rather than by a scheduler: every
@@ -209,7 +212,7 @@ one cloud of ninety-six behind the camera — is [§ 1](/docs/render-rules.md#1-
 territory and lives in the layer's own `update`, or in three's cull at the
 draw where the bounding spheres hold
 ([Which clouds draw](../../molecular-clouds/README.md#which-clouds-draw)); the layer-level
-verdict fires only when the whole population fails one test.
+verdict fires only when every member has failed its own.
 
 **No hysteresis, in any of the four.** The geometric three cross their
 boundary only under camera motion, which already renders every frame; a

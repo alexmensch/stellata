@@ -125,7 +125,7 @@ export type LayerTimeBehaviour =
 
 /** Why a gated layer cannot put a display-visible pixel on screen this
  *  frame (/docs/render-rules.md#2-contribution-gated-liveness): its bounding volume is outside the
- *  view, its projected extent is under the legibility floor, its own
+ *  view, its projected extent is too small to show anything, its own
  *  authored opacity has faded to zero, or its brightest pixel encodes
  *  under half an 8-bit step at the live exposure. */
 export type ContributionSkip = 'frustum' | 'legibility' | 'opacity' | 'brightness';
