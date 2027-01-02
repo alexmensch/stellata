@@ -307,8 +307,7 @@ release tag `v7.5.20` holds the file, in Git LFS:
 git show v7.5.20:data/athyg/athyg_33_classic_ids.csv | git lfs smudge > athyg_33_classic_ids.csv
 ```
 
- The Apsis probe is deterministic for
-the same `RANDOM_SEED` constant.
+The Apsis probe is deterministic for the same `RANDOM_SEED` constant.
 
 ## FAQ / Terminology
 
