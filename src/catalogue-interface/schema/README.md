@@ -160,8 +160,8 @@ written.
 | `radius_clamp` | `RadiusClamp`: `floor` \| `ceiling` `NULL` | the bound of `[0.08, 2500]` the computed radius fell outside; `radius_rsun` is NULL then (owner, G1, 2026-12-13). `apsis-teff` always has one of the two; `class-teff` has neither on an unknown class |
 | `constellation_sol_j2016` | IAU abbreviation `NULL` | positional, from the stored position; NULL on the Sun only |
 | `multiplicity` | `single` \| `resolved` \| `unresolved` | |
-| `variability_type` | the `VAR_TYPE_*` names but `UNKNOWN`, in lower case (`rr-lyrae`) `NULL` | NULL when GCVS names no variability, or none of its families |
-| `variability_period_d`, `variability_amplitude_mag` | float64 `NULL` | NULL where GCVS states none |
+| `variability_type` | the `VAR_TYPE_*` names but `UNKNOWN`, in lower case (`rr-lyrae`) `NULL` | NULL when GCVS names no variability, or none of its families, or the star only erupts |
+| `variability_period_d`, `variability_amplitude_mag` | float64 `NULL` | NULL where GCVS states none, or the star only erupts |
 
 **Space motion** (owner, F1, 2026-12-13). The store holds each star's
 measured parts and never a velocity with a stand-in inside it: no zero

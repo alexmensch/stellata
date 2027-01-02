@@ -355,7 +355,9 @@ eclipsing pair with an orbit dims through the geometric-occlusion field.
 
 GCVS rows without a parseable period, or with zero amplitude, are
 skipped at build time — that excludes constant stars, supernovae, and
-irregular variables. Typical match rate: ~<!-- count:build-catalog/variableCount k2 -->4.5k<!-- /count --> of ~<!-- count:build-catalog/recordCount k2 -->980k<!-- /count --> catalog records (`variableCount`).
+irregular variables. Novae and dwarf novae are drawn steady too, at their
+everyday brightness: they erupt now and then and do not pulse
+([which types](/scripts/catalog/parse/gcvs/README.md#outbursting-stars)). Typical match rate: ~<!-- count:build-catalog/variableCount k2 -->4.5k<!-- /count --> of ~<!-- count:build-catalog/recordCount k2 -->980k<!-- /count --> catalog records (`variableCount`).
 
 Implementation: `../src/client/webgpu/star/star-vertex-tsl.ts` (`iPulsationCode`) and `src/client/camera/controls/star-physics.ts` (CPU-side
 `renderedSizePx` mirror); see [Variable-star pulsation](/src/client/star-pipeline/pulsation/README.md#variable-star-pulsation)

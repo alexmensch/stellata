@@ -37,9 +37,8 @@ crossid.txt    ~12 MB, LFS. Hip/HD/Tyc/etc. → GCVS name mappings.
   then HIP, then HD, refuses one GCVS puts elsewhere
   ([The position check](/scripts/catalog/parse/gcvs/README.md#the-position-check)),
   and `applyVariability` attaches it to each record.
-- Rows without a parseable period, or with zero amplitude, keep their
-  entry and state no variability (constant stars, supernovae, irregular
-  variables we can't render periodically).
+- Which rows state a variability the viewer draws:
+  [GCVS variability cross-match](/scripts/catalog/parse/gcvs/README.md#gcvs-variability-cross-match).
 
 ## Consumed by
 
