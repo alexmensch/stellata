@@ -79,7 +79,7 @@ describe('DimmingVisibility', () => {
   const cloud = (avAreaMagPc2: number, x: number, y = 0) =>
     ({ avAreaMagPc2, radiusPc: 10, centreAbs: new THREE.Vector3(x, y, 0) });
   const visible = (...clouds: PlacedDimmingVolume[]) =>
-    [...new DimmingVisibility(clouds).evaluate(ORIGIN, VIEW)];
+    [...new DimmingVisibility(clouds, () => []).evaluate(ORIGIN, VIEW)];
 
   it('keeps an opaque cloud well under the 6 px outline floor', () => {
     // 10 pc at 5 kpc is a 2 px radius.
@@ -96,6 +96,13 @@ describe('DimmingVisibility', () => {
 
   it('always draws with the camera inside', () => {
     expect(visible(cloud(1e-6, 5))).toEqual([true]);
+  });
+
+  it('keeps a faint cloud in front of a compact light, and only there', () => {
+    const galaxy = { centreAbs: new THREE.Vector3(780_000, 0, 0), radiusPc: 2000 };
+    const clouds = [cloud(1, 5000), cloud(1, 5000, 500)];
+    expect([...new DimmingVisibility(clouds, () => [galaxy]).evaluate(ORIGIN, VIEW)])
+      .toEqual([true, false]);
   });
 
   describe('clouds that only show together', () => {

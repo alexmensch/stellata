@@ -26,6 +26,7 @@ import {
   LocalGroupLayer,
 } from './local-group';
 import { LocalGroupEmission } from './emission/local-group-emission';
+import { emissionComponents } from './emission/local-group-emission-pure';
 import {
   lgViewingDistancePc,
   loadLocalGroup,
@@ -43,12 +44,21 @@ export function designationVariants(label: string): string[] {
   return messier ? [`M ${messier[1]}`, `Messier ${messier[1]}`] : [];
 }
 
+export interface LgGlow {
+  readonly centreAbs: Readonly<THREE.Vector3>;
+  /** Bounds the whole emission envelope, not the outline's `axes`. */
+  readonly radiusPc: number;
+}
+
 export interface LgKindModule extends ObjectKindModule<'lg'> {
   /** The wireframe layer, for label wiring + dev-console reads. Null
    *  before attach and when local-group.json is absent. */
   readonly layer: LocalGroupLayer | null;
   /** The volumetric emission layer (dev-console brightness levers). */
   readonly emission: LocalGroupEmission | null;
+  /** Where each object's light lies, in catalog order; empty without
+   *  local-group.json. */
+  readonly glows: readonly LgGlow[];
   /** Effective emission visibility — the shell ANDs the `lgEmissionGlow`
    *  declutter permission with the user's `showLgEmission` toggle and
    *  pushes the result here on either change. */
@@ -60,6 +70,7 @@ const tmpCameraAbs = /*@__PURE__*/ new THREE.Vector3();
 
 export function createLgKindModule(): LgKindModule {
   let catalog: LgCatalog | null = null;
+  let glows: readonly LgGlow[] = [];
   let ctx: KindContext | null = null;
   let layer: LocalGroupLayer | null = null;
   let emission: LocalGroupEmission | null = null;
@@ -99,10 +110,17 @@ export function createLgKindModule(): LgKindModule {
     get emission(): LocalGroupEmission | null {
       return emission;
     },
+    get glows(): readonly LgGlow[] {
+      return glows;
+    },
     setEmissionEnabled: (on) => emission?.setEnabled(on),
 
     async load(baseUrl: string): Promise<void> {
       catalog = await loadLocalGroup(`${baseUrl}${PUBLIC_FILES.localGroup}`);
+      glows = (catalog?.objects ?? []).map((o) => ({
+        centreAbs: o.centerAbs,
+        radiusPc: Math.max(...emissionComponents(o.emission).flatMap((c) => c.axesPc)),
+      }));
     },
 
     attach(kindCtx: KindContext): SceneLayer | null {

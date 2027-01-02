@@ -92,7 +92,13 @@ Only where no sightline through the cloud can show it, so the test
   fails alone is tested again on the summed bounds of every failing cloud
   close enough on the sky to share a patch with it, at their joint width.
 
-What lies behind the cloud does not enter: the bound assumes light is there.
+**The bound holds for light spread evenly over the patch**, which the Milky
+Way's is: the shortest scale in its model is the 125 pc dust slab, wider
+than the clouds this skips. A galaxy
+can pack most of a patch's light behind one small cloud, which then takes a
+far larger share, so every cloud in front of a Local Group object's
+emission envelope is kept (`CompactLight`, fed from the `lg` module's `glows`).
+Another compact source writing the diffuse attachment owes an entry there.
 
 ## Render order, and the attachment that is easy to drop
 

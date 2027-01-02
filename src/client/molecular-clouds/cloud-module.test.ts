@@ -83,7 +83,7 @@ afterEach(() => vi.unstubAllGlobals());
 describe('cloud kind module', () => {
   it('degrades to absence before load / when the artifact is missing', async () => {
     stubFetch(false);
-    const m = createCloudKindModule();
+    const m = createCloudKindModule(() => []);
     expect(m.searchEntries()).toEqual([]);
     expect(m.displayName(0)).toBe('');
     expect(m.pinnable(0)).toBe(false);
@@ -108,14 +108,14 @@ describe('cloud kind module', () => {
       json: async () => { throw new SyntaxError('truncated clouds.json'); },
       arrayBuffer: async () => new ArrayBuffer(0),
     }) as unknown as Response));
-    const m = createCloudKindModule();
+    const m = createCloudKindModule(() => []);
     await expect(m.load('/')).rejects.toThrow('truncated clouds.json');
     expect(m.catalog.state().status).toBe('absent');
   });
 
   it('answers every leg from the loaded catalog after attach', async () => {
     stubFetch(true);
-    const m = createCloudKindModule();
+    const m = createCloudKindModule(() => []);
     await m.load('/');
     const loaded = m.catalog.state();
     expect(loaded.status === 'ready' && loaded.value.clouds.map((c) => c.name))
@@ -155,7 +155,7 @@ describe('cloud kind module', () => {
 
   it('picks through the shared hover surface, the tighter silhouette winning overlaps', async () => {
     stubFetch(true);
-    const m = createCloudKindModule();
+    const m = createCloudKindModule(() => []);
     await m.load('/');
     const ctx = makeCtx();
     m.attach(ctx)!.update!(makeFrameCtx(ctx.camera));
@@ -185,7 +185,7 @@ describe('cloud kind module', () => {
 
   it('refuses the pick that would have hit once the declutter permit drops', async () => {
     stubFetch(true);
-    const m = createCloudKindModule();
+    const m = createCloudKindModule(() => []);
     await m.load('/');
     let permitted = true;
     const ctx = makeCtx({ detailPermits: () => permitted });
@@ -203,7 +203,7 @@ describe('cloud kind module', () => {
 
   it('runs the label teardown from its scene layer dispose', async () => {
     stubFetch(true);
-    const m = createCloudKindModule();
+    const m = createCloudKindModule(() => []);
     await m.load('/');
     const dom = makeLabelDom([CLOUD_LABELS_GROUP_ID]);
     vi.stubGlobal('document', dom.document);

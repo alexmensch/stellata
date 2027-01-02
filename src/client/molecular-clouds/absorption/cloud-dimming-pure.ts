@@ -22,6 +22,13 @@ export interface PlacedDimmingVolume extends DimmingVolume {
   readonly centreAbs: Readonly<THREE.Vector3>;
 }
 
+/** A source whose light can be packed tighter than the summation patch. */
+export interface CompactLight {
+  readonly centreAbs: Readonly<THREE.Vector3>;
+  /** Everything it emits lies inside. */
+  readonly radiusPc: number;
+}
+
 export interface DimmingView {
   /** CSS px. */
   readonly pxPerRadian: number;
@@ -50,7 +57,7 @@ export function modelAvAreaMagPc2(
   return 4 * Math.PI * axes[0] * axes[1] * axes[2] * sum * AV_PER_NH_PC;
 }
 
-/** Fraction of the background light, never under-stated. */
+/** Fraction of an evenly spread background, never under-stated. */
 export function maxDimming(
   { avAreaMagPc2, radiusPc }: DimmingVolume,
   distancePc: number,
@@ -70,8 +77,12 @@ export class DimmingVisibility {
   private readonly dimmings: Float64Array;
   private readonly visible: boolean[];
   private readonly candidates: number[] = [];
+  private readonly tmpLight = new THREE.Vector3();
 
-  constructor(private readonly volumes: readonly PlacedDimmingVolume[]) {
+  constructor(
+    private readonly volumes: readonly PlacedDimmingVolume[],
+    private readonly compactLights: () => readonly CompactLight[],
+  ) {
     this.directions = volumes.map(() => new THREE.Vector3());
     this.angularRadii = new Float64Array(volumes.length);
     this.dimmings = new Float64Array(volumes.length);
@@ -87,15 +98,29 @@ export class DimmingVisibility {
       const direction = this.directions[i].subVectors(volume.centreAbs, cameraAbs);
       const distancePc = direction.length();
       this.dimmings[i] = maxDimming(volume, distancePc, view);
-      this.angularRadii[i] = distancePc > volume.radiusPc
-        ? Math.asin(volume.radiusPc / distancePc) : Math.PI;
+      this.angularRadii[i] = angularRadiusRad(volume.radiusPc, distancePc);
       this.visible[i] = isVisibleStep(this.dimmings[i], this.angularRadii[i] + patch, view);
       if (this.visible[i]) continue;
       direction.divideScalar(distancePc);
       this.candidates.push(i);
     }
     for (const i of this.candidates) this.visible[i] = this.isVisibleTogether(i, patch, view);
+    for (const light of this.compactLights()) this.keepInFrontOf(light, cameraAbs, patch);
     return this.visible;
+  }
+
+  private keepInFrontOf(
+    light: CompactLight, cameraAbs: Readonly<THREE.Vector3>, patch: number,
+  ): void {
+    const direction = this.tmpLight.subVectors(light.centreAbs, cameraAbs);
+    const distancePc = direction.length();
+    const lightRadius = angularRadiusRad(light.radiusPc, distancePc);
+    direction.divideScalar(Math.max(distancePc, Number.MIN_VALUE));
+    for (const i of this.candidates) {
+      if (this.directions[i].distanceTo(direction) <= this.angularRadii[i] + lightRadius + patch) {
+        this.visible[i] = true;
+      }
+    }
   }
 
   private isVisibleTogether(i: number, patch: number, view: DimmingView): boolean {
@@ -110,6 +135,10 @@ export class DimmingVisibility {
     }
     return isVisibleStep(dimming, reach + patch, view);
   }
+}
+
+function angularRadiusRad(radiusPc: number, distancePc: number): number {
+  return distancePc > radiusPc ? Math.asin(radiusPc / distancePc) : Math.PI;
 }
 
 function patchRadiusRad({ omegaSummationArcsec2 }: DimmingView): number {

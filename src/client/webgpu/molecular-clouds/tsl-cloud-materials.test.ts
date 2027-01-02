@@ -136,7 +136,8 @@ it('severs every MRT registration on dispose', () => {
 describe('the layer writes only slots this factory serves', () => {
   function driven() {
     const materials = fakeCloudMaterials();
-    const clouds = new MolecularClouds(makeMockCatalog([makeMockCloud({})]), null, materials);
+    const clouds = new MolecularClouds(
+      makeMockCatalog([makeMockCloud({})]), null, materials, () => []);
     clouds.setMonochrome(true);
     clouds.setOpacity(2);
     clouds.setColor(0x8899ff);

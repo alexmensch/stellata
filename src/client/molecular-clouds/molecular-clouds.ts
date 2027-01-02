@@ -19,6 +19,7 @@ import {
   brickAvAreaMagPc2,
   DimmingVisibility,
   modelAvAreaMagPc2,
+  type CompactLight,
   type PlacedDimmingVolume,
 } from './absorption/cloud-dimming-pure';
 import {
@@ -135,6 +136,7 @@ export class MolecularClouds {
     catalog: CloudCatalog,
     surfaces: Map<number, CloudSurface> | null = null,
     materials: CloudMaterials,
+    compactLights: () => readonly CompactLight[],
   ) {
     this.materials = materials;
     this.clouds = catalog.clouds;
@@ -193,7 +195,7 @@ export class MolecularClouds {
         },
       };
     });
-    this.dimming = new DimmingVisibility(this.parts.map((part) => part.absorption));
+    this.dimming = new DimmingVisibility(this.parts.map((part) => part.absorption), compactLights);
   }
 
   /** Effective focus centre (absolute ICRS pc) written into `out`;

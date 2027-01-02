@@ -55,7 +55,7 @@ function makeClouds(
   surfaces: Map<number, CloudSurface> | null = null,
 ): { c: MolecularClouds; materials: FakeCloudMaterials } {
   const materials = fakeCloudMaterials();
-  return { c: new MolecularClouds(catalog, surfaces, materials), materials };
+  return { c: new MolecularClouds(catalog, surfaces, materials, () => []), materials };
 }
 
 function absorptionGroup(c: MolecularClouds): THREE.Group {

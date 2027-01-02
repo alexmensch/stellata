@@ -120,7 +120,9 @@ its catalog load blocks first paint and may reject) — and are only
   has nothing to declare.
 - **Kind-specific machinery stays out of the contract.** The shell may
   hold a module's concrete type for cross-kind wiring (the solar-system
-  cluster reads `kinds.probe.field` for its local-depth mirror); the
+  cluster reads `kinds.probe.field` for its local-depth mirror), and
+  `buildKindModules` hands one module a read on another (the clouds' draw
+  test reads `lg.glows`); the
   `ObjectKindModule` legs cover only the shared surfaces, and an
   optional leg appears at its second consumer, never speculatively.
 

@@ -17,6 +17,7 @@ import type {
 } from '../kinds/kind-module';
 import type { SceneLayer } from '../scene/scene-layer';
 import { LateCell, type Late } from '../util/late/late';
+import type { CompactLight } from './absorption/cloud-dimming-pure';
 import { createMolecularCloudLabels } from './cloud-labels';
 import { loadClouds, type CloudCatalog } from './cloud-loader';
 import { loadCloudSurfaces, type CloudSurface } from './cloud-surfaces-loader';
@@ -35,7 +36,10 @@ export interface CloudKindModule extends ObjectKindModule<'cloud'> {
   renderedSizePx(idx: number): number;
 }
 
-export function createCloudKindModule(): CloudKindModule {
+/** `compactLights`: absorption/README.md#when-a-clouds-dimming-is-skipped. */
+export function createCloudKindModule(
+  compactLights: () => readonly CompactLight[],
+): CloudKindModule {
   let surfaces: Map<number, CloudSurface> | null = null;
   let ctx: KindContext | null = null;
   let layer: MolecularClouds | null = null;
@@ -116,7 +120,8 @@ export function createCloudKindModule(): CloudKindModule {
       ctx = kindCtx;
       const catalog = loadedCatalog();
       if (!catalog) return null;
-      layer = new MolecularClouds(catalog, surfaces, kindCtx.webgpu.cloudMaterials);
+      layer = new MolecularClouds(
+        catalog, surfaces, kindCtx.webgpu.cloudMaterials, compactLights);
       layer.setMonochrome(kindCtx.getMonochrome());
       kindCtx.scene.add(layer.group);
       return {
