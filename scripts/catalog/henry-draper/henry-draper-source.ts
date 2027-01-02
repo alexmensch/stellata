@@ -15,7 +15,7 @@ type PrintedWord = (typeof PRINTED_WORDS)[keyof typeof PRINTED_WORDS];
 
 const BASES = { '': 'unstated', '0': 'measured', '1': 'inferred' } as const;
 const COMBINED = { '': false, C: true } as const;
-const REMARKS = { '': null, D: 'deleted', E: 'plate_edge', G: 'agk1_position', M: 'multiple_images', R: 'printed_remark', '*': 'nebulous' } as const;
+const REMARKS = { '': null, D: 'deleted', E: 'plate_edge', G: 'agk1_position', M: 'multiple_images', R: 'printed_remark', '*': 'type_of_cluster_or_nebula' } as const;
 
 export type HdMagnitude =
   /** `inferred`: from the other magnitude and the type, not measured; `unstated` where the table carries no code. `combined`: of more than this entry's star. */
