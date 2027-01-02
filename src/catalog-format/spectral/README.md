@@ -82,7 +82,7 @@ the record. Most of them are typed
 as carbon stars, whose table row is a cool giant's: about 3,000 K and a
 correction of −3, which drew RY Sgr, 7,250 K, at 1,597 R☉. Its correction is
 therefore the one the MK classes have at that temperature (`boloCorrAtTeff`,
-the two class tables read against each other), and its class takes no part.
+`MK_ANCHORS` read by temperature), and its class takes no part.
 
 `resolveApsisTeff` supplies the measured Teff (2–60 kK sanity window), naming
 the solution it took and each one it refused as out of window;

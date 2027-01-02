@@ -21,6 +21,27 @@ interface ClassTables {
   unknown: number;
 }
 
+interface MkAnchor {
+  readonly subclass: number;
+  readonly teffK: number;
+  readonly bc: number;
+}
+
+const anchor = (subclass: number, teffK: number, bc: number): MkAnchor => ({ subclass, teffK, bc });
+
+/** Each MK letter's temperature and bolometric correction at its table subclasses, hottest first throughout. */
+const MK_ANCHORS: readonly (readonly MkAnchor[])[] = [
+  [anchor(0, 50000, -4.9), anchor(5, 42000, -4.4), anchor(9, 34000, -3.3)],     // O
+  [anchor(0, 30000, -3.16), anchor(5, 15200, -1.46), anchor(9, 10500, -0.51)],  // B
+  [anchor(0, 9790, -0.30), anchor(5, 8180, -0.15), anchor(9, 7600, -0.10)],     // A
+  [anchor(0, 7300, -0.09), anchor(5, 6650, -0.14), anchor(9, 6050, -0.16)],     // F
+  [anchor(0, 5940, -0.18), anchor(5, 5560, -0.21), anchor(9, 5310, -0.31)],     // G
+  [anchor(0, 5150, -0.31), anchor(5, 4410, -0.72), anchor(9, 3900, -1.20)],     // K
+  [anchor(0, 3840, -1.38), anchor(5, 3170, -2.73), anchor(9, 2500, -4.10)],     // M
+];
+
+const mkRows = (quantity: (a: MkAnchor) => number): ClassRow[] => MK_ANCHORS.map((row) => row.map((a) => [a.subclass, quantity(a)]));
+
 function interpolate(table: ClassRow, key: number): number {
   // Explicit high-end clamp: callers contract for keys in [0, 9] and the
   // tables span [0, 9] inclusive, so any key >= the last bucket boundary
@@ -65,15 +86,7 @@ function fromClassTables(
 // and WC9 at ~44 kK; the ramp meets it only at WC9 and runs 8–29 kK under it
 // for WC4–WC8.
 const T_TABLES: ClassTables = {
-  byLetter: [
-    [[0, 50000], [5, 42000], [9, 34000]],             // O
-    [[0, 30000], [5, 15200], [9, 10500]],             // B
-    [[0,  9790], [5,  8180], [9,  7600]],             // A
-    [[0,  7300], [5,  6650], [9,  6050]],             // F
-    [[0,  5940], [5,  5560], [9,  5310]],             // G
-    [[0,  5150], [5,  4410], [9,  3900]],             // K
-    [[0,  3840], [5,  3170], [9,  2500]],             // M
-  ],
+  byLetter: mkRows(({ teffK }) => teffK),
   carbon: [[0, 4000], [5, 3000], [9, 2500]],          // C/S/N/R (cool carbon) — rough
   wolfRayet: [[0, 140000], [5, 75000], [9, 44000]],
   unknown: 5000,                                      // neutral default
@@ -117,33 +130,21 @@ export function spectralClassColorIsDerivable(info: SpectralInfo): boolean {
 // Bolometric correction by spectral class + subclass. Mostly negligible for
 // solar-type stars; large negatives for O/B (lots of UV) and M (lots of IR).
 const BC_TABLES: ClassTables = {
-  byLetter: [
-    [[0, -4.9], [5, -4.4], [9, -3.3]],
-    [[0, -3.16], [5, -1.46], [9, -0.51]],
-    [[0, -0.30], [5, -0.15], [9, -0.10]],
-    [[0, -0.09], [5, -0.14], [9, -0.16]],
-    [[0, -0.18], [5, -0.21], [9, -0.31]],
-    [[0, -0.31], [5, -0.72], [9, -1.20]],
-    [[0, -1.38], [5, -2.73], [9, -4.10]],
-  ],
+  byLetter: mkRows(({ bc }) => bc),
   carbon: [[0, -2.00], [5, -3.00], [9, -4.00]],
   wolfRayet: [[0, -6.0], [5, -4.0], [9, -2.7]],
   unknown: 0,
 };
 
-// O0 to M9 as one sequence, hottest first: both tables share their subclass anchors.
-const BC_BY_TEFF: readonly (readonly [teffK: number, bc: number])[] = T_TABLES.byLetter.flatMap(
-  (row, letter) => row.map(([, teffK], i) => [teffK, BC_TABLES.byLetter[letter][i][1]] as const),
-);
+const BC_BY_TEFF = MK_ANCHORS.flat();
 
 /** The bolometric correction of the MK class a temperature falls in, for a star whose own class has no usable one. */
 export function boloCorrAtTeff(teffK: number): number {
-  const i = BC_BY_TEFF.findIndex(([t]) => t <= teffK);
-  if (i === 0) return BC_BY_TEFF[0][1];
-  if (i === -1) return BC_BY_TEFF[BC_BY_TEFF.length - 1][1];
-  const [hotT, hotBc] = BC_BY_TEFF[i - 1];
-  const [coolT, coolBc] = BC_BY_TEFF[i];
-  return coolBc + (hotBc - coolBc) * ((teffK - coolT) / (hotT - coolT));
+  const i = BC_BY_TEFF.findIndex((a) => a.teffK <= teffK);
+  if (i === 0) return BC_BY_TEFF[0].bc;
+  if (i === -1) return BC_BY_TEFF[BC_BY_TEFF.length - 1].bc;
+  const [hot, cool] = [BC_BY_TEFF[i - 1], BC_BY_TEFF[i]];
+  return cool.bc + (hot.bc - cool.bc) * ((teffK - cool.teffK) / (hot.teffK - cool.teffK));
 }
 
 export function boloCorr(info: SpectralInfo): number {
