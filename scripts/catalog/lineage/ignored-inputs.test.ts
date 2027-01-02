@@ -1,4 +1,4 @@
-// Every git-ignored file a lineage-writing step reads is one a stage header records. See baseline/README.md#the-verdict--one-map-comparison.
+// Every git-ignored file a lineage-writing step reads is one a stage header records. See baseline/README.md#git-ignored-inputs.
 
 import { relative } from 'node:path';
 import { describe, expect, it } from 'vitest';

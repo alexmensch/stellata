@@ -110,7 +110,7 @@ export function inputsAtFrom(
   };
 }
 
-/** Which of `paths` a lineage stage wrote, each as its headers record it at `commit`. See baseline/README.md#the-verdict--one-map-comparison. */
+/** Which of `paths` a lineage stage wrote, each as its headers record it at `commit`. See baseline/README.md#git-ignored-inputs. */
 export function upstreamFilesAt(
   layout: LineageLayout, handed: FileHashes,
 ): (commit: string, paths: readonly string[]) => RecordedHashes {
