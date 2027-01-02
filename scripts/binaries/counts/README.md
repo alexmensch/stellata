@@ -13,7 +13,8 @@ them and nothing pins them.
 
 ```
 scripts/binaries/counts/
-  binaries-counts.ts   binariesCounts, over the shell's StageResults, the
+  binaries-counts.ts   binariesCounts, over StageTallies (the
+                       stageNCounts the shell takes), the
                        component-binding, system-placement and pairs
                        stages' count blocks
                        and the resolve, astrometry and orbits stages'

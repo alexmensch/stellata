@@ -1,10 +1,8 @@
 // The record build's streaming reads over the Gaia magnitude pull and the term's manifest rows. See README.md.
 
 import { streamArtifact } from '../../../util/sources/source';
-import {
-  gaiaAstrometryAccumulator,
-  type GaiaAstrometryRow,
-} from '../../sources/gaia-astrometry-source';
+import { calibrateGaiaRow, calibrateGaiaRows, type CalibratedGaiaRow } from '../../distance/gaia-calibration/calibrated-row-pure';
+import { GAIA_ASTROMETRY, gaiaAstrometryLineReader, type GaiaAstrometryRow } from '../../sources/gaia-astrometry-source';
 import { MEMBERSHIP_MANIFEST } from '../membership-manifest-tsv';
 import { MAGNITUDE_PULL } from './magnitude-pull-source';
 import { MAGNITUDE_FLOOR_V, magnitudeTermSourceId } from './magnitude-term-pure';
@@ -21,26 +19,29 @@ export async function readMagnitudeTermSourceIds(): Promise<Set<string>> {
   return out;
 }
 
-/** The pull's 5p astrometry for `keep` — README.md#the-astrometry-comes-with-it.
- * */
-export async function readMagnitudeTermAstrometry(
-  keep: ReadonlySet<string>,
-): Promise<Map<string, GaiaAstrometryRow>> {
-  if (keep.size === 0) return new Map();
-  const acc = gaiaAstrometryAccumulator(MAGNITUDE_PULL, keep);
-  await MAGNITUDE_PULL.read(acc.line);
-  return acc.result();
+async function streamMagnitudeTermAstrometry(
+  keep: ReadonlySet<string>, onRow: (sourceId: string, row: GaiaAstrometryRow) => void,
+): Promise<void> {
+  if (keep.size > 0) await MAGNITUDE_PULL.read(gaiaAstrometryLineReader(MAGNITUDE_PULL, onRow, keep));
 }
 
-/** README.md#the-astrometry-comes-with-it */
-export async function addMagnitudeTermAstrometry(
-  gaia: Map<string, GaiaAstrometryRow>, keep: ReadonlySet<string>,
-): Promise<{ added: number; requested: number }> {
+/** The pull's 5p astrometry for `keep`, as published: README.md#the-astrometry-comes-with-it */
+export async function readMagnitudeTermAstrometry(keep: ReadonlySet<string>): Promise<Map<string, GaiaAstrometryRow>> {
+  const rows = new Map<string, GaiaAstrometryRow>();
+  await streamMagnitudeTermAstrometry(keep, (sourceId, row) => rows.set(sourceId, row));
+  return rows;
+}
+
+/** Every Gaia row a build reads: the catalogue file's, then the pull's for each of `keep` that file lacks. README.md#one-calibrated-gaia-map */
+export async function readCalibratedAstrometry(keep: ReadonlySet<string>): Promise<{
+  readonly astrometry: Map<string, CalibratedGaiaRow>; readonly added: number;
+}> {
+  const astrometry = calibrateGaiaRows(GAIA_ASTROMETRY.read());
   let added = 0;
-  for (const [sourceId, row] of await readMagnitudeTermAstrometry(keep)) {
-    if (gaia.has(sourceId)) continue;
-    gaia.set(sourceId, row);
+  await streamMagnitudeTermAstrometry(keep, (sourceId, row) => {
+    if (astrometry.has(sourceId)) return;
+    astrometry.set(sourceId, calibrateGaiaRow(row));
     added++;
-  }
-  return { added, requested: keep.size };
+  });
+  return { astrometry, added };
 }

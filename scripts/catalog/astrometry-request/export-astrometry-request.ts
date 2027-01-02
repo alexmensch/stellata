@@ -24,13 +24,21 @@ import { primariesCells } from '../membership/seeding/primaries-cells-pure';
 import { printedVLookups } from '../photometry/v-magnitude-pure';
 import { indexCns5, indexPrimaries } from '../primaries/primaries-index-pure';
 import { loadPrimaryTables } from '../primaries/primaries-tables';
-import { emitArtifacts } from '../../util/emit-artifacts';
+import { emitArtifacts, type Emission } from '../../util/emit-artifacts';
+import { stageChain } from '../../util/heap-budget/stage-chain';
 
-const OUT = ASTROMETRY_REQUEST_OUTPUTS.files.request;
+interface BindingCandidates {
+  readonly gate: ReadonlySet<string>;
+  readonly derivation: ReadonlySet<string>;
+}
+
+interface RequestCandidates extends BindingCandidates {
+  readonly binaries: ReadonlySet<string>;
+}
 
 /** Both binding gates' candidates, off one load of the primary tables: the
  *  gate's Tycho-2 / Gliese arms read the tables the derivation's do. */
-async function bindingCandidates(): Promise<{ gate: Set<string>; derivation: Set<string> }> {
+async function bindingCandidates(): Promise<BindingCandidates> {
   const tables = await loadPrimaryTables();
   const printedV = printedVLookups(loadHipVMag(), tables.tycho2, tables.gliese);
   const gate = magnitudeWeighableSourceIds(
@@ -52,9 +60,9 @@ async function bindingCandidates(): Promise<{ gate: Set<string>; derivation: Set
   return { gate, derivation };
 }
 
-async function binariesCandidates(): Promise<Set<string>> {
+async function withBinariesCandidates({ gate, derivation }: BindingCandidates): Promise<RequestCandidates> {
   const reference = await loadReferenceCatalogs('withheld');
-  return astrometryRequestIds(resolveStage2(reference), reference.indices);
+  return { gate, derivation, binaries: astrometryRequestIds(resolveStage2(reference), reference.indices) };
 }
 
 function reviewedKeptIds(): Set<string> {
@@ -65,11 +73,8 @@ function reviewedKeptIds(): Set<string> {
   );
 }
 
-export async function main(): Promise<void> {
-  const { gate, derivation } = await bindingCandidates();
-  const binaries = await binariesCandidates();
+function requestEmission({ gate, derivation, binaries }: RequestCandidates): Emission<keyof typeof ASTROMETRY_REQUEST_OUTPUTS.files> {
   const reviewed = reviewedKeptIds();
-
   const ids = new Set(gate);
   for (const id of derivation) ids.add(id);
   const afterDerivation = ids.size;
@@ -77,10 +82,6 @@ export async function main(): Promise<void> {
   const afterBinaries = ids.size;
   for (const id of reviewed) ids.add(id);
 
-  emitArtifacts({
-    outputs: ASTROMETRY_REQUEST_OUTPUTS,
-    files: { request: serialiseSourceIdRequest(ids) },
-  });
   console.log(`classic-ID gate candidates: ${gate.size}`);
   console.log(
     `binding-derivation candidates: ${derivation.size} ` +
@@ -94,6 +95,11 @@ export async function main(): Promise<void> {
     `reviewed bindings kept: ${reviewed.size} ` +
       `(+${ids.size - afterBinaries} beyond the three above)`,
   );
-  console.log(`wrote ${OUT} (${ids.size} source_ids)`);
+  console.log(`request: ${ids.size} source_ids`);
+  return { outputs: ASTROMETRY_REQUEST_OUTPUTS, files: { request: serialiseSourceIdRequest(ids) } };
 }
 
+export async function main(): Promise<void> {
+  emitArtifacts(await stageChain(bindingCandidates, withBinariesCandidates, requestEmission));
+  console.log(`wrote ${ASTROMETRY_REQUEST_OUTPUTS.files.request}`);
+}
