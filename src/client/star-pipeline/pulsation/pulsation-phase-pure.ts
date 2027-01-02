@@ -29,16 +29,19 @@ export function phasePerBlock(periodDays: number): number {
   return periodDays > 0 ? (PHASE_BLOCK_DAYS / periodDays) % 1 : 0;
 }
 
-/** The phase a star is drawn at on J2000: its own, or maximum light where nothing anchors it. */
-export function drawnPhase(phaseAtJ2000: number): number {
-  return Number.isNaN(phaseAtJ2000) ? 0 : phaseAtJ2000;
+/** The largest phase a packed code holds: a float32 steps by this much below 1 at the highest class code. */
+const MAX_PACKED_PHASE = 1 - 2 ** -20;
+
+/** One number per star, the class code plus the phase it is drawn at on J2000: its own, or maximum light where nothing anchors it. */
+export function packPulsation(varType: number, phaseAtJ2000: number): number {
+  return varType + (Number.isNaN(phaseAtJ2000) ? 0 : Math.min(phaseAtJ2000, MAX_PACKED_PHASE));
 }
 
-/** Cycle fraction at `blocks` whole blocks and `restDays` from J2000, from the fraction `atJ2000`. */
+/** Cycle fraction at `blocks` whole blocks and `restDays` from J2000, from the phase `packed` holds (`packPulsation`). */
 export function splitClockPhase<N>(
-  m: PhaseArithmetic<N>, blocks: N, restDays: N, perBlock: N, periodDays: N, atJ2000: N,
+  m: PhaseArithmetic<N>, blocks: N, restDays: N, perBlock: N, periodDays: N, packed: N,
 ): N {
-  return m.fract(m.add(m.add(m.fract(m.mul(blocks, perBlock)), atJ2000), m.div(restDays, periodDays)));
+  return m.fract(m.add(m.add(m.fract(m.mul(blocks, perBlock)), m.fract(packed)), m.div(restDays, periodDays)));
 }
 
 /** A power of two, so float32 multiplies by it exactly. */
@@ -100,16 +103,16 @@ export function effectivePeriodDays(clock: PulsationClock, periodDays: number): 
 }
 
 /** Cycle fraction, φ = 0 at maximum light. */
-export function pulsationPhase(clock: PulsationClock, periodDays: number, atJ2000: number): number {
+export function pulsationPhase(clock: PulsationClock, periodDays: number, packed: number): number {
   const perBlock = phasePerBlock(periodDays);
   return periodDays < clock.z
     ? flooredPhase(FLOAT64, clock.w, perBlock, FLOOR_OFFSET_BLOCKS)
-    : splitClockPhase(FLOAT64, clock.x, clock.y, perBlock, periodDays, atJ2000);
+    : splitClockPhase(FLOAT64, clock.x, clock.y, perBlock, periodDays, packed);
 }
 
 /** Where a star sits in its pulsation cycle THIS frame. */
 export function pulsationPhaseInto(
-  catalog: Pick<Catalog, 'periodDays' | 'amplitudeMag' | 'drawnPhaseAtJ2000'>,
+  catalog: Pick<Catalog, 'periodDays' | 'amplitudeMag' | 'pulsationCode'>,
   idx: number,
   suppressPulsation: Float32Array | null | undefined,
   clock: PulsationClock,
@@ -117,7 +120,7 @@ export function pulsationPhaseInto(
 ): PulsationPhase {
   out.amp = activePulsationAmp(catalog, idx, suppressPulsation);
   out.cos = out.amp > 0
-    ? Math.cos(2 * Math.PI * pulsationPhase(clock, catalog.periodDays[idx], catalog.drawnPhaseAtJ2000[idx]))
+    ? Math.cos(2 * Math.PI * pulsationPhase(clock, catalog.periodDays[idx], catalog.pulsationCode[idx]))
     : 0;
   return out;
 }

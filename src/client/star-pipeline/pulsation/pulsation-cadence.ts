@@ -17,7 +17,7 @@ import {
 import { canOutpaceCap, pulsationFluxChange, pulsationFluxRate } from './pulsation-rate-pure';
 
 export interface PulsationCadenceDeps {
-  readonly catalog: Pick<Catalog, 'periodDays' | 'amplitudeMag' | 'drawnPhaseAtJ2000'>;
+  readonly catalog: Pick<Catalog, 'periodDays' | 'amplitudeMag' | 'pulsationCode'>;
   /** The shader's `iSuppressPulsation`, written for a window before it is absorbed. */
   readonly suppressPulsation: Float32Array;
   readonly localPositionInto: (idx: number, out: THREE.Vector3) => THREE.Vector3;
@@ -57,13 +57,13 @@ export class PulsationCadence {
       if (widthPx === null) continue;
       const amp = catalog.amplitudeMag[i];
       const period = catalog.periodDays[i];
-      const atJ2000 = catalog.drawnPhaseAtJ2000[i];
-      const phase = pulsationPhase(clock, period, atJ2000);
+      const packed = catalog.pulsationCode[i];
+      const phase = pulsationPhase(clock, period, packed);
       brightnessStepsPerSimS = fasterRate(
         brightnessStepsPerSimS, visibleSteps(pulsationFluxRate(amp, effectivePeriodDays(clock, period), phase), widthPx));
       if (last !== null) {
         observedBrightnessSteps = fasterRate(
-          observedBrightnessSteps, visibleSteps(pulsationFluxChange(amp, pulsationPhase(last, period, atJ2000), phase), widthPx));
+          observedBrightnessSteps, visibleSteps(pulsationFluxChange(amp, pulsationPhase(last, period, packed), phase), widthPx));
       }
     }
     return { ...CADENCE_REPORT_STILL, brightnessStepsPerSimS, observedBrightnessSteps };

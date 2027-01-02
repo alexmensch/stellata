@@ -15,7 +15,7 @@ function rig(over: { widthPx?: number | null; at?: THREE.Vector3; suppress?: num
     catalog: {
       periodDays: Float32Array.of(PERIOD, 0.567),
       amplitudeMag: Float32Array.of(0.19, 1.06),
-      drawnPhaseAtJ2000: new Float32Array(2),
+      pulsationCode: new Float32Array(2),
     },
     suppressPulsation: Float32Array.of(over.suppress ?? 0, 0),
     localPositionInto: (_, out) => out.copy(over.at ?? AHEAD),

@@ -14,7 +14,7 @@ import {
   type RecordSpan,
 } from '../../catalog-format/record/catalog-pure';
 import { writePulsationRho } from '../star-pipeline/pulsation/pulsation-params-pure';
-import { drawnPhase, phasePerBlock } from '../star-pipeline/pulsation/pulsation-phase-pure';
+import { packPulsation, phasePerBlock } from '../star-pipeline/pulsation/pulsation-phase-pure';
 
 export interface CatalogWindowColumns {
   positions: Float32Array;
@@ -32,7 +32,7 @@ export interface CatalogWindowColumns {
   varType: Uint8Array;
   pulsRho: Float32Array;
   phasePerBlock: Float32Array;
-  drawnPhaseAtJ2000: Float32Array;
+  pulsationCode: Float32Array;
   hip: Uint32Array;
   sid: Uint32Array;
   gaiaSourceId: BigUint64Array;
@@ -96,7 +96,7 @@ export const CATALOG_WINDOW_COLUMNS: readonly (readonly [CatalogWindowColumn, nu
   ['gaiaSourceId', 1],
   ['pulsRho', 1],
   ['phasePerBlock', 1],
-  ['drawnPhaseAtJ2000', 1],
+  ['pulsationCode', 1],
 ];
 
 /** Land one window column in its full-catalogue counterpart at element
@@ -127,7 +127,7 @@ export function allocateCatalogColumns(count: number): CatalogWindowColumns {
     varType: new Uint8Array(count),
     pulsRho: new Float32Array(count),
     phasePerBlock: new Float32Array(count),
-    drawnPhaseAtJ2000: new Float32Array(count),
+    pulsationCode: new Float32Array(count),
     hip: new Uint32Array(count),
     sid: new Uint32Array(count),
     gaiaSourceId: new BigUint64Array(count),
@@ -191,9 +191,9 @@ export function decodeCatalogWindow(
   }
   writePulsationRho(columns.varType, columns.pulsRho);
   columns.phasePerBlock.set(columns.periodDays.map(phasePerBlock));
-  const phaseAtJ2000 = new Float32Array(count);
-  decodeRecordColumn(view, span, 'phaseAtJ2000', phaseAtJ2000);
-  columns.drawnPhaseAtJ2000.set(phaseAtJ2000.map(drawnPhase));
+  const { pulsationCode, varType } = columns;
+  decodeRecordColumn(view, span, 'phaseAtJ2000', pulsationCode);
+  for (let i = 0; i < count; i++) pulsationCode[i] = packPulsation(varType[i], pulsationCode[i]);
 
   return {
     first,

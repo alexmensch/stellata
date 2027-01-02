@@ -26,7 +26,7 @@ catalog-loader.ts        public/catalog-manifest.json + its
                          `../binaries/eclipse/README.md`) plus
                          the derived `pulsRho` (the disc mirror's radius
                          swing), `phasePerBlock` (the shader's phase
-                         step) and `drawnPhaseAtJ2000`, `../star-pipeline/pulsation/README.md`. Exposes `velocities: Float32Array` (count×3,
+                         step) and `pulsationCode` (its class and phase), `../star-pipeline/pulsation/README.md`. Exposes `velocities: Float32Array` (count×3,
                          pc/yr) alongside `positions`; the epoch-advance
                          pass below consumes it. Exposes `sid: Uint32Array`
                          (frozen Stellata IDs, /docs/sid.md#7-storage--sid-in-every-artifact) — the star

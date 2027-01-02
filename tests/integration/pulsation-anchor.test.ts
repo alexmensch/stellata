@@ -8,7 +8,7 @@ import { loadCatalog, type Catalog } from '../../scripts/catalog/catalog-lookup'
 import { publicFile } from '../../scripts/util/paths';
 import { J2000_JD, SECONDS_PER_DAY } from '../../src/astro-core/astronomy-constants';
 import { CATALOG_MANIFEST_FILENAME, NO_PHASE, isPairVariable } from '../../src/catalog-format/record/catalog-pure';
-import { drawnPhase, pulsationPhase, setPulsationClock } from '../../src/client/star-pipeline/pulsation/pulsation-phase-pure';
+import { packPulsation, pulsationPhase, setPulsationClock } from '../../src/client/star-pipeline/pulsation/pulsation-phase-pure';
 
 describe.skipIf(!existsSync(publicFile(CATALOG_MANIFEST_FILENAME)))('pulsation anchors, as shipped', () => {
   let catalog: Catalog;
@@ -23,7 +23,7 @@ describe.skipIf(!existsSync(publicFile(CATALOG_MANIFEST_FILENAME)))('pulsation a
   function cyclesOffMaximum(hip: number, jd: number): number {
     const r = byHip(hip);
     const clock = setPulsationClock(new Vector4(), jd - J2000_JD, 1 / SECONDS_PER_DAY);
-    const phase = pulsationPhase(clock, r.periodDays, drawnPhase(r.phaseAtJ2000 ?? NO_PHASE));
+    const phase = pulsationPhase(clock, r.periodDays, packPulsation(r.varType, r.phaseAtJ2000 ?? NO_PHASE));
     return Math.min(phase, 1 - phase);
   }
 
@@ -35,7 +35,7 @@ describe.skipIf(!existsSync(publicFile(CATALOG_MANIFEST_FILENAME)))('pulsation a
     expect(cyclesOffMaximum(hip, jd)).toBeLessThan(1e-5);
   });
 
-  it('del Cep also peaks within 0.05 cycle of GCVS\'s own epoch, which did not anchor it', () => {
+  it('del Cep peaks 0.03 cycle from GCVS\'s own epoch, which did not anchor it', () => {
     expect(cyclesOffMaximum(110991, 2_455_479.905)).toBeCloseTo(0.03, 2);
   });
 

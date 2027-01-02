@@ -177,12 +177,13 @@ resolved star index — `tables.stat(self, field)` for the static record,
 ones, `av.element(self)` for extinction. The mirror reads the same tables
 at its `iSourceIdx`. Two kinds of table:
 
-- **The static record table** — the nine load-time scalars, the variability
-  code, the pulsation phase step, the phase at J2000 and `iNoLight`, interleaved once at construction
-  into one float table of `STAR_STATIC_STRIDE` (16) floats per star,
-  roster order. The stride is whole vec4s, not for alignment, since scalar
-  reads out of a float table need none; the roster's thirteen fields leave
-  three pad slots, which the next three static fields take at no cost.
+- **The static record table** — the nine load-time scalars, the pulsation
+  code (class and phase in one, [Running on the model clock](../../star-pipeline/pulsation/README.md#running-on-the-model-clock)), the pulsation phase step and `iNoLight`, interleaved once at construction
+  into one float table of `STAR_STATIC_STRIDE` (12) floats per star,
+  roster order. The roster's twelve fields fill the stride exactly — whole
+  vec4s, not for alignment, since scalar reads out of a float table need
+  none — so a thirteenth static field takes the stride to 16, costing a
+  whole vec4 rather than a slot: 16 B per star, 15 MiB.
   Built from the catalogue and star-frame arrays; never written again.
   `iNoLight` is 1 on a [no-light record](/src/catalog-format/record/README.md#no-light-records), and
   `starVisibilityTsl`'s `alive()` refuses it, so the compaction kernel never lists it, no pass draws it, chart
@@ -242,9 +243,9 @@ why the arithmetic is stated:
 
 | Resident | Size |
 | --- | --- |
-| Static record table (12 × f32 per star) | 388,071 × 48 B ≈ 17.8 MiB |
-| Position table (3 × f32 per star) | 388,071 × 12 B ≈ 4.4 MiB |
-| Three scalar tables (f32 per star each) | 3 × 1.5 MiB ≈ 4.4 MiB |
+| Static record table (12 × f32 per star) | <!-- count:build-catalog/recordCount -->980,862<!-- /count --> × 48 B ≈ 44.9 MiB |
+| Position table (3 × f32 per star) | <!-- count:build-catalog/recordCount -->980,862<!-- /count --> × 12 B ≈ 11.2 MiB |
+| Three scalar tables (f32 per star each) | 3 × 3.7 MiB ≈ 11.2 MiB |
 
 The static table's `Float32Array` stays on the JS heap after upload
 (three does not release it); the forwarded tables add none — their

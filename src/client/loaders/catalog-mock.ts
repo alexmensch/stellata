@@ -48,7 +48,7 @@ export function makeEmptyCatalog(count: number, loadedCount = count): MockCatalo
     varType,
     pulsRho,
     phasePerBlock: new Float32Array(count),
-    drawnPhaseAtJ2000: new Float32Array(count),
+    pulsationCode: new Float32Array(count),
     hip: new Uint32Array(count),
     sid: new Uint32Array(count),
     gaiaSourceId: new BigUint64Array(count),

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { Vector4 } from 'three';
 import { CLOCK_MAX_JYEAR, CLOCK_MIN_JYEAR } from '../../../astro-core/clock-window';
-import { NO_PHASE } from '../../../catalog-format/record/catalog-pure';
+import { NO_PHASE, VAR_TYPES } from '../../../catalog-format/record/catalog-pure';
 import { DAYS_PER_JULIAN_YEAR } from '../../../astro-core/astronomy-constants';
 import {
-  activePulsationAmp, drawnPhase, earlierClock, effectivePeriodDays, phasePerBlock, PHASE_BLOCK_DAYS, pulsationMag,
+  activePulsationAmp, earlierClock, packPulsation, effectivePeriodDays, phasePerBlock, PHASE_BLOCK_DAYS, pulsationMag,
   pulsationPhase, setPulsationClock, splitClockPhase, type PhaseArithmetic,
 } from './pulsation-phase-pure';
 
@@ -51,9 +51,18 @@ describe('pulsationPhase', () => {
     expect(pulsationPhase(clock(25), 10, 0.75)).toBeCloseTo(0.25, 12);
   });
 
+  it('packs every class with any phase so float32 gives both back', () => {
+    for (const varType of Object.values(VAR_TYPES)) {
+      for (const phase of [0, 1e-7, 0.3, 0.9999999, Math.fround(1 - 1e-9)]) {
+        const packed = Math.fround(packPulsation(varType, phase));
+        expect(Math.floor(packed)).toBe(varType);
+        expect(Math.abs(packed - varType - phase)).toBeLessThan(1e-6);
+      }
+    }
+  });
+
   it('draws a star nothing anchors at maximum light on J2000', () => {
-    expect(drawnPhase(NO_PHASE)).toBe(0);
-    expect(drawnPhase(0.3)).toBe(0.3);
+    expect(packPulsation(VAR_TYPES.mira, NO_PHASE)).toBe(VAR_TYPES.mira);
   });
 
   it('floors a period that would strobe', () => {

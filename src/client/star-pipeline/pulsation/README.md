@@ -35,8 +35,8 @@ src/client/star-pipeline/pulsation/
 ```
 
 Consumers: `../../loaders/catalog-window.ts` derives `pulsRho`,
-`phasePerBlock` and `drawnPhaseAtJ2000` as each window decodes; `../../webgpu/star/star-tables.ts`
-interleaves `varType` and both phase columns into the static record table; `../star-pipeline.ts` writes the suppress
+`phasePerBlock` and `pulsationCode` as each window decodes; `../../webgpu/star/star-tables.ts`
+interleaves both phase columns into the static record table; `../star-pipeline.ts` writes the suppress
 mask per landing chunk; `../../scene/frame-loop/frame-loop.ts` writes the clock.
 
 ## Running on the model clock
@@ -61,17 +61,22 @@ per frame by `setPulsationClock` in float64, holds:
 | z | the anti-strobe floor, days |
 | w | the cycle fraction at the floor, before a star's offset |
 
-`phase = fract(fract(x · iPhasePerBlock) + iPhaseAtJ2000 + y / iPeriodDays)`, where
+`phase = fract(fract(x · iPhasePerBlock) + fract(iPulsationCode) + y / iPeriodDays)`, where
 `iPhasePerBlock` = `fract(32 / period)` is computed in float64 as each
 window decodes. In float32 that holds phase to 0.4 % of a cycle over the whole
 clock range, for every shipped period. `splitClockPhase` is the one copy of the expression: it takes its
 arithmetic as an argument, so the shader runs it on nodes, the disc mirror
 on float64 and the precision test on `Math.fround`.
 
-`iPhaseAtJ2000` (`catalog.drawnPhaseAtJ2000`) is where the star is in its cycle
-on J2000, off an observed maximum. Only Cepheids and RR Lyrae carry one
+**`iPulsationCode` holds two values**: the class code in its whole part and the
+phase the star is drawn at on J2000 in its fraction (`packPulsation`). Both are
+read only inside the pulsating branch, and a slot each would take the star
+table's stride from 12 floats to 16, about 15 MiB. Float32 keeps the phase to
+1e-6 of a cycle at the highest code.
+
+The phase is off an observed maximum. Only Cepheids and RR Lyrae carry one
 ([Pulsation anchors](/scripts/catalog/parse/pulsation-anchor/README.md), which also says how far from
-the anchor it holds); `drawnPhase` draws every other star at maximum light on
+the anchor it holds); `packPulsation` puts every other star at maximum light on
 J2000. A floored star ignores it, having no true phase to keep.
 
 **The anti-strobe floor**: no cycle completes in under 4 s of real time
@@ -117,7 +122,7 @@ pulse, which this does not report.
   bluer/hotter at maximum light and reddens toward minimum.
 
 ρ and ΔB−V come from one table, `PULSATION_PARAMS_BY_TYPE`. The shader looks
-both up by `iVarType`, through a `select` ladder unrolled from the table: WGSL
+both up by the class code, through a `select` ladder unrolled from the table: WGSL
 can index only a variable array, and a per-star copy of each would take two of the
 record table's slots. The CPU reads `catalog.pulsRho`. The ρ-bounded swing (≤1.4) replaces the
 old per-frame amplitude-compression machinery; a single up-clamp

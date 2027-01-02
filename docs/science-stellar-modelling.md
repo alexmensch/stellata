@@ -350,7 +350,7 @@ GCVS rows without a parseable period, or with zero amplitude, are
 skipped at build time — that excludes constant stars, supernovae, and
 irregular variables. Typical match rate: ~<!-- count:build-catalog/variableCount k2 -->4.6k<!-- /count --> of ~<!-- count:build-catalog/recordCount k2 -->980k<!-- /count --> catalog records (`variableCount`).
 
-Implementation: `../src/client/webgpu/star/star-vertex-tsl.ts` (`iVarType`) and `src/client/camera/controls/star-physics.ts` (CPU-side
+Implementation: `../src/client/webgpu/star/star-vertex-tsl.ts` (`iPulsationCode`) and `src/client/camera/controls/star-physics.ts` (CPU-side
 `renderedSizePx` mirror); see [Variable-star pulsation](/src/client/star-pipeline/pulsation/README.md#variable-star-pulsation)
 and [GCVS variability cross-match](/scripts/catalog/parse/gcvs/README.md#gcvs-variability-cross-match) for the build-time matching rules.
 

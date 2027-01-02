@@ -11,9 +11,9 @@ function sources(count: number, fill = 0): StaticFieldSources {
 }
 
 describe('static star table layout', () => {
-  it('holds 13 fields in a 16-float record — whole vec4s', () => {
-    expect(STAR_STATIC_FIELDS).toHaveLength(13);
-    expect(STAR_STATIC_STRIDE).toBe(16);
+  it('holds 12 fields in a 12-float record — whole vec4s, no pad left', () => {
+    expect(STAR_STATIC_FIELDS).toHaveLength(12);
+    expect(STAR_STATIC_STRIDE).toBe(12);
     expect(STAR_STATIC_STRIDE % 4).toBe(0);
   });
 
@@ -21,19 +21,18 @@ describe('static star table layout', () => {
     expect(staticSlot('iAbsmag')).toBe(0);
     expect(staticSlot('iPhasePerBlock')).toBe(10);
     expect(staticSlot('iNoLight')).toBe(11);
-    expect(staticSlot('iPhaseAtJ2000')).toBe(12);
-    expect(staticElement(3, 'iDistSol')).toBe(3 * 16 + 7);
+    expect(staticElement(3, 'iDistSol')).toBe(3 * 12 + 7);
   });
 
   it('interleaves each field into its slot', () => {
     const s = sources(4);
     (s.iAbsmag as Float32Array)[2] = 5.5;
-    (s.iVarType as Float32Array)[1] = 1.5;
+    (s.iPulsationCode as Float32Array)[1] = 1.5;
     (s.iNoLight as Float32Array)[3] = 1;
     const table = buildStaticTable(s, 4);
-    expect(table).toHaveLength(64);
+    expect(table).toHaveLength(48);
     expect(table[staticElement(2, 'iAbsmag')]).toBe(5.5);
-    expect(table[staticElement(1, 'iVarType')]).toBe(1.5);
+    expect(table[staticElement(1, 'iPulsationCode')]).toBe(1.5);
     expect(table[3 * STAR_STATIC_STRIDE + 11]).toBe(1);
     expect(table[2 * STAR_STATIC_STRIDE + 11]).toBe(0);
   });
