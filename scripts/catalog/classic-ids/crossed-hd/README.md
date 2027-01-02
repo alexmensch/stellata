@@ -19,6 +19,13 @@ scripts/catalog/classic-ids/crossed-hd/
                                   margins; the test of the re-keyed rows here
                                   and of the moves in
                                   data/membership/cell-dispositions.tsv. Pure.
+  hd-catalogue-cell-pure.ts       hdCatalogueMismatch: whether the `printed`
+    (+ test)                      value of an hd_magnitude, hd_combined_light
+                                  or hd_spectral_type row is the cell
+                                  HENRY_DRAPER holds for the number
+                                  (../../henry-draper/README.md). The rows here
+                                  and the moves in cell-dispositions.tsv are
+                                  held to it by their suites. Pure.
   tyc2-hd-corrections-source.ts   TYC2_HD_CORRECTIONS,
                                   data/classic-ids/tyc2_hd_corrections.tsv
                                   declared, keyed on the TYC; ../tyc2-hd-source.ts and

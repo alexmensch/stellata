@@ -49,7 +49,7 @@ tyc	hd	printed_on	authority	printed
 #   mu Cyg (HD 206826 / 206827), HD 4083 / 4082, eps2 Lyr (HD 173607 /
 #   173608), 55 Eri (HD 30020 / 30021), HD 166479 / 166480 and HD 82072 /
 #   82073: IV/25 crosses each pair, by the `printed` values (HD catalogue
-#   III/135A from GAVO's copy, V/50 from HEASARC's, both read 2026-12-30).
+#   data/henry-draper/; V/50 from HEASARC's copy, read 2026-12-30).
 #   eps2 Lyr is the closest: 0.14 apart in VT, 0.18 in Gaia G.
 #
 #   HD 336196 (Ross 709, HIP 90265). IV/25 has no row for 2097-1133-1 or for
@@ -58,8 +58,8 @@ tyc	hd	printed_on	authority	printed
 #   (0.45"/yr) puts it 6" from the first in 1895.5 and within 1" of the second
 #   in 1980. I/239 prints HD 336187 for the HIP, which is 2110-1815-1, 12' away.
 #
-#   The fifteen `printed_on` rows (HD catalogue III/135A from GAVO's copy, HD
-#   318327 from HEASARC's hdec, all read 2026-12-30).
+#   The `printed_on` rows that rest on the HD catalogue (data/henry-draper/;
+#   HD 318327 on HEASARC's hdec, read 2026-12-30).
 #   Each pair is two HIPs sharing one HD. HD 153432 is T Ara, a carbon star the
 #   catalogue types Nb. HD 318327's charts give it components A and B, 7381-585-1
 #   and 7381-559-1: the number is the primary's.

@@ -7,10 +7,12 @@ import { angularSeparationArcsec } from '../../../../src/astro-core/equatorial-b
 import { ascending } from '../../../../src/astro-core/order-pure';
 import { lfsContentReadable, REPO_ROOT } from '../../../util/paths';
 import { isReadable, readArtifact } from '../../../util/sources/source';
+import { hdCatalogueMismatch } from '../../classic-ids/crossed-hd/hd-catalogue-cell-pure';
 import { printedMisfit } from '../../classic-ids/crossed-hd/printed-fit-pure';
 import { glieseProperMotion } from '../../gliese-astrometry-pure';
 import { lookupGliese } from '../../gliese-parse-pure';
 import { GLIESE } from '../../gliese-source';
+import { HENRY_DRAPER } from '../../henry-draper/henry-draper-source';
 import { CNS5 } from '../../classic-ids/cns5-source';
 import { cns5Position, HIP2_REF_EPOCH } from '../../measured-position/source-positions-pure';
 import { carriedTo, type MovingPosition } from '../../measured-position/measured-position-pure';
@@ -83,7 +85,7 @@ describe('parseCellDispositionsTsv', () => {
   });
 });
 
-describe.skipIf(![TYCHO2.file, SIMBAD_TYC_HD.file, SIMBAD_WDS_XIDS.file].every((f) => lfsContentReadable(resolve(REPO_ROOT, f))))('the committed moves', () => {
+describe.skipIf(![TYCHO2.file, SIMBAD_TYC_HD.file, SIMBAD_WDS_XIDS.file, HENRY_DRAPER.file].every((f) => lfsContentReadable(resolve(REPO_ROOT, f))))('the committed moves', () => {
   const moves = parseCellDispositionsTsv(readFileSync(resolve(REPO_ROOT, CELL_DISPOSITIONS.file), 'utf-8'), FROM)
     .flatMap((d) => (d.divergence === 'derived_only' && d.basis === 'issuer_record' ? [d] : []));
 
@@ -103,6 +105,13 @@ describe.skipIf(![TYCHO2.file, SIMBAD_TYC_HD.file, SIMBAD_WDS_XIDS.file].every((
     });
     expect(misfits).toEqual([]);
     expect(moves).toHaveLength(7);
+  });
+
+  it('each value a move says the HD catalogue prints is the one it prints', () => {
+    const catalogue = HENRY_DRAPER.read();
+    const printed = moves.flatMap(({ value, move }) => (move.authority === 'simbad' ? [] : [{ hd: Number(value), authority: move.authority, printed: move.printed }]));
+    expect(printed.flatMap((p) => hdCatalogueMismatch(p, catalogue) ?? [])).toEqual([]);
+    expect(printed).toHaveLength(5);
   });
 });
 

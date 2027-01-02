@@ -10,6 +10,7 @@ import { wdsPrimaryHips } from '../../membership/binding/simbad-wds-xids-source'
 import { hipparcosAstrometry, witnessHipparcos, witnessV70a } from '../../membership/positional-witness/positional-witness-pure';
 import { lookupGliese } from '../../gliese-parse-pure';
 import { GLIESE } from '../../gliese-source';
+import { HENRY_DRAPER } from '../../henry-draper/henry-draper-source';
 import { WGSN_NAMES } from '../../naming/wgsn-names-tsv';
 import { iv25HdSets } from '../../simbad/close-pair-hd-pure';
 import { hdNumbers, parseSimbadTycHdTsv, type SimbadTycHdAnswer, type SimbadTycHdIndex } from '../../simbad/simbad-tyc-hd-parse';
@@ -23,7 +24,8 @@ import { TYC2_HD as TYC2_HD_SOURCE } from '../tyc2-hd-source';
 import {
   applySimbadTycHdCorrections, applyTyc2HdCorrections, parseTyc2HdCorrectionsTsv, plannedTycHdReplacements, type Tyc2HdCorrection,
 } from './crossed-hd-pure';
-import { MIN_COLOUR_GAP, MIN_VT_GAP, printedMisfit } from './printed-fit-pure';
+import { hdCatalogueMismatch } from './hd-catalogue-cell-pure';
+import { MIN_COLOUR_GAP, MIN_VT_GAP, PRINTED_FIT_AUTHORITIES, printedMisfit } from './printed-fit-pure';
 import { TYC2_HD_CORRECTIONS } from './tyc2-hd-corrections-source';
 
 /** The charts' positions are good to several arcseconds; Ross 709 moves 47" from 1895.5 to 2000. */
@@ -127,7 +129,7 @@ describe('Tycho-2 HD corrections', () => {
   });
 });
 
-describe.skipIf(![TYC2_HD_SOURCE.file, SIMBAD_TYC_HD.file, TYCHO2.file].every((f) => lfsContentReadable(resolve(REPO_ROOT, f))))(
+describe.skipIf(![TYC2_HD_SOURCE.file, SIMBAD_TYC_HD.file, TYCHO2.file, HENRY_DRAPER.file].every((f) => lfsContentReadable(resolve(REPO_ROOT, f))))(
   'the committed Tycho-2 HD corrections',
   () => {
     let committed: Tyc2HdCorrection[];
@@ -187,6 +189,16 @@ describe.skipIf(![TYC2_HD_SOURCE.file, SIMBAD_TYC_HD.file, TYCHO2.file].every((f
       });
       expect(misfits).toEqual([]);
       expect(() => applyTyc2HdCorrections(rawIv25, committed, FROM)).not.toThrow();
+    });
+
+    it('each value a row says the HD catalogue prints is the one it prints', () => {
+      const catalogue = HENRY_DRAPER.read();
+      const rows = committed.flatMap(({ tyc, hd, authority, printed }) => {
+        const fit = PRINTED_FIT_AUTHORITIES.find((a) => a === authority);
+        return fit === undefined ? [] : [{ tyc, mismatch: hdCatalogueMismatch({ hd, authority: fit, printed: printed! }, catalogue) }];
+      });
+      expect(rows.filter((r) => r.mismatch !== null)).toEqual([]);
+      expect(rows).toHaveLength(24);
     });
 
     it('each `hd_extension` row: the entry\'s own motion puts it on the position the charts print for the HD', () => {

@@ -35,7 +35,8 @@ one HD (`derived`). Its `issuer_record` form states the entry the number
 ([A number on the wrong entry](../../classic-ids/crossed-hd/README.md#a-number-on-the-wrong-entry)),
 or `simbad`, which prints none, where SIMBAD's TYC → HD pull gives the bare HD to
 this entry alone. `cell-dispositions-pure.test.ts` recomputes each
-(`printedMisfit`).
+(`printedMisfit`), and holds each `printed` value to the cell the Henry Draper
+catalogue has for the number (`hdCatalogueMismatch`).
 
 | `basis` | `differs` | `derived_only` |
 |---|---|---|
