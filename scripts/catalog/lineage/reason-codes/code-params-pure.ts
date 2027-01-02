@@ -51,7 +51,7 @@ export function optional<T extends ParamType>(param: ParamDeclaration<T, false>)
 type ValueOf<T extends ParamType> = T extends { readonly kind: 'enum'; readonly values: readonly (infer V extends string)[] } ? V : string;
 
 type RequiredNames<P extends ParamDeclarations> = { [K in keyof P]: P[K]['optional'] extends true ? never : K }[keyof P];
-type OptionalNames<P extends ParamDeclarations> = Exclude<keyof P, RequiredNames<P>>;
+export type OptionalNames<P extends ParamDeclarations> = Exclude<keyof P, RequiredNames<P>>;
 
 /** The param object a row of a code declaring `P` carries: no key at all where it declares none, which `{}` would not say. */
 export type ParamValues<P extends ParamDeclarations> = [keyof P] extends [never] ? Record<string, never> : Flat<

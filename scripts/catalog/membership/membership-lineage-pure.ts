@@ -15,7 +15,7 @@ import {
   type CodeDeclaration, type CodeParams, type LiveBranchOf, type StageCounts,
 } from '../lineage/reason-codes/reason-codes-pure';
 import type { IsoDate } from '../../util/iso-date-pure';
-import { decimalParam, enumParam, optional, optionalTexts, textParam, textParams, type ParamDeclaration, type ParamDeclarations } from '../lineage/reason-codes/code-params-pure';
+import { decimalParam, enumParam, optional, optionalTexts, textParam, textParams, type OptionalNames, type ParamDeclaration, type ParamDeclarations } from '../lineage/reason-codes/code-params-pure';
 import { GATE_REASONS, type GateReason } from './binding/binding-gate-pure';
 import type { IdentifierCell } from './label-attestation/label-attestation-pure';
 import { BRIGHT_TIER_MAG_CEILING } from '../classic-ids/classic-id-overlay-pure';
@@ -645,9 +645,12 @@ function row<B extends Branch>(
   return stageRow(MEMBERSHIP_CODES, key, branch, params, evidence);
 }
 
-/** `cells` as optional params: one that is null or empty is left out. */
-function present<K extends string>(cells: Readonly<Record<K, string | null>>): { readonly [P in K]?: string } {
-  return Object.fromEntries(Object.entries(cells).filter(([, v]) => v !== null && v !== '')) as { readonly [P in K]?: string };
+/** The optional params of `declared`, a cell given for each: one that is null or empty is left out. */
+function present<D extends ParamDeclarations>(
+  declared: D, cells: { readonly [K in OptionalNames<D>]: string | null },
+): { readonly [K in OptionalNames<D>]?: string } {
+  const names = (Object.keys(declared) as OptionalNames<D>[]).filter((name) => declared[name].optional && cells[name] !== null && cells[name] !== '');
+  return Object.fromEntries(names.map((name) => [name, cells[name]])) as { readonly [K in OptionalNames<D>]?: string };
 }
 
 /** `present`'s inverse for a ledger row: each declared param's cell, empty where the row carries none. */
@@ -666,28 +669,28 @@ export function membershipLineageRow({ key, outcome: o }: KeyedOutcome): Lineage
         ? row(key, 'admit.magnitude.no-own-candidate', {})
         : row(key, OWN_CANDIDATE_BRANCHES[o.ownCandidate.reason], {}, [o.ownCandidate.of]);
     case 'binding':
-      return row(key, 'lead' in o ? `binding.${o.outcome}.${o.lead}` : `binding.${o.outcome}`, present({
+      return row(key, 'lead' in o ? `binding.${o.outcome}.${o.lead}` : `binding.${o.outcome}`, present(DERIVED_PARAMS, {
         derived_source_id: o.sourceId, derived_via: o.via, source_letters: o.sourceLetters, hip_letters: o.hipLetters,
       }));
     case 'binding-queued':
-      return row(key, 'lead' in o ? `binding.${o.outcome}.${o.lead}` : o.outcome === 'collision' ? 'binding.no-owner' : `binding.${o.outcome}`, present({
+      return row(key, 'lead' in o ? `binding.${o.outcome}.${o.lead}` : o.outcome === 'collision' ? 'binding.no-owner' : `binding.${o.outcome}`, present(QUEUED_PARAMS, {
         ...o.review, source_letters: o.sourceLetters, hip_letters: o.hipLetters,
       }));
     case 'identity-queued':
-      return row(key, 'binding.unconfirmed', present({
+      return row(key, 'binding.unconfirmed', present(QUEUED_PARAMS, {
         ...o.review, source_letters: o.sourceLetters, hip_letters: o.hipLetters,
       }));
     case 'identity-witness':
       return row(key, 'binding.identity-witness', {
         source_id: o.sourceId,
-        ...present({ separation_arcsec: milliCell(o.separationArcsec), g_mag: milliCell(o.gMag), v_mag: milliCell(o.vMag) }),
+        ...present(IDENTITY_WITNESS_PARAMS, { separation_arcsec: milliCell(o.separationArcsec), g_mag: milliCell(o.gMag), v_mag: milliCell(o.vMag) }),
       });
     case 'sibling-overruled':
       return row(key, 'binding.sibling-overruled-by-position', { source_id: o.sourceId });
     case 'placement': {
       const params = {
         source_id: o.sourceId, separation_arcsec: milliCell(o.separationArcsec),
-        ...present({ g_mag: milliCell(o.gMag), v_mag: milliCell(o.vMag), over: o.over }),
+        ...present(PLACEMENT_PARAMS, { g_mag: milliCell(o.gMag), v_mag: milliCell(o.vMag), over: o.over }),
       };
       return o.refused === null
         ? row(key, 'binding.position-placement', params)
@@ -696,7 +699,7 @@ export function membershipLineageRow({ key, outcome: o }: KeyedOutcome): Lineage
     case 'position-witness':
       return row(key, 'binding.position-nearest-witness', {
         source_id: o.sourceId, separation_arcsec: milliCell(o.separationArcsec),
-        ...present({ g_mag: milliCell(o.gMag), v_mag: milliCell(o.vMag), disputed_by: o.disputedBy }),
+        ...present(POSITION_NEAREST_PARAMS, { g_mag: milliCell(o.gMag), v_mag: milliCell(o.vMag), disputed_by: o.disputedBy }),
         others: String(o.others),
       });
     case 'candidate-refused':
@@ -704,7 +707,7 @@ export function membershipLineageRow({ key, outcome: o }: KeyedOutcome): Lineage
     case 'candidate-unweighed':
       return row(key, 'binding.unweighed-no-pulled-row', { source_id: o.sourceId, via: o.via });
     case 'disposition':
-      return row(key, `disposition.${o.outcome}.${o.queue}`, { ...present({ ...o.review, keep_source_id: o.keep }), basis: o.basis });
+      return row(key, `disposition.${o.outcome}.${o.queue}`, { ...present(DISPOSED_PARAMS, { ...o.review, keep_source_id: o.keep }), basis: o.basis });
     case 'yielded': return row(key, 'binding.yielded', { source_id: o.sourceId }, o.to === null ? [] : [o.to]);
     case 'consensus': return row(key, 'binding.consensus', {});
     case 'ungateable': return row(key, 'binding.ungateable', {});
@@ -715,14 +718,14 @@ export function membershipLineageRow({ key, outcome: o }: KeyedOutcome): Lineage
     case 'unattested': return row(key, UNATTESTED_BRANCHES[o.cell], { value: o.value });
     case 'label-flip':
       return row(key, labelBranch(o.flip.disposition, o.flip.field), {
-        label: o.flip.label, ...present({ spine: o.flip.spine, overlay: o.flip.overlay, applied: o.flip.applied }),
+        label: o.flip.label, ...present(LABEL_FLIP_PARAMS, { spine: o.flip.spine, overlay: o.flip.overlay, applied: o.flip.applied }),
       });
     case 'flamsteed': return row(key, `flamsteed.${o.by}`, { designation: flamsteedText(o.flamsteed) });
     case 'seed-hip': return row(key, HIP_SEED_BRANCHES[o.by], { entry: o.entry, evidence: o.evidence });
     case 'seed-hip-queued': return row(key, PAIR_REVIEW_BRANCHES[o.reason], { entries: o.entries.join('|'), evidence: o.evidence });
-    case 'seed-hd': return row(key, hdSeedBranch(o.why), { hd: String(o.hd), ...present({ holder: o.holder }) });
-    case 'cns5-covered': return row(key, 'cns5-covered', { gl: o.gl, seeded: o.seeded, ...present({ source_id: o.sourceId }) });
-    case 'v70a-listed': return row(key, V70A_LISTED_BRANCHES[o.reason], { name: o.name, ...present({ comp: o.comp, evidence: o.evidence }) });
+    case 'seed-hd': return row(key, hdSeedBranch(o.why), { hd: String(o.hd), ...present(HD_SEED_PARAMS, { holder: o.holder }) });
+    case 'cns5-covered': return row(key, 'cns5-covered', { gl: o.gl, seeded: o.seeded, ...present(CNS5_COVERED_PARAMS, { source_id: o.sourceId }) });
+    case 'v70a-listed': return row(key, V70A_LISTED_BRANCHES[o.reason], { name: o.name, ...present(V70A_LISTED_PARAMS, { comp: o.comp, evidence: o.evidence }) });
     case 'seed-gl': return row(key, glSeedBranch(o.by), { gl: o.gl });
     default: {
       const unmapped: never = o;
