@@ -72,7 +72,7 @@ export const IDENTIFIERS = {
   ],
 } as const satisfies Table;
 
-/** The catalogues a `pair` can be first listed by. */
+/** The catalogues whose rows found a `multiples.tsv` pair. A `pair` only CCDM lists has no row there: README.md#relations. */
 export const PAIR_SOURCES = ['wds', 'orb6', 'msc', 'gaia_nss'] as const;
 
 export const RELATIONS = {

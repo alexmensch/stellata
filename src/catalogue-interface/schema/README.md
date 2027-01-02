@@ -12,8 +12,8 @@ and this file describes them.
 
 - `kinds.ts` — `KINDS`, the one list of kinds; the SID registry imports it.
 - `object-tables.ts` — `objects`, `identifiers`, `relations`, `pair_orbit`;
-  `PAIR_SOURCES`, the catalogues that list pairs, which the binaries pipeline
-  imports.
+  `PAIR_SOURCES`, the catalogues whose rows found a `multiples.tsv` pair, which
+  the binaries pipeline imports.
 - `detail-tables.ts` — `DETAIL_TABLES`, one per kind; `star-tables.ts` holds
   the star's and `star_shared_velocity`.
 - `published-tables.ts` — `meta`, `PUBLISHED_TABLES` and the store's file
@@ -344,8 +344,9 @@ geometry: `p_days`, `t_jd`, `e`, `a_au`, `i_rad`, `omega_rad`,
   its `source` value.
 
 `source` is not `orbit_source`: a pair the MSC first listed can be drawn on a
-Gaia orbit. The pair's catalogue is `multiples.tsv`'s
-`pair_source`, its values `PAIR_SOURCES`, which the tag lists first.
+Gaia orbit. The catalogue of a pair `multiples.tsv` holds is
+its `pair_source`, one of `PAIR_SOURCES`; a pair of two records that only CCDM
+lists has no row there, and its `source` is `ccdm`.
 
 ## `meta`
 
