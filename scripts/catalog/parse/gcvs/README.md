@@ -103,10 +103,12 @@ throw off carbon dust that hides them for months or years, so a faint reading
 measures the dust, and so does a red one. FG Sge was steady for ten years
 ([Gehrz 2005](/data/papers/index.md#gehrz2005)), then began to throw off dust in
 1992 ([Arkhipova 2022](/data/papers/index.md#arkhipova2022)), and its light
-curve is like theirs ([Ohnaka 2022](/data/papers/index.md#ohnaka2022)). The test decides three
-fields: V and B−V ([Dust-dimmed stars](../../photometry/README.md#dust-dimmed-stars))
-and the distance
-([Layer 1](../../distance/refinement/README.md#layer-1--bailer-jones-dr3-override)).
+curve is like theirs ([Ohnaka 2022](/data/papers/index.md#ohnaka2022)). The test decides V
+and B−V ([Dust-dimmed stars](../../photometry/README.md#dust-dimmed-stars)),
+the distance
+([Layer 1](../../distance/refinement/README.md#layer-1--bailer-jones-dr3-override)),
+and the temperature the star is drawn and sized with
+([The radius chain](/src/catalog-format/spectral/README.md#the-radius-chain)).
 Where a paper measured the star between fades, its published value comes first
 ([Dust-dimmed stars — published values](/data/dust-dimmed/README.md)): the V
 it holds, its temperature, and R CrB's distance.

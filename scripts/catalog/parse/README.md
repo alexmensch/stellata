@@ -200,9 +200,9 @@ never a membership decision — so the walk throws, naming the row.
    `vVia`, because it decides whether the magnitude is the system's blend or
    one component's — companion promotion's flux conservation may only subtract
    a companion's light from a blend ([Anchor flux conservation](../companions/post-passes/README.md#anchor-flux-conservation)).
-   The row's GCVS entry is looked up here (`gcvs.match`), before any value it
-   decides: V, B−V (step 8) and the posterior step 4 reads, for a
-   [dust-dimmed star](gcvs/README.md#dust-dimmed-stars).
+   The row's GCVS entry is looked up here (`gcvs.dustDimmed`), before any value it
+   decides for a [dust-dimmed star](gcvs/README.md#dust-dimmed-stars): V, the
+   distance (step 4), B−V (step 8) and the radius (step 9).
 2. **Direction resolution** (`resolveDirection` in `direction-cascade.ts`)
    selects the tier's solution. See [Direction resolution](../distance/README.md#direction-resolution).
    Every solution propagates rather than shipping its source's own
@@ -222,7 +222,8 @@ never a membership decision — so the walk throws, naming the row.
    parallax must not be regressed onto its Galactic-density prior — then the
    **LMC kinematic override** (`applyLmcKinematicOverride`), which gates on the
    direction tier's own place, the motion steps 2–3 settled, and step 0's
-   parallax with its error. See
+   parallax with its error. A dust-dimmed star's published distance outranks
+   them all. See
    [Multi-layer distance refinement](../distance/refinement/README.md#multi-layer-distance-refinement).
 5. **`MAX_DIST_PC = 50_000` bounded-scope cutoff** (`stars-parse.ts`). A
    row still beyond LMC depth after every override **fails the walk**.

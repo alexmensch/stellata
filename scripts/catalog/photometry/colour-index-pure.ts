@@ -186,11 +186,7 @@ export interface ColourIndexSources {
  *  states, because the synthetic tier now runs outside the standardisation
  *  that ties it to the ground system — README.md#why-the-gspc-tier-does-not-gate-on-the-flag.
  * Every corpus row carrying both prefers printed. A dust-dimmed star's order follows `clearer`.
- *
- *  The derived tier is gated on `apsisTeff === null` because the shader reads
- *  `iTeffApsis > 0 ? Ballesteros(iTeffApsis) : iCi`: deriving a colour an
- *  Apsis star will never render is work whose only effect would be to move the
- *  routing counts. */
+ *  What gates the derived tier: README.md#the-derived-tier-gate. */
 export function resolveColourIndex(
   { photometry, tycho2Colour, gspc, printedHipBv, apsisTeff, publishedTeff, spectralCi, clearer }: ColourIndexSources,
 ): ColourIndexResolution {

@@ -157,7 +157,7 @@ afford the same conservatism as one with three.
 B−V = (G−V)(BP−RP) − (G−B)(BP−RP)    inside both relations' validity
   → printed `I/239` B−V               data/hipparcos/, keyed on the record's HIP
   → Gaia synthetic B−V                data/gaia/gaia_dr3_gspc.tsv, BP−RP ≤ 3.0
-  → intrinsic spectral-class colour   no-Apsis rows only
+  → intrinsic spectral-class colour   rows with no Apsis or published Teff only
   → none                              the record bakes SOLAR_BV_FALLBACK
 ```
 
@@ -183,9 +183,10 @@ ran. The three measured tiers are observed; the spectral-class colour and the
 solar value a `none` row bakes are intrinsic. `companionCiIsObserved` states
 the same contract for promoted companions.
 
-The derived tier is gated on `apsisTeff === null` because the shader is a
-two-tier read — `iTeffApsis > 0 ? Ballesteros(iTeffApsis) : iCi` — so an
-Apsis star never renders its baked `ci`. The measured tiers are ungated:
+<a id="the-derived-tier-gate"></a>The derived tier is gated on `apsisTeff === null && publishedTeff === null`
+because the shader is a two-tier read —
+`iTeffApsis > 0 ? Ballesteros(iTeffApsis) : iCi`, a published Teff filling that
+slot too — so a star with either never renders its baked `ci`. The measured tiers are ungated:
 storing a measurement costs nothing and the field is read by more than the
 shader.
 
