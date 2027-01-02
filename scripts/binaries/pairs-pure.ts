@@ -35,12 +35,12 @@ export interface MultiplesPair {
 /** The cells of a multiples.tsv row a pair is built from. */
 export type PairRow = IdentifiedRow & RoleFields & Pick<MultiplesRecordFields, BinaryElementKey>;
 /** A row that is one side of a pair. */
-type SideRow = PairRow & { orbitRole: 'primary' | 'secondary' };
+type SideRow = Exclude<PairRow, { orbitRole: 'standalone' }>;
 
 function rowsInRole(rows: readonly PairRow[], role: SideRow['orbitRole']): Map<string, SideRow> {
   const out = new Map<string, SideRow>();
   for (const row of rows) {
-    if (row.pairSource === null || row.orbitRole !== role) continue;
+    if (row.orbitRole === 'standalone' || row.orbitRole !== role) continue;
     if (out.has(row.systemId)) throw new Error(`multiples.tsv: system ${row.systemId} has two ${role} rows`);
     out.set(row.systemId, row);
   }
