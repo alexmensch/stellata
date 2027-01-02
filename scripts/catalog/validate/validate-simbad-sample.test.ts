@@ -9,7 +9,6 @@ import {
   computeResidual,
   formatReport,
   histogram,
-  quantile,
   renderHistogram,
   summarise,
   type MatchStats,
@@ -34,6 +33,7 @@ function makeRecord(over: Partial<CatalogRecord>): CatalogRecord {
     amplitudeMag: 0,
     periodDays: 0,
     varType: 0,
+    phaseAtJ2000: null,
     hip: null,
     gaiaSourceId: null,
     multiplicityStatus: 0,
@@ -67,21 +67,6 @@ function makeRow(over: Partial<SimbadSampleRow>): SimbadSampleRow {
     ...over,
   };
 }
-
-describe('quantile', () => {
-  it('returns the indexed value at q=0 and q=1', () => {
-    expect(quantile([3, 1, 2], 0)).toBe(1);
-    expect(quantile([3, 1, 2], 1)).toBe(3);
-  });
-
-  it('linearly interpolates between samples', () => {
-    expect(quantile([1, 2, 3, 4], 0.5)).toBeCloseTo(2.5, 9);
-  });
-
-  it('returns NaN on empty input', () => {
-    expect(Number.isNaN(quantile([], 0.5))).toBe(true);
-  });
-});
 
 describe('summarise', () => {
   it('reports median, percentiles, and abs-magnitude stats', () => {

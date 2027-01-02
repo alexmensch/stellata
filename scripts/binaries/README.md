@@ -200,8 +200,8 @@ scripts/binaries/
                                   with the divisor's sign, is astro-core's
                                   (src/astro-core/angles.ts).
   epochs-pure.ts (+ test)         How ORB6 and the MSC's periastron
-                                  epochs read as a JD: the truncated-JD
-                                  and MJD offsets, the plausible window
+                                  epochs read as a JD: the MJD
+                                  offset, the plausible window
                                   (isPlausibleT0Jd), yearElseTruncatedJd.
   build-log-pure.ts               count and countsListed: how a build-log
                                   line prints a number and a tally, for

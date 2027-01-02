@@ -22,7 +22,7 @@ scripts/catalog/stages/
                            distance.
   sorted-stage.ts          sortedPasses: every index-keyed pass over the
                            sorted records — figures, geometric binaries,
-                           GCVS, the CCDM evidence, pair resolution, the
+                           GCVS, pulsation anchors, the CCDM evidence, pair resolution, the
                            four binary-primary claimants in their one
                            combine, which companion eclipses, overlaps,
                            component designations, multiplicity statuses and

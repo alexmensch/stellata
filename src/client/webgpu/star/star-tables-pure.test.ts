@@ -27,12 +27,12 @@ describe('static star table layout', () => {
   it('interleaves each field into its slot', () => {
     const s = sources(4);
     (s.iAbsmag as Float32Array)[2] = 5.5;
-    (s.iVarType as Float32Array)[1] = 1.5;
+    (s.iPulsationCode as Float32Array)[1] = 1.5;
     (s.iNoLight as Float32Array)[3] = 1;
     const table = buildStaticTable(s, 4);
     expect(table).toHaveLength(48);
     expect(table[staticElement(2, 'iAbsmag')]).toBe(5.5);
-    expect(table[staticElement(1, 'iVarType')]).toBe(1.5);
+    expect(table[staticElement(1, 'iPulsationCode')]).toBe(1.5);
     expect(table[3 * STAR_STATIC_STRIDE + 11]).toBe(1);
     expect(table[2 * STAR_STATIC_STRIDE + 11]).toBe(0);
   });

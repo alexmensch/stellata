@@ -9,11 +9,11 @@ import { spotRowCheck } from '../pull/gates-pure';
 import { assertTablesFit, batchQueries, queryLimit } from '../pull/pull';
 import { linesNotCommitted, oversizedSlices, replyRows } from '../pull/recorded-reply';
 import { GAIA, GAIA_SLICE_ROWS } from '../pull/tap/tap-pure';
-import { HIP_XMATCH_PULL, NSS_PULL, TYC_XMATCH_PULL } from './gaia-whole-table';
-import { HIP_XMATCH, NSS_TWO_BODY, TYC_XMATCH } from './gaia-whole-table-pure';
-import { HIP_XMATCH_EDGES, NSS_EDGES, TYC_XMATCH_EDGES } from './slice-edges';
+import { HIP_XMATCH_PULL, NSS_PULL, PULSATORS_PULL, TYC_XMATCH_PULL } from './gaia-whole-table';
+import { HIP_XMATCH, NSS_TWO_BODY, TYC_XMATCH, VARI_CEPHEID, VARI_RRLYRAE } from './gaia-whole-table-pure';
+import { HIP_XMATCH_EDGES, NSS_EDGES, TYC_XMATCH_EDGES, VARI_RRLYRAE_EDGES } from './slice-edges';
 
-/** Replies recorded from ESA on 2026-11-06, NSS's on 2026-12-23: the spot rows plus the hard cases the README names. */
+/** Replies recorded from ESA on 2026-11-06, NSS's on 2026-12-23, the pulsators' on 2027-01-02: the spot rows plus the hard cases the README names. */
 const REPLIES = {
   hip: [
     '38430,5602025904044961536,0.0055622146,1,8',
@@ -53,22 +53,25 @@ const REPLIES = {
     '2747576478880512,SB1,0.6214878186210907,2.0509997E-5,0.20049215971450943,0.0992019,0.0766246658597285,0.08542621,,,,,,,,,,,,,,,252'
       + '.79000223673825,57.788853,,,12.250264694390852,0.8907551,,,-0.60351914,13.752674',
   ],
+  cepheid: [
+    '2200153454733285248,5.366153535514798,,1683.148055695688,1.5469824E-4',
+    '195001857519690112,,1.8280160868048347,1706.2878384934825,2.041573E-5',
+  ],
+  rrlyrae: [
+    '2125982599343482624,0.5667732268824381,,1765.229463076698,4.6234113E-6',
+    '141047073895228288,,0.27654423716392,1703.8139688494723,2.9683679E-6',
+  ],
 };
 
 const PULLS = [
   { name: 'hip-xmatch', table: HIP_XMATCH, edges: HIP_XMATCH_EDGES, file: DATA_FILES.gaiaHipXmatch, key: 'gaia_source_id', reply: REPLIES.hip },
   { name: 'tyc-xmatch', table: TYC_XMATCH, edges: TYC_XMATCH_EDGES, file: DATA_FILES.gaiaTycXmatch, key: 'gaia_source_id', reply: REPLIES.tyc },
   { name: 'nss', table: NSS_TWO_BODY, edges: NSS_EDGES, file: DATA_FILES.gaiaNssTwoBody, key: 'source_id', reply: REPLIES.nss },
+  { name: 'rrlyrae', table: VARI_RRLYRAE, edges: VARI_RRLYRAE_EDGES, file: DATA_FILES.gaiaVariRrlyrae, key: 'source_id', reply: REPLIES.rrlyrae },
 ] as const;
 
-describe.each(PULLS)('$name', ({ name, table, edges, file, key, reply }) => {
+describe.each(PULLS)('$name slices', ({ edges, file, key }) => {
   const readable = lfsContentReadable(join(REPO_ROOT, file));
-
-  it.skipIf(!readable)('writes a recorded reply\'s rows as the committed table\'s lines, and its spot rows match', () => {
-    const rows = replyRows(name, table.columns, reply);
-    expect(linesNotCommitted(file, table.columns, rows)).toEqual([]);
-    expect(spotRowCheck(name, rows.map(cellReader(table.columns, name)), table.spotRows).kind).toBe('pass');
-  });
 
   it.skipIf(!readable)('holds every slice of the committed table within GAIA_SLICE_ROWS', () => {
     const { over, recut } = oversizedSlices(file, key, edges, GAIA_SLICE_ROWS, BigInt);
@@ -76,18 +79,29 @@ describe.each(PULLS)('$name', ({ name, table, edges, file, key, reply }) => {
   });
 });
 
+describe.each([
+  ...PULLS, { name: 'cepheid', table: VARI_CEPHEID, file: DATA_FILES.gaiaVariCepheid, reply: REPLIES.cepheid },
+])('$name replies', ({ name, table, file, reply }) => {
+  it.skipIf(!lfsContentReadable(join(REPO_ROOT, file)))('writes a recorded reply\'s rows as the committed table\'s lines, and its spot rows match', () => {
+    const rows = replyRows(name, table.columns, reply);
+    expect(linesNotCommitted(file, table.columns, rows)).toEqual([]);
+    expect(spotRowCheck(name, rows.map(cellReader(table.columns, name)), table.spotRows).kind).toBe('pass');
+  });
+});
+
 describe('the sliced queries', () => {
   it('ask at most 48,000 rows each, so ESA\'s 50,000-row hard limit holds every slice', () => {
-    expect(PULLS.map(({ table }) => queryLimit(table))).toEqual([48_000, 48_000, 48_000]);
+    expect(PULLS.map(({ table }) => queryLimit(table))).toEqual([48_000, 48_000, 48_000, 48_000]);
   });
 
   it('hold every row within the table cell cap', () => {
     expect(() => assertTablesFit(HIP_XMATCH_PULL)).not.toThrow();
     expect(() => assertTablesFit(TYC_XMATCH_PULL)).not.toThrow();
     expect(() => assertTablesFit(NSS_PULL)).not.toThrow();
+    expect(() => assertTablesFit(PULSATORS_PULL)).not.toThrow();
   });
 
-  it('cut HIP into 5 slices, TYC into 105 and NSS into 19', () => {
-    expect(PULLS.map(({ table }) => batchQueries(table, GAIA.quote).length)).toEqual([5, 105, 19]);
+  it('cut HIP into 5 slices, TYC into 105, NSS into 19 and RR Lyrae into 12', () => {
+    expect(PULLS.map(({ table }) => batchQueries(table, GAIA.quote).length)).toEqual([5, 105, 19, 12]);
   });
 });
