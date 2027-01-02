@@ -40,7 +40,7 @@ epoch is its minimum, mid-eclipse.
 each supplies: <!-- count:build-catalog/pulsationAnchors.gaia -->451<!-- /count -->, <!-- count:build-catalog/pulsationAnchors.gcvs -->37<!-- /count --> and <!-- count:build-catalog/pulsationAnchors.none -->6<!-- /count -->.
 
 Gaia goes first because its maxima are recent, 2014 to 2017, where `M0` is a
-median <!-- count:build-catalog/cepheidGcvsMiss.medianYears d0 -->38<!-- /count --> years older for Cepheids and <!-- count:build-catalog/rrLyraeGcvsMiss.medianYears d0 -->42<!-- /count --> for RR Lyrae, and a small error in
+median <!-- count:build-catalog/cepheidGcvsMiss.medianYears d1 -->38.0<!-- /count --> years older for Cepheids and <!-- count:build-catalog/rrLyraeGcvsMiss.medianYears d1 -->41.6<!-- /count --> for RR Lyrae, and a small error in
 the period grows with every cycle since.
 
 Gaia's maximum is a G-band one and the drawn light is V. Its time scale is
@@ -64,10 +64,10 @@ measures the drift, which the build pins (`cepheidGcvsMiss`,
 
 | | Stars | Median gap, years | Median miss | Miss over 0.1 | Miss over 0.25 |
 |---|---|---|---|---|---|
-| Cepheid, gaps of 5 to 17 years | <!-- count:build-catalog/cepheidGcvsMiss.recentStars -->58<!-- /count --> | <!-- count:build-catalog/cepheidGcvsMiss.recentMedianYears d0 -->12<!-- /count --> | <!-- count:build-catalog/cepheidGcvsMiss.recentMedianCycles d2 -->0.02<!-- /count --> | <!-- count:build-catalog/cepheidGcvsMiss.recentOverTenth -->4<!-- /count --> | <!-- count:build-catalog/cepheidGcvsMiss.recentOverQuarter -->2<!-- /count --> |
-| RR Lyrae, gaps of 5 to 17 years | <!-- count:build-catalog/rrLyraeGcvsMiss.recentStars -->33<!-- /count --> | <!-- count:build-catalog/rrLyraeGcvsMiss.recentMedianYears d0 -->11<!-- /count --> | <!-- count:build-catalog/rrLyraeGcvsMiss.recentMedianCycles d2 -->0.07<!-- /count --> | <!-- count:build-catalog/rrLyraeGcvsMiss.recentOverTenth -->9<!-- /count --> | <!-- count:build-catalog/rrLyraeGcvsMiss.recentOverQuarter -->4<!-- /count --> |
-| Cepheid, every gap | <!-- count:build-catalog/cepheidGcvsMiss.stars -->284<!-- /count --> | <!-- count:build-catalog/cepheidGcvsMiss.medianYears d0 -->38<!-- /count --> | <!-- count:build-catalog/cepheidGcvsMiss.medianCycles d2 -->0.05<!-- /count --> | | |
-| RR Lyrae, every gap | <!-- count:build-catalog/rrLyraeGcvsMiss.stars -->160<!-- /count --> | <!-- count:build-catalog/rrLyraeGcvsMiss.medianYears d0 -->42<!-- /count --> | <!-- count:build-catalog/rrLyraeGcvsMiss.medianCycles d2 -->0.12<!-- /count --> | | |
+| Cepheid, gaps of 5 to 17 years | <!-- count:build-catalog/cepheidGcvsMiss.recentStars -->58<!-- /count --> | <!-- count:build-catalog/cepheidGcvsMiss.recentMedianYears d1 -->11.6<!-- /count --> | <!-- count:build-catalog/cepheidGcvsMiss.recentMedianCycles d3 -->0.025<!-- /count --> | <!-- count:build-catalog/cepheidGcvsMiss.recentOverTenth -->4<!-- /count --> | <!-- count:build-catalog/cepheidGcvsMiss.recentOverQuarter -->2<!-- /count --> |
+| RR Lyrae, gaps of 5 to 17 years | <!-- count:build-catalog/rrLyraeGcvsMiss.recentStars -->33<!-- /count --> | <!-- count:build-catalog/rrLyraeGcvsMiss.recentMedianYears d1 -->11.0<!-- /count --> | <!-- count:build-catalog/rrLyraeGcvsMiss.recentMedianCycles d3 -->0.074<!-- /count --> | <!-- count:build-catalog/rrLyraeGcvsMiss.recentOverTenth -->9<!-- /count --> | <!-- count:build-catalog/rrLyraeGcvsMiss.recentOverQuarter -->4<!-- /count --> |
+| Cepheid, every gap | <!-- count:build-catalog/cepheidGcvsMiss.stars -->284<!-- /count --> | <!-- count:build-catalog/cepheidGcvsMiss.medianYears d1 -->38.0<!-- /count --> | <!-- count:build-catalog/cepheidGcvsMiss.medianCycles d3 -->0.048<!-- /count --> | | |
+| RR Lyrae, every gap | <!-- count:build-catalog/rrLyraeGcvsMiss.stars -->160<!-- /count --> | <!-- count:build-catalog/rrLyraeGcvsMiss.medianYears d1 -->41.6<!-- /count --> | <!-- count:build-catalog/rrLyraeGcvsMiss.medianCycles d3 -->0.115<!-- /count --> | | |
 
 **Today.** Gaia's maxima are about as far from the 2020s as the first two rows'
 gaps, so they say what to expect of a Gaia-anchored star now: most are close, and

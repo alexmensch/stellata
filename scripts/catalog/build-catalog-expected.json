@@ -273,6 +273,26 @@
         "gaia": 451,
         "gcvs": 37,
         "none": 6
+      },
+      "cepheidGcvsMiss": {
+        "stars": 284,
+        "medianYears": 38.043,
+        "medianCycles": 0.048,
+        "recentStars": 58,
+        "recentMedianYears": 11.558,
+        "recentMedianCycles": 0.025,
+        "recentOverTenth": 4,
+        "recentOverQuarter": 2
+      },
+      "rrLyraeGcvsMiss": {
+        "stars": 160,
+        "medianYears": 41.631,
+        "medianCycles": 0.115,
+        "recentStars": 33,
+        "recentMedianYears": 11.013,
+        "recentMedianCycles": 0.074,
+        "recentOverTenth": 9,
+        "recentOverQuarter": 4
       }
     },
     "allocation": {
@@ -387,7 +407,8 @@
     },
     "figures": {
       "figureCount": 219,
-      "figureConstellations": 88
+      "figureConstellations": 88,
+      "figureHighestRecord": 9974
     }
   }
 }
