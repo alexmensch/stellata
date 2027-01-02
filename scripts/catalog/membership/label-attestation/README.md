@@ -10,8 +10,7 @@ primary attesting each classical cell ([Columns](../README.md#columns)).
 scripts/catalog/membership/label-attestation/
   label-attestation-pure.ts       labelledRow: the row with its Flamsteed
                                   number and its routes, and the unattested
-                                  outcomes, for spine rows and additions alike.
-                                  Pure.
+                                  outcomes. Pure.
 ```
 
 **The Flamsteed number comes from `../../flamsteed/`, by the HD and HIP the

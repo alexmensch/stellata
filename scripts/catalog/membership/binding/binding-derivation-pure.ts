@@ -133,6 +133,8 @@ export function bindingCandidates(
   };
 }
 
+const NONE_DECLINED: ReadonlySet<string> = new Set();
+
 export interface RankedCandidate {
   sourceId: string;
   /** The sources proposing it, in precedence order. */
@@ -271,15 +273,19 @@ function identityWitness(
   };
 }
 
+/** `declined`: the sources the row may not take, which no witness then names. */
 export function rowGateEvidence(
   row: BindingCells,
   evidence: BindingEvidence,
   simbad: SimbadSourceIndex,
   positions: PositionEvidence,
+  declined: ReadonlySet<string> = NONE_DECLINED,
 ): RowGateEvidence {
   const hip = intCell(row.hip);
   const measured = measuredSource(hip, positions);
-  const placed = hip === null ? null : positions.placed(hip);
+  const open = <W extends { readonly sourceId: string }>(w: W | null): W | null => (w !== null && declined.has(w.sourceId) ? null : w);
+  const placed = open(hip === null ? null : positions.placed(hip));
+  const near = (hip === null ? [] : positions.keptNearHip.get(hip) ?? []).filter((s) => !declined.has(s.sourceId));
   const tycWitness = row.tyc === '' ? null : simbad.byTyc.get(row.tyc) ?? null;
   const printed = printedV({
     printed_hip: hip === null ? [] : [hip],
@@ -288,8 +294,8 @@ export function rowGateEvidence(
   }, evidence.printedV);
   return {
     hip, printedV: printed, tycWitness, placed,
-    identity: identityWitness(hip, simbad, positions, evidence.gMagOf, printed),
-    position: positionWitness({ hip, measured }, hip === null ? [] : positions.keptNearHip.get(hip) ?? [], evidence.wdsXids, printed?.vMag ?? null, placed),
+    identity: open(identityWitness(hip, simbad, positions, evidence.gMagOf, printed)),
+    position: positionWitness({ hip, measured }, near, evidence.wdsXids, printed?.vMag ?? null, placed),
     measured,
     evidence,
   };

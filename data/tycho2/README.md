@@ -202,13 +202,13 @@ republish; a re-pull is warranted only when the request set moves.
 
 - `scripts/catalog/tycho2-parse.ts` → the direction, PM and V cascades'
   `tycho2` tier, on <!-- count:build-catalog/placement.direction.tycho2.mean -->68<!-- /count --> direction rows placed from the mean solution, <!-- count:build-catalog/placement.direction.tycho2.observed -->8<!-- /count --> from
-  the observed cell and <!-- count:build-catalog/placement.direction.tycho2.photocentre -->4<!-- /count --> on a photocentre, and <!-- count:build-catalog/brightness-colour.v.tycho2.inside-bt-vt-range -->186<!-- /count --> + <!-- count:build-catalog/brightness-colour.v.tycho2.outside-bt-vt-range -->6<!-- /count --> V rows, inside and
+  the observed cell and <!-- count:build-catalog/placement.direction.tycho2.photocentre -->4<!-- /count --> on a photocentre, and <!-- count:build-catalog/brightness-colour.v.tycho2.inside-bt-vt-range -->187<!-- /count --> + <!-- count:build-catalog/brightness-colour.v.tycho2.outside-bt-vt-range -->6<!-- /count --> V rows, inside and
   outside the BT/VT transform's range. The rest of the no-Gaia astrometry cohort:
-  <!-- count:build-catalog/placement.direction.cns5 -->2<!-- /count --> rows route CNS5 on a GJ
-  number and <!-- count:build-catalog/placement.direction.simbad -->91<!-- /count --> route SIMBAD, none of them carrying a TYC
+  <!-- count:build-catalog/placement.direction.cns5 -->3<!-- /count --> rows route CNS5 on a GJ
+  number and <!-- count:build-catalog/placement.direction.simbad -->75<!-- /count --> route SIMBAD, none of them carrying a TYC
   ([§ 5](/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers)).
 - The same parse feeds the **PM rescue cascade**
-  (`scripts/catalog/distance/pm-rescue/README.md`) on a further **<!-- count:build-catalog/placement.pm-rescue.tycho2 -->99<!-- /count -->** rows.
+  (`scripts/catalog/distance/pm-rescue/README.md`) on a further **<!-- count:build-catalog/placement.pm-rescue.tycho2 -->101<!-- /count -->** rows.
   These carry a Gaia position but a 2p solution Gaia fitted no proper motion
   to, and Tycho-2 is the tier admitted without a bibcode check, because a
   1997 publication cannot be Gaia's own reduction returning. A `pflag='P'` row

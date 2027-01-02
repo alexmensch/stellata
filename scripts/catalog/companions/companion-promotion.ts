@@ -617,17 +617,18 @@ function promoteRow(
   const desigCon = inheritAnchor === null
     ? NO_DESIGNATION_CON : inheritedDesignationCon(inheritAnchor.desigCon);
 
-  const deferred = companionGaia === null ? undefined : state.deferred.get(companionGaia);
-  if (deferred !== undefined && deferred.hip !== null && companionHip !== null && deferred.hip !== companionHip) {
+  const mintKey = companionGaia ?? (usesSynth ? synthId : null);
+  const deferred = mintKey === null ? undefined : state.deferred.get(mintKey);
+  if (deferred !== undefined && deferred.designations.hip !== null && companionHip !== null && deferred.designations.hip !== companionHip) {
     throw new Error(
-      `companion promotion: Gaia ${companionGaia} is HIP ${deferred.hip} on its deferred manifest row but HIP ${companionHip} on multiples.tsv ${row.systemId} ${row.comp}`,
+      `companion promotion: Gaia ${companionGaia} is HIP ${deferred.designations.hip} on its deferred manifest row but HIP ${companionHip} on multiples.tsv ${row.systemId} ${row.comp}`,
     );
   }
   const hipHolder = companionHip === null ? undefined : state.deferredHipSources.get(companionHip);
   const mintedHip = companionGaia !== null && hipHolder !== undefined && hipHolder !== companionGaia ? null : companionHip;
   const designations: RowDesignations = deferred === undefined
     ? { hip: mintedHip, hd: null, hr: null, flam: null, hdAlt: [], hrAlt: [], gl: null, tyc: null }
-    : { ...deferred, hip: deferred.hip ?? mintedHip };
+    : { ...deferred.designations, hip: deferred.designations.hip ?? mintedHip };
   const own = inheritAnchor?.motion.kind === 'measured' ? null : state.ownMotion(
     { sourceId: companionGaia, hip: designations.hip, tyc: designations.tyc, gl: designations.gl }, starDistPc(position),
   );
@@ -683,7 +684,7 @@ export interface PromotionInputs {
   refusals: RefusalIndex;
   gaiaAstrometry: Map<string, CalibratedGaiaRow>;
   synthGaiaBridges: Map<string, string>;
-  /** The walk's deferred rows by Gaia source: the record a keyed mint of that source ships as (../parse/README.md#per-row-pipeline). */
+  /** The walk's deferred rows by mint key: the record the mint on that key ships as (../parse/README.md#per-row-pipeline). */
   deferred: ReadonlyMap<string, DeferredIdentity>;
 }
 
@@ -710,7 +711,7 @@ export function promoteCompanions(
     recuratedMembers: new Map(),
     rewrites: new Map(),
     ownMotions: new Map(),
-    deferredHipSources: new Map([...inputs.deferred.values()].flatMap((d) => (d.hip === null ? [] : [[d.hip, d.gaiaSourceId] as const]))),
+    deferredHipSources: new Map([...inputs.deferred.values()].flatMap(({ designations: { hip }, gaiaSourceId }) => (hip === null || gaiaSourceId === null ? [] : [[hip, gaiaSourceId] as const]))),
   };
   const starAt = (idx: number): NamedStar =>
     idx < existingStars.length ? existingStars[idx] : state.newStars[idx - existingStars.length];

@@ -11,12 +11,12 @@ const line = (key: string, code: string, params = '', evidence: string[] = []): 
   encodeLineageLine({ stage: 's', key, role: 'outcome', code, params, evidence }) as LineageLine;
 
 describe('refoundingOf', () => {
-  it('names each spine-keyed record\'s new key by what its identity row states, and no other record\'s', () => {
-    const before = [identity('spine:2', '', ['sol:sun']), identity('spine:4', '1-1-1', ['hd:1']), identity('iv25:3-3-1', '3-3-1')];
-    const current = [identity('cns5:0', '', ['sol:sun']), identity('i259:1-1-1', '1-1-1', ['hd:1']), identity('i259:3-3-1', '3-3-1')];
+  it('names each old-keyed record\'s new key by what its identity row states, and no other record\'s', () => {
+    const before = [identity('spine:2', '', ['sol:sun']), identity('spine:4', '1-1-1', ['hd:1']), identity('iv25:3-3-1', '3-3-1'), identity('i239:5', '4-4-1')];
+    const current = [identity('cns5:0', '', ['sol:sun']), identity('i259:1-1-1', '1-1-1', ['hd:1']), identity('i259:3-3-1', '3-3-1'), identity('i259:4-4-1', '4-4-1')];
     const { keys, unmatched } = refoundingOf(before, current);
     expect(unmatched).toBe(0);
-    expect([...keys]).toEqual([['spine:2', 'cns5:0'], ['spine:4', 'i259:1-1-1']]);
+    expect([...keys]).toEqual([['spine:2', 'cns5:0'], ['spine:4', 'i259:1-1-1'], ['iv25:3-3-1', 'i259:3-3-1']]);
   });
 
   it('leaves the old key on a record whose identity changed, or that two records on either side match', () => {

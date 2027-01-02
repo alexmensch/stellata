@@ -9,12 +9,13 @@ import { TYC_HD } from './simbad-tyc-hd-pure';
 const padTyc = (tyc: string): string => tyc.replace(/^\d+/, (tyc1) => tyc1.padStart(4));
 const padHd = (hd: string): string => hd.replace(/^\d+/, (n) => n.padStart(6));
 
-/** Each row's TYC under its object, and each object's main_id and HD ids: what the pull wrote is all SIMBAD holds. */
+/** Each row's TYC under its object, and each object's main_id and HD ids: what the pull wrote is all SIMBAD holds, so a blank row's TYC is in none. */
 export function tycHdFake(text: string, file: string): FakeSimbad {
   const idents: { oid: number; id: string }[] = [];
   const basic = new Map<number, Record<string, string | null>>();
   const objects = new Map<number, string>();
   for (const row of readTable({ file, columns: Object.values(TYC_HD), hint: 'Replay a committed TYC → HD pull.' }, text)) {
+    if (row.text(TYC_HD.hd) === null) continue;
     const oid = row.requiredId(TYC_HD.oid);
     idents.push({ oid, id: compose(TYC, padTyc(row.raw(TYC_HD.tyc))) });
     const object = `${row.raw(TYC_HD.mainId)}\t${row.raw(TYC_HD.hd)}`;

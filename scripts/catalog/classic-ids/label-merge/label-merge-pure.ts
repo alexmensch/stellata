@@ -3,7 +3,7 @@
 // and /docs/catalog-driver.md#4-how-hd-reaches-gaia.
 import type { Declared } from '../../../util/sources/source';
 import { intCell, readTable, textCell } from '../../../util/tsv/table-pure';
-import { closePairHdVerdict, type ClosePairWitnesses } from '../../simbad/close-pair-hd-pure';
+import { closePairHdVerdict, type ClosePairVerdict, type ClosePairWitnesses } from '../../simbad/close-pair-hd-pure';
 import type { SeedRow } from '../../membership/seeding/seed-rows-pure';
 import {
   glieseCellKey,
@@ -109,6 +109,8 @@ export interface LabelMergeCounts {
   labelNoOverlayEntry: number;
   /** Seeded value confirmed by the overlay; the seed's own spelling is kept. */
   labelAgree: LabelPartition;
+  /** Records seeded with a value, whatever the overlay says of it. */
+  labelSeeded: LabelPartition;
   /** Seeded value kept because the overlay asserts none for this identifier —
    *  including every record it has no row for. */
   labelOverlaySilent: LabelPartition;
@@ -118,6 +120,7 @@ export function emptyLabelMergeCounts(): LabelMergeCounts {
   return {
     labelNoOverlayEntry: 0,
     labelAgree: emptyLabelPartition(),
+    labelSeeded: emptyLabelPartition(),
     labelOverlaySilent: emptyLabelPartition(),
   };
 }
@@ -288,8 +291,6 @@ export interface LabelMergeInput<R extends LabelMergeRecord> {
    *  rendered set by design — withholding one alias too many is reviewable,
    *  leaving one on the wrong record is not. */
   siblingRenderedSourceIds: ReadonlySet<string>;
-  /** see README.md#the-collision-guard */
-  hipsHeldElsewhere: ReadonlySet<number>;
 }
 
 export interface LabelMergeResult {
@@ -331,6 +332,15 @@ const holdRow = (r: LabelMergeRecord): string =>
 
 const NO_MOVES: ReadonlyMap<LabelField, string> = new Map();
 
+/** The rule's verdict on a record shipping `hd`, refused where SIMBAD was never asked about its entry. */
+function settledVerdict(r: LabelMergeRecord, hd: number | null, witnesses: ClosePairWitnesses): ClosePairVerdict {
+  const verdict = closePairHdVerdict({ tyc: r.tyc, gaiaSourceId: r.gaiaSourceId, hd }, witnesses);
+  if (verdict.kind === 'unasked') {
+    throw new Error(`close-pair rule: ${r.tyc} would ship HD ${hd}, which IV/25 does not print for it, and SIMBAD was never asked: re-run refresh:simbad-tyc-hd, or ${holdRow(r)}`);
+  }
+  return verdict;
+}
+
 /** The HD and HR the close-pair rule puts on a record in place of the ones it would ship: README.md#the-close-pair-rule. */
 function closePairMoves(
   r: LabelMergeRecord, entry: OverlayEntry | undefined, { witnesses, hdHr }: ClosePairRule,
@@ -342,7 +352,7 @@ function closePairMoves(
   };
   const hd = wouldShip('hd');
   if (hd === null) return NO_MOVES;
-  const verdict = closePairHdVerdict({ tyc: r.tyc, gaiaSourceId: r.gaiaSourceId, hd }, witnesses);
+  const verdict = settledVerdict(r, hd, witnesses);
   if (verdict.kind !== 'move') return NO_MOVES;
   const moves = new Map<LabelField, string>([['hd', String(verdict.hd)]]);
   const hr = wouldShip('hr');
@@ -363,7 +373,7 @@ function closePairMoves(
 export function mergeClassicIdLabels<R extends LabelMergeRecord>(
   input: LabelMergeInput<R>,
 ): LabelMergeResult {
-  const { records, labels, overlay, overrides, closePair, siblingRenderedSourceIds, hipsHeldElsewhere } = input;
+  const { records, labels, overlay, overrides, closePair, siblingRenderedSourceIds } = input;
   const counts = emptyLabelMergeCounts();
   const flips: LabelFlip[] = [];
   const proposals: Proposal[] = [];
@@ -376,6 +386,7 @@ export function mergeClassicIdLabels<R extends LabelMergeRecord>(
     const moves = curated(r, 'hd') === undefined ? closePairMoves(r, entry, closePair) : NO_MOVES;
     for (const spec of LABEL_FIELD_SPECS) {
       const { spine, candidates, value } = overlayProposal(spec, r, entry);
+      if (spine !== null) counts.labelSeeded[spec.field]++;
       const override = curated(r, spec.field);
       const moved = override === undefined ? moves.get(spec.field) : undefined;
       if (override === undefined && moved === undefined && candidates.length === 0) {
@@ -395,8 +406,7 @@ export function mergeClassicIdLabels<R extends LabelMergeRecord>(
     }
   });
 
-  const hipSpec = specOf('hip');
-  applyCollisionGuard(records, proposals, [...hipsHeldElsewhere].map((hip) => cellKey(hipSpec, String(hip))));
+  applyCollisionGuard(records, proposals);
   requireUnheldMoves(records, labels, proposals);
   requireSettledHds(records, labels, proposals, closePair.witnesses);
   partitionExtras(records, proposals, siblingRenderedSourceIds);
@@ -489,7 +499,6 @@ const tally = (values: Iterable<string>): Map<string, number> => {
 function applyCollisionGuard<R extends LabelMergeRecord>(
   records: readonly R[],
   proposals: readonly Proposal[],
-  heldElsewhere: readonly string[],
 ): void {
   const spineOwners = tally(cellsOf(records, (r, spec) => spec.read(r)));
 
@@ -499,7 +508,7 @@ function applyCollisionGuard<R extends LabelMergeRecord>(
   const shipped = shippedCell(proposals);
 
   for (let pass = 0; ; pass++) {
-    const owners = tally([...heldElsewhere, ...cellsOf(records, shipped)]);
+    const owners = tally(cellsOf(records, shipped));
     let changed = false;
     for (const p of movers) {
       if (p.value === null) continue;
@@ -549,7 +558,7 @@ function requireSettledHds<R extends LabelMergeRecord>(
   for (const p of proposals) {
     if (p.spec.field !== 'hd' || !p.suppressed) continue;
     const r = records[p.recordIdx];
-    const verdict = closePairHdVerdict(r, witnesses);
+    const verdict = settledVerdict(r, r.hd, witnesses);
     if (r.hd === null || verdict.kind !== 'move') continue;
     throw new Error(`close-pair rule: ${labels[p.recordIdx]} moves to hd ${verdict.hd}, which the collision guard withheld: ${holdRow(r)}`);
   }

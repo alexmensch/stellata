@@ -6,16 +6,9 @@ plus AT-HYG's printed cells. The contract is [§ 3](/docs/catalog-driver.md#3-th
 the spine is load-bearing rather than a rare fallback is
 [Coverage](/data/classic-ids/README.md#coverage--the-overlay-is-a-union-term-not-the-label-authority).
 
-**Four readers, and the record build is not one of them.** `readStars` walks
-the membership manifest (`../membership/README.md`), which this file is an
-input to. `build:membership` reads it for **which stars are on
-the roster**
-([What is still read from the spine](../membership/seeding/README.md#what-is-still-read-from-the-spine)):
-which designations name one star comes from the primaries' own links. It
-derives each row's Gaia binding from committed evidence alone
-([The four sources, in precedence order](../membership/binding/README.md#the-four-sources-in-precedence-order)); the two audits here
-measure it; the guard below pins it. Which column each reads, what replaces
-it and the order they leave in: [§ 3.2](/docs/catalog-driver.md#32-retiring-the-spines-consumers--per-column-per-consumer-in-order).
+**No build reads it.** `build:membership` seeds every record from the primaries'
+own links ([Seeding](../membership/seeding/README.md)); the two audits here
+measure the file, and the guard below pins it. What replaced each column: [§ 3.2](/docs/catalog-driver.md#32-retiring-the-spines-consumers--per-column-per-consumer-in-order).
 
 **The file is frozen**, and a row that merges two stars needs no edit here: the
 records are seeded from the primaries, which keep the two apart.
@@ -42,7 +35,7 @@ scripts/catalog/spine/
                                   streams for a single pass; `parse` materialises for
                                   the callers
                                   that index rows or walk them twice —
-                                  build:membership, the audit and the guard.
+                                  the audit and the guard.
   inherited-spine-guard.test.ts   Assertions over the COMMITTED artifact —
                                   byte identity, counts, keyless rows, Sol,
                                   duplicate source_ids (README.md#why-a-guard-not-a-rebuild), plus the stale-source_id queue
@@ -109,8 +102,7 @@ reads them.
 
 ## The identifier columns are read, never re-derived
 
-The classical cells come off the column and the manifest re-keys them; the
-`gaia_source_id` cell is the one column the manifest **does not read at all**.
+The manifest reads none of them.
 The generator derives each binding from the TYC and HIP cross-walks, CNS5 and
 SIMBAD's cross-IDs through both binding gates
 ([Both gates weigh every candidate](../membership/binding/README.md#both-gates-weigh-every-candidate)). The
@@ -127,7 +119,7 @@ which settles 11,687 of the 11,721 the walks cannot reach and takes the fills
 to 940 ungated, 791 after both gates — a reader scoping off 233 under-budgets
 by four. The membership stage's `binding.*` codes carry what the derivation
 reaches; nothing compares it against the frozen column any more
-([The spine side](../membership/README.md#the-spine-side)).
+([The primaries' rows](../membership/README.md#the-primaries-rows)).
 
 **Four rows carry identifiers the frozen build resolved *after* its walk**:
 the three `multiples.tsv` HD-only primaries it stamped from their

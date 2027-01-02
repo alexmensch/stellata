@@ -48,26 +48,24 @@ export function isValidDesignation(d: string): boolean {
 /** Runtime synthetic-companion key prefix (`Star.syntheticId`,
  *  `catalog-row-index-map.json` `bySynth`); stripped to the `synth:` key. */
 export const SYNTH_RUNTIME_PREFIX = 'synth-';
+const SYNTH_NAMESPACE = 'synth:';
+
+/** Every stored edge between a synthetic key and a key of `namespace`, in either direction: the runtime synthetic id and the bare other value. */
+function syntheticEdges(edges: readonly SameasEdge[], namespace: 'gaia_dr3' | 'hd'): (readonly [string, string])[] {
+  const prefix = `${namespace}:`;
+  return edges.flatMap(({ a, b }) => [[a, b], [b, a]]).flatMap(([synth, other]) => (
+    synth.startsWith(SYNTH_NAMESPACE) && other.startsWith(prefix) ? [[runtimeSyntheticId(synth), other.slice(prefix.length)] as const] : []));
+}
 
 /** Runtime synthetic id → the Gaia DR3 source_id a stored same-as edge calls
  *  the same physical star. Companion promotion consults it so a member the
  *  catalogue already holds under that source is recognised rather than minted
  *  a twin — the row's own cells are empty, so nothing else can see the link. */
-export function syntheticGaiaBridges(edges: SameasEdge[]): Map<string, string> {
-  const bridges = new Map<string, string>();
-  const add = (synth: string, gaia: string): void => {
-    if (!synth.startsWith('synth:') || !gaia.startsWith('gaia_dr3:')) return;
-    bridges.set(
-      `${SYNTH_RUNTIME_PREFIX}${synth.slice('synth:'.length)}`,
-      gaia.slice('gaia_dr3:'.length),
-    );
-  };
-  for (const { a, b } of edges) {
-    add(a, b);
-    add(b, a);
-  }
-  return bridges;
-}
+export const syntheticGaiaBridges = (edges: readonly SameasEdge[]): Map<string, string> => new Map(syntheticEdges(edges, 'gaia_dr3'));
+
+/** HD → runtime synthetic id: /scripts/catalog/parse/README.md#per-row-pipeline. */
+export const hdSyntheticBridges = (edges: readonly SameasEdge[]): Map<number, string> => (
+  new Map(syntheticEdges(edges, 'hd').map(([synth, hd]) => [Number(hd), synth])));
 
 export interface StarDesignationFields {
   isSol: boolean;
@@ -114,7 +112,12 @@ export function synthDesignation(syntheticId: string): string {
   if (!syntheticId.startsWith(SYNTH_RUNTIME_PREFIX)) {
     throw new Error(`synthetic id "${syntheticId}" lacks the ${SYNTH_RUNTIME_PREFIX} prefix`);
   }
-  return `synth:${syntheticId.slice(SYNTH_RUNTIME_PREFIX.length)}`;
+  return `${SYNTH_NAMESPACE}${syntheticId.slice(SYNTH_RUNTIME_PREFIX.length)}`;
+}
+
+/** The inverse of `synthDesignation`. */
+function runtimeSyntheticId(designation: string): string {
+  return `${SYNTH_RUNTIME_PREFIX}${designation.slice(SYNTH_NAMESPACE.length)}`;
 }
 
 /** External designations for one catalog star: the one extractor (README.md#designation-extraction--where-each-namespace-comes-from). */

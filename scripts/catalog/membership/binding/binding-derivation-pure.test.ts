@@ -342,10 +342,10 @@ describe('deriveBinding', () => {
       it('records the winner it let through, and only the winner', () => {
         const at0 = at(83.815945223, -5.387314083, '900');
         const won = deriveBinding(candidates({ hip: '900' }), rowGateEvidence({ tyc: '', hip: '90', gl: '' }, system, none, at0));
-        expect(derivationOutcomes('k', 'spine', won).filter((o) => o.outcome.kind === 'sibling-overruled'))
-          .toEqual([{ key: 'k', outcome: { kind: 'sibling-overruled', subject: 'spine', sourceId: '900' } }]);
+        expect(derivationOutcomes('k', won).filter((o) => o.outcome.kind === 'sibling-overruled'))
+          .toEqual([{ key: 'k', outcome: { kind: 'sibling-overruled', sourceId: '900' } }]);
         const lost = deriveBinding(candidates({ tyc: '800', hip: '900' }), rowGateEvidence({ tyc: '', hip: '90', gl: '' }, system, none, at0));
-        expect(derivationOutcomes('k', 'spine', lost).filter((o) => o.outcome.kind === 'sibling-overruled')).toEqual([]);
+        expect(derivationOutcomes('k', lost).filter((o) => o.outcome.kind === 'sibling-overruled')).toEqual([]);
         expect(contestedBy(lost)).toBe('runner-up');
       });
 
@@ -487,14 +487,23 @@ describe('the star the HIP\'s position names', () => {
   const derive = (c: Partial<BindingCandidates>, positions: PositionEvidence, evidence = evidenceAt(7.008)) => deriveBinding(
     candidates(c), rowGateEvidence({ tyc: '', hip: '23695', gl: '' }, evidence, simbad, positions),
   );
-  const placementOf = (d: ReturnType<typeof derive>) => derivationOutcomes('k', 'spine', d).filter((o) => o.outcome.kind === 'placement');
+  const placementOf = (d: ReturnType<typeof derive>) => derivationOutcomes('k', d).filter((o) => o.outcome.kind === 'placement');
+
+  it('no witness names a source the record declined', () => {
+    const everyWitness = { ...at(NEAR), keptNearHip: new Map([[23695, [{ sourceId: NEAR, separationArcsec: 0.02, gMag: 7.008 }]]]) };
+    const gate = (declined?: ReadonlySet<string>) => rowGateEvidence({ tyc: '', hip: '23695', gl: '' }, evidenceAt(7.008), simbad, everyWitness, declined);
+    expect(deriveBinding(candidates({}), gate()).sourceId).toBe(NEAR);
+    expect(gate().position?.sourceId).toBe(NEAR);
+    expect(gate(new Set([NEAR]))).toMatchObject({ placed: null, position: null });
+    expect(deriveBinding(candidates({}), gate(new Set([NEAR]))).sourceId).toBeNull();
+  });
 
   it('binds over a source two catalogue links agree on, and nothing contests it', () => {
     const d = derive({ tyc: COMPANION, hip: COMPANION }, at(NEAR));
     expect(d).toMatchObject({ sourceId: NEAR, via: [], binding: 'position_witnessed', boundBy: 'placement' });
     expect(contestedBy(d)).toBeNull();
     expect(placementOf(d)).toEqual([{ key: 'k', outcome: {
-      kind: 'placement', subject: 'spine', sourceId: NEAR, separationArcsec: 0.02, gMag: 7.008, vMag: 6.48, over: COMPANION, refused: null,
+      kind: 'placement', sourceId: NEAR, separationArcsec: 0.02, gMag: 7.008, vMag: 6.48, over: COMPANION, refused: null,
     } }]);
   });
 
