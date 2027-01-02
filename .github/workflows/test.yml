@@ -122,33 +122,43 @@ jobs:
         run: |
           case "$GITHUB_EVENT_NAME" in
             pull_request)
-              own="${PREFIX}pr-$(git rev-parse HEAD^1)-"
+              own="${PREFIX}pr-"
+              same_main="${own}$(git rev-parse HEAD^1)-"
               {
-                echo "key=${own}${RUN}"
-                printf 'restore-keys<<EOF\n%s\n%s\nEOF\n' "$own" "${PREFIX}main-"
-                echo "own-older=${PREFIX}pr-"
+                echo "key=${same_main}${RUN}"
+                echo "own-same-main=${same_main}"
+                echo "own=${own}"
+                echo "main=${PREFIX}main-"
               } >> "$GITHUB_OUTPUT"
               ;;
             *)
               echo "key=${PREFIX}main-${RUN}" >> "$GITHUB_OUTPUT"
               ;;
           esac
-      - id: restore
-        if: github.event_name != 'push'
+      - id: own-build
+        if: github.event_name == 'pull_request'
         uses: actions/cache/restore@v6
         with:
           path: ${{ runner.temp }}/data-build.tar
           key: ${{ steps.build-cache.outputs.key }}
-          restore-keys: ${{ steps.build-cache.outputs.restore-keys }}
-      - id: restore-own-older
-        if: github.event_name == 'pull_request' && steps.restore.outputs.cache-matched-key == ''
+          restore-keys: |
+            ${{ steps.build-cache.outputs.own-same-main }}
+            ${{ steps.build-cache.outputs.own }}
+      # A cache entry restores only to the path it was saved from, so both builds arrive at one path.
+      - if: steps.own-build.outputs.cache-matched-key != ''
+        run: mv "$RUNNER_TEMP/data-build.tar" "$RUNNER_TEMP/own-build.tar"
+      - id: main-build
+        if: github.event_name == 'pull_request' && !startsWith(steps.own-build.outputs.cache-matched-key, steps.build-cache.outputs.own-same-main)
         uses: actions/cache/restore@v6
         with:
           path: ${{ runner.temp }}/data-build.tar
           key: ${{ steps.build-cache.outputs.key }}
-          restore-keys: ${{ steps.build-cache.outputs.own-older }}
-      - if: steps.restore.outputs.cache-matched-key != '' || steps.restore-own-older.outputs.cache-matched-key != ''
-        run: tar --skip-old-files -xf "$RUNNER_TEMP/data-build.tar"
+          restore-keys: ${{ steps.build-cache.outputs.main }}
+      - if: github.event_name == 'pull_request'
+        env:
+          OWN_KEY: ${{ steps.own-build.outputs.cache-matched-key }}
+          MAIN_KEY: ${{ steps.main-build.outputs.cache-matched-key }}
+        run: pnpm exec tsx scripts/util/launch.ts scripts/ci/restore-build.ts "$OWN_KEY" "$RUNNER_TEMP/own-build.tar" "$MAIN_KEY" "$RUNNER_TEMP/data-build.tar"
       - id: built
         run: pnpm run build:data --verify-committed ${{ github.event_name == 'push' && '--force' || '' }}
       # A tracked file must never come from a cache: only untracked files are
@@ -175,16 +185,17 @@ jobs:
         run: pnpm run check:asset-sizes
 
   # see /scripts/ci/README.md#the-data-build-cache
-  prune-main-builds:
-    name: Delete main's older data builds
-    if: ${{ !cancelled() && github.event_name == 'push' }}
+  prune-older-builds:
+    name: Delete this ref's older data builds
+    # A fork's token cannot delete.
+    if: ${{ !cancelled() && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) }}
     needs: build-catalog
     runs-on: ubuntu-latest
     permissions:
       actions: write
       contents: read
     # Two runs deleting one entry at once would fail the second.
-    concurrency: prune-main-builds
+    concurrency: prune-older-builds-${{ github.ref }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -194,5 +205,5 @@ jobs:
           ref: ${{ github.ref }}
           key: ${{ env.DATA_BUILD }}
           delete: >-
-            sort_by(.key | capture("-main-(?<run>\\d+)-(?<attempt>\\d+)$") | [.run, .attempt | tonumber])
+            sort_by(.key | capture("-(?:main|pr-[0-9a-f]+)-(?<run>\\d+)-(?<attempt>\\d+)$") | [.run, .attempt | tonumber])
             | .[:-1][].id
