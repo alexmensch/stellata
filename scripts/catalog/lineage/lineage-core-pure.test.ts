@@ -203,6 +203,21 @@ describe('diffLineage', () => {
     expect(diff.tally).toEqual({ added: 1, removed: 1, changed: 1 });
   });
 
+  it('reads on only once the last changed key is written, so a wide diff is never held', () => {
+    const keys = Array.from({ length: 50 }, (_, i) => `i259:${100 + i}`);
+    const current = keys.map((key) => line(row(key)));
+    let read = 0;
+    const baseline = function* () {
+      for (const key of keys) {
+        read++;
+        yield line(row(key, 'demo.also'));
+      }
+    };
+    const readAtWrite: number[] = [];
+    stageDiff(diffLineage(baseline(), current), [{ name: 'read', of: () => { readAtWrite.push(read); return ''; } }], 1);
+    expect(readAtWrite).toEqual(keys.map((_, i) => Math.min(i + 2, keys.length)));
+  });
+
   it('diffs a key\'s lines as a set, so a repeated line is no change', () => {
     const once = [line(row('i259:2')), line(row('i259:3'))];
     const twice = [line(row('i259:2')), line(row('i259:2')), line(row('i259:3'))];
