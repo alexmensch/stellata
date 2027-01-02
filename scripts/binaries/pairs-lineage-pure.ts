@@ -20,7 +20,7 @@ import {
   OPTICAL_VIA_PROPERTIES, tagOf,
   type Judgement, type OpticalVia, type RejectedVia, type WitnessName,
 } from './optical/witnesses-pure';
-import type { DecomposedPair } from './resolve/components-pure';
+import type { DecomposedPair, ResolvedComponent } from './resolve/components-pure';
 import { componentIdParams } from './resolve/resolve-lineage-pure';
 import { PAIRS_LINEAGE } from '../../src/catalog-format/pipeline-outputs/lineage-files';
 
@@ -64,11 +64,18 @@ const TIER_REJECTED_VIA = TIER_REJECTED.map((t) => `${t}_rejected` as const);
 
 const DEPARTED = 'A component it names that no kept pair names leaves multiples.tsv, so a SID keyed on that component\'s synthetic key retires.';
 
-/** `pairParams`' declaration. */
-const PAIR_PARAMS = {
-  primary: textParam(), primary_gaia: optional(textParam()), primary_hip: optional(textParam()),
-  secondary: textParam(), secondary_gaia: optional(textParam()), secondary_hip: optional(textParam()),
-};
+type Side = 'primary' | 'secondary';
+type SideDeclarations<S extends Side> =
+  Readonly<Record<S, ReturnType<typeof textParam>> & Record<`${S}_gaia` | `${S}_hip`, typeof OPTIONAL_TEXT>>;
+
+const OPTIONAL_TEXT = optional(textParam());
+
+/** `sideParams`' declaration. */
+function sideDeclarations<S extends Side>(side: S): SideDeclarations<S> {
+  return { [side]: textParam(), [`${side}_gaia`]: OPTIONAL_TEXT, [`${side}_hip`]: OPTIONAL_TEXT } as SideDeclarations<S>;
+}
+
+const PAIR_PARAMS = { ...sideDeclarations('primary'), ...sideDeclarations('secondary') };
 const ANSWER = optional(enumParam(ANSWERS));
 const DISAGREE_PARAMS = {
   ...PAIR_PARAMS, ...Object.fromEntries(HEARD_WITNESSES.map((name) => [name, ANSWER])) as Readonly<Record<WitnessName, typeof ANSWER>>,
@@ -128,16 +135,14 @@ export interface PairDecisions {
   };
 }
 
+function sideParams<S extends Side>(side: S, c: ResolvedComponent): ParamValues<SideDeclarations<S>> {
+  const ids = Object.entries(componentIdParams(c)).map(([key, value]) => [`${side}_${key}`, value]);
+  return { [side]: c.component, ...Object.fromEntries(ids) } as ParamValues<SideDeclarations<S>>;
+}
+
 /** Each side's letter, Gaia source and `hip:`, the forms trace matches a pair on. */
-export function pairParams({ primary, secondary }: DecomposedPair): ParamValues<typeof PAIR_PARAMS> {
-  const p = componentIdParams(primary);
-  const s = componentIdParams(secondary);
-  return {
-    primary: primary.component,
-    ...(p.gaia === undefined ? {} : { primary_gaia: p.gaia }), ...(p.hip === undefined ? {} : { primary_hip: p.hip }),
-    secondary: secondary.component,
-    ...(s.gaia === undefined ? {} : { secondary_gaia: s.gaia }), ...(s.hip === undefined ? {} : { secondary_hip: s.hip }),
-  };
+export function pairParams(p: DecomposedPair): ParamValues<typeof PAIR_PARAMS> {
+  return { ...sideParams('primary', p.primary), ...sideParams('secondary', p.secondary) };
 }
 
 /** What every witness heard on the pair said, by its name. */
