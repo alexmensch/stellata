@@ -3,7 +3,7 @@
 import type { Declared } from '../../../util/sources/source';
 import { readTable } from '../../../util/tsv/table-pure';
 import { ascending } from '../../../../src/astro-core/order-pure';
-import { hdNumbers, type SimbadTycHdRow } from '../../simbad/simbad-tyc-hd-parse';
+import { hdNumbers, type SimbadTycHdAnswer, type SimbadTycHdIndex } from '../../simbad/simbad-tyc-hd-parse';
 import { iv25HdSets } from '../../simbad/close-pair-hd-pure';
 import type { Tyc2HdRow } from '../classic-ids-parse';
 
@@ -130,17 +130,19 @@ function hdExtensionRows(
 
 /** SIMBAD's TYC → HD pull with each entry's curated HD in place of the one it names. see README.md#crossed-hd-numbers */
 export function applySimbadTycHdCorrections(
-  pull: ReadonlyMap<string, SimbadTycHdRow>,
+  pull: SimbadTycHdIndex,
   corrections: readonly Tyc2HdCorrection[],
   from: Declared,
-): Map<string, SimbadTycHdRow> {
+): Map<string, SimbadTycHdAnswer> {
   const named = (tyc: string): readonly number[] => {
     const row = pull.get(tyc);
     return row === undefined ? [] : hdNumbers(row);
   };
   const out = new Map(pull);
   for (const [tyc, hd] of plannedTycHdReplacements(corrections, named, 'SIMBAD', from)) {
-    out.set(tyc, { ...pull.get(tyc)!, hdIdents: [String(hd)] });
+    const answer = pull.get(tyc);
+    if (answer === undefined || answer === 'no-hd') throw new Error(`${from.file} replaces an HD on TYC ${tyc}, for which SIMBAD names none`);
+    out.set(tyc, { ...answer, hdIdents: [String(hd)] });
   }
   return out;
 }

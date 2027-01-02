@@ -1,4 +1,4 @@
-// The spine side: each seeded row's labels merged on its settled binding, its Flamsteed number taken, one manifest row each. See README.md#the-spine-side.
+// The primaries' manifest rows: each record's labels merged on its settled binding and its Flamsteed number taken. See README.md#the-primaries-rows.
 
 import { SOL_APPARENT_V_MAGNITUDE } from '../../../src/catalog-format/record/catalog-pure';
 import {
@@ -10,51 +10,45 @@ import {
   seedLabelMergeRecord,
   type ClosePairRule,
   type LabelMergeCounts,
-  type LabelMergeRecord,
   type LabelOverrides,
 } from '../classic-ids/label-merge/label-merge-pure';
 import type { SeedRow } from './seeding/seed-rows-pure';
 import type { PrimaryIndex, PrimaryTables } from '../spine/primaries-audit-pure';
-import type { SpineSettlement } from './binding/spine-settle-pure';
+import type { Settlement } from './binding/settle-pure';
 import { labelledRow } from './label-attestation/label-attestation-pure';
 import type { KeyedOutcome } from './membership-lineage-pure';
-import { labelledManifestRecord, type ManifestRecord } from './membership-manifest-tsv';
+import { labelledManifestRecord, manifestDesignations, type ManifestRecord } from './membership-manifest-tsv';
 
-export interface SpineSide {
-  /** Per seeded row, in order. */
+export interface PrimariesRows {
+  /** Per record, in order. */
   rows: ManifestRecord[];
-  /** The label merge's records. */
-  records: LabelMergeRecord[];
   mergeCounts: LabelMergeCounts;
   outcomes: KeyedOutcome[];
 }
 
-export function spineSide(input: {
-  kept: readonly SeedRow[];
-  keyOf: (keptRow: number) => string;
-  settled: SpineSettlement['rows'];
+export function primariesRows(input: {
+  seeds: readonly SeedRow[];
+  keyOf: (record: number) => string;
+  settled: Settlement['rows'];
   overlay: ClassicIdOverlay;
   overrides: LabelOverrides;
   closePair: ClosePairRule;
   siblingRenderedSourceIds: ReadonlySet<string>;
   tables: PrimaryTables;
   idx: PrimaryIndex;
-  /** The HIPs of records outside `kept`. */
-  hipsElsewhere: ReadonlySet<number>;
-}): SpineSide {
-  const { kept, keyOf, settled, overlay, tables, idx } = input;
+}): PrimariesRows {
+  const { seeds, keyOf, settled, overlay, tables, idx } = input;
   // The merge keys on the DERIVED binding, so the labels a record takes are the
   // ones the overlay hangs on the source it is actually bound to.
-  const spineSides = kept.map((row, i) => seedLabelMergeRecord(row, settled[i].ships.value));
-  const records = spineSides.map((s) => s.record);
+  const unmerged = seeds.map((row, i) => seedLabelMergeRecord(row, settled[i].ships.value));
+  const records = unmerged.map((s) => s.record);
   const merge = mergeClassicIdLabels({
     records,
-    labels: spineSides.map((s) => s.label),
+    labels: unmerged.map((s) => s.label),
     overlay,
     overrides: input.overrides,
     closePair: input.closePair,
     siblingRenderedSourceIds: input.siblingRenderedSourceIds,
-    hipsHeldElsewhere: input.hipsElsewhere,
   });
   const outcomes: KeyedOutcome[] = [];
   const rows = records.map((record, i) => {
@@ -69,6 +63,9 @@ export function spineSide(input: {
     const merged = labelledManifestRecord(b.outcome === 'sol' ? 'sol' : 'primaries', record, settled[i].ships.binding, key);
     const attested = labelledRow(merged, tables, idx);
     outcomes.push(...attested.outcomes);
+    if (b.outcome !== 'sol' && manifestDesignations(attested.row).every((d) => d.startsWith('gaia_dr3:'))) {
+      throw new Error(`${key} carries no classical designation, and a primaries record ships at least one`);
+    }
     return attested.row;
   });
   const keyBySource = new Map<string, string>();
@@ -77,8 +74,8 @@ export function spineSide(input: {
   });
   for (const { sourceId, ...flip } of merge.flips) {
     const key = keyBySource.get(sourceId);
-    if (key === undefined) throw new Error(`label merge flipped ${flip.field} on ${sourceId}, which no spine record binds`);
+    if (key === undefined) throw new Error(`label merge flipped ${flip.field} on ${sourceId}, which no record binds`);
     outcomes.push({ key, outcome: { kind: 'label-flip', flip } });
   }
-  return { rows, records, mergeCounts: merge.counts, outcomes };
+  return { rows, mergeCounts: merge.counts, outcomes };
 }

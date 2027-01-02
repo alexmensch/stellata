@@ -232,7 +232,7 @@ export function stageLineage<F extends string, S extends string>(
       current: membershipIdentity,
     }));
     if (keyed.kind === 'lost') {
-      console.log(`lineage diff refused: the ${run.spec.stage} baseline is keyed on spine lines, and the identity file it was built beside is gone (${README})`);
+      console.log(`lineage diff refused: the ${run.spec.stage} baseline holds records under keys no record has now, and the identity file it was built beside is gone (${README})`);
     } else {
       const found = clock.lap('diff', () => diffLineage(keyed.kind === 'current' ? baseline() : refoundedLines(baseline, keyed.keys), sorted));
       changes = tallyKeyChanges(found);

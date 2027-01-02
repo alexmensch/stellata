@@ -150,8 +150,8 @@ describe('the step table', () => {
     },
   );
 
-  it('marks owable only the pulls whose readers fall through on an unasked key, or whose shipped keys the build checks', () => {
-    expect(pulls.filter(mayOwe).map((s) => s.name)).toEqual(['refresh:tycho2', 'refresh:simbad-sptype', 'refresh:simbad-values']);
+  it('marks owable only the pulls whose readers fall through on an unasked key or name it, or whose shipped keys the build checks', () => {
+    expect(pulls.filter(mayOwe).map((s) => s.name)).toEqual(['refresh:tycho2', 'refresh:simbad-sptype', 'refresh:simbad-values', 'refresh:simbad-tyc-hd']);
   });
 
   it.skipIf(!lfsContentReadable(MANIFEST)).each(pulls.filter(mayOwe).map((step) => [step.name, step] as const))(

@@ -5,10 +5,10 @@ import { closePairHdVerdict, iv25HdSets, type ClosePairWitnesses } from './close
 const TYC = '1-1-1';
 const OWN = 7;
 
-function witnesses(iv25: number[] | null, simbad: number[] | null, objectOfSource: number | null): ClosePairWitnesses {
+function witnesses(iv25: number[] | null, simbad: number[] | 'no-hd' | 'unasked', objectOfSource: number | null): ClosePairWitnesses {
   return {
     iv25Hds: (tyc) => (tyc === TYC && iv25 !== null ? new Set(iv25) : undefined),
-    simbadTycHd: new Map(simbad === null ? [] : [[TYC, { hdIdents: simbad.map(String), simbadOid: OWN, mainId: null }]]),
+    simbadTycHd: simbad === 'unasked' ? new Map() : new Map([[TYC, simbad === 'no-hd' ? simbad : { hdIdents: simbad.map(String), simbadOid: OWN, mainId: null }]]),
     simbadObjectOf: (s) => (s === 'S' && objectOfSource !== null ? objectOfSource : undefined),
   };
 }
@@ -24,10 +24,17 @@ describe('iv25HdSets', () => {
 });
 
 describe('closePairHdVerdict', () => {
+  it('says an entry was never asked about where IV/25 prints another HD for it, and nothing where it prints the record\'s', () => {
+    expect(closePairHdVerdict(record(2), witnesses([1], 'unasked', OWN))).toEqual({ kind: 'unasked' });
+    expect(closePairHdVerdict(record(1), witnesses([1], 'unasked', OWN))).toEqual({ kind: 'unanswered' });
+    expect(closePairHdVerdict(record(2), witnesses(null, 'unasked', OWN))).toEqual({ kind: 'unanswered' });
+  });
+
   it('is unanswered without a Tycho entry or either TYC witness', () => {
     expect(closePairHdVerdict(record(1, null), witnesses([1], [1], OWN))).toEqual({ kind: 'unanswered' });
     expect(closePairHdVerdict(record(1), witnesses(null, [1], OWN))).toEqual({ kind: 'unanswered' });
-    expect(closePairHdVerdict(record(1), witnesses([1], null, OWN))).toEqual({ kind: 'unanswered' });
+    expect(closePairHdVerdict(record(1), witnesses([1], 'no-hd', OWN))).toEqual({ kind: 'unanswered' });
+    expect(closePairHdVerdict(record(2), witnesses([1], 'no-hd', OWN))).toEqual({ kind: 'unanswered' });
   });
 
   it('splits where the TYC witnesses share no HD, whichever the record ships', () => {

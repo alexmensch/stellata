@@ -99,6 +99,6 @@ small diff.
   gone from a class a SID in service is keyed on must leave that class another
   name some record ships. A SID key that moved to another record is on no stored
   same-as edge, which would declare the two one star. Each dropped primaries
-  record is a survivor's, retired, or a `component:` row of the additions
+  record is a survivor's, retired, or a row of the component
   ledger; a magnitude-term record's reason is the floor
   ([the column is the ledger](../magnitude-term/README.md#the-column-is-the-ledger)).

@@ -1,5 +1,6 @@
 // Which Tycho-2 entry each I/239 HIP sits on, from the primaries alone. See README.md#placing-a-hip.
 
+import { pushTo } from '../../../util/map-buckets-pure';
 import type { PairDisposition } from '../pair-review-dispositions-pure';
 import { pairOwner, type PairLinks, type PairQueued, type PairWitness } from '../merge-derivation/pair-rule/pair-rule-pure';
 
@@ -11,6 +12,8 @@ export type HipPlacement =
   | { readonly kind: 'queued'; readonly entries: readonly string[]; readonly queued: PairQueued }
   /** Tycho-2 names the HIP on no entry, and a reviewed cell disposition does. */
   | { readonly kind: 'ruled'; readonly entry: string }
+  /** Tycho-2 names the HIP on no entry, and it and this entry bind one Gaia source. */
+  | { readonly kind: 'same-source'; readonly entry: string; readonly sourceId: string }
   | { readonly kind: 'no-entry' };
 
 /** Whether a record of this entry and HIP binds the source under the gates. */
@@ -58,4 +61,28 @@ export function placeHips(
   const unread = [...dispositions.keys()].filter((hip) => !placed.has(hip));
   if (unread.length > 0) throw new Error(`pair-review dispositions name HIPs I/239 does not list: ${unread.join(', ')}`);
   return placed;
+}
+
+/** The Gaia source a HIP on no entry, or an entry with no HIP, binds on its own. */
+export interface BoundAlone {
+  hip(hip: number): string | null;
+  entry(tyc: string): string | null;
+}
+
+/** Puts each HIP on no entry on the one entry with no HIP that binds its Gaia source: README.md#placing-a-hip */
+export function joinBySource(
+  placed: ReadonlyMap<number, HipPlacement>, entriesNear: (sourceId: string) => Iterable<string>, bound: BoundAlone,
+): Map<number, HipPlacement> {
+  const held = new Set([...placed.values()].map(entryOf));
+  const bySource = new Map<string, number[]>();
+  for (const [hip, p] of placed) {
+    const sourceId = p.kind === 'no-entry' ? bound.hip(hip) : null;
+    if (sourceId !== null) pushTo(bySource, sourceId, hip);
+  }
+  const out = new Map(placed);
+  for (const [sourceId, hips] of bySource) {
+    const entries = [...new Set(entriesNear(sourceId))].filter((tyc) => !held.has(tyc) && bound.entry(tyc) === sourceId);
+    if (hips.length === 1 && entries.length === 1) out.set(hips[0], { kind: 'same-source', entry: entries[0], sourceId });
+  }
+  return out;
 }

@@ -52,7 +52,7 @@ describe('componentsOfBindingLineage', () => {
 });
 
 describe('a placement row', () => {
-  const placement = { kind: 'placement', subject: 'spine', sourceId: '7', separationArcsec: 0.02, gMag: 7.008, vMag: null, over: null, refused: null } as const;
+  const placement = { kind: 'placement', sourceId: '7', separationArcsec: 0.02, gMag: 7.008, vMag: null, over: null, refused: null } as const;
 
   it('omits the magnitudes and the displaced source it has none of', () => {
     const row = membershipLineageRow({ key: 'k', outcome: placement });
@@ -60,9 +60,9 @@ describe('a placement row', () => {
     expect(paramsOf(row)).toEqual({ source_id: '7', separation_arcsec: '0.020', g_mag: '7.008' });
   });
 
-  it('names the gate on a refusal, under the addition\'s own code', () => {
-    const row = membershipLineageRow({ key: 'k', outcome: { ...placement, subject: 'addition', over: '8', refused: 'mag' } });
-    expect(row.code).toBe('membership.addition-binding.position-placement-refused');
+  it('names the gate on a refusal', () => {
+    const row = membershipLineageRow({ key: 'k', outcome: { ...placement, over: '8', refused: 'mag' } });
+    expect(row.code).toBe('membership.binding.position-placement-refused');
     expect(paramsOf(row)).toEqual({ source_id: '7', separation_arcsec: '0.020', g_mag: '7.008', over: '8', refused: 'mag' });
   });
 });

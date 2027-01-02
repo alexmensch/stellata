@@ -22,7 +22,9 @@ import { buildWgsnIndex } from '../naming/wgsn-index-pure';
 import { SAMEAS_OVERRIDES } from '../../sid/sameas-source';
 import { catalogRecordDesignations } from '../../sid/catalog-designations';
 import {
+  glDesignation,
   SYNTH_RUNTIME_PREFIX,
+  hdSyntheticBridges,
   syntheticGaiaBridges,
 } from '../../sid/sid-pure';
 import { loadStoredEdges } from '../../sid/stored-edges';
@@ -57,11 +59,15 @@ import { RELEASE_CHANGE_LIST } from './release-baseline/release-changes-tsv';
 import { RELEASE_REKEYS } from './release-baseline/release-rekeys-tsv';
 import { RELEASE_MANIFEST } from './release-baseline/release-manifest-source';
 import {
-  MEMBERSHIP_CODES, membershipTotals, type MembershipCounts, type MembershipDerivedCounts,
+  membershipTotals, type MembershipCounts, type MembershipDerivedCounts,
 } from './membership-lineage-pure';
 import { flattenStages } from '../../util/counts/count-stages-pure';
-import { ADDITIONS_LEDGER } from './additions-ledger-tsv';
-import { ADDITION_REASONS, COMPONENT_REASON_PREFIX } from './ledger-rows-pure';
+import { TYC2_HD } from '../classic-ids/tyc2-hd-source';
+import { HIP_PHOTOMETRY } from '../photometry/hip-photometry-source';
+import { CNS5 } from '../classic-ids/cns5-source';
+import { cns5Gl } from '../classic-ids/classic-ids-parse';
+import { COMPONENT_LEDGER } from './component-ledger-tsv';
+import type { ComponentLedgerRow } from './ledger-rows-pure';
 import { confirmsLabel } from '../classic-ids/label-merge/label-merge-pure';
 import { BINDING_REVIEW } from './binding-review-tsv';
 import { bindingReviewKey } from './ledger-rows-pure';
@@ -85,7 +91,7 @@ import { BUILD_FILES } from '../../../src/catalog-format/pipeline-outputs/build-
 import { ascending, compareCodeUnits } from '../../../src/astro-core/order-pure';
 
 const MANIFEST_PATH = resolve(REPO_ROOT, MEMBERSHIP_MANIFEST.file);
-const LEDGER_PATH = resolve(REPO_ROOT, ADDITIONS_LEDGER.file);
+const LEDGER_PATH = resolve(REPO_ROOT, COMPONENT_LEDGER.file);
 const REQUEST_PATH = ASTROMETRY_REQUEST_OUTPUTS.files.request;
 const committedRequest = (): Set<string> => new Set(readSourceIdRequest(
   readFileSync(REQUEST_PATH, 'utf-8'), { file: REQUEST_PATH, hint: 'Run `pnpm run build:astrometry-request`.' },
@@ -153,8 +159,6 @@ const MOTIONLESS_DISPUTED_HIPS = 49;
 
 describe.skipIf(!inputsReadable)('membership manifest', () => {
   let manifest: ManifestRecord[];
-  /** The additions ledger's admitted records. */
-  let additionKeys: Set<string>;
   /** SIMBAD's one source per HIP, as the identity witness reads it. */
   let simbadByHip: Map<number, string | null>;
   let positions: MeasuredPositions;
@@ -167,7 +171,6 @@ describe.skipIf(!inputsReadable)('membership manifest', () => {
     const sptype = SIMBAD_SPTYPE.read();
     simbadByHip = indexSimbadSources(sptype.xids, sptype.sourcelessXids).byHip;
     manifest = MEMBERSHIP_MANIFEST.parse(readFileSync(MANIFEST_PATH, 'utf-8'));
-    additionKeys = new Set(readArtifact(ADDITIONS_LEDGER).filter((l) => !l.reason.startsWith(COMPONENT_REASON_PREFIX)).map(recordKey));
   });
 
   // see binding/README.md#identity-outranks-a-blended-magnitude
@@ -284,8 +287,7 @@ describe.skipIf(!inputsReadable)('membership manifest', () => {
     });
 
     it('queues the rows Gaia\'s HIP cross-match disputes', () => {
-      expect(snapshot['membership.binding.position-disputed'] + snapshot['membership.addition-binding.position-disputed'])
-        .toBe(POSITION_DISPUTED_ROWS);
+      expect(snapshot['membership.binding.position-disputed']).toBe(POSITION_DISPUTED_ROWS);
     });
   });
 
@@ -305,7 +307,7 @@ describe.skipIf(!inputsReadable)('membership manifest', () => {
       .map((r) => [r.tyc, r.hip, r.hd, r.hr, r.gl])
       .sort(([a], [b]) => compareCodeUnits(String(a), String(b)))).toEqual([
       ['6820-326-1', null, 155886, 6402, 'Gl 663A'],
-      ['6820-326-2', 84405, 155885, 6401, null],
+      ['6820-326-2', 84405, 155885, 6401, 'Gl 663B'],
     ]);
   });
 
@@ -322,11 +324,11 @@ describe.skipIf(!inputsReadable)('membership manifest', () => {
     const placedOn = new Set([...pairEntries(TYCHO2.read()), ...cells.flatMap((d) => (d.divergence === 'unlinked' && d.cell === 'hip' ? [d.tyc] : []))]);
     const disposed = new Set(cells.flatMap((d) => (d.divergence === 'differs' ? [d.tyc] : [])));
     const simbad = SIMBAD_TYC_HD.read();
-    const contradicted = manifest.flatMap(({ tyc, hip, hd }) => {
-      if (tyc === null || hip === null || hd === null || !placedOn.has(tyc) || disposed.has(tyc)) return [];
-      const answer = simbad.get(tyc);
-      return answer === undefined || hdNumbers(answer).includes(hd) ? [] : [hip];
-    });
+    const placed = manifest.flatMap(({ tyc, hip, hd }) => (
+      tyc === null || hip === null || hd === null || !placedOn.has(tyc) || disposed.has(tyc) ? [] : [{ tyc, hip, hd, answer: simbad.get(tyc) }]));
+    expect(placed.filter(({ answer }) => answer === undefined).map(({ tyc }) => tyc)).toEqual([]);
+    const contradicted = placed.flatMap(({ hip, hd, answer }) => (
+      answer === undefined || answer === 'no-hd' || hdNumbers(answer).includes(hd) ? [] : [hip]));
     expect(contradicted.sort(ascending)).toEqual(PAIR_HDS_SIMBAD_CONTRADICTS);
   });
 
@@ -347,32 +349,23 @@ describe.skipIf(!inputsReadable)('membership manifest', () => {
     expect(problems).toHaveLength(0);
   });
 
-  it('(ii) ledgers every addition, and nothing else, under the record-parity enum', () => {
-    const ledger = ADDITIONS_LEDGER.parse(readFileSync(LEDGER_PATH, 'utf-8'));
-    const admitted = ledger.filter((l) => !l.reason.startsWith(COMPONENT_REASON_PREFIX));
-    const components = ledger.filter((l) => l.reason.startsWith(COMPONENT_REASON_PREFIX));
-
-    const primaries = new Set(manifest.filter((r) => r.term === 'primaries').map(recordKey));
-    expect(admitted.map(recordKey).filter((key) => !primaries.has(key))).toEqual([]);
-    expect(additionKeys.size).toBe(admitted.length);
-    expect(manifest.filter((r) => r.term !== 'magnitude' && !additionKeys.has(recordKey(r)))).toHaveLength(expected.seededAdmits);
-    for (const l of admitted) {
-      expect((ADDITION_REASONS as readonly string[]).includes(l.reason), l.reason).toBe(true);
-    }
-    const byReason = new Map<string, number>();
-    for (const l of admitted) byReason.set(l.reason, (byReason.get(l.reason) ?? 0) + 1);
-    expect(Object.fromEntries(byReason)).toEqual(expected.additionsByReason);
-
+  it('(ii) puts every star IV/25 and I/239 list on a record, or on the component ledger and the record that holds it', () => {
+    const components = COMPONENT_LEDGER.parse(readFileSync(LEDGER_PATH, 'utf-8'));
     const manifestKeys = new Set(manifest.map(recordKey));
-    const manifestTycs = new Set(manifest.map((r) => r.tyc).filter((t) => t !== null));
+    const tycs = new Set(manifest.map((r) => r.tyc));
+    const hips = new Set(manifest.map((r) => r.hip));
     const designations = new Set(manifest.flatMap(manifestDesignations));
-    expect(components).toHaveLength(snapshot[MEMBERSHIP_CODES.liveCode('component')]);
-    for (const c of components) {
-      expect(manifestKeys.has(recordKey(c)), `component row is a manifest row: ${c.tyc}`).toBe(false);
-      if (c.tyc !== null) expect(manifestTycs.has(c.tyc), `component TYC admitted: ${c.tyc}`).toBe(false);
-      const anchor = c.reason.slice(COMPONENT_REASON_PREFIX.length);
-      expect(designations.has(anchor), `anchor ${anchor} is a manifest designation`).toBe(true);
-    }
+    expect(components).toHaveLength(expected.components);
+    expect(components.filter((c) => manifestKeys.has(recordKey(c)) || (c.tyc !== null && tycs.has(c.tyc)))).toEqual([]);
+    expect(components.filter((c) => !designations.has(c.componentOf))).toEqual([]);
+    expect(components.filter((c) => c.gl !== null && glDesignation(c.gl) === c.componentOf)).toEqual([]);
+    const ledgered = new Set(components.map((c) => c.tyc));
+    const holderOf = new Map(manifest.flatMap((r) => manifestDesignations(r).map((d) => [d, r] as const)));
+    const printed = new Map(CNS5.read().map((r) => [cns5Gl(r), r.gaiaSourceId]));
+    const sharesSource = (c: ComponentLedgerRow) => printed.get(c.gl!) === holderOf.get(c.componentOf)!.gaiaSourceId;
+    expect(components.filter((c) => (c.reason === 'same_source' && !sharesSource(c)) || (c.reason === 'companion' && sharesSource(c)))).toEqual([]);
+    expect([...new Set(TYC2_HD.read().map((r) => r.tyc))].filter((tyc) => !tycs.has(tyc) && !ledgered.has(tyc))).toEqual([]);
+    expect([...HIP_PHOTOMETRY.read().hips].filter((hip) => !hips.has(hip))).toEqual([]);
   });
 
   // seeding/README.md#the-rows-it-lists
@@ -460,25 +453,12 @@ describe.skipIf(!inputsReadable)('membership manifest', () => {
     expect(manifest.map((r) => r.gl).filter((gl) => gl !== null && /[^A-Za-z0-9.]$/.test(gl))).toEqual([]);
   });
 
-  // A designation two rows carry keys neither of them (/docs/sid.md#41-same-as-equivalence-graph), so
-  // the row it would have keyed falls to its next rung — the Gaia id, or
-  // nothing. Admission refuses one an existing record answers to, which leaves
-  // the roster's own pairs: those key on a HIP the merge left alone, and the
-  // count pins them so a label change that makes a new one is visible.
-  it('admits no designation another record already answers to', () => {
-    const owners = new Map<string, number[]>();
-    manifest.forEach((row, i) => {
-      for (const d of new Set(manifestDesignations(row))) {
-        const list = owners.get(d);
-        if (list) list.push(i);
-        else owners.set(d, [i]);
-      }
-    });
+  // see README.md#the-parity-gate
+  it('shares a designation only between records with a HIP each', () => {
+    const owners = new Map<string, ManifestRecord[]>();
+    for (const row of manifest) for (const d of new Set(manifestDesignations(row))) pushTo(owners, d, row);
     const shared = [...owners].filter(([, rows]) => rows.length > 1);
-    const reachingAnAddition = shared
-      .filter(([, rows]) => rows.some((i) => additionKeys.has(recordKey(manifest[i]))))
-      .map(([d, rows]) => `${d}: ${rows.map((i) => manifest[i].tyc || '(no tyc)').join(', ')}`);
-    expect(reachingAnAddition.slice(0, 20)).toEqual([]);
+    expect(shared.filter(([, rows]) => rows.some((r) => r.hip === null)).map(([d]) => d)).toEqual([]);
     expect(shared).toHaveLength(snapshot.sharedDesignations);
   });
 
@@ -544,10 +524,11 @@ describe.skipIf(!inputsReadable)('membership manifest', () => {
       // A row placement defers ships as the companion promotion mints for its Gaia source (/scripts/catalog/parse/README.md#per-row-pipeline).
       const manifestGaia = new Set(manifest.filter((row) => !parked.has(recordKey(row)))
         .flatMap(manifestDesignations).filter((d) => d.startsWith('gaia_dr3:')));
+      const deferredByHd = new Set([...hdSyntheticBridges(loadStoredEdges()).keys()].map((hd) => `hd:${hd}`));
       const fromBuild = tally(
         catalogRecordDesignations(catalog, searchIndex, bySynth).flatMap((r) => {
           if ((r.flags & FLAG_BINARY_COMPANION_ONLY) === 0) return [r.designations];
-          return r.designations.some((d) => manifestGaia.has(d))
+          return r.designations.some((d) => manifestGaia.has(d) || deferredByHd.has(d))
             ? [r.designations.filter((d) => !d.startsWith('synth:') || bridgedSynth.has(d))] : [];
         }),
       );

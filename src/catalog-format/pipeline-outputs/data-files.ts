@@ -2,7 +2,7 @@
 
 export const DATA_FILES = {
   membershipManifest: 'data/membership/membership-manifest.tsv',
-  additionsLedger: 'data/membership/additions-ledger.tsv',
+  componentLedger: 'data/membership/component-ledger.tsv',
   bindingReview: 'data/membership/binding-review.tsv',
   releaseManifest: 'data/membership/release-manifest.tsv',
   releaseManifestHead: 'data/membership/release-manifest-head.json',

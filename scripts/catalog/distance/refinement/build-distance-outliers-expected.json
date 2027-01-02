@@ -283,14 +283,6 @@
       "reason": "Drawn at its system's distance (multiples.tsv dist_pc): HD 195482 (WDS 20312+1116 BC), Gaia two-parameter only, states HIP2's 16.67 ± 10.67 mas (S/N 1.6), 60 pc. A, HD 195483, 17.8″ away, measures Gaia 3.27 ± 0.11 mas, so the system sits at 302.6 pc."
     },
     {
-      "id": "gaia:1801210503990080896",
-      "row": "multiples:21441+2845-AB/B",
-      "layeredDist": 81.369,
-      "finalDist": 22.153,
-      "logRatio": -0.565,
-      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): μ Cyg B (WDS 21441+2845), no parallax of its own, 1.5″ from A, whose Gaia 45.16 ± 0.12 mas places both at 22.15 pc. The catalogue had lent B the parallax of D, a background star at 81.4 pc."
-    },
-    {
       "id": "gaia:1826324105535254400",
       "row": "multiples:19532+2017-AB/A",
       "layeredDist": 147.261,
@@ -417,6 +409,14 @@
       "finalDist": 462.223,
       "logRatio": -0.479,
       "reason": "Drawn at its system's distance (multiples.tsv dist_pc): WDS 18187-1837 C, its own Gaia 0.699 ± 0.050 mas (RUWE 1.8), takes the 462 pc set by A's Gaia 1.786 ± 0.223 mas (RUWE 6.7). Its own measurement disagrees; the pairs that keep it in the system rest on: magnitude."
+    },
+    {
+      "id": "gaia:4170583776109015808",
+      "row": "multiples:18031-0811-AB/B",
+      "layeredDist": 17.153,
+      "finalDist": 54.777,
+      "logRatio": 0.504,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): τ Oph B (WDS 18031-0811), Gaia two-parameter only, states V/70A's Gl 700.1 A, 58.3 ± 9.1 mas, 17 pc. A, 1.5″ away, measures Gaia 18.19 ± 0.16 mas, so the system sits at 54.8 pc."
     },
     {
       "id": "gaia:4268167803943937152",

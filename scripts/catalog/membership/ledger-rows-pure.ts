@@ -2,22 +2,6 @@
 
 import { RECORD_KEY_COLUMNS, type RecordIdentifiers } from '../lineage/identity/identity-pure';
 
-/** The record-parity reason enum (/docs/catalog-driver.md#61-record-parity) for records the primaries admit that the spine lacked. */
-export const ADDITION_REASONS = [
-  'admitted:hd_link_gap',
-  'admitted:hd_omitted',
-  'admitted:hip_omitted',
-  'admitted:cns5_census',
-] as const;
-export type AdditionReason = (typeof ADDITION_REASONS)[number];
-
-/** A primary's row whose every designation a spine record already answers to,
- *  so admitting it would make that record's SID key ambiguous. Ledgered onto
- *  the record it resolves to rather than admitted; the suffix is that record's
- *  designation. */
-export const COMPONENT_REASON_PREFIX = 'component:';
-export type ComponentReason = `${typeof COMPONENT_REASON_PREFIX}${string}`;
-
 export const OWN_CANDIDATE_REASONS = [
   'refused_mag', 'refused_sibling', 'withheld', 'runner_up', 'component',
 ] as const;
@@ -29,9 +13,16 @@ export interface OwnCandidate {
   readonly of: string;
 }
 
-export const LEDGER_COLUMNS = [...RECORD_KEY_COLUMNS, 'reason'] as const;
-export interface AdditionLedgerRow extends RecordIdentifiers {
-  reason: AdditionReason | ComponentReason;
+/** Why a primary's row founds no record: seeding/README.md#the-component-ledger */
+export const COMPONENT_REASONS = ['every_hd', 'same_number', 'same_source', 'same_hip', 'companion'] as const;
+export type ComponentReason = (typeof COMPONENT_REASONS)[number];
+
+export const COMPONENT_LEDGER_COLUMNS = [...RECORD_KEY_COLUMNS, 'component_of', 'reason'] as const;
+/** see seeding/README.md#the-component-ledger */
+export interface ComponentLedgerRow extends RecordIdentifiers {
+  /** A designation of the record the reason names. */
+  componentOf: string;
+  reason: ComponentReason;
 }
 
 export const BINDING_REVIEW_VERDICTS = ['contested', 'collision', 'unconfirmed', 'disposed'] as const;

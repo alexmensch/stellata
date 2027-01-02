@@ -13,14 +13,14 @@ const originOf = seedOrigins(
   indexCns5([cns5(7, '1002', null), cns5(8, '1001', 'A')]),
   ORIGIN_KEYS,
 );
-const star = { tyc: '', hip: '', gl: '', sun: false };
+const star = { tyc: '', hip: '', gl: '', by: 'tycho2' } as const;
 
 describe('seedOrigins', () => {
   it('founds a record on its Tycho-2 entry, else its HIP, else its Gliese row, and the Sun on CNS5\'s row for it', () => {
     expect(originOf({ ...star, tyc: '1-381-1', hip: '1', gl: 'GJ 1002' })).toBe('i259:1-381-1');
     expect(originOf({ ...star, hip: '1', gl: 'GJ 1002' })).toBe('i239:1');
     expect(originOf({ ...star, gl: 'GJ 1002' })).toBe('cns5:7');
-    expect(originOf({ ...star, sun: true })).toBe('cns5:0');
+    expect(originOf({ ...star, by: 'sun' })).toBe('cns5:0');
   });
 
   it('takes V/70A\'s row where CNS5 numbers only the system\'s components', () => {
