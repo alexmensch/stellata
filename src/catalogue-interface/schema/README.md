@@ -331,8 +331,8 @@ geometry: `p_days`, `t_jd`, `e`, `a_au`, `i_rad`, `omega_rad`,
 `dmag`, each `NULL` where absent, with `orbit_source` over the elements and
 `a_source` over `a_au` (`multiples.tsv`'s `orbit_via`, `a_via`).
 
-- **`pair`** — today's `binaries.bin` records and the CCDM and eclipsing
-  claims, each a judgement of the catalogue's pair resolution
+- **`pair`** — today's `binaries.bin` records and the CCDM pairs of two
+  records, each a judgement of the catalogue's pair resolution
   ([Boundary stages](../architecture/README.md#boundary-stages)).
 - **`geometric-neighbour-j2016`** — the directed nearest record within
   `BINARY_MAX_SEP_PC`, measured on the J2016.0 positions.
