@@ -726,8 +726,9 @@ On every push to `main`, `deploy.yml`:
 2. Checks out with LFS, sets up Node and Python from `.nvmrc` /
    `.python-version`, runs `pnpm install --frozen-lockfile`, makes the
    planned release tags locally (`cut-releases.ts tag`), then `pnpm run
-   build` (binaries + catalog + binaries-runtime + clouds + local-group +
-   dust-sync + client), whose version is the newest of those tags.
+   build`, whose version is the newest of those tags. Under `CI` its data
+   build fails on a stale pull or bake record and on any committed output it
+   moves ([the runner](scripts/pipeline/README.md#the-runner--runts)).
 3. Deploys to Cloudflare once, at HEAD, in three steps: `wrangler
    versions upload` (no traffic), the pre-traffic check against that
    version's preview URL, then `wrangler versions deploy` and `wrangler
