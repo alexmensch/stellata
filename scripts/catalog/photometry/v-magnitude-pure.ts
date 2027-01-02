@@ -226,15 +226,23 @@ function gaiaReading({ photometry, tycho2Colour }: Pick<VMagnitudeSources, 'phot
   return { kind: 'value', reading: { via: 'gaia_riello', value: { vMag, tycho2Weight }, evidence } } as const;
 }
 
+/** Every reading of a dust-dimmed star's own light, the least dimmed first; Gaia's, then Hipparcos's, ahead on a tie. */
+function dustDimmedReadings(gaia: ReturnType<typeof gaiaReading>, printed: PrintedV | null, { maxV }: DustDimmed) {
+  return [
+    ...(gaia?.kind === 'value' ? [gaia.reading] : []),
+    ...(printed?.vVia === 'printed_hip' ? [{ via: 'printed_hip', value: { vMag: printed.vMag }, evidence: [printed.ref] } as const] : []),
+    ...(maxV === null ? [] : [{ via: 'gcvs_max', value: { vMag: maxV.value }, evidence: [maxV.ref] } as const]),
+  ].sort((a, b) => a.value.vMag - b.value.vMag);
+}
+
 /** The catalogue that read a dust-dimmed star brighter, so through less dust; null for every other star and where neither read it. */
 export type ClearerCatalogue = 'gaia' | 'hipparcos';
 export function clearerCatalogue({ photometry, tycho2Colour, printed, dustDimmed }: VMagnitudeSources): ClearerCatalogue | null {
   if (dustDimmed === null) return null;
-  const gaia = gaiaReading({ photometry, tycho2Colour });
-  const gaiaV = gaia?.kind === 'value' ? gaia.reading.value.vMag : null;
-  const hipparcosV = printed?.vVia === 'printed_hip' ? printed.vMag : null;
-  if (hipparcosV === null) return gaiaV === null ? null : 'gaia';
-  return gaiaV !== null && gaiaV <= hipparcosV ? 'gaia' : 'hipparcos';
+  for (const { via } of dustDimmedReadings(gaiaReading({ photometry, tycho2Colour }), printed, dustDimmed)) {
+    if (via !== 'gcvs_max') return via === 'gaia_riello' ? 'gaia' : 'hipparcos';
+  }
+  return null;
 }
 
 /** V through the cascade: Riello-transformed Gaia photometry, else the
@@ -249,17 +257,13 @@ export function resolveVMagnitude(
   const gaia = gaiaReading({ photometry, tycho2Colour });
   if (gaia?.kind === 'refused') refusals.push({ tier: 'gaia_riello', reason: gaia.reason, ref: gaia.ref });
   if (dustDimmed !== null) {
-    const [brightest, ...dimmer] = [
-      ...(gaia?.kind === 'value' ? [gaia.reading] : []),
-      ...(printed?.vVia === 'printed_hip' ? [{ via: 'printed_hip', value: { vMag: printed.vMag }, evidence: [printed.ref] } as const] : []),
-      ...(dustDimmed.maxV === null ? [] : [{ via: 'gcvs_max', value: { vMag: dustDimmed.maxV.value }, evidence: [dustDimmed.maxV.ref] } as const]),
-    ].sort((a, b) => a.value.vMag - b.value.vMag);
-    const readings = brightest === undefined ? [] : [brightest, ...dimmer];
+    const readings = dustDimmedReadings(gaia, printed, dustDimmed);
     const stated = dustDimmed.published.v_mag;
     if (stated !== undefined) {
       refusals.push(...readings.map(({ via, evidence }) => ({ tier: via, reason: 'published_level_stated', ref: evidence[0] } as const)));
       return { via: 'published', value: { vMag: stated.value }, evidence: [stated.ref], refusals };
     }
+    const [brightest, ...dimmer] = readings;
     if (brightest !== undefined) {
       refusals.push(...dimmer.map(({ via, evidence }) => ({ tier: via, reason: 'dimmed_by_dust', ref: evidence[0] } as const)));
       return { ...brightest, refusals };
