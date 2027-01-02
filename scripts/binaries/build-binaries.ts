@@ -18,6 +18,7 @@ import { stage6Report } from './multiples/stage6-report-pure';
 import type { Stage5Reads, Stage5Result } from './optical/attach-optical';
 import { WIDE_BINARIES } from './optical/wide-binaries-source';
 import { stage5Report } from './optical/stage5-report-pure';
+import { resolveDecisions } from './resolve/resolve-lineage-pure';
 import { resolveStage2, type Stage2Result } from './resolve/resolve-pairs';
 import { componentsOf } from './resolve/components-pure';
 import { stage2Report } from './resolve/stage2-report-pure';
@@ -77,7 +78,13 @@ export function binariesDecisions(results: StageResults): BinariesDecisions {
   const { reference, resolved, astrometry, orbits, optical, placement, multiples } = results;
   const { srcToAstrometry } = reference.indices;
   return {
-    resolved, astrometry, orbits, optical, placement, multiples,
+    resolved: resolveDecisions(resolved), verdicts: resolved.verdicts,
+    astrometry: { pairs: astrometry.pairs, astrometry: astrometry.astrometry },
+    orbits, optical,
+    placement: { groups: placement.groups },
+    multiples: {
+      rows: multiples.rows, placed: multiples.placed, droppedNoPosition: multiples.droppedNoPosition, massReads: multiples.massReads, anchors: multiples.anchors,
+    },
     boundGaiaRows: new Map(componentsOf(astrometry.pairs).flatMap(({ gaia }) => {
       const row = gaia === null ? undefined : srcToAstrometry.get(gaia.value);
       return row === undefined ? [] : [[gaia!.value, row] as const];

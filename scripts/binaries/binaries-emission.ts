@@ -8,9 +8,8 @@ import type { FileHashes } from '../util/build-stamp';
 import type { Check, Emission } from '../util/emit-artifacts';
 import { countSnapshotCheck } from '../util/snapshot-check';
 import { stepInputHashes } from '../util/step-input-hashes';
-import type { Stage3Result } from './astrometry/attach-astrometry';
 import {
-  ASTROMETRY_CODES, ASTROMETRY_INVARIANTS, ASTROMETRY_LINEAGE_BUDGET, astrometryCounts, astrometryLineageLines,
+  ASTROMETRY_CODES, ASTROMETRY_INVARIANTS, ASTROMETRY_LINEAGE_BUDGET, astrometryCounts, astrometryLineageLines, type RoutedPairs,
 } from './astrometry/astrometry-lineage-pure';
 import { BINARIES_OUTPUTS } from './binaries-outputs';
 import { BUILD_BINARIES_COUNTS } from './build-binaries-expected-json';
@@ -26,13 +25,12 @@ import {
 } from './orbits/orbits-lineage-pure';
 import { PAIRS_CODES, PAIRS_LINEAGE_BUDGET, pairsIdentity, pairsLineageLines, type PairDecisions } from './pairs-lineage-pure';
 import {
-  placementLineageLines, SYSTEM_PLACEMENT_CODES, SYSTEM_PLACEMENT_INVARIANTS, SYSTEM_PLACEMENT_LINEAGE_BUDGET,
+  placementLineageLines, SYSTEM_PLACEMENT_CODES, SYSTEM_PLACEMENT_INVARIANTS, SYSTEM_PLACEMENT_LINEAGE_BUDGET, type PlacementDecisions,
 } from './placement/placement-lineage-pure';
-import type { SystemPlacement } from './placement/placement-pure';
 import { BINDING_CODES, BINDING_LINEAGE_BUDGET, bindingLineageLines } from './resolve/binding-lineage-pure';
 import { BINDING_VERDICTS_TSV, bindingVerdictRow } from './resolve/binding-audit/binding-verdicts-tsv';
 import {
-  RESOLVE_CODES, RESOLVE_INVARIANTS, RESOLVE_LINEAGE_BUDGET, resolveCounts, resolveLineageLines,
+  RESOLVE_CODES, RESOLVE_INVARIANTS, RESOLVE_LINEAGE_BUDGET, resolveCounts, resolveLineageLines, type ResolveDecisions,
 } from './resolve/resolve-lineage-pure';
 import type { Stage2Result } from './resolve/resolve-pairs';
 import {
@@ -41,14 +39,15 @@ import {
 
 /** What Stages 1-6 decided, holding none of the tables they read: README.md#heap. */
 export interface BinariesDecisions {
-  readonly resolved: Stage2Result;
-  readonly astrometry: Stage3Result;
+  readonly resolved: ResolveDecisions;
+  readonly verdicts: Stage2Result['verdicts'];
+  readonly astrometry: RoutedPairs;
   /** The Gaia row of each source a component binds, where the pull holds one. */
   readonly boundGaiaRows: ReadonlyMap<string, CalibratedGaiaRow>;
   readonly orbits: Stage4Result;
   readonly optical: Stage5Result;
-  readonly placement: SystemPlacement;
-  readonly multiples: Stage6Result;
+  readonly placement: PlacementDecisions['placement'];
+  readonly multiples: Pick<Stage6Result, 'rows' | 'placed' | 'droppedNoPosition' | 'massReads' | 'anchors'>;
   /** The WDS rows Stage 1 dropped, merged or left blank. */
   readonly wdsRowFates: PairDecisions['reference'];
   readonly tallies: StageTallies;
@@ -64,7 +63,7 @@ function binariesRun<F extends string, S extends F, C extends StageCodes<string,
 }
 
 export function binariesEmission(decisions: BinariesDecisions): Emission<keyof typeof BINARIES_OUTPUTS.files> {
-  const { resolved, astrometry: routed, boundGaiaRows, orbits: sourced, optical, multiples, wdsRowFates: reference, tallies, checks } = decisions;
+  const { resolved, verdicts, astrometry: routed, boundGaiaRows, orbits: sourced, optical, multiples, wdsRowFates: reference, tallies, checks } = decisions;
   const inputs = stepInputHashes();
   const binding = countedStageLineage(binariesRun(inputs, {
     spec: BINDING_LINEAGE, codes: BINDING_CODES, lines: () => bindingLineageLines(multiples.rows), budget: BINDING_LINEAGE_BUDGET, invariants: [],
@@ -100,7 +99,7 @@ export function binariesEmission(decisions: BinariesDecisions): Emission<keyof t
     outputs: BINARIES_OUTPUTS,
     files: {
       multiples: MULTIPLES_TSV.serialize(multiples.rows),
-      bindingVerdicts: BINDING_VERDICTS_TSV.serialize(resolved.verdicts.map(bindingVerdictRow)),
+      bindingVerdicts: BINDING_VERDICTS_TSV.serialize(verdicts.map(bindingVerdictRow)),
       ...lineage.files,
     },
     members: lineage.members,

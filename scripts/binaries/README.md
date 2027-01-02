@@ -314,7 +314,8 @@ gating the step's emission; `--update-snapshots` refreshes them.
 `BinariesDecisions` is all that crosses from the first to the second, and it
 holds no reference table: of Stage 1's it carries the calibrated Gaia row of
 each source a component binds (`boundGaiaRows`, for the astrometry lineage's
-calibration rows), the fates of the WDS rows Stage 1 dropped, merged or left
+calibration rows) and the SIMBAD objects under a pair row's letter
+(`resolveDecisions`), the fates of the WDS rows Stage 1 dropped, merged or left
 blank, the stages' tallies and the checks. A lineage stage that needs another
 table takes the rows it reads through `BinariesDecisions`, cut to the bound
 components, never the table.
