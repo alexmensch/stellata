@@ -33,7 +33,12 @@ export type ManualKind =
     /** Its readers take a key it never asked as no answer, never as the service's silence, or a build check fails on one. See ../README.md#an-owed-re-pull. */
     readonly owable?: true;
   }
-  | { readonly kind: 'bake'; readonly describes: boolean };
+  | {
+    readonly kind: 'bake';
+    readonly describes: boolean;
+    /** Set when the runner may run the stale bake itself: the files its `--describe` names in `requestFrom`, which order it even when its record cannot be read. See ../README.md#step-kinds. */
+    readonly rerunAfter?: readonly string[];
+  };
 
 export type PythonManualStep = StepBase & ManualKind & {
   readonly language: 'python';
@@ -84,7 +89,7 @@ export interface StepGraph {
   /** Step names in run order. */
   readonly order: readonly string[];
   readonly edges: readonly Edge[];
-  /** Back edges from a manual step's output that would close a loop. */
+  /** Back edges that would close a loop, each from the output of a step the runner never runs. */
   readonly keptLoops: readonly Edge[];
   readonly registryEdges: readonly Edge[];
 }
@@ -94,6 +99,11 @@ export type Derived =
   | { readonly kind: 'rejected'; readonly problems: readonly string[] };
 
 export const isBuild = (step: StepEntry): step is BuildStep => step.kind === 'build';
+
+export const isRerunBake = (step: StepEntry): boolean => step.kind === 'bake' && step.rerunAfter !== undefined;
+
+/** A step the runner runs when it is stale, rather than stopping on it. */
+export const runnerRuns = (step: StepEntry): boolean => isBuild(step) || isRerunBake(step);
 
 export const claimsOf = (declared: DeclaredOutputs): OutputClaims => ({
   files: Object.values<string>(declared.files),
@@ -213,11 +223,12 @@ export function deriveGraph(steps: readonly ResolvedStep[], registryFiles: reado
     && e.files.every((f) => registry.has(f));
   const registryEdges = all.filter(isRegistryEdge);
   const remaining = all.filter((e) => !isRegistryEdge(e));
-  const fromManual = (e: Edge): boolean => kindOf.get(e.from) !== 'build';
+  const run = new Set(steps.filter((s) => runnerRuns(s.step)).map((s) => s.step.name));
+  const fromManual = (e: Edge): boolean => !run.has(e.from);
 
   const edges = remaining.filter((e) => !fromManual(e));
   const cycle = findCycle(names, edges);
-  if (cycle) problems.push(`the build steps form a cycle: ${cycle.join(' → ')}`);
+  if (cycle) problems.push(`the steps the runner runs form a cycle: ${cycle.join(' → ')}`);
   if (problems.length > 0) return { kind: 'rejected', problems };
 
   const keptLoops: Edge[] = [];
@@ -230,11 +241,11 @@ export function deriveGraph(steps: readonly ResolvedStep[], registryFiles: reado
   return { kind: 'ordered', graph: { order: topological(names, edges), edges, keptLoops, registryEdges } };
 }
 
-/** The target naming every build step on the table. */
-export const ALL_BUILD_STEPS = 'data';
+/** The target naming every step the runner runs. */
+export const ALL_RUN_STEPS = 'data';
 
 export function expandTargets(steps: readonly StepEntry[], targets: readonly string[]): string[] {
-  return [...new Set(targets.flatMap((t) => (t === ALL_BUILD_STEPS ? steps.filter(isBuild).map((s) => s.name) : [t])))];
+  return [...new Set(targets.flatMap((t) => (t === ALL_RUN_STEPS ? steps.filter(runnerRuns).map((s) => s.name) : [t])))];
 }
 
 export function selectSteps(graph: StepGraph, targets: readonly string[]): string[] {

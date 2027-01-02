@@ -12,14 +12,15 @@ upstream release, and for a bake that
 describes itself the hash of its projection of the file it reads
 (`requestFrom`). The design is
 [Freshness](/scripts/pipeline/README.md#freshness--one-mechanism); the one
-writer is `scripts/pipeline/record.ts`, which every pull's and bake's
+writer is `scripts/pipeline/record-step.ts`, which every pull's and bake's
 `package.json` target runs ([Recording a manual
 step](/scripts/pipeline/README.md#recording-a-manual-step--recordts)).
 
 They are committed, unlike `build/stamps/`, because frozen data needs a
-committed record of what produced it: the runner never runs a manual step,
-so these files are how a build knows a pull or bake is stale, and the stop
-message names the command to re-run.
+committed record of what produced it: these files are how a build knows a
+pull or bake is stale, and the stop message names the command to re-run. One
+bake a local build reruns itself
+([Step kinds](/scripts/pipeline/README.md#step-kinds)).
 
 An owable pull's record may also carry `owed`, written by `--owe`: a request
 accepted without answers while its service is down, and the bead that owes the

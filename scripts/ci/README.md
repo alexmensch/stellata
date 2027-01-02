@@ -50,8 +50,8 @@ these inputs.
 
 `test.yml`'s `build-catalog` job builds every step on the table
 (`build:data --verify-committed`,
-[the runner](../pipeline/README.md#the-runner--runts)), which fails on any
-committed output the build moves: the SID registry partitions, the
+[the runner](../pipeline/README.md#the-runner--runts)), which fails on a stale
+pull or bake record and on any committed output the build moves: the SID registry partitions, the
 membership and classic-id tables, `multiples.tsv`, both astrometry requests
 and the rest. On the catalogue stage's misses from 2026-11-03 to 2026-11-05,
 the stage's median was 554 s on a runner, `build:catalog`'s 346 s of it

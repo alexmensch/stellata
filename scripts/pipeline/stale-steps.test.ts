@@ -50,10 +50,15 @@ afterEach(() => {
   rmSync(root, { recursive: true, force: true });
 });
 
-function step(name: string, reads: readonly string[], out: string, kind: 'build' | 'pull' = 'build'): ResolvedStep {
+function step(name: string, reads: readonly string[], out: string, kind: 'build' | 'pull' | 'rerun-bake' = 'build'): ResolvedStep {
   const entry = `${name}.ts`;
+  const kinds = {
+    build: { kind: 'build' },
+    pull: { kind: 'pull', inputs: [] },
+    'rerun-bake': { kind: 'bake', describes: true, rerunAfter: reads },
+  } as const;
   return {
-    step: { name, language: 'ts', entry, outputs: { module: entry, name: 'OUT' }, ...(kind === 'pull' ? { kind, inputs: [] } : { kind }) },
+    step: { name, language: 'ts', entry, outputs: { module: entry, name: 'OUT' }, ...kinds[kind] },
     reads: reads.map((p) => join(root, p)),
     outputs: { files: [join(root, out)], families: [] },
   };
@@ -144,6 +149,13 @@ describe('downstreamOf', () => {
   it('never crosses a pull', () => {
     const crossing = loaded([step('w', [], 'w.out'), step('pull', ['w.out'], 'p.tsv', 'pull'), step('r', ['p.tsv'], 'r.out')]);
     expect(downstreamOf(crossing, ['w'])).toEqual([]);
+  });
+});
+
+describe('downstreamOf through a bake the runner runs', () => {
+  it('reaches the build steps that read it, and names only those', () => {
+    const baked = loaded([step('w', [], 'w.out'), step('bake', ['w.out'], 't.ts', 'rerun-bake'), step('r', ['t.ts'], 'r.out')]);
+    expect(downstreamOf(baked, ['w'])).toEqual(['r']);
   });
 });
 

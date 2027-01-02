@@ -159,6 +159,7 @@ async function run(steps: StepEntry[], targets: string[], flags: Flags = {}) {
     force: flags.force ?? false,
     updateSnapshots: flags.updateSnapshots ?? false,
     verifyCommitted: flags.verifyCommitted ?? false,
+    deriveInputs: async (entry) => [entry],
     log: (l) => lines.push(l),
   });
   return { ...result, lines, kinds: Object.fromEntries([...result.verdicts].map(([n, v]) => [n, v.kind])) };
@@ -681,6 +682,102 @@ if sys.argv[1:] == ["--describe"]:
   });
 });
 
+describe('runSteps — a stale bake', () => {
+  /** A bake measuring the first word of `cat.out`, which `cat` builds from `cat.in`. */
+  function measure(rerunAfter?: readonly string[]): StepEntry {
+    write('steps/measure.ts', `
+import { readFileSync, writeFileSync } from 'node:fs';
+const word = (): string => readFileSync(${JSON.stringify(at('cat.out'))}, 'utf8').split(' ')[0];
+export const describe = () => ({ request: [word()], requestFrom: ['cat.out'] });
+export function main(): void {
+  if (${JSON.stringify(at('fail-measure'))} === process.env.FAIL_MEASURE) process.exit(3);
+  writeFileSync(${JSON.stringify(at('table.txt'))}, String(word().length));
+}
+`);
+    write('steps/measure-outputs.ts', `
+import { declareOutputs } from ${JSON.stringify(EMIT_ARTIFACTS)};
+export const OUT = declareOutputs({ out: ${JSON.stringify(at('table.txt'))} });
+`);
+    return {
+      name: 'measure', kind: 'bake', describes: true, rerunAfter, language: 'ts',
+      entry: at('steps/measure.ts'), outputs: { module: at('steps/measure-outputs.ts'), name: 'OUT' },
+    };
+  }
+
+  const TARGETS = ['measure', 'reader'];
+  const table = (rerunAfter?: readonly string[]): StepEntry[] => [
+    measure(rerunAfter), tsStep('reader', 'reader.out', ['table.txt']), tsStep('cat', 'cat.out', ['cat.in']),
+  ];
+  const record = (): string => readFileSync(pipelineTree(root).manualStamp('measure'), 'utf8');
+
+  beforeEach(async () => {
+    write('cat.in', 'one x');
+    await run(table(['cat.out']), TARGETS);
+  });
+  afterEach(() => { vi.unstubAllEnvs(); });
+
+  it('runs one the table lets it run, after the build it projects and before its readers, and leaves its record fresh', async () => {
+    write('cat.in', 'three x');
+    const result = await run(table(['cat.out']), TARGETS);
+    expect([...result.verdicts.keys()]).toEqual(['cat', 'measure', 'reader']);
+    expect(result.kinds).toEqual({ cat: 'built', measure: 'rebaked', reader: 'built' });
+    expect(result.status).toBe(0);
+    expect(read('reader.out')).toBe('reader(9)');
+    expect(result.lines.filter((l) => l.includes('measure'))).toEqual([
+      '✓ measure re-recorded: table.txt moved; re-pin the tests and figures that read it, and commit it with its record',
+    ]);
+    expect((await run(table(['cat.out']), TARGETS)).kinds).toEqual({ cat: 'fresh', measure: 'fresh', reader: 'fresh' });
+  });
+
+  it('says the output is unchanged when only the record moved', async () => {
+    write('cat.in', 'two x');
+    const result = await run(table(['cat.out']), TARGETS);
+    expect(result.kinds).toEqual({ cat: 'built', measure: 'rebaked', reader: 'fresh' });
+    expect(result.lines).toContain('✓ measure re-recorded: table.txt unchanged; commit its record');
+  });
+
+  it('still runs it after the build it projects when its record cannot be read', async () => {
+    write(relative(root, pipelineTree(root).manualStamp('measure')), '<<<<<<< HEAD\n');
+    write('cat.in', 'three x');
+    const result = await run(table(['cat.out']), TARGETS);
+    expect([...result.verdicts.keys()]).toEqual(['cat', 'measure', 'reader']);
+    expect(result.kinds.measure).toBe('rebaked');
+    expect(read('table.txt')).toBe('9');
+  });
+
+  it('stops on one the table does not let it run, and never runs it', async () => {
+    const before = record();
+    write('cat.in', 'three x');
+    const result = await run(table(), TARGETS);
+    expect(result.kinds).toEqual({ cat: 'built', measure: 'stale', reader: 'skipped' });
+    expect(result.status).toBe(1);
+    expect([read('table.txt'), record()]).toEqual(['7', before]);
+  });
+
+  it.each([['lets it run', ['cat.out']], ['does not', undefined]] as const)(
+    'under --verify-committed stops on one the table %s, and never runs it',
+    async (_, rerunAfter) => {
+      const before = record();
+      write('cat.in', 'three x');
+      const result = await run(table(rerunAfter), TARGETS, { verifyCommitted: true });
+      expect(result.kinds).toEqual({ cat: 'built', measure: 'stale', reader: 'skipped' });
+      expect(result.lines).toContain('✗ measure stale ((request)): run pnpm run measure');
+      expect(result.status).toBe(1);
+      expect([read('table.txt'), record()]).toEqual(['7', before]);
+    },
+  );
+
+  it('fails one whose run fails, skips its readers, and leaves its record as it was', async () => {
+    const before = record();
+    write('cat.in', 'three x');
+    vi.stubEnv('FAIL_MEASURE', at('fail-measure'));
+    const result = await run(table(['cat.out']), TARGETS);
+    expect(result.kinds).toEqual({ cat: 'built', measure: 'failed', reader: 'skipped' });
+    expect(result.status).toBe(1);
+    expect(record()).toBe(before);
+  });
+});
+
 describe('loadTable', () => {
   const reachesBuildStamp = (): string => `outputs module ${relative(REPO_ROOT, at('steps/a-outputs.ts'))} reaches scripts/util/build-stamp.ts, beyond ${WALKABLE}`;
 
@@ -808,6 +905,6 @@ export const OUT = declareOutputs({ out: fileHashes.name });
 
   it('rejects a table whose build steps form a cycle', async () => {
     const loaded = await load([tsStep('a', 'a.out', ['b.out']), tsStep('b', 'b.out', ['a.out'])]);
-    expect(loaded).toMatchObject({ kind: 'rejected', problems: ['the build steps form a cycle: a → b → a'] });
+    expect(loaded).toMatchObject({ kind: 'rejected', problems: ['the steps the runner runs form a cycle: a → b → a'] });
   });
 });

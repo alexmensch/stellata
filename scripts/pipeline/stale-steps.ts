@@ -10,7 +10,7 @@ import { CODE_FILE } from '../util/import-closure-pure';
 import { inputHashesAt } from '../util/input-hashes-at';
 import { pipelineTree } from './pipeline-tree';
 import type { LoadedTable } from './step-table/load-table';
-import { claims, isBuild, reaches, type OutputClaims } from './step-table/step-table-pure';
+import { claims, isBuild, reaches, runnerRuns, type OutputClaims } from './step-table/step-table-pure';
 
 export interface StaleOptions {
   /** The commit this branch's own changes are measured from: `withoutBranch`'s. */
@@ -60,12 +60,12 @@ export async function staleSteps(
     .filter(([, files]) => files.length > 0));
 }
 
-/** The build steps that read, at any remove, what the named ones write; the named ones left out. Never through a
- *  manual step: its outputs move only when it is run by hand. */
+/** The build steps that read, at any remove, what the named ones write; the named ones left out. Only through steps
+ *  the runner runs: any other's outputs move only when it is run by hand. */
 export function downstreamOf({ steps, graph }: Pick<LoadedTable, 'steps' | 'graph'>, names: readonly string[]): string[] {
   const builds = (name: string): boolean => isBuild(steps.get(name)!.step);
-  const edges = [...graph.edges, ...graph.registryEdges].filter((e) => builds(e.to));
-  return graph.order.filter((n) => !names.includes(n) && names.some((from) => reaches(edges, from, n)));
+  const edges = [...graph.edges, ...graph.registryEdges].filter((e) => runnerRuns(steps.get(e.to)!.step));
+  return graph.order.filter((n) => builds(n) && !names.includes(n) && names.some((from) => reaches(edges, from, n)));
 }
 
 export function stalesLine(stale: ReadonlyMap<string, unknown>, downstream: readonly string[]): string {

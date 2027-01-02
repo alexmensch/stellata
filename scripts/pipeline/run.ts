@@ -3,7 +3,7 @@
 import { appendFileSync } from 'node:fs';
 
 import { REPO_ROOT } from '../util/paths';
-import { loadRepoTable } from './step-table/repo-table';
+import { deriveRepoInputs, loadRepoTable } from './step-table/repo-table';
 import { runSteps } from './runner';
 import { expandTargets } from './step-table/step-table-pure';
 import { STEPS } from './step-table/steps';
@@ -29,6 +29,7 @@ export async function main(): Promise<number> {
     force: args.includes('--force'),
     updateSnapshots: args.includes('--update-snapshots'),
     verifyCommitted: args.includes('--verify-committed'),
+    deriveInputs: deriveRepoInputs,
     log: (line) => console.log(line),
   });
   const actionsOutput = process.env.GITHUB_OUTPUT;

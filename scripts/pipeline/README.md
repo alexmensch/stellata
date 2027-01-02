@@ -4,8 +4,8 @@ One model of the build pipeline: a typed table of steps, a runner that orders
 and gates them, and the content stamp as the only freshness test. This README
 is the design; [Files](#files) maps it onto the code. `step-table/steps.ts` holds every
 `build` step (`steps.test.ts` pins their order and edges; `MIRROR_STEPS`
-the six mirrors) and every pull and bake (`MANUAL_STEPS`, each run by hand
-through `record.ts`, the two Horizons fetchers among them).
+the six mirrors) and every pull and bake (`MANUAL_STEPS`, each with a
+`record.ts` target, the two Horizons fetchers among them).
 
 ## The model
 
@@ -37,13 +37,23 @@ then Vite.
 |---|---|---|---|---|
 | `build` | yes | `build/stamps/<step>.json` (gitignored) | an input or an output hash moved | the catalogue chain, the four generators, the errata register, binaries, clouds, local-group, the mirrors |
 | `pull` | never | `data/stamps/<step>.json` (committed) | its request rows, a data input, its query or an output hash moved, or a service that answered it left its list | every `refresh:*` (the two Edenhofer variants among them); both `fetch:*` |
-| `bake` | never | `data/stamps/<step>.json` (committed) | an input, its projection of a file it reads, or an output hash moved | dust, local-bubble, cloud-surfaces, textures, icons, og (Python); `measure:band-resolved` (TypeScript, declared as a TypeScript pull is) |
+| `bake` | only one marked `rerunAfter`, and never in CI | `data/stamps/<step>.json` (committed) | an input, its projection of a file it reads, or an output hash moved | dust, local-bubble, cloud-surfaces, textures, icons, og (Python); `measure:band-resolved` (TypeScript, declared as a TypeScript pull is) |
 
-A step the runner never runs is a **manual** step. When one is stale, the
+Pulls and bakes are **manual** steps: each has a `record.ts` target and a
+committed record. When one the runner may not run is stale, the
 runner skips every step that reads its outputs (transitively), still builds
 everything else, then exits non-zero naming each stale step's command. So
 `pnpm run dev` does not start and CI fails, while unrelated layers still
 rebuild.
+
+A bake marked `rerunAfter` in the step table (`measure:band-resolved`, about
+2 s) is run by the runner itself when stale, recorded as `record.ts` records
+it. The verdict line says whether its outputs moved: if none did, its record
+alone is to be committed; if one did, the tests and figures pinned on it are
+still re-pinned by hand. Under `--verify-committed`, which every CI build
+passes, it is checked and stops the build like any other bake.
+`rerunAfter` names the files its projection reads, so the bake follows their
+writers even when its record is unreadable (a merge conflict in it).
 
 SID allocation is not a step of its own: `build:catalog`, `build:local-group`
 and `build:clouds` each allocate their namespaces in-process, and a failed
@@ -213,7 +223,8 @@ day a pull took its outside data (`source.retrievedUtc`, both `fetch:*`).
 
 `run.ts <target…> [--force] [--update-snapshots] [--verify-committed]`
 
-A target is a step name, or `data` for every build step on the table.
+A target is a step name, or `data` for every step the runner runs: the build
+steps and each `rerunAfter` bake.
 
 1. Load and validate the table.
 2. Walk the steps the targets reach, in derived order.
@@ -224,15 +235,16 @@ A target is a step name, or `data` for every build step on the table.
    - Any other `build` step: take its lock, then check its stamp, then run or
      skip, then release. Taking the lock before the check is what lets a run
      that waited see the fresh stamp and skip.
-   - A manual step is checked, never run. A check whose `--describe`
+   - A manual step is checked; only a stale `rerunAfter` bake is then run
+     ([Step kinds](#step-kinds)). A check whose `--describe`
      cannot run (the file it projects is missing) fails the step.
 3. Exit non-zero if any manual step was stale or any step failed, naming each
    stale step's command and each failure.
 
 - **Lock**: a running step holds its own lock exclusive and its input writers'
   shared ([Step locks](locks/README.md)).
-- **`--force`** reaches every `build` step the run selects, uniformly. It
-  never runs a manual step.
+- **`--force`** reaches every `build` step the run selects, uniformly. A
+  fresh bake stays unrun.
 - **`--update-snapshots`** is the one way a count snapshot is rewritten: it
   reruns each named target even when fresh (not the fresh steps upstream),
   and sets `UPDATE_SNAPSHOTS=1` for each step it runs, the one variable
@@ -356,7 +368,7 @@ locks' in [locks/](locks/README.md#files).
   and `tests/artifact-freshness.test.ts`'s alike. `writeManualRecord` is
   `readManualRecord`'s encoder, the one writer of `data/stamps/`.
 - `runner.ts` (+ test) — `runSteps`: the walk of [The runner](#the-runner--runts)
-  over a loaded table, the `Verdict` union (`fresh`, `built`, `owed`,
+  over a loaded table, the `Verdict` union (`fresh`, `built`, `rebaked`, `owed`,
   `stale`, `failed`, `skipped`) matched exhaustively, and the exit status. A step
   marked `heap: 'ci-budget'` starts with its heap capped at the CI budget,
   and fails unrun under a Node major other than `.nvmrc`'s
@@ -413,7 +425,7 @@ locks' in [locks/](locks/README.md#files).
   record (Python).
   Freshness, locally and in CI's cache: the stamp. Force, snapshot updating
   and committed-output verification: three runner flags.
-- **Q2, wrong states.** Fresh, owed, stale, failed and skipped-behind-a-stale-or-
+- **Q2, wrong states.** Fresh, rebaked, owed, stale, failed and skipped-behind-a-stale-or-
   failed-step are the variants of one verdict union the runner matches on
   exhaustively; a missing stamp reads as stale, never fresh.
 - **Q3, when it is true.** A stamp is written only after the step's checks

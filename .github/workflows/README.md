@@ -13,7 +13,8 @@ every commit since the newest release tag's commit
 from its PR's release level label (`scripts/release/cut-releases.ts
 plan`), and hands that plan to the `deploy` job's steps; a
 range that ships no release stops there. Otherwise `deploy` makes those
-release tags locally, builds — the build's version is the newest of them
+release tags locally, builds (`build:data --verify-committed`, then both
+Vite builds) — the build's version is the newest of them
 — and deploys **once, at HEAD**: uploads the version (`wrangler versions
 upload`), checks it on its preview URL, then moves traffic to it
 (`wrangler versions deploy`) and applies `wrangler.toml`'s routes and
@@ -144,7 +145,8 @@ fan-out of jobs beyond the bare checks:
 - `spotcheck` — resolves Stage 2 against the curated ground-truth corpus.
 - `build-catalog` — checked out with full history, which the SID
   ledger's append-only guard reads for its merge-base. `build:data
-  --verify-committed` (every build step on the table, failing on any
+  --verify-committed` (every build step on the table, failing on a stale
+  `measure:band-resolved` record, which it never reruns, and on any
   committed output the build moves: a SID mint the PR did not commit, a
   stale `multiples.tsv`, either astrometry request), then every check that
   reads the built artifacts, as named steps. A pull request restores
