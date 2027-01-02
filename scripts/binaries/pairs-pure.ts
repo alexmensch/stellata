@@ -33,18 +33,25 @@ export interface MultiplesPair {
 /** The cells of a multiples.tsv row a pair is built from. */
 export type PairRow = IdentifiedRow & Pick<MultiplesRecordFields, BinaryElementKey>;
 
+function rowsInRole(rows: readonly PairRow[], role: 'primary' | 'secondary'): Map<string, PairRow> {
+  const out = new Map<string, PairRow>();
+  for (const row of rows) {
+    if (row.orbitRole !== role) continue;
+    if (out.has(row.systemId)) throw new Error(`multiples.tsv: system ${row.systemId} has two ${role} rows`);
+    out.set(row.systemId, row);
+  }
+  return out;
+}
+
+/** Each pair's primary row, the one its elements are read off, by system_id. */
+export function primaryRows(rows: readonly PairRow[]): ReadonlyMap<string, PairRow> {
+  return rowsInRole(rows, 'primary');
+}
+
 export function pairsFromRows(rows: readonly PairRow[]): MultiplesPair[] {
   const starsOf = rowIdentifierStars(rows);
-  const primaries = new Map<string, PairRow>();
-  const secondaries = new Map<string, PairRow>();
-  for (const row of rows) {
-    if (row.orbitRole === 'standalone') continue;
-    const byRole = row.orbitRole === 'primary' ? primaries : secondaries;
-    if (byRole.has(row.systemId)) {
-      throw new Error(`multiples.tsv: system ${row.systemId} has two ${row.orbitRole} rows`);
-    }
-    byRole.set(row.systemId, row);
-  }
+  const primaries = primaryRows(rows);
+  const secondaries = rowsInRole(rows, 'secondary');
   const pairs: MultiplesPair[] = [];
   for (const [systemId, p] of primaries) {
     const s = secondaries.get(systemId);
