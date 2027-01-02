@@ -84,7 +84,7 @@ export const RELATIONS = {
     }),
     a_sid: reference('objects'),
     b_sid: reference('objects'),
-    source: text,
+    source: tag('wds', 'orb6', 'msc', 'gaia_nss', 'ccdm', 'geometric'),
   },
   primaryKey: ['relation_id'],
   indexes: [{ on: ['a_sid'] }, { on: ['b_sid'] }],

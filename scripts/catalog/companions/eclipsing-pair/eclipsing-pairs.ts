@@ -6,8 +6,8 @@ import { isEclipsingSolution } from '../../../binaries/load/gaia-pure';
 import type { MscSystemRow } from '../../../binaries/load/msc-pure';
 import type { MultiplesRecordFields } from '../../../binaries/multiples-record-pure';
 import { addTo, pushTo } from '../../../util/map-buckets-pure';
-import type { EclipsingPairs } from '../record-index/pair-ends-pure';
-import { distinctEnds, type ResolvedPair } from '../record-index/pair-resolution-pure';
+import { distinctEnds, type EclipsingPairs } from '../record-index/pair-ends-pure';
+import type { ResolvedPair } from '../record-index/pair-resolution-pure';
 import {
   COINCIDENCE_RATE, eclipseVerdicts, type DrawnOrbit, type EclipseVerdict, type EclipsingStar, type ListedPair,
 } from './eclipsing-pair-pure';
