@@ -1,4 +1,4 @@
-// Runs one manual step by hand and writes its committed record. See README.md#recording-a-manual-step--recordts.
+// Runs one manual step and writes its committed record. See README.md#recording-a-manual-step--recordts.
 
 import { existsSync, mkdirSync, rmSync } from 'node:fs';
 import { dirname } from 'node:path';

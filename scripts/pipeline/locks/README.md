@@ -3,8 +3,9 @@
 What keeps two runs of the pipeline from interleaving: the locks a step
 holds while it runs. The [runner](../README.md#the-runner--runts) takes them
 for each `build` step and each manual step it checks;
-[`record.ts`](../README.md#recording-a-manual-step--recordts) takes them for
-the manual step it runs or marks owed.
+[`recordStep`](../README.md#recording-a-manual-step--recordts), which `record.ts`
+and, for a stale `rerunAfter` bake, the runner call, takes them for the manual
+step it runs; `owePull` for the pull it marks owed.
 
 ## The rules
 
