@@ -77,10 +77,9 @@ frustum cull at the draw. That is sound here because the floating origin
 moves `group.position`, which three applies to each mesh's bounding sphere,
 and no cloud material moves a vertex.
 
-**Each test takes its own half's extent.** The absorption envelope runs to
-many times the traced shell (16× for NGC 6604, whose shell is under the
-floor from Sol while its envelope spans 170 px), so the shell's radius
-would hide dimming that fills the view.
+**Each test takes its own half's extent.** The absorption envelope can run
+to many times the traced shell, so a cloud whose shell is under the floor
+can still dim a wide patch.
 
 ## Files
 
