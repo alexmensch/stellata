@@ -105,7 +105,10 @@ per connected component. Edges split by the
   cross-release decision —
   - `data/sid/sameas-overrides.tsv` — curated merges (future
     cross-catalogue identities like M31 = `ngc:224` = `pgc:2557`),
-    synth re-subdivision bridges ([§ 5](#5-synthetic-key-churn-wds-re-subdivision)), slug-rename bridges.
+    synth re-subdivision bridges ([§ 5](#5-synthetic-key-churn-wds-re-subdivision)), slug-rename bridges, and a
+    component's synth key to the HD of its own record, which the record walk
+    then hands to companion promotion to draw once
+    ([Per-row pipeline](/scripts/catalog/parse/README.md#per-row-pipeline)).
   - `data/sid/bridges/<from>_<to>.tsv` (e.g. `gaia_dr3_dr4.tsv`) —
     machine-generated cross-release Gaia bridges from the [§ 6](#6-gaia-data-release-reconciliation)
     reconciliation, human-reviewed before commit.

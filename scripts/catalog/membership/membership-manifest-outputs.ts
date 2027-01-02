@@ -9,7 +9,7 @@ import {
 export const MEMBERSHIP_OUTPUTS = declareOutputs({
   labelFlips: DATA_FILES.labelFlips,
   manifest: DATA_FILES.membershipManifest,
-  additions: DATA_FILES.additionsLedger,
+  components: DATA_FILES.componentLedger,
   bindingReview: DATA_FILES.bindingReview,
   flamsteedRefusals: DATA_FILES.flamsteedRefusals,
   releaseChanges: DATA_FILES.releaseChanges,

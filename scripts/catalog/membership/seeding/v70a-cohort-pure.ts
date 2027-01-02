@@ -2,16 +2,15 @@
 
 import { compareCodeUnits } from '../../../../src/astro-core/order-pure';
 import { pushTo } from '../../../util/map-buckets-pure';
-import type { Cns5Row } from '../../classic-ids/classic-ids-parse';
+import { cns5Gl, type Cns5Row } from '../../classic-ids/classic-ids-parse';
 import type { GlieseRow } from '../../gliese-parse-pure';
 import { normaliseGjKey } from '../../simbad/simbad-namespace-ladder-pure';
 import type { SimbadXids } from '../../spectral/spectral-resolve';
 import { bareGjKey, type PrimaryIndex, type PrimaryTables } from '../../spine/primaries-audit-pure';
-import { cns5Gl } from '../additions/addition-items-pure';
 import type { RowDeriver } from '../binding/binding-outcomes-pure';
 import type { BindingDispositionRow } from '../binding/binding-review-dispositions-pure';
 import { bindingReviewKey, type V70aListedReason } from '../ledger-rows-pure';
-import { printedGl, v70aRowsByNumber, type SeedPlace } from './seed-records-pure';
+import { placeCells, printedGl, v70aRowsByNumber, type SeedPlace } from './seed-records-pure';
 
 /** A V/70A row that founds no record. `evidence` is the designation or source the reason rests on, empty where nothing names the star. */
 export interface V70aListed {
@@ -31,31 +30,46 @@ export interface CoveredCns5 {
 export interface V70aCohort {
   /** The GJ of each star seeded, as V/70A prints it. */
   readonly gls: readonly string[];
+  /** The seeded star on each Gaia source the cohort takes. */
+  readonly onSource: ReadonlyMap<string, string>;
   readonly listed: readonly V70aListed[];
   /** The CNS5 rows under a seeded number that found no record of their own. */
   readonly covered: readonly CoveredCns5[];
 }
 
-/** A Tycho-2 entry or a HIP that seeds a record of its own, on the roster or not. */
+/** The Tycho-2 entries and HIPs that found a record. */
 export interface Places {
   readonly tycs: ReadonlySet<string>;
   readonly hips: ReadonlySet<number>;
   readonly hds: ReadonlySet<number>;
-  /** The place a Gaia cross-match gives each source to. */
-  readonly onSource: ReadonlyMap<string, SeedPlace>;
+  /** The place a Gaia cross-match, or SIMBAD's object for it, gives each source to. */
+  readonly onSource: ReadonlyMap<string, FoundingSeed>;
 }
 
-export function placesOf(places: Iterable<SeedPlace>, { hdToTycs }: Pick<PrimaryIndex, 'hdToTycs'>, { i239HipHd, tycToSource, hipToSource }: Pick<PrimaryTables, 'i239HipHd' | 'tycToSource' | 'hipToSource'>): Places {
-  const tycs = new Set<string>();
-  const hips = new Set<number>();
-  const onSource = new Map<string, SeedPlace>();
-  for (const place of places) {
-    const { tyc, hip } = place;
-    if (tyc !== null) tycs.add(tyc);
-    if (hip !== null) hips.add(hip);
-    for (const id of [tyc === null ? null : tycToSource.get(tyc), hip === null ? null : hipToSource.get(hip)]) if (id) onSource.set(id, place);
+/** A seeded place, and the HDs its record takes. */
+export interface FoundingSeed { readonly place: SeedPlace; readonly hds: readonly number[] }
+
+export function placesOf(seeds: Iterable<FoundingSeed>, { hdToTycs }: Pick<PrimaryIndex, 'hdToTycs'>, { i239HipHd, tycToSource, hipToSource, simbadBySourceId }: Pick<PrimaryTables, 'i239HipHd' | 'tycToSource' | 'hipToSource' | 'simbadBySourceId'>): Places {
+  const onSource = new Map<string, FoundingSeed>();
+  const ofTyc = new Map<string, FoundingSeed>();
+  const ofHip = new Map<number, FoundingSeed>();
+  for (const seed of seeds) {
+    const { tyc, hip } = seed.place;
+    if (tyc !== null) ofTyc.set(tyc, seed);
+    if (hip !== null) ofHip.set(hip, seed);
+    for (const id of [tyc === null ? null : tycToSource.get(tyc), hip === null ? null : hipToSource.get(hip)]) if (id) onSource.set(id, seed);
   }
-  return { tycs, hips, hds: new Set([...hdToTycs.keys(), ...i239HipHd.values()]), onSource };
+  for (const [sourceId, { tyc, hip }] of simbadBySourceId) {
+    const seed = (hip === null ? undefined : ofHip.get(hip)) ?? (tyc === null ? undefined : ofTyc.get(tyc));
+    if (seed !== undefined && !onSource.has(sourceId)) onSource.set(sourceId, seed);
+  }
+  return { tycs: new Set(ofTyc.keys()), hips: new Set(ofHip.keys()), hds: new Set([...hdToTycs.keys(), ...i239HipHd.values()]), onSource };
+}
+
+/** The seed whose own binding is the source. */
+export function seedBinding(sourceId: string | null, { onSource }: Places, derive: RowDeriver): FoundingSeed | null {
+  const seed = sourceId === null ? undefined : onSource.get(sourceId);
+  return seed !== undefined && derive(placeCells(seed.place)).derived.sourceId === sourceId ? seed : null;
 }
 
 const letterOf = (gl: string): string => normaliseGjKey(gl)!.slice(bareGjKey(normaliseGjKey(gl)!).length);
@@ -103,10 +117,8 @@ function judge(row: GlieseRow, gl: string, { holder, census, first, seededOn }: 
   if (hip !== null) return listedAs('star_on_record', `HIP ${hip}`);
   const tyc = objects.map((o) => o.tyc).find((t) => t !== null && places.tycs.has(t)) ?? null;
   if (tyc !== null) return listedAs('star_on_record', `TYC ${tyc}`);
-  const placed = derived.sourceId === null ? undefined : places.onSource.get(derived.sourceId);
-  if (placed !== undefined && ctx.derive({ tyc: placed.tyc ?? '', hip: placed.hip === null ? '' : String(placed.hip), gl: '' }).derived.sourceId === derived.sourceId) {
-    return listedAs('star_on_record', placed.hip !== null ? `HIP ${placed.hip}` : `TYC ${placed.tyc}`);
-  }
+  const placed = seedBinding(derived.sourceId, places, ctx.derive)?.place;
+  if (placed !== undefined) return listedAs('star_on_record', placed.hip !== null ? `HIP ${placed.hip}` : `TYC ${placed.tyc}`);
   const disposition = ctx.dispositions.get(bindingReviewKey(glCells(gl)));
   const sources = [derived.sourceId, disposition?.keep_source_id].filter((id): id is string => Boolean(id));
   const taken = sources.flatMap((id) => seededOn.get(id) ?? [])[0];
@@ -114,7 +126,7 @@ function judge(row: GlieseRow, gl: string, { holder, census, first, seededOn }: 
   if (disposition !== undefined || sources.length > 0) return { kind: 'seeds', sources };
   if (first !== null) return listedAs('component', first);
   if (derived.ranked.length > 0 || own !== undefined) return { kind: 'seeds', sources };
-  if (census.some((r) => r.gaiaSourceId !== null)) return listedAs('cns5_components', census.map((r) => cns5Gl(r)!).join('|'));
+  if (census.some((r) => r.gaiaSourceId !== null)) return listedAs('cns5_components', census.map((r) => cns5Gl(r)).join('|'));
   return objects.length > 0 ? { kind: 'seeds', sources } : listedAs('unidentified', '');
 }
 
@@ -159,10 +171,10 @@ export function v70aCohort(input: Omit<Context, 'objectsOf'> & {
     }
     if (first === null) continue;
     for (const r of census) {
-      const { sourceId } = input.derive({ tyc: '', hip: '', gl: cns5Gl(r)! }).derived;
+      const { sourceId } = input.derive({ tyc: '', hip: '', gl: cns5Gl(r) }).derived;
       const own = ownRows.has(r) || (r.gaiaSourceId !== null && seededOn.has(r.gaiaSourceId));
       if (own || sourceId === null || seededOn.has(sourceId)) covered.push({ row: r, seeded: first, own });
     }
   }
-  return { gls, listed, covered };
+  return { gls, onSource: seededOn, listed, covered };
 }

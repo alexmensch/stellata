@@ -505,7 +505,7 @@ export interface SpineKeys {
   gaia: ReadonlySet<string>;
 }
 
-export function spineKeys(rows: Iterable<Pick<SpineRow, 'tyc' | 'hip' | 'hd' | 'hr' | 'gl'> & Partial<Pick<SpineRow, 'gaia_source_id'>>>): SpineKeys {
+export function spineKeys(rows: Iterable<SpineRow>): SpineKeys {
   const tyc = new Set<string>();
   const hd = new Set<number>();
   const hr = new Set<number>();

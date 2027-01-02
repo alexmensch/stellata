@@ -6,7 +6,7 @@ import type { KeyedOutcome, OriginKeys } from '../membership-lineage-pure';
 import type { ManifestRecord } from '../membership-manifest-tsv';
 import { glDesignation } from '../../../sid/sid-pure';
 import { printedGl } from './seed-records-pure';
-import { cns5Gl } from '../additions/addition-items-pure';
+import { cns5Gl } from '../../classic-ids/classic-ids-parse';
 import type { CoveredCns5, V70aListed } from './v70a-cohort-pure';
 
 export function listedRows(
@@ -28,7 +28,7 @@ export function listedRows(
 export function coveredRows(
   covered: readonly CoveredCns5[], keys: Pick<OriginKeys, 'cns5'>,
 ): { outcomes: KeyedOutcome[]; identity: IdentityRow[] } {
-  const others = covered.filter(({ own }) => !own).map(({ row, seeded }) => ({ key: keys.cns5(row.cns5), gl: cns5Gl(row)!, seeded, sourceId: row.gaiaSourceId }));
+  const others = covered.filter(({ own }) => !own).map(({ row, seeded }) => ({ key: keys.cns5(row.cns5), gl: cns5Gl(row), seeded, sourceId: row.gaiaSourceId }));
   return {
     outcomes: others.map(({ key, gl, seeded, sourceId }) => ({ key, outcome: { kind: 'cns5-covered', gl, seeded, sourceId } })),
     identity: others.map(({ key, gl }) => identityRow(key, { tyc: '', hip: '', hd: '', gl, gaia_source_id: '' }, [glDesignation(gl)])),

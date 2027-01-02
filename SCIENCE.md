@@ -130,12 +130,11 @@ enough to see it.
       red rows the relation's colour bound excludes
       ([The ci cascade](scripts/catalog/photometry/README.md#the-ci-cascade)).
 - **AT-HYG v3.3** (stellar catalogue): https://codeberg.org/astronexus/athyg
-  — maintained by David Nash. The build's one AT-HYG-derived input is the
-  frozen `data/athyg/inherited-spine.tsv`, read for its record of AT-HYG's
-  merge decisions — which designations name one star, and which Gaia source
-  it bound — that no primary supplies. The upstream
-  `data/athyg/athyg_33_classic_ids.csv` stays committed as provenance and is
-  **not** a build input; nothing on the `build:catalog` path may read it.
+  — maintained by David Nash. No build input is
+  AT-HYG's or derived from it. The frozen `data/athyg/inherited-spine.tsv`, its
+  record of which designations name one star, and the upstream
+  `data/athyg/athyg_33_classic_ids.csv` stay committed as provenance, read by two
+  audits and a guard.
   Membership is the primaries-derived manifest at
   `data/membership/membership-manifest.tsv`, which the record build walks;
   every field on a record is sourced from a first-order catalogue this build

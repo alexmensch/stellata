@@ -1,4 +1,4 @@
-// The record-parity dropped list's committed codec, beside the additions ledger it is the counterpart to.
+// The record-parity dropped list's committed codec, on the component ledger's own key columns.
 
 import { defineArtifact } from '../../../util/tsv/artifact-pure';
 import {

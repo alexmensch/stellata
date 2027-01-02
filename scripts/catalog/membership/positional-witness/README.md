@@ -99,8 +99,8 @@ dispositions (`data/membership/binding-review-dispositions.tsv`) put V/70A
 own coordinates: Gl 629.3 at 99.9″ and GJ 1001 at 117.2″, both kept on proper
 motion rather than position. Over the 130 GJs AT-HYG alone joined to a Tycho-2
 entry the separations ran continuously to 13.5″ and then jumped to 20.7″, and 15″
-sat in that gap. Over the 784 records shipping a GJ V/70A prints without an HD,
-713 lie inside it, the largest at 14.5″ and the next at 15.5″. The separation does
+sat in that gap. Over the 785 records shipping a GJ V/70A prints without an HD,
+714 lie inside it, the largest at 14.5″ and the next at 15.5″. The separation does
 not say whose star the number is: V/70A's own motion and
 brightness put it on the record for four of them, at 20.7″, 35″, 37″ and 77″
 ([Disposing an unlinked cell](../merge-derivation/README.md#disposing-an-unlinked-cell)).

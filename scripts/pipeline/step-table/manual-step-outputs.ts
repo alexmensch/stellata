@@ -100,7 +100,7 @@ export const MANUAL_STEPS: readonly ManualStep[] = [
     'scripts/refresh/simbad-values/simbad-values-outputs.ts', 'SIMBAD_VALUES_OUTPUTS',
   ),
   tsManual(
-    { kind: 'pull' }, 'refresh:simbad-tyc-hd', 'scripts/refresh/simbad-tyc-hd/refresh-simbad-tyc-hd.ts',
+    { kind: 'pull', owable: true }, 'refresh:simbad-tyc-hd', 'scripts/refresh/simbad-tyc-hd/refresh-simbad-tyc-hd.ts',
     'scripts/refresh/simbad-tyc-hd/simbad-tyc-hd-outputs.ts', 'SIMBAD_TYC_HD_OUTPUTS',
   ),
   tsManual(

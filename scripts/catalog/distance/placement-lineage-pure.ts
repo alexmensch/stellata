@@ -5,7 +5,7 @@ import {
   decodeLineageLine, lineageLineCode, paramsOf, stageLines,
   type LineageLine, type LineageParams, type LineageRow, stageRow,
 } from '../lineage/lineage-row-pure';
-import { enumParam } from '../lineage/reason-codes/code-params-pure';
+import { enumParam, textParam } from '../lineage/reason-codes/code-params-pure';
 import { outcomeCode, refusalCode, retired, stageCodes, withParams } from '../lineage/reason-codes/reason-codes-pure';
 import { sourceRowRefText, type AnySourceRowRef } from '../../util/sources/row-ref-pure';
 import type { Tycho2SolutionKind } from '../measured-position/source-positions-pure';
@@ -191,6 +191,7 @@ export const PLACEMENT_CODES = stageCodes(PLACEMENT_LINEAGE.stage, {
   'park.no-v-magnitude': outcomeCode('2026-10-30', 'No V tier lights the record, so it has no brightness.', PARK),
   'park.no-position': outcomeCode('2026-10-30', 'No direction tier states where the record is on the sky.', PARK),
   'deferred.binary-component': outcomeCode('2026-12-01', 'No parallax tier reaches the record, but a multiples.tsv secondary carries its Gaia source as its own, so companion promotion places it from its pair.'),
+  'deferred.bridged-component': withParams(outcomeCode('2027-01-02', 'The record has no Gaia source or HIP, and a same-as edge names it as params.mint_key, a component multiples.tsv lists with no identifier of its own, so companion promotion places it from its pair.'), { mint_key: textParam() }),
 });
 
 type Branch = Parameters<typeof PLACEMENT_CODES.code>[0];
@@ -210,6 +211,7 @@ type ParamsOf<B extends Branch> =
   B extends `${string}.refused.${string}` ? Tier
   : B extends 'rv.rejected-above-ceiling' ? Tier
   : B extends `park.${string}` ? IdentityCells
+  : B extends 'deferred.bridged-component' ? { mint_key: string }
   : Record<string, never>;
 
 /** The LMC layer's verdict on a placed record. */
@@ -244,9 +246,19 @@ export type Placement =
   }
   | {
     readonly kind: 'deferred-to-component';
+    readonly by: 'gaia-source';
     readonly key: string;
     readonly ids: RecordIdentifiers;
     readonly parallax: Extract<ParallaxResolution, { via: 'none' }>;
+  }
+  | {
+    /** Deferred on its identity alone, before any tier is asked. */
+    readonly kind: 'deferred-to-component';
+    readonly by: 'same-as';
+    readonly key: string;
+    readonly ids: RecordIdentifiers;
+    /** The synthetic id promotion mints the component on. */
+    readonly mintKey: string;
   }
   | {
     readonly kind: 'placed';
@@ -348,6 +360,10 @@ export function placementLineageRows(p: Placement): LineageRow[] {
       park(p);
       return out;
     case 'deferred-to-component':
+      if (p.by === 'same-as') {
+        row('deferred.bridged-component', { mint_key: p.mintKey }, []);
+        return out;
+      }
       parallax(p.parallax);
       row('deferred.binary-component', none, []);
       return out;
@@ -409,6 +425,7 @@ export function parkedRecord(p: ParkedPlacement): ParkedRecord {
 
 /** Null where a tier placed the row, or none refused a parallax on it. */
 export function refusedRecord(p: ParkedPlacement | DeferredPlacement): RefusedRecord | null {
+  if (p.kind === 'deferred-to-component' && p.by === 'same-as') return null;
   if (p.parallax.via !== 'none' || p.parallax.refusals.length === 0) return null;
   const { gaiaSourceId, hip } = p.ids;
   return { gaiaSourceId, hip, refusedPlxMas: p.parallax.refusals.map((r) => r.mas), originKey: p.key };

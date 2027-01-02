@@ -1,10 +1,12 @@
-// A baseline written before its spine-founded records were keyed on a primary's row, read under their new origin keys. See README.md#re-founding.
+// A baseline written before every record of a Tycho-2 entry was keyed on that entry's row, read under their new origin keys. See README.md#re-founding.
 
 import { compareUtf8, decodeLineageLine, encodeLineageLine, evidenceTexts, sortLineageLines, type LineageLine } from '../lineage-row-pure';
 import { IDENTITY_COLUMNS, type IdentityRow } from './identity-pure';
 
-export const SPINE_KEY = 'spine:';
-const SPINE_KEYS = /\bspine:\d+/g;
+/** The prefixes a record's key no longer has: a spine line, and an IV/25 row. */
+const OLD_KEYS = ['spine:', 'iv25:'] as const;
+const OLD_KEY = /\b(?:spine|iv25):[\d-]+/g;
+export const holdsOldKey = (text: string | Buffer): boolean => OLD_KEYS.some((prefix) => text.includes(prefix));
 
 /** Each old key's new one. */
 export type Refounding = ReadonlyMap<string, string>;
@@ -21,11 +23,11 @@ const contentOf = (row: IdentityRow): string => IDENTITY_COLUMNS.filter((c) => c
 export function refoundingOf(
   before: Iterable<IdentityRow>, current: Iterable<IdentityRow>,
 ): { readonly keys: Refounding; readonly unmatched: number } {
-  let spineKeyed = 0;
+  let oldKeyed = 0;
   const oldKeys = new Map<string, string | null>();
   for (const row of before) {
-    if (!row.key.startsWith(SPINE_KEY)) continue;
-    spineKeyed++;
+    if (!OLD_KEYS.some((prefix) => row.key.startsWith(prefix))) continue;
+    oldKeyed++;
     const content = contentOf(row);
     oldKeys.set(content, oldKeys.has(content) ? null : row.key);
   }
@@ -38,11 +40,11 @@ export function refoundingOf(
     out.set(old, row.key);
   }
   for (const old of shared) out.delete(old);
-  return { keys: out, unmatched: spineKeyed - out.size };
+  return { keys: out, unmatched: oldKeyed - out.size };
 }
 
 function refoundedLine(line: LineageLine, refounding: Refounding): LineageLine {
-  const row = decodeLineageLine(line.replace(SPINE_KEYS, (old) => refounding.get(old) ?? old) as LineageLine);
+  const row = decodeLineageLine(line.replace(OLD_KEY, (old) => refounding.get(old) ?? old) as LineageLine);
   return encodeLineageLine({ ...row, evidence: evidenceTexts(row.key, row.evidence) }) as LineageLine;
 }
 
@@ -50,12 +52,12 @@ function refoundedLine(line: LineageLine, refounding: Refounding): LineageLine {
 export function* refoundedLines(lines: () => Iterable<LineageLine>, refounding: Refounding): Generator<LineageLine> {
   const moved: LineageLine[] = [];
   for (const line of lines()) {
-    if (line.includes(SPINE_KEY)) moved.push(refoundedLine(line, refounding));
+    if (holdsOldKey(line)) moved.push(refoundedLine(line, refounding));
   }
   const sorted = sortLineageLines(moved);
   let next = 0;
   for (const line of lines()) {
-    if (line.includes(SPINE_KEY)) continue;
+    if (holdsOldKey(line)) continue;
     while (next < sorted.length && compareUtf8(sorted[next], line) < 0) yield sorted[next++];
     yield line;
   }

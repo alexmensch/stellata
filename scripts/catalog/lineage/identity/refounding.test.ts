@@ -43,8 +43,8 @@ describe('baselineKeys', () => {
     expect(keysOf('i259:2', now, now, identity('spine:5', '9-9-2'))).toEqual({ kind: 'current' });
   });
 
-  it('says so when membership rotated twice and the old identity file is gone', () => {
+  it.each(['spine:6', 'iv25:9-9-3'])('says so when membership rotated twice and the old identity file is gone: %s', (old) => {
     const now = identity('i259:3', '9-9-3');
-    expect(keysOf('spine:6', identity('spine:6', '9-9-3'), now, now)).toEqual({ kind: 'lost' });
+    expect(keysOf(old, identity(old, '9-9-3'), now, now)).toEqual({ kind: 'lost' });
   });
 });

@@ -145,16 +145,18 @@ worktree has no `.venv` ([Python environment](../dust/README.md#python-environme
 ### An owed re-pull
 
 While a pull's service is down, one the step table marks `owable` can be **owed**:
-its request has moved, and the build goes on from its last answers. Three are.
+its request has moved, and the build goes on from its last answers. Four are.
 `refresh:tycho2`: `build:membership` fails on a shipped entry with no Tycho-2
 row (`tycho2Cover`), so none is read as an entry Tycho-2 lacks.
 `refresh:simbad-sptype` and `refresh:simbad-values`: a key they never asked
 reaches no row, and the reader goes on to its next source or witness, or
 queues the record. What `simbad_sptype.tsv` can then miss is a second object
-holding a key one object already claims, which only the re-pull shows. Every
+holding a key one object already claims, which only the re-pull shows.
+`refresh:simbad-tyc-hd`: its table has a row for every key asked, so a reader
+tells an unasked one apart; a seed's HD it could decide is marked
+(`seed.hd.unasked`) and the close-pair rule throws. Every
 other SIMBAD pull has a reader that takes absence as SIMBAD's answer, so an
-unasked key would pass its check unasked: no HD for a Tycho entry lets a pair
-move stand (`refresh:simbad-tyc-hd`), no component letter lets a source past
+unasked key would pass its check unasked: no component letter lets a source past
 the sibling gate (`refresh:simbad-wds-xids`), no object for a HIP keeps the
 label (`refresh:simbad-idents`). Marking one takes a reader that tells
 unasked from unanswered first.

@@ -1,10 +1,10 @@
 // `pnpm run build:membership` — emit data/membership/: the membership manifest,
-// the record-parity additions ledger (/docs/catalog-driver.md#61-record-parity) and the binding review queue, plus the label
+// the component ledger and the binding review queue, plus the label
 // merge's review queue. See README.md.
 
 import { emitArtifacts, type Check } from '../../util/emit-artifacts';
 import { stepInputHashes } from '../../util/step-input-hashes';
-import { artifactRows, readArtifact } from '../../util/sources/source';
+import { artifactRows } from '../../util/sources/source';
 import { MEMBERSHIP_OUTPUTS } from './membership-manifest-outputs';
 import { identityText } from '../lineage/identity/identity-pure';
 import { KEY_CHANGE_KINDS } from '../lineage/lineage-diff-pure';
@@ -34,7 +34,6 @@ import {
 import { readFloorSelection } from './magnitude-term/magnitude-selection';
 import { hipReadings } from './positional-witness/positional-witness-pure';
 import { magnitudeTermBlock, magnitudeTermSummary } from './magnitude-term/magnitude-term-pure';
-import { INHERITED_SPINE } from '../spine/inherited-spine-tsv';
 import { ORIGIN_KEYS } from './origin-keys';
 import { loadPrimaryTables } from '../spine/primaries-tables';
 import {
@@ -43,7 +42,7 @@ import {
   membershipRecords,
   type MembershipDecisions,
 } from './membership-manifest-pure';
-import { ADDITIONS_LEDGER } from './additions-ledger-tsv';
+import { COMPONENT_LEDGER } from './component-ledger-tsv';
 import { BINDING_REVIEW } from './binding-review-tsv';
 import { FLAMSTEED_REFUSAL_LEDGER } from '../flamsteed/flamsteed-refusals-tsv';
 import { releaseDiff, releaseDiffCounts } from './release-baseline/release-changes-pure';
@@ -72,7 +71,6 @@ function baselineBindingRows(baselineDir: string): Iterable<LineageRow> {
 export async function loadAndDecide(): Promise<{
   decisions: MembershipDecisions; tycho2Check: Check; magnitudeBlock: ReturnType<typeof magnitudeTermBlock>;
 }> {
-  const spine = readArtifact(INHERITED_SPINE);
   const tables = await loadPrimaryTables();
   const { evidence, gaiaAstrometry, wdsXids } = loadBindingEvidence(
     printedVLookups(loadHipVMag(), tables.tycho2, tables.gliese),
@@ -81,7 +79,6 @@ export async function loadAndDecide(): Promise<{
   const readings = hipReadings(hip2, tables.tycho2);
   const magnitudeTerm = await readFloorSelection(readings);
   const decisions = decideMembership({
-    spine,
     tables,
     overlay: overlayMap(artifactRows(CLASSIC_ID_OVERLAY)),
     overrides: CLASSIC_ID_OVERRIDES.read(),
@@ -144,7 +141,7 @@ export async function main(): Promise<void> {
     files: {
       labelFlips: LABEL_FLIPS.serialize(result.flips),
       manifest: MEMBERSHIP_MANIFEST.serialize(result.rows),
-      additions: ADDITIONS_LEDGER.serialize(result.ledger),
+      components: COMPONENT_LEDGER.serialize(result.components),
       bindingReview: BINDING_REVIEW.serialize(result.bindingReview),
       flamsteedRefusals: FLAMSTEED_REFUSAL_LEDGER.serialize(result.flamsteedRefusals),
       releaseChanges: RELEASE_CHANGE_LIST.serialize(sinceRelease.changes),

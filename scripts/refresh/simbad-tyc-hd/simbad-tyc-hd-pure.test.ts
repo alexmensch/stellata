@@ -26,10 +26,11 @@ describe('tycHdRows', () => {
       .toEqual([['7570-1585-1', '1', '* f Eri A', '24072']]);
   });
 
-  it('ships nothing for an unresolved TYC, or one whose object holds no HD', () => {
-    expect(tycHdRows(['1-1-1'], new Map(), new Map(), new Map())).toEqual([]);
-    expect(tycHdRows(['1-1-1'], new Map([['1-1-1', 1]]), hds(1), new Map())).toEqual([]);
-    expect(tycHdRows(['1-1-1'], new Map([['1-1-1', 1]]), new Map(), new Map())).toEqual([]);
+  it('writes the key alone for an unresolved TYC, or one whose object holds no HD', () => {
+    const asked = [['1-1-1', null, null, null]];
+    expect(tycHdRows(['1-1-1'], new Map(), new Map(), new Map())).toEqual(asked);
+    expect(tycHdRows(['1-1-1'], new Map([['1-1-1', 1]]), hds(1), new Map())).toEqual(asked);
+    expect(tycHdRows(['1-1-1'], new Map([['1-1-1', 1]]), new Map(), new Map())).toEqual(asked);
   });
 
   it('joins every HD an object holds rather than picking one', () => {
@@ -58,7 +59,7 @@ describe('the run', () => {
     ));
     const result = await pull(['40-1338-1']).run(ask, () => {});
     expect(result.rows.tycHd).toEqual([['40-1338-1', '6373490', '* alf Psc A', '12447|12447A']]);
-    expect(result.checks.map((c) => c.kind)).toEqual(['pass']);
+    expect(result.checks.map((c) => c.kind)).toEqual(['pass', 'fail']);
   });
 
   it('refuses a TYC SIMBAD answers under two objects', async () => {
@@ -70,6 +71,15 @@ describe('the run', () => {
 describe('the gates', () => {
   it('a collapsed request falls outside the band', () => {
     expect(bandCheck('tycHd', 12, TYC_HD_TABLE.band).kind).toBe('fail');
+  });
+
+  it('a reply that loses a share of the HDs falls outside the band of the rows that carry one', async () => {
+    const asked = Array.from({ length: TYC_HD_TABLE.band.min }, (_, i) => `1-${i + 1}-1`);
+    const { ask } = fakeAsk(simbad({}));
+    const pull = tycHdPull(declareOutputs({ tycHd: 'unused.tsv' }), { request: tycho2Request(asked, []), requestFrom: [] });
+    const { rows, checks } = await pull.run(ask, () => {});
+    expect(bandCheck('tycHd', rows.tycHd.length, TYC_HD_TABLE.band).kind).toBe('pass');
+    expect(checks.map((c) => c.kind)).toEqual(['pass', 'fail']);
   });
 
   it('a missing or re-attributed spot row fails', () => {

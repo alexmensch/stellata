@@ -62,6 +62,7 @@ gl:GJ_47	gl:Gl_47	V/70A prints this number under Gl, which the record now shows 
 gl:GJ_513	gl:Gl_513	V/70A prints this number under Gl, which the record now shows where CNS5's row had it under GJ; both designations name the same star, and gl: is its only canonical key
 gl:GJ_388	gl:Gl_388	V/70A prints this number under Gl, which the record now shows where CNS5's row had it under GJ; both designations name the same star, and gl: is its only canonical key
 gl:GJ_452.1	gl:Gl_452.1	V/70A prints this number under Gl, which the record now shows where CNS5's row had it under GJ; both designations name the same star, and gl: is its only canonical key
+gl:GJ_165B	gl:Gl_165B	V/70A prints this number under Gl, which the record now shows where CNS5's row had it under GJ; both designations name the same star, and gl: is its only canonical key
 gl:GJ_3997A	gl:GJ_3997	CNS5 and V/70A letter this star differently and the record now shows V/70A's form; both designations name the one star, and gl: is its only canonical key
 gl:GJ_3212A	gl:GJ_3212	CNS5 and V/70A letter this star differently and the record now shows V/70A's form; both designations name the one star, and gl: is its only canonical key
 gl:GJ_3344A	gl:GJ_3344	CNS5 and V/70A letter this star differently and the record now shows V/70A's form; both designations name the one star, and gl: is its only canonical key
@@ -77,3 +78,5 @@ synth:18176+0333-Ab	synth:18176+0333-Bb	component re-lettered: SIMBAD's A and B 
 synth:01243+5858-Cb	synth:01243+5858-Ab	component re-lettered: SIMBAD's C is WDS's A (HIP 6562, G 7.1, 47 arcsec from B), so the Gaia NSS companion of 413958332503162496 is A's (same physical star)
 synth:04331+2410-b1	synth:04331+2410-Ab1	WDS writes the pair as Aa,b1, short for Ab1 (its own Ab1,2 row and the MSC's Ab1,Ab2); the letter is now read whole (same physical star)
 synth:04331+2410-b2	synth:04331+2410-Ab2	WDS writes the pair as Aa,b2, short for Ab2 (its own Ab1,2 row and the MSC's Ab1,Ab2); the letter is now read whole (same physical star)
+synth:15232+3017-B	hd:137108	η CrB B: the record (Gliese's B, IV/25's own Tycho-2 entry) is the WDS component promotion mints with no Gaia source or HIP of its own; the star is drawn once, from its pair
+synth:13100+1732-B	hd:114379	α Com B: the record (Gliese's B, IV/25's own Tycho-2 entry) is the WDS component promotion mints with no Gaia source or HIP of its own; the star is drawn once, from its pair
