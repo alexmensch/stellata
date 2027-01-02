@@ -104,7 +104,7 @@ looks up the period+amp. Two independent gates:
   ([The designation constellation](../../classic-ids/designation-constellation/README.md#the-designation-constellation)).
 - **Rendering** (pulsation) — period / amplitude / varType apply only
   when the GCVS main table gave that name a parseable period+amplitude
-  (~<!-- count:build-catalog/gcvsMatched k2 -->4.6k<!-- /count -->, `gcvsMatched`). Aperiodic variables — flare stars
+  (~<!-- count:build-catalog/gcvsMatched k2 -->4.5k<!-- /count -->, `gcvsMatched`). Aperiodic variables — flare stars
   (Proxima = V0645 Cen), RCB (R CrB), irregular (T Tau), novae
   (V1500 Cyg) — are named for search but never pulsate.
 

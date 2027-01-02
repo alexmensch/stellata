@@ -243,8 +243,8 @@ why the arithmetic is stated:
 
 | Resident | Size |
 | --- | --- |
-| Static record table (12 × f32 per star) | <!-- count:build-catalog/recordCount -->980,862<!-- /count --> × 48 B ≈ 44.9 MiB |
-| Position table (3 × f32 per star) | <!-- count:build-catalog/recordCount -->980,862<!-- /count --> × 12 B ≈ 11.2 MiB |
+| Static record table (12 × f32 per star) | <!-- count:build-catalog/recordCount -->980,863<!-- /count --> × 48 B ≈ 44.9 MiB |
+| Position table (3 × f32 per star) | <!-- count:build-catalog/recordCount -->980,863<!-- /count --> × 12 B ≈ 11.2 MiB |
 | Three scalar tables (f32 per star each) | 3 × 3.7 MiB ≈ 11.2 MiB |
 
 The static table's `Float32Array` stays on the JS heap after upload

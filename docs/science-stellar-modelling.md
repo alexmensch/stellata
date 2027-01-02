@@ -35,7 +35,7 @@ to published radii (Sol 1.03 vs canonical 1.0, Vega 2.69 vs ~2.7,
 Rigel 77 vs ~74, all within ~10%; Sirius runs 1.92 vs interferometric
 1.71 — the class-table BC for its Am composite overshoots ~12% — and
 the extreme supergiants land low where the de-extincted AT-HYG mean
-magnitude sits under the literature mean, Betelgeuse 577 vs 764⁺¹¹⁶).
+magnitude sits under the literature mean, Betelgeuse 491 vs 764⁺¹¹⁶).
 The bright Gaia-saturated set has no Apsis row, so these ride the
 class table. A star its own dust dims ([which stars](/scripts/catalog/parse/gcvs/README.md#dust-dimmed-stars))
 takes its published temperature and that temperature's BC instead
@@ -355,7 +355,7 @@ eclipsing pair with an orbit dims through the geometric-occlusion field.
 
 GCVS rows without a parseable period, or with zero amplitude, are
 skipped at build time — that excludes constant stars, supernovae, and
-irregular variables. Typical match rate: ~<!-- count:build-catalog/variableCount k2 -->4.6k<!-- /count --> of ~<!-- count:build-catalog/recordCount k2 -->980k<!-- /count --> catalog records (`variableCount`).
+irregular variables. Typical match rate: ~<!-- count:build-catalog/variableCount k2 -->4.5k<!-- /count --> of ~<!-- count:build-catalog/recordCount k2 -->980k<!-- /count --> catalog records (`variableCount`).
 
 Implementation: `../src/client/webgpu/star/star-vertex-tsl.ts` (`iPulsationCode`) and `src/client/camera/controls/star-physics.ts` (CPU-side
 `renderedSizePx` mirror); see [Variable-star pulsation](/src/client/star-pipeline/pulsation/README.md#variable-star-pulsation)

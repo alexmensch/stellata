@@ -37,7 +37,7 @@ epoch is its minimum, mid-eclipse.
    anchored.
 
 `pulsationAnchors` in `../../build-catalog-expected.json` pins how many stars
-each supplies: <!-- count:build-catalog/pulsationAnchors.gaia -->451<!-- /count -->, <!-- count:build-catalog/pulsationAnchors.gcvs -->37<!-- /count --> and <!-- count:build-catalog/pulsationAnchors.none -->6<!-- /count -->.
+each supplies: <!-- count:build-catalog/pulsationAnchors.gaia -->451<!-- /count -->, <!-- count:build-catalog/pulsationAnchors.gcvs -->35<!-- /count --> and <!-- count:build-catalog/pulsationAnchors.none -->6<!-- /count -->.
 
 Gaia goes first because its maxima are recent, 2014 to 2017, where `M0` is a
 median <!-- count:build-catalog/cepheidGcvsMiss.medianYears d1 -->38.0<!-- /count --> years older for Cepheids and <!-- count:build-catalog/rrLyraeGcvsMiss.medianYears d1 -->41.6<!-- /count --> for RR Lyrae, and a small error in

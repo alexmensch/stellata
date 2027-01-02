@@ -202,7 +202,7 @@ republish; a re-pull is warranted only when the request set moves.
 
 - `scripts/catalog/tycho2-parse.ts` → the direction, PM and V cascades'
   `tycho2` tier, on <!-- count:build-catalog/placement.direction.tycho2.mean -->68<!-- /count --> direction rows placed from the mean solution, <!-- count:build-catalog/placement.direction.tycho2.observed -->8<!-- /count --> from
-  the observed cell and <!-- count:build-catalog/placement.direction.tycho2.photocentre -->4<!-- /count --> on a photocentre, and <!-- count:build-catalog/brightness-colour.v.tycho2.inside-bt-vt-range -->187<!-- /count --> + <!-- count:build-catalog/brightness-colour.v.tycho2.outside-bt-vt-range -->6<!-- /count --> V rows, inside and
+  the observed cell and <!-- count:build-catalog/placement.direction.tycho2.photocentre -->4<!-- /count --> on a photocentre, and <!-- count:build-catalog/brightness-colour.v.tycho2.inside-bt-vt-range -->126<!-- /count --> + <!-- count:build-catalog/brightness-colour.v.tycho2.outside-bt-vt-range -->3<!-- /count --> V rows, inside and
   outside the BT/VT transform's range. The rest of the no-Gaia astrometry cohort:
   <!-- count:build-catalog/placement.direction.cns5 -->3<!-- /count --> rows route CNS5 on a GJ
   number and <!-- count:build-catalog/placement.direction.simbad -->75<!-- /count --> route SIMBAD, none of them carrying a TYC

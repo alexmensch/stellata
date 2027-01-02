@@ -104,12 +104,12 @@ Two kinds of variable leave this order: a star [its own dust dims](#dust-dimmed-
 and a [pulsating one](#pulsating-stars) GCVS prints a V range for.
 
 Per-tier routing, the stage's count block over every row that reached the V step
-([Brightness-colour lineage](#brightness-colour-lineage)): `gaia_riello` **<!-- count:build-catalog/brightness-colour.v.gaia-riello.gaia-colour -->956,593<!-- /count -->** at Gaia's own colour and
-**<!-- count:build-catalog/brightness-colour.v.gaia-riello.combined-colour -->7,240<!-- /count -->** combined with Tycho-2's ·
-`printed_hip` **<!-- count:build-catalog/brightness-colour.v.printed-hip.gaia-not-applicable -->951<!-- /count -->** where Gaia's relation does not apply
-and **<!-- count:build-catalog/brightness-colour.v.printed-hip.brightest-of-dust-dimmed -->2<!-- /count -->** as a dust-dimmed star's brightest reading · `tycho2` **<!-- count:build-catalog/brightness-colour.v.tycho2.inside-bt-vt-range -->187<!-- /count -->** inside its counted
-colour range and **<!-- count:build-catalog/brightness-colour.v.tycho2.outside-bt-vt-range -->6<!-- /count -->** outside · `gliese` **<!-- count:build-catalog/brightness-colour.v.gliese -->22<!-- /count -->** · `curated`
-**<!-- count:build-catalog/brightness-colour.v.curated -->1<!-- /count -->**, residual `none` **<!-- count:build-catalog/brightness-colour.v.none -->636<!-- /count -->** — rows no tier lights, which park
+([Brightness-colour lineage](#brightness-colour-lineage)): `gaia_riello` **<!-- count:build-catalog/brightness-colour.v.gaia-riello.gaia-colour -->954,947<!-- /count -->** at Gaia's own colour and
+**<!-- count:build-catalog/brightness-colour.v.gaia-riello.combined-colour -->7,230<!-- /count -->** combined with Tycho-2's ·
+`printed_hip` **<!-- count:build-catalog/brightness-colour.v.printed-hip.gaia-not-applicable -->770<!-- /count -->** where Gaia's relation does not apply
+and **<!-- count:build-catalog/brightness-colour.v.printed-hip.brightest-of-dust-dimmed -->2<!-- /count -->** as a dust-dimmed star's brightest reading · `tycho2` **<!-- count:build-catalog/brightness-colour.v.tycho2.inside-bt-vt-range -->126<!-- /count -->** inside its counted
+colour range and **<!-- count:build-catalog/brightness-colour.v.tycho2.outside-bt-vt-range -->3<!-- /count -->** outside · `gliese` **<!-- count:build-catalog/brightness-colour.v.gliese -->22<!-- /count -->** · `curated`
+**<!-- count:build-catalog/brightness-colour.v.curated -->1<!-- /count -->**, residual `none` **<!-- count:build-catalog/brightness-colour.v.none -->635<!-- /count -->** — rows no tier lights, which park
 as `no_v_magnitude`, so a shipped record never carries it (`ShippedBrightness`'s
 type rules it out).
 

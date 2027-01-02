@@ -168,8 +168,8 @@ the committed build (`recordCount` in `../../build-catalog-expected.json`):
 | source_id union | 973,222 | 973,222 | 973,600 |
 | manifest rows carrying no `gaia_source_id` | + 5,938 | + 5,938 | + 1,515 |
 | companions promoted to their own record | + 16,226 | **+ 14,656** | + <!-- count:build-catalog/promotion.minted.keyed -->4,190<!-- /count --> keyed + <!-- count:build-catalog/promotion.minted.synthetic -->11,662<!-- /count --> synthetic |
-| rows parked, so never a record | − 10,429 | **− 10,748** | − (<!-- count:build-catalog/placement.park.no-parallax-published -->7,079<!-- /count --> + <!-- count:build-catalog/placement.park.refused-no-defensible-parallax -->2,225<!-- /count --> + <!-- count:build-catalog/placement.park.no-v-magnitude -->636<!-- /count --> + <!-- count:build-catalog/placement.park.no-position -->0<!-- /count -->) |
-| **records** | ~984,957 | **983,068** | **<!-- count:build-catalog/recordCount -->980,862<!-- /count -->** |
+| rows parked, so never a record | − 10,429 | **− 10,748** | − (<!-- count:build-catalog/placement.park.no-parallax-published -->7,079<!-- /count --> + <!-- count:build-catalog/placement.park.refused-no-defensible-parallax -->2,225<!-- /count --> + <!-- count:build-catalog/placement.park.no-v-magnitude -->635<!-- /count --> + <!-- count:build-catalog/placement.park.no-position -->0<!-- /count -->) |
+| **records** | ~984,957 | **983,068** | **<!-- count:build-catalog/recordCount -->980,863<!-- /count -->** |
 
 The manifest side reproduced exactly: `build:membership` at the floor wrote
 979,160 rows and every primaries-side count held. Both build-side terms
@@ -193,7 +193,7 @@ rows reach the record only through a stored same-as edge
 |---|---|---|---|
 | `no_parallax_published` | 3,423 | 9,032 | <!-- count:build-catalog/placement.park.no-parallax-published -->7,079<!-- /count --> |
 | `refused_no_defensible_parallax` | 975 | 1,027 | <!-- count:build-catalog/placement.park.refused-no-defensible-parallax -->2,225<!-- /count --> |
-| `no_v_magnitude` | 688 | 688 | <!-- count:build-catalog/placement.park.no-v-magnitude -->636<!-- /count --> |
+| `no_v_magnitude` | 688 | 688 | <!-- count:build-catalog/placement.park.no-v-magnitude -->635<!-- /count --> |
 | `no_position` | 1 | 1 | <!-- count:build-catalog/placement.park.no-position -->0<!-- /count --> |
 
 The newcomers publish no parallax at 0.931%, not the projected 0.887%, and the
@@ -304,7 +304,7 @@ these buffers both say to re-derive rather than trust a byte count
 ([compaction](/src/client/webgpu/star/compaction/README.md#what-it-costs-and-what-it-holds) and
 [extinction](/src/client/webgpu/extinction/README.md#what-it-costs-and-what-it-holds), each *What it costs, and what it holds*):
 
-| resident | B/star | at <!-- count:build-catalog/recordCount -->980,862<!-- /count --> records |
+| resident | B/star | at <!-- count:build-catalog/recordCount -->980,863<!-- /count --> records |
 |---|---|---|
 | static record table (`STAR_STATIC_STRIDE`, 12 floats) | 48 | 44.9 MiB |
 | forwarded tables (`iPosition` ×3 + three scalars) | 24 | 22.5 MiB |

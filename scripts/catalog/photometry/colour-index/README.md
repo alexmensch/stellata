@@ -30,7 +30,7 @@ B−V = (G−V)(BP−RP) − (G−B)(BP−RP)    inside both relations' validity
 Per-tier routing over the shipped records: `gaia_relation` **<!-- count:build-catalog/brightness-colour.ci.gaia-relation.gaia-colour -->874,985<!-- /count -->** at Gaia's
 own colour and **<!-- count:build-catalog/brightness-colour.ci.gaia-relation.combined-colour -->7,215<!-- /count -->** combined with Tycho-2's ·
 `printed_hip_bv` **<!-- count:build-catalog/brightness-colour.ci.printed-hip-bv -->9,328<!-- /count -->** · `gspc` **<!-- count:build-catalog/brightness-colour.ci.gspc -->12,106<!-- /count -->** ·
-`spectral_derived` **<!-- count:build-catalog/brightness-colour.ci.spectral-derived -->3,765<!-- /count -->** · `none` **<!-- count:build-catalog/brightness-colour.ci.none -->57,611<!-- /count -->**, which
+`spectral_derived` **<!-- count:build-catalog/brightness-colour.ci.spectral-derived -->3,766<!-- /count -->** · `none` **<!-- count:build-catalog/brightness-colour.ci.none -->57,611<!-- /count -->**, which
 bakes the solar colour. The relation carries the bulk; the two measured tiers under
 it take the rows past its colour and saturation bounds, and the rest reach
 neither and take a derived colour or none.

@@ -10680,3 +10680,4 @@ sid	date	event	code	params	successor	build_version
 988686	2027-01-02	mint	membership.admit.i239.none	{"key":"i239:24078"}		
 988687	2027-01-02	mint	membership.admit.cns5.crosswalk-gated	{"key":"cns5:4967"}		
 988688	2027-01-02	mint	membership.admit.cns5.crosswalk-gated	{"key":"cns5:3843"}		
+988689	2027-01-02	mint	membership.admit.tycho2.crosswalk-gated	{"key":"i259:3564-982-1"}		

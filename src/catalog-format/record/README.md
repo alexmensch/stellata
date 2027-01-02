@@ -322,7 +322,7 @@ limit). Two things follow from the ramp, and both are the point:
   which is a near-constant perceptual step (a magnitude is ~2.5× the count,
   so a doubling is ~0.75 mag). Past the 16 MiB ceiling each chunk is a flat
   ~161k records instead, ~0.3 mag apiece at this density. Measured,
-  cumulative, today's <!-- count:build-catalog/recordCount -->980,862<!-- /count -->-record build; the build prints this table's
+  cumulative, today's <!-- count:build-catalog/recordCount -->980,863<!-- /count -->-record build; the build prints this table's
   `records` and `complete to V` columns on every run:
 
   | chunk | raw | gz | cumulative gz | records | complete to V |
@@ -336,7 +336,7 @@ limit). Two things follow from the ramp, and both are the point:
   | 6 | 16 MiB | 10.79 MB | 43.15 MB | 635,125 | 10.60 |
   | 7 | 16 MiB | 10.78 MB | 53.93 MB | 796,444 | 10.84 |
   | 8 | 16 MiB | 10.71 MB | 64.64 MB | 957,764 | 11.56 |
-  | 9 | 2.29 MiB | 1.33 MB | 65.98 MB | <!-- count:build-catalog/recordCount -->980,862<!-- /count --> | 26.60 |
+  | 9 | 2.29 MiB | 1.33 MB | 65.98 MB | <!-- count:build-catalog/recordCount -->980,863<!-- /count --> | 26.60 |
 
   The column is the V of the last record so far: every star brighter than it has
   arrived. Chunk 0 also holds the few figure stars fainter than its own. The last
@@ -407,7 +407,7 @@ the raw spectral designation the spectral resolver settled on ("G2 V",
 "M1.5Iab-b", "K0III+K7V", …) for the hover tooltip display. The `g` field carries the GCVS variable-star
 designation (`R CrB`, `VY CMa`, `V0645 Cen`) the cross-match attaches
 (`../../../scripts/catalog/parse/gcvs/README.md`). ~<!-- count:build-catalog/gcvsNamed k3 -->15.2k<!-- /count --> stars are named (`gcvsNamed`), a superset
-of the ~<!-- count:build-catalog/gcvsMatched k2 -->4.6k<!-- /count --> with a renderable period (`gcvsMatched`): a designation is
+of the ~<!-- count:build-catalog/gcvsMatched k2 -->4.5k<!-- /count --> with a renderable period (`gcvsMatched`): a designation is
 attached on name-resolution alone, so aperiodic variables (Proxima =
 V0645 Cen, R CrB, T Tau, novae) are searchable but never pulsate.
 
@@ -429,7 +429,7 @@ Coverage is bounded by what decomposes in `multiples.tsv`
 dropdown's context line; `dc` is the constellation a designation is *named*
 for, and is the one every alias and display label but a Flamsteed number's is built against. `dc`
 ships only where the two diverge AND the entry carries a
-constellation-relative designation (`b`/`f`/`gd`/`g`/`cl`) — **<!-- count:build-catalog/designationConMismatch -->125<!-- /count -->** entries,
+constellation-relative designation (`b`/`f`/`gd`/`g`/`cl`) — **<!-- count:build-catalog/designationConMismatch -->123<!-- /count -->** entries,
 `designationConMismatch` — so the reader's `designationConIndex(dc, c)`
 fallback carries the rest at no wire cost. `fc` is the Flamsteed number's own
 constellation, shipped only where it is neither (16 Lyn is ψ¹⁰ Aur), and

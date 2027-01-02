@@ -267,7 +267,7 @@ navigation (orbit, zoom, pan) works the same everywhere.
 ## Known limitations
 
 - **Only ~<!-- count:build-catalog/pulsatingCount sig2 -->3,000<!-- /count --> variables pulse** — the pulsating types among the
-  ~<!-- count:build-catalog/variableCount sig3 -->4,560<!-- /count --> cross-matched against GCVS (via Gaia, HIP or HD) with a
+  ~<!-- count:build-catalog/variableCount sig3 -->4,500<!-- /count --> cross-matched against GCVS (via Gaia, HIP or HD) with a
   parseable period and amplitude. Eclipsing and ellipsoidal binaries
   carry a period but do not pulse. Variables without a cross-reference, or whose GCVS
   entry lacks a parseable period, render as non-variable.

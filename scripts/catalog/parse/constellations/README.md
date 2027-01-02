@@ -136,7 +136,7 @@ centroid from first paint, off the records chunk 0 carries
 later chunk would read an undecoded `(0,0,0)` there. The sort puts every star a
 figure visits (`figureHips`) straight after Sol
 ([Record order](../../../../src/catalog-format/record/README.md#record-order)), so the highest
-vertex is record <!-- count:build-catalog/figureHighestRecord -->9,975<!-- /count --> against a chunk 0 of
+vertex is record <!-- count:build-catalog/figureHighestRecord -->708<!-- /count --> against a chunk 0 of
 <!-- count:build-catalog/recordsInFirstChunk -->10,012<!-- /count --> records, whatever a lit figure star's brightness. Two things can still fail the
 check: a figure star with no light, which sorts last, and a chunk too small for
 the figures.
