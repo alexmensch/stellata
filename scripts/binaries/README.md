@@ -219,13 +219,12 @@ scripts/binaries/
                                   write, and parseComponentRowKey, its
                                   inverse.
   pairs-pure.ts (+ test)          The pair model: pairs joined from the
-                                  rows (a system with a role missing or
+                                  rows, each with the catalogue that first
+                                  listed it, `source` (a system with a role missing or
                                   doubled, or no WDS id, throws; a companion's
                                   copy of another star's id left out), and
                                   primaryRows, the row each pair's elements
-                                  are read off, which the writer takes. Its
-                                  `source` is the catalogue that first listed
-                                  the pair. Read by
+                                  are read off, which the writer takes. Read by
                                   the catalogue's pair resolution
                                   (../catalog/companions/record-index/).
   pair-fixture.ts                 Test-only: one MultiplesPair from its
