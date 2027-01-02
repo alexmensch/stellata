@@ -77,7 +77,7 @@ import {
   type GlieseIndex,
 } from '../gliese-parse-pure';
 import { tycho2ColourOf, type MatchedEntries } from '../photometry/gaia-photometry/star-colour-pure';
-import { dustDimmedOf, NO_GCVS, type GcvsIndex } from './gcvs/gcvs-index';
+import { NO_GCVS, type GcvsIndex } from './gcvs/gcvs-index';
 import { ciIsObserved, resolveColourIndex } from '../photometry/colour-index-pure';
 import type { GspcColour } from '../photometry/gspc-parse';
 import { printedByHip, type PrintedHipValue } from '../photometry/hip-photometry-parse-pure';
@@ -447,7 +447,7 @@ export function rowResolver({
       tycho2Colour,
       printed,
       curatedV: curated?.vMagnitude ?? null,
-      dustDimmed: dustDimmedOf(gcvs.match(row)),
+      dustDimmed: gcvs.dustDimmed(row),
     };
     const vRes = resolveVMagnitude(vSources);
     if (vRes.via === 'none') {

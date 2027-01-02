@@ -122,8 +122,10 @@ brightness-colour.v.gcvs-max	brightness-colour	none	outcome	live	2027-01-02		The
 brightness-colour.v.gliese	brightness-colour	none	outcome	live	2026-11-08		The printed V/70A V of the record's own GJ, where no tier above answers.
 brightness-colour.v.none	brightness-colour	none	outcome	live	2026-11-08		No V tier lights the record.
 brightness-colour.v.printed-hip	brightness-colour	none	outcome	live	2026-11-08		The printed Hipparcos V of the record's own HIP (I/239), where the Gaia relation does not apply.
+brightness-colour.v.published	brightness-colour	none	outcome	live	2027-01-02		The published V the record holds between fades, for a star its own dust dims (GCVS type RCB or RCB:, or FG Sge).
 brightness-colour.v.refused.colour-out-of-range	brightness-colour	none	refused	live	2026-11-08		The record's Gaia BP−RP lies outside the range the Riello relation is published over.
 brightness-colour.v.refused.dimmed-by-dust	brightness-colour	none	refused	live	2027-01-02		The record is a star its own dust dims (GCVS type RCB or RCB:, or FG Sge), and another of its readings (Gaia DR3, the printed Hipparcos V, GCVS's V at maximum light) is brighter, so less dust stood before the star.
+brightness-colour.v.refused.published-level-stated	brightness-colour	none	refused	live	2027-01-02		The record is a star its own dust dims (GCVS type RCB or RCB:, or FG Sge), and a paper states the V it holds between fades, which this reading is not.
 brightness-colour.v.refused.uncalibrated	brightness-colour	none	refused	live	2026-11-08		The record's Gaia photometry has a band missing or non-finite, or G is brighter than the saturation bound, so the Riello relation does not apply.
 brightness-colour.v.tycho2	brightness-colour	none	outcome	retired	2026-11-08	2026-11-11	Johnson V reduced from the record's own Tycho-2 BT and VT, where no tier above answers.
 brightness-colour.v.tycho2.inside-bt-vt-range	brightness-colour	none	outcome	live	2026-11-11		Johnson V reduced from the record's own Tycho-2 BT and VT, where no tier above answers; BT−VT lies inside the [-0.25, 2.00] range the reduction is counted against.

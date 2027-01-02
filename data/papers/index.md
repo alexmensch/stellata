@@ -438,6 +438,19 @@ AIP Press / Springer, New York (2000); ISBN 0-387-98746-0 · [doi:10.1007/978-1-
 | twilight illuminance 0.008 lx at 12 deg / 0.0006 lx at 18 deg solar depression |  | unverified |  |  |
 | horizontal illuminance 400 lx at 0 deg (geometric terminator) / 3.4 lx at 6 deg solar depression (civil twilight) |  | unverified |  |  |
 
+<a id="crawford2023"></a>
+### Crawford 2023 — A spectral classification system for hydrogen-deficient carbon stars
+
+MNRAS 521, 1674-1699 (2023) · [doi:10.1093/mnras/stad324](https://doi.org/10.1093/mnras/stad324) · [arXiv:2210.04416](https://arxiv.org/abs/2210.04416)
+
+- **Copy:** `submittedVersion`
+
+| Claim | Value | Status | Page | Passage |
+|---|---|---|---|---|
+| Published effective temperatures of 31 hydrogen-deficient carbon stars | R CrB 6750 K, RY Sgr 7250 K, UW Cen 7500 K, WX CrA 5300 K, and others | verified | p. 5, Table 2 | “R CrB            6750          Asplund et al. (2000)” |
+| Spread between methods for one star | up to hundreds of K | verified | p. 3 | “which can vary up to hundreds of degrees K” |
+| Ordinary stars' colours calibrate these stars' temperatures poorly |  | verified | p. 25, Sect. 5.1 | “we concede that this method is extremely likely to introduce a systematic” |
+
 <a id="creevey2023"></a>
 ### Creevey 2023 — Gaia Data Release 3
 
@@ -1793,6 +1806,7 @@ A&A 668, A119 (2022) · [doi:10.1051/0004-6361/202244921](https://doi.org/10.105
 | Claim | Value | Status | Page | Passage |
 |---|---|---|---|---|
 | FG Sge's light curve resembles an R CrB star's |  | verified | p. 2 | “is similar to those of R CrB stars – a class of F–G supergiants in which optically thick dust clouds are ejected in random directions” |
+| Temperature of FG Sge before its dust, from photometry of 1983 | 5500 K | verified | p. 4, Sect. 4 | “which they fit with a photospheric model with T eff = 5500 K” |
 | Distance adopted for FG Sge | 3.0 +1.2 −1.0 kpc | verified | p. 4, Sect. 4 | “In the present work, we adopted a distance of 3.0+1.2” |
 
 <a id="osterbrock2006"></a>
@@ -2274,6 +2288,34 @@ A&A 526, A155 · [doi:10.1051/0004-6361/201016067](https://doi.org/10.1051/0004-
 |---|---|---|---|---|
 | M31 intrinsic integrated (B−V)0 | 0.86 | verified | p. 5, Table 2 | “M 31 U−B B−V V−R R−I B … Intrinsic 0.35 0.86 0.63 0.53 4.10” |
 | M31 intrinsic total m_V | 3.24 | verified | p. 1, Abstract | “the total intrinsic absorption-corrected luminosities of M 31 in the B and the V filters are 4.10 and 3.24 mag, respectively.” |
+
+<a id="tisserand2022"></a>
+### Tisserand 2022 — The dawn of a new era for dustless HdC stars with Gaia eDR3
+
+A&A 667, A83 (2022) · [doi:10.1051/0004-6361/202142916](https://doi.org/10.1051/0004-6361/202142916) · [arXiv:2112.07693](https://arxiv.org/abs/2112.07693)
+
+- **Copy:** `acceptedVersion`
+
+| Claim | Value | Status | Page | Passage |
+|---|---|---|---|---|
+| Distances taken for these stars | the geometric ones of Bailer-Jones et al. (2021) | verified | p. 12 | “For distance estimates, we used the geometric distances inferred by Bailer-Jones et al. (2021)” |
+| Brightest absolute magnitude of the class | M_V ≈ −5.2 at (V−I)₀ 0.3 | verified | p. 15 | “maximum absolute magnitudes recorded for each bin of (V-I)0 colours, starting at (MV , (V-I)0 )∼(-5.2 ; 0.3) mag” |
+| Absolute magnitude of Galactic RCB stars | M_V ≈ −4.5 | verified | p. 20 | “while Galactic RCB stars have MV of -4.5 mag” |
+
+<a id="tisserand2024"></a>
+### Tisserand 2024 — HdC and EHe stars through the prism of Gaia DR3: 3D distribution and Gaia's chromatic PSF effects
+
+A&A 684, A131 (2024) · [doi:10.1051/0004-6361/202348005](https://doi.org/10.1051/0004-6361/202348005) · [arXiv:2309.10148](https://arxiv.org/abs/2309.10148)
+
+- **Copy:** `acceptedVersion`
+
+| Claim | Value | Status | Page | Passage |
+|---|---|---|---|---|
+| Gaia DR3's astrometric fit of R CrB | not valid | verified | p. 1 (abstract) | “the astrometric fits for numerous RCB stars, including R CrB itself, are not valid” |
+| V of R CrB at maximum brightness, and its A_V | 5.8, 0.07 | verified | p. 7, Sect. 3.2 | “Using the apparent magnitudes of 5.8, 7.1, 9.75 and 9.8 mag in the V band, measured at maximum brightness” |
+| Possible distances of R CrB | 0.7–1.4 kpc | verified | p. 7, Sect. 3.2 | “R CrB (0.7 - 1.4)” |
+| Favoured absolute magnitude of R CrB | M_V −5 to −4.5 | verified | p. 17, Sect. 5.2 | “the two most favoured scenarios in which R CrB has an absolute magnitude MV ranging between -5 and -4.5 mag” |
+| V of S Aps, UW Cen and RY Sgr | 9.7, 9.33, 6.36 | verified | p. 8, Sect. 3.2 | “using apparent magnitudes of 9.7, 9.33 and 6.36 mag in V” |
 
 <a id="tokovinin2017"></a>
 ### Tokovinin 2017 — Relative Orbit Orientation in Several Resolved Multiple Systems

@@ -26,9 +26,11 @@ scripts/catalog/parse/gcvs/
   gcvs-index.ts            gcvsIndex, the one match of a star to its entry
                            (Gaia source, then HIP, then HD), and
                            readGcvsIndex, which builds it from both files.
-                           dustDimmedOf / dustDimmedStars: what the V, B−V
-                           and distance cascades read off a match, for one
-                           star or for a whole manifest.
+                           GcvsIndex.dustDimmed / dustDimmedStars: what the
+                           V, B−V and distance cascades read of a dust-dimmed
+                           star, for one star or for a whole manifest.
+  dust-dimmed-source.ts    DUST_DIMMED_PUBLISHED, the published values of
+                           those stars declared, with their parse.
 ```
 
 `parseGcvsMain` + `parseGcvsCrossref` read two files from `data/`:
@@ -104,6 +106,9 @@ curve is like theirs ([Ohnaka 2022](/data/papers/index.md#ohnaka2022)). The test
 fields: V and B−V ([Dust-dimmed stars](../../photometry/README.md#dust-dimmed-stars))
 and the distance
 ([Layer 1](../../distance/refinement/README.md#layer-1--bailer-jones-dr3-override)).
+Where a paper measured the star between fades, its published value comes first
+([Dust-dimmed stars — published values](/data/dust-dimmed/README.md)): the V
+it holds, its temperature, and R CrB's distance.
 None of the class states a period, so none pulsates and no fade is drawn.
 Dust-dimmed records on main at 2027-01-02: 15 `RCB` / `RCB:` and FG Sge.
 

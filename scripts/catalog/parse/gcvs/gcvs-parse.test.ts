@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 
-import { sourceRowRef } from '../../../util/sources/row-ref-pure';
+import { sourceRowRef, sourceRowRefText } from '../../../util/sources/row-ref-pure';
+import { DUST_DIMMED_PUBLISHED, parsePublishedValues } from './dust-dimmed-source';
 import { dustDimmedStars, gcvsIndex } from './gcvs-index';
 import { GCVS as GCVS_TABLE } from './gcvs-source';
 import {
@@ -108,8 +109,23 @@ describe('gcvs-parse / dust-dimmed stars', () => {
     const index = gcvsIndex(main, { byHip: new Map([[1, 'R CrB'], [2, 'FG Sge'], [3, 'S Dor']]), byHd: new Map(), byGaia: new Map() });
     const at = (gaiaSourceId: string | null, hip: number) => ({ gaiaSourceId, hip, hd: null });
     const stars = dustDimmedStars([at('11', 1), at(null, 2), at('33', 3)], index);
-    expect(stars.bySource).toEqual(new Map([['11', { maxV: { value: 5.71, ref: sourceRowRef(GCVS_TABLE, 'R CrB') } }]]));
-    expect(stars.bySourcelessHip).toEqual(new Map([[2, { maxV: null }]]));
+    expect(stars.bySource).toEqual(new Map([['11', { maxV: { value: 5.71, ref: sourceRowRef(GCVS_TABLE, 'R CrB') }, published: {} }]]));
+    expect(stars.bySourcelessHip).toEqual(new Map([[2, { maxV: null, published: {} }]]));
+  });
+
+  it('carry their published values, each citing its row', () => {
+    const published = parsePublishedValues('gcvs_name\tquantity\tvalue\tsource\nR CrB\tteff_k\t6750\tA\nR CrB\tv_mag\t5.8\tB\n', DUST_DIMMED_PUBLISHED);
+    const index = gcvsIndex(main, { byHip: new Map([[1, 'R CrB']]), byHd: new Map(), byGaia: new Map() }, published);
+    const values = index.dustDimmed({ gaiaSourceId: null, hip: 1, hd: null })?.published;
+    expect([values?.teff_k?.value, values?.v_mag?.value, values?.dist_pc]).toEqual([6750, 5.8, undefined]);
+    expect(sourceRowRefText(values!.v_mag!.ref)).toBe('dust-dimmed:R CrB/v_mag');
+  });
+
+  it('refuse a published value for any other star, one stated twice, and one that is no number', () => {
+    const table = (...rows: string[]) => parsePublishedValues(['gcvs_name\tquantity\tvalue\tsource', ...rows, ''].join('\n'), DUST_DIMMED_PUBLISHED);
+    expect(() => gcvsIndex(main, { byHip: new Map(), byHd: new Map(), byGaia: new Map() }, table('S Dor\tteff_k\t9000\tA'))).toThrow('S Dor is no dust-dimmed');
+    expect(() => table('R CrB\tv_mag\t5.8\tA', 'R CrB\tv_mag\t5.9\tA')).toThrow('stated twice');
+    expect(() => table('R CrB\tv_mag\t\tA')).toThrow('no positive value');
   });
 });
 

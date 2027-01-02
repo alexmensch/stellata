@@ -26,7 +26,7 @@ const radius = oneOf({ radius_rsun: real, radius_clamp: tag('floor', 'ceiling') 
 const measuredLight = {
   v_mag: group({
     v_mag_sol: real,
-    v_mag_sol_source: tag('gaia_riello', 'printed_hip', 'tycho2', 'gliese', 'curated'),
+    v_mag_sol_source: tag('gaia_riello', 'printed_hip', 'tycho2', 'gliese', 'gcvs_max', 'published', 'curated'),
   }),
   av_sol_j2016: real,
   absmag: real,

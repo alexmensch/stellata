@@ -1,0 +1,23 @@
+# Published values for the stars their own dust dims, each read before a catalogue's own.
+# Hand-curated: one value per row, its source cited. See README.md.
+gcvs_name	quantity	value	source
+FG Sge	teff_k	5500	Ohnaka 2022 (/data/papers/index.md#ohnaka2022) Sect. 4: fitted to photometry of 1983, before the dust
+LV TrA	teff_k	5625	Crawford 2023 (/data/papers/index.md#crawford2023) Table 2, as HD 148839
+R CrB	teff_k	6750	Crawford 2023 (/data/papers/index.md#crawford2023) Table 2
+R CrB	v_mag	5.8	Tisserand 2024 (/data/papers/index.md#tisserand2024) Sect. 3.2: apparent V at maximum brightness
+R CrB	dist_pc	1250	Tisserand 2024 (/data/papers/index.md#tisserand2024) Sect. 3.2 and 5.2: Gaia's fit is not valid; the middle of the distances their favoured M_V of -5 to -4.5 gives at V 5.8 and A_V 0.07 (1400 to 1112 pc)
+RS Tel	teff_k	6750	Crawford 2023 (/data/papers/index.md#crawford2023) Table 2
+RT Nor	teff_k	7000	Crawford 2023 (/data/papers/index.md#crawford2023) Table 2
+RY Sgr	teff_k	7250	Crawford 2023 (/data/papers/index.md#crawford2023) Table 2
+RY Sgr	v_mag	6.36	Tisserand 2024 (/data/papers/index.md#tisserand2024) Sect. 3.2: apparent V at maximum brightness
+S Aps	teff_k	5400	Crawford 2023 (/data/papers/index.md#crawford2023) Table 2
+S Aps	v_mag	9.7	Tisserand 2024 (/data/papers/index.md#tisserand2024) Sect. 3.2: apparent V at maximum brightness
+SV Sge	teff_k	5000	Crawford 2023 (/data/papers/index.md#crawford2023) Table 2
+U Aqr	teff_k	6000	Crawford 2023 (/data/papers/index.md#crawford2023) Table 2
+UW Cen	teff_k	7500	Crawford 2023 (/data/papers/index.md#crawford2023) Table 2
+UW Cen	v_mag	9.33	Tisserand 2024 (/data/papers/index.md#tisserand2024) Sect. 3.2: apparent V at maximum brightness
+V0482 Cyg	teff_k	6500	Crawford 2023 (/data/papers/index.md#crawford2023) Table 2
+VZ Sgr	teff_k	7000	Crawford 2023 (/data/papers/index.md#crawford2023) Table 2
+WX CrA	teff_k	5300	Crawford 2023 (/data/papers/index.md#crawford2023) Table 2
+XX Cam	teff_k	7250	Crawford 2023 (/data/papers/index.md#crawford2023) Table 2
+Y Mus	teff_k	7250	Crawford 2023 (/data/papers/index.md#crawford2023) Table 2

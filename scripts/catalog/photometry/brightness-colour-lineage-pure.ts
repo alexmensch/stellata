@@ -45,6 +45,7 @@ const V_BRANCHES = {
   printed_hip: 'v.printed-hip',
   gliese: 'v.gliese',
   gcvs_max: 'v.gcvs-max',
+  published: 'v.published',
   curated: 'v.curated',
   none: 'v.none',
 } as const satisfies Record<Exclude<VVia, 'tycho2' | 'gaia_riello'>, string>;
@@ -61,6 +62,7 @@ const PHOTOMETRY_REFUSAL_BRANCHES = {
     uncalibrated: 'v.refused.uncalibrated',
     colour_out_of_range: 'v.refused.colour-out-of-range',
     dimmed_by_dust: 'v.refused.dimmed-by-dust',
+    published_level_stated: 'v.refused.published-level-stated',
   },
   ci: {
     uncalibrated: 'ci.refused.uncalibrated',
@@ -121,12 +123,17 @@ export const BRIGHTNESS_COLOUR_CODES = stageCodes(BRIGHTNESS_COLOUR_LINEAGE.stag
   'v.tycho2.outside-bt-vt-range': outcomeCode('2026-11-11', `${TYCHO2}; BT−VT lies outside the ${TYCHO2_RANGE} range the reduction is counted against, and the reduction runs anyway since no tier below serves the record.`),
   'v.gliese': outcomeCode('2026-11-08', 'The printed V/70A V of the record\'s own GJ, where no tier above answers.'),
   'v.gcvs-max': withParams(outcomeCode('2027-01-02', `The V at maximum light GCVS prints for the record\'s own variable, ${DUST_DIMMED}, where no other reading is brighter.`), {}),
+  'v.published': withParams(outcomeCode('2027-01-02', `The published V the record holds between fades, for ${DUST_DIMMED}.`), {}),
   'v.curated': outcomeCode('2026-11-08', 'Sol: the curated record\'s V.'),
   'v.none': outcomeCode('2026-11-08', 'No V tier lights the record.'),
   'v.refused.uncalibrated': refusalCode('2026-11-08', 'The record\'s Gaia photometry has a band missing or non-finite, or G is brighter than the saturation bound, so the Riello relation does not apply.'),
   'v.refused.colour-out-of-range': refusalCode('2026-11-08', 'The record\'s Gaia BP−RP lies outside the range the Riello relation is published over.'),
   'v.refused.dimmed-by-dust': withParams(
     refusalCode('2027-01-02', `The record is ${DUST_DIMMED}, and another of its readings (Gaia DR3, the printed Hipparcos V, GCVS\'s V at maximum light) is brighter, so less dust stood before the star.`),
+    { tier: enumParam(V_VIA_VALUES) },
+  ),
+  'v.refused.published-level-stated': withParams(
+    refusalCode('2027-01-02', `The record is ${DUST_DIMMED}, and a paper states the V it holds between fades, which this reading is not.`),
     { tier: enumParam(V_VIA_VALUES) },
   ),
   'ci.gaia-relation': outcomeCode('2026-11-08', 'B−V as the difference of the Gaia DR3 Table 5.9 G−V and G−B relations on the record\'s own photometry.', 'none', retired('2027-01-01')),

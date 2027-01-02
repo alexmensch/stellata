@@ -239,6 +239,14 @@
       "bytes": 863193
     }
   ],
+  "crawford2023": [
+    {
+      "file": "crawford2023.pdf",
+      "source_url": "https://arxiv.org/pdf/2210.04416",
+      "sha256": "e0509198878861b949114962494f367282fd6ce86560158443ef6ad76a0ccaf6",
+      "bytes": 3407392
+    }
+  ],
   "creevey2023": [
     {
       "file": "creevey2023.pdf",
@@ -1361,6 +1369,22 @@
       "source_url": "https://arxiv.org/pdf/1012.3591",
       "sha256": "425ce797df82d4ec3930c52f8d100e5379c9fa7e5435bf223f38d2efbb5ca9ed",
       "bytes": 926068
+    }
+  ],
+  "tisserand2022": [
+    {
+      "file": "tisserand2022.pdf",
+      "source_url": "https://arxiv.org/pdf/2112.07693",
+      "sha256": "4a04259ea9b49c071c34e8efe41bf036b666d0e2aad5bfd244fb1816b86044f8",
+      "bytes": 5911740
+    }
+  ],
+  "tisserand2024": [
+    {
+      "file": "tisserand2024.pdf",
+      "source_url": "https://arxiv.org/pdf/2309.10148",
+      "sha256": "0ea1310b0e8ae7c851d753793a5bba63f7527e8e1e9aa90215d1eea62fc3fd60",
+      "bytes": 5621850
     }
   ],
   "tokovinin2017": [

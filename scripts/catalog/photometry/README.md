@@ -308,15 +308,19 @@ measured tiers below rather than to a derived colour.
 A star its own dust hides or dims
 ([which ones](../parse/gcvs/README.md#dust-dimmed-stars)) ships the light of the
 star, so the reading through the least dust wins, not the highest tier. Its V
-is the brightest of
+is the published level it holds between fades (`published`,
+[`v_mag`](/data/dust-dimmed/README.md#what-each-quantity-is)) where a paper
+states one: R CrB 5.8, RY Sgr 6.36, UW Cen 9.33, S Aps 9.7. Otherwise it is the
+brightest of
 
 - the Gaia-derived V;
 - the printed Hipparcos V;
 - GCVS's V at maximum light (`gcvs_max`), which no other star reads.
 
-R CrB is the case: Gaia's 2014–2017 mean sat inside its 2007–2018 minimum, V
+R CrB shows why: Gaia's 2014–2017 mean sat inside its 2007–2018 minimum, V
 9.38, where GCVS prints 5.71 at maximum. Each dimmer reading is a
-`dimmed_by_dust` refusal. Where none of the three reads the star, the ordinary
+`dimmed_by_dust` refusal, and each reading a published level displaces a
+`published_level_stated` one. Where none of the three reads the star, the ordinary
 cascade runs (WX CrA, on Tycho-2).
 
 Dust also reddens, so its B−V comes from whichever of Gaia and Hipparcos read
@@ -329,7 +333,7 @@ both ahead of the printed one where Gaia is the clearer; GCVS states no colour.
 
 A printed tier publishes one magnitude per catalogue entry, and a close pair is
 one entry, so `printed_hip`, `tycho2` and `gliese` V all sum every component
-the catalogue failed to split, and so does `gcvs_max`. A Gliese cell naming a component V/70A never
+the catalogue failed to split, and so do `gcvs_max` and `published`. A Gliese cell naming a component V/70A never
 resolved also falls back to the system entry (`Gl 165A` reads the `Gl 165 AB`
 row). `gaia_riello` does not: Gaia deblends a large part of
 the sub-arcsec population into per-component sources, and on 2,971 of the pairs

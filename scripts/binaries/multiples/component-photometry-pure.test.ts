@@ -54,7 +54,7 @@ describe('componentPhotometry', () => {
   });
 
   it('takes the brightest reading of a star its own dust dims, by its source or its sourceless HIP', () => {
-    const maxV = (value: number) => ({ maxV: { value, ref: sourceRowRef(GCVS, 'R CrB') } });
+    const maxV = (value: number) => ({ maxV: { value, ref: sourceRowRef(GCVS, 'R CrB') }, published: {} });
     const dimmed = indices({
       srcToAstrometry: astrometryMap([gaia('1')]), hipVMag: printed(9, 6), dustDimmed: { bySource: new Map([['1', maxV(5)]]), bySourcelessHip: new Map([[9, maxV(5)]]) },
     });

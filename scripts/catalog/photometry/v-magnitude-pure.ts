@@ -14,6 +14,7 @@ import type { CascadeResult, CascadeRefusal, CitedValue, UniformValues } from '.
 import { lookupGliese, type GlieseIndex } from '../gliese-parse-pure';
 import { printedByHip, type PrintedHipValue } from './hip-photometry-parse-pure';
 import { throughRelation, type StarColour, type Tycho2Colour } from './gaia-photometry/star-colour-pure';
+import type { PublishedValues } from '../parse/gcvs/dust-dimmed-source';
 import type { Tycho2Row } from '../tycho2-parse';
 import type { AnySourceRowRef } from '../../util/sources/row-ref-pure';
 
@@ -48,18 +49,20 @@ export function isPrintedVVia(via: string | null): via is PrintedVVia {
   return (PRINTED_V_TIERS as readonly (string | null)[]).includes(via);
 }
 
-export const V_VIA_VALUES = ['gaia_riello', ...PRINTED_V_TIERS, 'gcvs_max', 'curated', 'none'] as const;
+export const V_VIA_VALUES = ['gaia_riello', ...PRINTED_V_TIERS, 'gcvs_max', 'published', 'curated', 'none'] as const;
 export type VVia = (typeof V_VIA_VALUES)[number];
 
 /** The Riello relation refusing the row's Gaia photometry, or a dust-dimmed star's fainter reading. */
-export type VMagnitudeRefusal = CascadeRefusal<'gaia_riello', PhotometryRefusal> | CascadeRefusal<DustFreeTier, 'dimmed_by_dust'>;
+export type VMagnitudeRefusal = CascadeRefusal<'gaia_riello', PhotometryRefusal> | CascadeRefusal<DustFreeTier, 'dimmed_by_dust' | 'published_level_stated'>;
 
 /** The readings a dust-dimmed star's V is the brightest of: README.md#dust-dimmed-stars. */
 type DustFreeTier = 'gaia_riello' | 'printed_hip' | 'gcvs_max';
 
-/** A star its own dust hides or dims (`isDustDimmed`, ../parse/gcvs/gcvs-parse.ts), with GCVS's V at maximum light. */
+/** A star its own dust hides or dims (`isDustDimmed`, ../parse/gcvs/gcvs-parse.ts), with what GCVS and the literature say of its light. */
 export interface DustDimmed {
+  /** GCVS's V at maximum light. */
   readonly maxV: CitedValue<number> | null;
+  readonly published: PublishedValues;
 }
 
 interface VMagnitude { readonly vMag: number }
@@ -244,8 +247,8 @@ export function clearerCatalogue({ photometry, tycho2Colour, printed, dustDimmed
 /** V through the cascade: Riello-transformed Gaia photometry, else the
  *  printed V `printedV` resolved, else curated. Tier rationale — why the bright
  *  tier is a condition rather than a magnitude cut, and why there is no SIMBAD
- *  tier — in README.md#the-v-cascade. A dust-dimmed star takes the brightest
- *  of its readings first (README.md#dust-dimmed-stars). */
+ *  tier — in README.md#the-v-cascade. A dust-dimmed star takes its published
+ *  level, else the brightest of its readings, first (README.md#dust-dimmed-stars). */
 export function resolveVMagnitude(
   { photometry, tycho2Colour, printed, curatedV, dustDimmed }: VMagnitudeSources,
 ): VMagnitudeResolution {
@@ -258,6 +261,12 @@ export function resolveVMagnitude(
       ...(printed?.vVia === 'printed_hip' ? [{ via: 'printed_hip', value: { vMag: printed.vMag }, evidence: [printed.ref] } as const] : []),
       ...(dustDimmed.maxV === null ? [] : [{ via: 'gcvs_max', value: { vMag: dustDimmed.maxV.value }, evidence: [dustDimmed.maxV.ref] } as const]),
     ].sort((a, b) => a.value.vMag - b.value.vMag);
+    const readings = brightest === undefined ? [] : [brightest, ...dimmer];
+    const stated = dustDimmed.published.v_mag;
+    if (stated !== undefined) {
+      refusals.push(...readings.map(({ via, evidence }) => ({ tier: via, reason: 'published_level_stated', ref: evidence[0] } as const)));
+      return { via: 'published', value: { vMag: stated.value }, evidence: [stated.ref], refusals };
+    }
     if (brightest !== undefined) {
       refusals.push(...dimmer.map(({ via, evidence }) => ({ tier: via, reason: 'dimmed_by_dust', ref: evidence[0] } as const)));
       return { ...brightest, refusals };
@@ -278,12 +287,12 @@ export function resolveVMagnitude(
 
 /** Whether a V from this tier is the whole SYSTEM's blended magnitude — every
  *  component the source catalogue failed to resolve, summed into one value.
- *  True for the printed tiers and GCVS's; `null` is a record no cascade ran on (a
+ *  True for the printed tiers, GCVS's and a published level; `null` is a record no cascade ran on (a
  *  minted companion), per-component by construction. Which tiers blend and
  *  why: README.md#which-tiers-give-a-system-blend--vtierissystemblend.
  *
  *  Subtracting a companion's flux from a record double-counts unless gated on
  *  this — ../companions/post-passes/README.md#anchor-flux-conservation. */
 export function vTierIsSystemBlend(via: VVia | null): boolean {
-  return isPrintedVVia(via) || via === 'gcvs_max';
+  return isPrintedVVia(via) || via === 'gcvs_max' || via === 'published';
 }

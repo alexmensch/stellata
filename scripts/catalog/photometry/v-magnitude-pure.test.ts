@@ -22,6 +22,7 @@ import {
 } from './v-magnitude-pure';
 import { GAIA_PHOTOMETRY_SATURATION_G, RIELLO_BP_RP_MAX, RIELLO_BP_RP_MIN } from './gaia-photometry/gaia-photometry-pure';
 import { PHOTOMETRY_REF, photometry, printedHipTable, printedVOf } from './photometry-fixture';
+import { DUST_DIMMED_PUBLISHED, type PublishedValues } from '../parse/gcvs/dust-dimmed-source';
 import { GCVS } from '../parse/gcvs/gcvs-source';
 import { HIP_PHOTOMETRY } from './hip-photometry-source';
 import { GLIESE } from '../gliese-source';
@@ -160,9 +161,9 @@ describe('a dust-dimmed star', () => {
   const HIP_REF = sourceRowRef(HIP_PHOTOMETRY, 1);
   const GCVS_REF = sourceRowRef(GCVS, 'R CrB');
   const printedHip = (vMag: number): PrintedV => ({ vVia: 'printed_hip', vMag, key: 1, ref: HIP_REF });
-  const resolve = (gMag: number | null, printed: PrintedV | null, maxV: number | null) => resolveVMagnitude({
+  const resolve = (gMag: number | null, printed: PrintedV | null, maxV: number | null, published: PublishedValues = {}) => resolveVMagnitude({
     photometry: gMag === null ? null : photometry({ gMag, bpMag: gMag + 0.5, rpMag: gMag - 0.3 }), tycho2Colour: null, printed, curatedV: null,
-    dustDimmed: { maxV: maxV === null ? null : { value: maxV, ref: GCVS_REF } },
+    dustDimmed: { maxV: maxV === null ? null : { value: maxV, ref: GCVS_REF }, published },
   });
 
   it('takes the brightest of its readings and names each dimmer one', () => {
@@ -177,6 +178,14 @@ describe('a dust-dimmed star', () => {
     expect(resolve(8.8, printedHip(9.9), 9.5).via).toBe('gaia_riello');
   });
 
+  it('takes its published level over every reading, brighter ones included', () => {
+    const ref = sourceRowRef(DUST_DIMMED_PUBLISHED, { name: 'R CrB', quantity: 'v_mag' });
+    expect(resolve(8.8, printedHip(5.89), 5.71, { v_mag: { value: 5.8, ref } })).toEqual({
+      via: 'published', value: { vMag: 5.8 }, evidence: [ref],
+      refusals: [['gcvs_max', GCVS_REF], ['printed_hip', HIP_REF], ['gaia_riello', PHOTOMETRY_REF]].map(([tier, r]) => ({ tier, reason: 'published_level_stated', ref: r })),
+    });
+  });
+
   it('keeps the gate that refused Gaia, and weighs the rest', () => {
     expect(resolve(2.1, printedHip(5.89), 5.71).refusals).toEqual([
       { tier: 'gaia_riello', reason: 'uncalibrated', ref: PHOTOMETRY_REF },
@@ -185,7 +194,7 @@ describe('a dust-dimmed star', () => {
   });
 
   it('names the catalogue that read it brighter, GCVS aside', () => {
-    const clearer = (gMag: number | null, printed: PrintedV | null, dustDimmed: DustDimmed | null = { maxV: { value: 1, ref: GCVS_REF } }) => clearerCatalogue({
+    const clearer = (gMag: number | null, printed: PrintedV | null, dustDimmed: DustDimmed | null = { maxV: { value: 1, ref: GCVS_REF }, published: {} }) => clearerCatalogue({
       photometry: gMag === null ? null : photometry({ gMag, bpMag: gMag + 0.5, rpMag: gMag - 0.3 }), tycho2Colour: null, printed, curatedV: null, dustDimmed,
     });
     expect([clearer(8.8, printedHip(5.89)), clearer(8.8, printedHip(9.9)), clearer(8.8, null), clearer(2.1, printedHip(5.89)), clearer(null, null)])
@@ -239,6 +248,7 @@ describe('vTierIsSystemBlend', () => {
     expect(vTierIsSystemBlend('tycho2')).toBe(true);
     expect(vTierIsSystemBlend('gliese')).toBe(true);
     expect(vTierIsSystemBlend('gcvs_max')).toBe(true);
+    expect(vTierIsSystemBlend('published')).toBe(true);
     expect(vTierIsSystemBlend('gaia_riello')).toBe(false);
     expect(vTierIsSystemBlend('none')).toBe(false);
     expect(vTierIsSystemBlend(null)).toBe(false);
@@ -257,7 +267,7 @@ describe('printedV', () => {
 
   it('states the cascade order once, between the Gaia tier and curated', () => {
     expect(PRINTED_V_TIERS).toEqual(['printed_hip', 'tycho2', 'gliese']);
-    expect(V_VIA_VALUES).toEqual(['gaia_riello', ...PRINTED_V_TIERS, 'gcvs_max', 'curated', 'none']);
+    expect(V_VIA_VALUES).toEqual(['gaia_riello', ...PRINTED_V_TIERS, 'gcvs_max', 'published', 'curated', 'none']);
   });
 
   it('answers from the highest tier that has a key with a value', () => {
