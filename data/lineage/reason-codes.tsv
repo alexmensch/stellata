@@ -120,6 +120,7 @@ brightness-colour.v.gaia-riello	brightness-colour	none	outcome	retired	2026-11-0
 brightness-colour.v.gaia-riello.combined-colour	brightness-colour	none	outcome	live	2027-01-01		Johnson V from the record's own Gaia DR3 G through the Riello 2021 (/data/papers/index.md#riello2021) relation, at its own BP−RP combined with the one its Tycho-2 BT−VT gives, each weighted by its error, since excess light shows a neighbour's may be mixed into Gaia's.
 brightness-colour.v.gaia-riello.gaia-colour	brightness-colour	none	outcome	live	2027-01-01		Johnson V from the record's own Gaia DR3 G through the Riello 2021 (/data/papers/index.md#riello2021) relation, at its own BP−RP.
 brightness-colour.v.gcvs-max	brightness-colour	none	outcome	live	2027-01-02		The V at maximum light GCVS prints for the record's own variable, a star its own dust dims (GCVS type RCB or RCB:, or FG Sge), where no other reading is brighter.
+brightness-colour.v.gcvs-middle	brightness-colour	none	outcome	live	2027-01-02		The middle of the V range GCVS prints for the record's own variable, a star the viewer pulses, so its drawn maximum and minimum are GCVS's.
 brightness-colour.v.gliese	brightness-colour	none	outcome	live	2026-11-08		The printed V/70A V of the record's own GJ, where no tier above answers.
 brightness-colour.v.none	brightness-colour	none	outcome	live	2026-11-08		No V tier lights the record.
 brightness-colour.v.printed-hip	brightness-colour	none	outcome	retired	2026-11-08	2027-01-02	The printed Hipparcos V of the record's own HIP (I/239), where the Gaia relation does not apply.
