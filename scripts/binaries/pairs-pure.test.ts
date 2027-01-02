@@ -16,6 +16,12 @@ describe('pairsFromRows', () => {
     });
   });
 
+  it('states the catalogue that first listed the pair, not its orbit\'s', () => {
+    const row = { systemId: '00000+0000-AB', pairSource: 'msc', orbitVia: 'gaia_nss' } as const;
+    const [p] = pairsFromRows([multiplesRow({ ...row, comp: 'A', orbitRole: 'primary' }), multiplesRow({ ...row, comp: 'B', orbitRole: 'secondary' })]);
+    expect(p.source).toBe('msc');
+  });
+
   it('drops a companion\'s identifiers copied from another star, and keeps a letter smear\'s (α Del Ab1,2; 18319-1908 AB)', () => {
     const ends = (systemId: string, comps: [string, string], origin: ReturnType<typeof inheritedFrom>) => {
       const ids = { gaiaSourceId: '7', gaiaOrigin: origin, hip: 101958, hipOrigin: origin };

@@ -1,5 +1,6 @@
 // Stage 6: the multiples.tsv records, kept pairs then standalone components, and the counts it completes. See README.md.
 
+import { PAIR_SOURCES } from '../../../src/catalogue-interface/declarations';
 import type { BailerJonesIndex } from '../../catalog/distance/refinement/distance-overrides-pure';
 import { fold, prefixed } from '../../util/counts/tally-pure';
 import { pairLabel } from '../build-log-pure';
@@ -94,6 +95,7 @@ export function stage6Counts(result: Stage6Result) {
     multiples_sep_pa_epoch_populated: populated(rows, (r) => r.sepPaEpochJd),
     multiples_dmag_populated: populated(rows, (r) => r.dmag),
     multiples_orbit_q_populated: populated(rows, (r) => (r.orbitVia === 'none' ? null : r.q)),
+    ...prefixed('pair_source_', fold(PAIR_SOURCES, rows.flatMap((r) => (r.orbitRole === 'primary' ? [r.pairSource] : [])), (s) => s)),
     ...prefixed('a_via_', fold(A_VIA, rows, (r) => r.aVia)),
     ...prefixed('q_via_', fold(Q_VIA, rows, (r) => r.qVia)),
     ...prefixed('photometry_', fold(PHOTOMETRY_VIA, rows, (r) => r.photometryVia)),
