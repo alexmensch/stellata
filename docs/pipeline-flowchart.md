@@ -24,6 +24,7 @@ flowchart TD
     WGSN["IAU star-name working group<br/>approved names · Greek-letter designations"]
     SIMBAD["SIMBAD<br/>spectral types · cross-identifications ·<br/>cited values"]
     GCVS["GCVS<br/>variable-star periods and amplitudes"]
+    DUSTY["Published values for stars their<br/>own dust dims (R CrB, FG Sge)"]
     WDS["WDS · ORB6 · MSC<br/>double stars · published orbits ·<br/>multiple-system hierarchies"]
     EDEN["Edenhofer et al. 3D dust map"]
     ZUCKER["Zucker et al.<br/>molecular-cloud catalogues"]
@@ -106,6 +107,7 @@ flowchart TD
   SIMBAD --> MULT
   WDS --> MULT
   GCVS --> MULT
+  DUSTY --> MULT
 
   GAIA --> IDN
   CLASSIC --> IDN
@@ -120,6 +122,7 @@ flowchart TD
   CLASSIC --> CATG
   SIMBAD --> CATG
   GCVS --> CATG
+  DUSTY --> CATG
   SKY --> CATG
 
   EDEN --> ENV
@@ -303,7 +306,8 @@ when a future data release measures it.
 **Distances.** Each distance starts from the best available measurement of
 that particular star: the
 [Bailer-Jones 2021](/data/papers/index.md#bailerjones2021) probabilistic
-distance for Gaia-measured stars, then a raw Gaia parallax, Hipparcos's
+distance for Gaia-measured stars (for R Coronae Borealis, whose Gaia fit is not
+valid, a published distance), then a raw Gaia parallax, Hipparcos's
 new reduction, CNS5, the Gliese catalogue, a SIMBAD value carrying its own
 citation, and finally a bound companion's clean Gaia parallax. Stars in
 the direction of the Large Magellanic Cloud that also share its motion
@@ -334,9 +338,10 @@ and the Gliese catalogue (<!-- count:build-catalog/brightness-colour.v.gliese --
 ladder: a published Gaia colour relation, then Hipparcos's printed B−V,
 then Gaia's synthetic photometry, then the colour implied by the
 spectral class. A star that dims behind its own dust (the R Coronae Borealis
-stars and FG Sge) instead takes its brightest reading, GCVS's V at maximum
-light among them, and the colour of whichever of Gaia and Hipparcos saw it
-brighter. Intrinsic brightness is always *derived* from the
+stars and FG Sge) instead takes the V a paper says it holds between fades,
+or its brightest reading where none does, GCVS's V at maximum light among them, and the colour of whichever of Gaia and Hipparcos saw it
+brighter; its temperature, and so its drawn colour and size, is a published one
+([published values](/data/dust-dimmed/README.md)). Intrinsic brightness is always *derived* from the
 magnitude and the distance above, never read from a table, so a star
 cannot be placed at one distance and lit for another.
 

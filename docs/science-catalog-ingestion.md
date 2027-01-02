@@ -119,7 +119,8 @@ the underlying distance actually is a Gaia inverse-parallax estimate
 (`gaia_dr3_inversion`; [Consumed by](/data/bailer-jones/README.md#consumed-by)
 owns the gate). For those records we take the [Bailer-Jones 2021](/data/papers/index.md#bailerjones2021) distance (photogeometric `r_med_photogeo`
 preferred, geometric `r_med_geo` as fallback when photogeo is absent, and
-alone for a star its own dust dims, whose G and colour are not its own: [Dust-dimmed stars](/scripts/catalog/photometry/README.md#dust-dimmed-stars));
+alone for a star its own dust dims, whose G and colour are not its own, unless a
+paper [publishes its distance](/scripts/catalog/distance/refinement/README.md#a-published-distance-comes-first));
 position follows as the direction-cascade unit vector × the new distance
 ([Driver astrometry](#driver-astrometry--at-hyg-precision-findings-and-the-direct-sourcing-decision)). Brightness needs no separate correction here:
 absmag is derived once, from the cascade's V at whatever distance the
