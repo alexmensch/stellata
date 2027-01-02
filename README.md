@@ -353,6 +353,9 @@ the terms of their origin, set out in
 - **IAU Working Group on Star Names** (approved proper names) —
   [IAU WGSN](https://www.pas.rochester.edu/~emamajek/WGSN/), CC BY 4.0;
   the naming authority for every star that displays a proper name.
+- [**Wagman 1987**](/data/papers/index.md#wagman1987) (which star each
+  number of Flamsteed's 1725 catalogue names) — transcribed by hand from the
+  paper, *Journal for the History of Astronomy*; no open licence. Cite the paper.
 - [**Riello 2021**](/data/papers/index.md#riello2021) (Gaia EDR3 photometric relations —
   the `G` → Johnson `V` transform every star's brightness is derived
   through) — cite the paper.

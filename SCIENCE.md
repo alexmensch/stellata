@@ -165,6 +165,11 @@ What the files built from them are under: [The built catalogue files](README.md#
   designations with component attribution. Supersedes the 2022 IAU-CSN
   text file. Normalised + keyed by `pnpm run build:wgsn`
   (`data/iau-wgsn/README.md`).
+- **Flamsteed's 1725 catalogue** (`data/flamsteed/`):
+  [Wagman 1987](/data/papers/index.md#wagman1987), transcribed by hand
+  2027-01-01. Which star each of his numbers names, where the Bright Star
+  Catalogue prints none, and his count per constellation; the first source of a
+  star's Flamsteed number ([The rule](scripts/catalog/flamsteed/README.md#the-rule)).
 - **Hipparcos printed V and B − V** (`I/239/hip_main`, `HIP`+`Vmag`+`B-V`
   slice at `data/hipparcos/hip_main_vmag.tsv`): [ESA 1997](/data/papers/index.md#esa1997). The
   printed tier of the V-magnitude cascade for stars whose Gaia photometry
