@@ -3,10 +3,11 @@
 import type { UnitVector } from '../../../src/astro-core/equatorial-basis';
 import { jdOfJulianYear } from '../../../src/astro-core/precession';
 import type { BailerJonesIndex } from '../../catalog/distance/refinement/distance-overrides-pure';
+import { dustDimmedAt } from '../../catalog/parse/gcvs/gcvs-index';
 import { resolveSpect, type ResolvedSpect } from '../components/component-spect-pure';
 import { componentHd } from '../components/component-hd-pure';
 import { canonicalCompLetter, componentKey } from '../component-tokens-pure';
-import { routeAstrometry, sceneDirection, type ComponentAstrometry, type PairAstrometry, type RoutedIdentifiers } from '../astrometry/routes-pure';
+import { componentHip, routeAstrometry, sceneDirection, type ComponentAstrometry, type PairAstrometry, type RoutedIdentifiers } from '../astrometry/routes-pure';
 import { measuredParallax } from '../astrometry/parallax-pure';
 import type { LitIndices } from '../components/component-light';
 import type { SimbadWdsXid } from '../load/simbad-pure';
@@ -232,6 +233,7 @@ export function pairRows(
     systemId: pairSystemId(p.pair),
     regime: ORBIT_VIA_PROPERTIES[orbit.orbitVia].regime,
     orbitVia: orbit.orbitVia,
+    gaiaSolution: orbit.orbitVia === 'gaia_nss' ? orbit.gaiaSolution : null,
     ...fields,
     ...geometryFields(p, mags),
   };
@@ -254,14 +256,15 @@ export function standaloneRow(
     hip: xid.hip === null ? null : { value: xid.hip, origin: OWN },
   };
   const astrometry = routeAstrometry(ids, xid.gaiaSourceId === null ? null : closestCompanion.get(xid.gaiaSourceId) ?? null, indices);
-  const { position, astrometryVia } = place(astrometry, standalonePlacement(placement, xid, astrometry, bailerJones));
+  const published = dustDimmedAt(indices.dustDimmed, xid.gaiaSourceId, componentHip(ids, indices))?.published.dist_pc ?? null;
+  const { position, astrometryVia } = place(astrometry, standalonePlacement(placement, xid, astrometry, { published, bailerJones }));
   const { spect, spectVia } = resolveSpect({ ...ids, wdsId: xid.wdsId, component: xid.component }, letters, indices);
   return {
     systemId: `${xid.wdsId}-_${xid.component}`, comp: xid.component, hd: componentHd(ids, indices),
     ...hipFields(ids.hip),
     ...gaiaFields(ids.gaia),
     ...positionFields(position), absmag: null, ci: null, spect, regime: 0,
-    astrometryVia, orbitVia: 'none', spectVia, photometryVia: 'none', orbitRole: 'standalone',
+    astrometryVia, orbitVia: 'none', gaiaSolution: null, spectVia, photometryVia: 'none', orbitRole: 'standalone',
     ...NO_ORBIT_FIELDS,
     sepArcsec: null, paDeg: null, sepPaEpochJd: null, dmag: null, magPri: null, magSec: null,
     ...anchorFields(xid.wdsId, xid.component, anchors),

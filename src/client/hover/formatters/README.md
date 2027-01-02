@@ -13,7 +13,8 @@ star-hover-format.ts             Star — name + constellation · distance
                                  approach reads in AU), cleaned spectral
                                  (formatSpectral: primary component +
                                  plain-language descriptor), variability
-                                 (label and value from ../../format/),
+                                 (label and value from ../../format/,
+                                 with the eclipsing companion's name),
                                  and binary companion lines. Tier-ordered
                                  name fallback (proper → Bayer → Flamsteed →
                                  HIP/HD/HR/Gl → "Gaia DR3 <id>" →

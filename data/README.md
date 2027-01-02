@@ -22,6 +22,7 @@ this file carries only the cross-folder policies.
 | [`wide-binaries/`](wide-binaries/README.md) | [El-Badry 2021](/data/papers/index.md#elbadry2021) wide-binary candidates with each pair's chance-alignment ratio. |
 | [`gliese/`](gliese/README.md) | [Gliese 1991](/data/papers/index.md#gliese1991) V/70A printed Johnson V + B−V, spectral type, parallax — the first-order source behind every `mag_src=GJ` cell. |
 | [`gcvs/`](gcvs/README.md) | GCVS 5.1 variable-star catalogue + cross-IDs. |
+| [`dust-dimmed/`](dust-dimmed/README.md) | Hand-curated published temperatures, brightnesses and one distance for the R CrB stars and FG Sge. |
 | [`wds/`](wds/README.md) | Washington Double Star + ORB6 visual binary orbits. |
 | [`msc/`](msc/README.md) | Tokovinin's Multiple Star Catalog, MSC ([Tokovinin 2018](/data/papers/index.md#tokovinin2018)) multiple-star hierarchies, orbits, per-component data. |
 | [`sb9/`](sb9/README.md) | SB9, the Ninth Catalogue of Spectroscopic Binary Orbits ([Pourbaix 2004](/data/papers/index.md#pourbaix2004)) — published orbits with one or both stars' velocity amplitudes. |

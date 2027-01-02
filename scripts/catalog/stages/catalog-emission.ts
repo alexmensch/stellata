@@ -25,7 +25,7 @@ import { boundaryArtifactSummary, renderBoundaryArtifact } from '../boundaries/b
 import { BUILD_CATALOG_COUNTS } from '../build-catalog-expected-json';
 import { CATALOG_COUNT_STAGES, type CatalogCountStage } from '../build-counts';
 import { CATALOG_CHUNK_DIR, CATALOG_OUTPUTS } from '../catalog-outputs';
-import { serializeCatalogPairEnds } from '../companions/record-index/pair-ends-pure';
+import { serializeCatalogPairEnds, type EclipsingPairs } from '../companions/record-index/pair-ends-pure';
 import { OWN_DISTANCE_ERRORS, ownDistanceErrorRows } from '../distance/parallax/own-distance-errors-tsv';
 import type { MultiplesTsvRow } from '../companions/multiples-row';
 import type { ResolvedPair } from '../companions/record-index/pair-resolution-pure';
@@ -120,6 +120,7 @@ export function catalogEmission(
     componentDesignations: passes.componentDesignations,
     rowIndexMap: passes.rowIndexMap,
     resolvedPairs: passes.resolvedPairs,
+    eclipsingPairs: passes.eclipsingPairs,
     systemMembership: passes.systemMembership,
     coherenceMoves: naming.coherenceMoves,
     ownDistanceErrors: OWN_DISTANCE_ERRORS.serialize(ownDistanceErrorRows(final.finalised.sids, built.ownDistanceErrors)),
@@ -173,6 +174,7 @@ interface CatalogEmissionInputs extends Pick<PreAllocation, 'sortedKey'> {
   readonly componentDesignations: ReadonlyMap<number, ComponentDesignation>;
   readonly rowIndexMap: CatalogRowIndexMap;
   readonly resolvedPairs: readonly ResolvedPair[];
+  readonly eclipsingPairs: EclipsingPairs;
   readonly systemMembership: string;
   readonly coherenceMoves: CoherenceMoves;
   readonly ownDistanceErrors: string;
@@ -199,7 +201,7 @@ interface CatalogEmissionInputs extends Pick<PreAllocation, 'sortedKey'> {
 
 /** Every CATALOG_OUTPUTS file, family member and check, ready for emitArtifacts; logs what it built. */
 function assembleEmission({
-  catalog, sortedKey, encoded, apsisMap, gspcMap, conLookup, inputHashes, figureLines, componentDesignations, rowIndexMap, resolvedPairs, systemMembership, coherenceMoves, ownDistanceErrors, sidEvents, ledgers,
+  catalog, sortedKey, encoded, apsisMap, gspcMap, conLookup, inputHashes, figureLines, componentDesignations, rowIndexMap, resolvedPairs, eclipsingPairs, systemMembership, coherenceMoves, ownDistanceErrors, sidEvents, ledgers,
   lineage, stageCounts,
 }: CatalogEmissionInputs): Emission<CatalogOutputKey> {
   const stars = catalog.records;
@@ -246,9 +248,9 @@ function assembleEmission({
 
   const multiplesSha1 = handedFileHash(inputHashes, MULTIPLES_TSV.file);
   const rowIndexMapJson = serializeCatalogRowIndexSidecar(multiplesSha1, rowIndexMap);
-  const pairEndsJson = serializeCatalogPairEnds(
-    multiplesSha1, new Map(resolvedPairs.map((r) => [r.pair.systemId, r.rendered])),
-  );
+  const pairEndsJson = serializeCatalogPairEnds({
+    multiplesSha1, pairs: new Map(resolvedPairs.map((r) => [r.pair.systemId, r.rendered])), eclipsing: eclipsingPairs,
+  });
   console.log(
     `Row-index map ${CATALOG_OUTPUTS.files.rowIndexMap} (${Object.keys(rowIndexMap.byGaia).length} ` +
       `Gaia entries, ${Object.keys(rowIndexMap.byHip).length} HIP entries, ` +

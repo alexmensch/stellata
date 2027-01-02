@@ -4,6 +4,8 @@
 
 import type * as THREE from 'three';
 
+import { hasMeasuredVariability } from '../../../catalog-format/record/catalog-pure';
+
 // Pixel-per-radian conversion. Mirrors the shader's
 // `viewport.y / max(fovYRad, 1e-9)`. Floor on fovYRad keeps the divide
 // finite in the singular case where the camera FOV is briefly written
@@ -48,7 +50,7 @@ export function peakAmplitudeFactor(
   amplitudeMag: number,
   periodDays: number,
 ): number {
-  return periodDays > 0 && amplitudeMag > 0 ? Math.sqrt(pulsRho) : 1;
+  return hasMeasuredVariability({ periodDays, amplitudeMag }) ? Math.sqrt(pulsRho) : 1;
 }
 
 // Sub-pixel magnitude bias in `pickScore`. A 1-mag-fainter candidate is

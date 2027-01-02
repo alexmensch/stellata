@@ -37,7 +37,9 @@ Rigel 77 vs ~74, all within ~10%; Sirius runs 1.92 vs interferometric
 the extreme supergiants land low where the de-extincted AT-HYG mean
 magnitude sits under the literature mean, Betelgeuse 577 vs 764⁺¹¹⁶).
 The bright Gaia-saturated set has no Apsis row, so these ride the
-class table. Clamped to `[0.08, 2500]` so pathological catalog rows
+class table. A star its own dust dims ([which stars](/scripts/catalog/parse/gcvs/README.md#dust-dimmed-stars))
+takes its published temperature and that temperature's BC instead
+([The radius chain](/src/catalog-format/spectral/README.md#the-radius-chain)). Clamped to `[0.08, 2500]` so pathological catalog rows
 don't produce absurd sizes. White dwarfs are special-cased to 0.013 R☉ (absmag
 doesn't translate reliably for them) and Wolf-Rayets to their own
 Teff/BC ramps — gspphot models neither atmosphere, so a published
@@ -203,7 +205,8 @@ catalog `ci` field at build time**. The shipped shader routing
 
 where `iTeffApsis` is the best Apsis Teff (`bestApsisTeff`, gspphot over
 gspspec) and `iCi` is the build-time-baked intrinsic B−V. Full priority,
-first match wins:
+first match wins, after the published temperature of a star its own dust dims,
+which the build writes in the first tier's slot:
 
 1. **Gaia DR3 Apsis `teff_gspphot`** — primary, ~62% of catalog records.
    Shader tier (via `iTeffApsis`).

@@ -35,9 +35,9 @@ describe.skipIf(!READY)('identity-bound records', () => {
     });
   });
 
-  // HIP 77442 is R CrB, caught by Gaia in its minimum; HIP 99527 is FG Sge, fading;
+  // HIP 77442 is R CrB and HIP 99527 FG Sge, which Gaia read through their own dust: they ship the star's V.
   // HIP 92207 is parked, so it ships no record.
-  it('ship Gaia\'s V, not the printed blend, each pinned', () => {
+  it('ship Gaia\'s V, not the printed blend, unless dust dimmed it, each pinned', () => {
     expect(rows).toEqual([
       [3843, '8.53', '10.10'],
       [16742, '8.67', '10.30'],
@@ -56,14 +56,14 @@ describe.skipIf(!READY)('identity-bound records', () => {
       [65182, '11.71', '13.41'],
       [69401, '7.78', '9.77'],
       [72589, '8.28', '9.62'],
-      [77442, '5.89', '9.29'],
+      [77442, '5.89', '5.70'],
       [83042, '9.77', '11.15'],
       [91635, '6.91', '8.79'],
       [92207, '10.00', null],
       [92400, '11.29', '12.22'],
       [93449, '11.57', '14.58'],
       [95676, '9.53', '12.82'],
-      [99527, '9.24', '19.68'],
+      [99527, '9.24', '8.69'],
       [103571, '5.24', '7.31'],
       [104833, '8.12', '9.43'],
       [106290, '11.33', '12.98'],

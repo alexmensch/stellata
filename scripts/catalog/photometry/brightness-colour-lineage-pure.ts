@@ -3,15 +3,16 @@
 import {
   stageLines, type LineageLine, type LineageParams, type LineageRow, stageRow,
 } from '../lineage/lineage-row-pure';
+import { enumParam } from '../lineage/reason-codes/code-params-pure';
 import { codeCount, outcomeCode, refusalCode, stageCodes, retired, withParams, type StageCounts } from '../lineage/reason-codes/reason-codes-pure';
 import { decimalParam } from '../lineage/reason-codes/code-params-pure';
 import { percentOf } from '../../util/counts/tally-pure';
 import { sourceRowRefText, type AnySourceRowRef } from '../../util/sources/row-ref-pure';
 import type { CascadeRefusal } from '../cascade-result';
-import type { ColourIndexResolution, CiVia } from './colour-index-pure';
+import { CI_VIA_VALUES, type ColourIndexResolution, type CiVia } from './colour-index-pure';
 import type { PhotometryRefusal } from './gaia-photometry/gaia-photometry-pure';
 import {
-  TYCHO2_BT_MINUS_VT_MAX, TYCHO2_BT_MINUS_VT_MIN, type VMagnitudeResolution, type VVia,
+  TYCHO2_BT_MINUS_VT_MAX, TYCHO2_BT_MINUS_VT_MIN, V_VIA_VALUES, type VMagnitudeResolution, type VVia,
 } from './v-magnitude-pure';
 import type { SpectralRefusal, SpectralResolution, SpectralVia } from '../spectral/spectral-resolve';
 import { SIMBAD_NAMESPACE_VALUES, type SimbadNamespace } from '../simbad/simbad-namespace-ladder-pure';
@@ -41,11 +42,17 @@ const CI_RELATION_BRANCHES = {
 } as const satisfies Record<ColourOf, string>;
 
 const V_BRANCHES = {
-  printed_hip: 'v.printed-hip',
   gliese: 'v.gliese',
+  gcvs_max: 'v.gcvs-max',
+  published: 'v.published',
   curated: 'v.curated',
   none: 'v.none',
-} as const satisfies Record<Exclude<VVia, 'tycho2' | 'gaia_riello'>, string>;
+} as const satisfies Record<Exclude<VVia, 'tycho2' | 'gaia_riello' | 'printed_hip'>, string>;
+
+const V_PRINTED_HIP_BRANCHES = {
+  gaia: 'v.printed-hip.gaia-not-applicable',
+  dust: 'v.printed-hip.brightest-of-dust-dimmed',
+} as const;
 
 const TYCHO2_RANGE_SIDES = ['inside', 'outside'] as const;
 
@@ -58,12 +65,14 @@ const PHOTOMETRY_REFUSAL_BRANCHES = {
   v: {
     uncalibrated: 'v.refused.uncalibrated',
     colour_out_of_range: 'v.refused.colour-out-of-range',
+    dimmed_by_dust: 'v.refused.dimmed-by-dust',
+    published_level_stated: 'v.refused.published-level-stated',
   },
   ci: {
     uncalibrated: 'ci.refused.uncalibrated',
     colour_out_of_range: 'ci.refused.colour-out-of-range',
   },
-} as const satisfies Record<'v' | 'ci', Record<PhotometryRefusal, string>>;
+} as const satisfies { v: Record<VMagnitudeResolution['refusals'][number]['reason'], string>; ci: Record<PhotometryRefusal, string> };
 
 const CI_BRANCHES = {
   printed_hip_bv: 'ci.printed-hip-bv',
@@ -76,6 +85,8 @@ const CI_REFUSAL_BRANCHES = {
   ...PHOTOMETRY_REFUSAL_BRANCHES.ci,
   non_finite: 'ci.refused.non-finite',
   apsis_teff_renders: 'ci.refused.apsis-teff-renders',
+  dimmed_by_dust: 'ci.refused.dimmed-by-dust',
+  published_teff_renders: 'ci.refused.published-teff-renders',
 } as const satisfies Record<ColourIndexResolution['refusals'][number]['reason'], string>;
 
 const SPECTRAL_BRANCHES = {
@@ -100,6 +111,9 @@ const TYCHO2_WEIGHT_DECIMALS = 3;
 const COMBINED_PARAMS = { tycho2_weight: decimalParam(TYCHO2_WEIGHT_DECIMALS) };
 const SIMBAD = 'SIMBAD\'s MK sp_type, on the first namespace of the ladder that reaches a typed row for the record';
 
+const PRINTED_HIP_V = 'The printed Hipparcos V of the record\'s own HIP (I/239)';
+const DUST_DIMMED = 'a star its own dust dims (GCVS type RCB or RCB:, or FG Sge)';
+
 const SPECTRAL_REFUSAL_BRANCHES = {
   gaia_id_contradicts: 'spectral.refused.gaia-id-contradicts',
   unclassifiable: 'spectral.refused.unclassifiable',
@@ -109,15 +123,27 @@ export const BRIGHTNESS_COLOUR_CODES = stageCodes(BRIGHTNESS_COLOUR_LINEAGE.stag
   'v.gaia-riello': outcomeCode('2026-11-08', 'Johnson V transformed from the record\'s own Gaia DR3 photometry through the Riello 2021 (/data/papers/index.md#riello2021) relation.', 'none', retired('2027-01-01')),
   'v.gaia-riello.gaia-colour': withParams(outcomeCode('2027-01-01', `${RIELLO_V}, at its own BP−RP.`), {}),
   'v.gaia-riello.combined-colour': withParams(outcomeCode('2027-01-01', `${RIELLO_V}, ${COMBINED_COLOUR}.`), COMBINED_PARAMS),
-  'v.printed-hip': outcomeCode('2026-11-08', 'The printed Hipparcos V of the record\'s own HIP (I/239), where the Gaia relation does not apply.'),
+  'v.printed-hip': outcomeCode('2026-11-08', 'The printed Hipparcos V of the record\'s own HIP (I/239), where the Gaia relation does not apply.', 'none', retired('2027-01-02')),
+  'v.printed-hip.gaia-not-applicable': withParams(outcomeCode('2027-01-02', `${PRINTED_HIP_V}, where the Gaia relation does not apply.`), {}),
+  'v.printed-hip.brightest-of-dust-dimmed': withParams(outcomeCode('2027-01-02', `${PRINTED_HIP_V}, for ${DUST_DIMMED}, where no other reading is brighter.`), {}),
   'v.tycho2': outcomeCode('2026-11-08', `${TYCHO2}.`, 'none', retired('2026-11-11')),
   'v.tycho2.inside-bt-vt-range': outcomeCode('2026-11-11', `${TYCHO2}; BT−VT lies inside the ${TYCHO2_RANGE} range the reduction is counted against.`),
   'v.tycho2.outside-bt-vt-range': outcomeCode('2026-11-11', `${TYCHO2}; BT−VT lies outside the ${TYCHO2_RANGE} range the reduction is counted against, and the reduction runs anyway since no tier below serves the record.`),
   'v.gliese': outcomeCode('2026-11-08', 'The printed V/70A V of the record\'s own GJ, where no tier above answers.'),
+  'v.gcvs-max': withParams(outcomeCode('2027-01-02', `The V at maximum light GCVS prints for the record\'s own variable, ${DUST_DIMMED}, where no other reading is brighter.`), {}),
+  'v.published': withParams(outcomeCode('2027-01-02', `The published V the record holds between fades, for ${DUST_DIMMED}.`), {}),
   'v.curated': outcomeCode('2026-11-08', 'Sol: the curated record\'s V.'),
   'v.none': outcomeCode('2026-11-08', 'No V tier lights the record.'),
   'v.refused.uncalibrated': refusalCode('2026-11-08', 'The record\'s Gaia photometry has a band missing or non-finite, or G is brighter than the saturation bound, so the Riello relation does not apply.'),
   'v.refused.colour-out-of-range': refusalCode('2026-11-08', 'The record\'s Gaia BP−RP lies outside the range the Riello relation is published over.'),
+  'v.refused.dimmed-by-dust': withParams(
+    refusalCode('2027-01-02', `The record is ${DUST_DIMMED}, and another of its readings (Gaia DR3, the printed Hipparcos V, GCVS\'s V at maximum light) is brighter, so less dust stood before the star.`),
+    { tier: enumParam(V_VIA_VALUES) },
+  ),
+  'v.refused.published-level-stated': withParams(
+    refusalCode('2027-01-02', `The record is ${DUST_DIMMED}, and a paper states the V it holds between fades, which this reading is not.`),
+    { tier: enumParam(V_VIA_VALUES) },
+  ),
   'ci.gaia-relation': outcomeCode('2026-11-08', 'B−V as the difference of the Gaia DR3 Table 5.9 G−V and G−B relations on the record\'s own photometry.', 'none', retired('2027-01-01')),
   'ci.gaia-relation.gaia-colour': withParams(outcomeCode('2027-01-01', `${RELATION_BV}, at the record's own Gaia BP−RP.`), {}),
   'ci.gaia-relation.combined-colour': withParams(outcomeCode('2027-01-01', `${RELATION_BV}, ${COMBINED_COLOUR}.`), COMBINED_PARAMS),
@@ -129,6 +155,14 @@ export const BRIGHTNESS_COLOUR_CODES = stageCodes(BRIGHTNESS_COLOUR_LINEAGE.stag
   'ci.refused.colour-out-of-range': refusalCode('2026-11-08', 'The record\'s Gaia BP−RP lies outside the range the colour tier holds over.'),
   'ci.refused.non-finite': refusalCode('2026-11-08', 'The printed Hipparcos B−V is not a finite number.'),
   'ci.refused.apsis-teff-renders': refusalCode('2026-11-08', 'The spectral-class colour stands down: the shader colours the record from its Apsis Teff instead.'),
+  'ci.refused.dimmed-by-dust': withParams(
+    refusalCode('2027-01-02', `The record is ${DUST_DIMMED}, and the colour comes from whichever of Gaia DR3 and Hipparcos read it brighter, which this tier is not.`),
+    { tier: enumParam(CI_VIA_VALUES) },
+  ),
+  'ci.refused.published-teff-renders': withParams(
+    refusalCode('2027-01-02', `The spectral-class colour stands down: the record is ${DUST_DIMMED}, and the shader colours it from its published Teff instead.`),
+    { tier: enumParam(CI_VIA_VALUES) },
+  ),
   'spectral.curated': outcomeCode('2026-11-08', 'The curated MK type: the record\'s own (Sol) or the hand-curated override for its HIP.'),
   'spectral.simbad': outcomeCode('2026-11-08', `${SIMBAD}.`, 'none', retired('2026-11-11')),
   'spectral.simbad.source-id': outcomeCode('2026-11-11', `${SIMBAD}: its Gaia DR3 source_id.`),
@@ -158,10 +192,10 @@ export function brightnessColourSummary(counts: BrightnessColourCounts): string 
   const records = n('spectral.curated') + simbadTotal + n('spectral.gspspec') + n('spectral.none');
   const ofRecords = (k: number): string => percentOf(k, records);
   return [
-    `  V cascade: gaia_riello ${total(V_RIELLO_BRANCHES)} (${n(V_RIELLO_BRANCHES.combined)} on a colour combined with Tycho-2's), printed_hip ${n('v.printed-hip')}, `
+    `  V cascade: gaia_riello ${total(V_RIELLO_BRANCHES)} (${n(V_RIELLO_BRANCHES.combined)} on a colour combined with Tycho-2's), printed_hip ${n(V_PRINTED_HIP_BRANCHES.gaia)} and ${n(V_PRINTED_HIP_BRANCHES.dust)} a dust-dimmed star's brightest, `
       + `tycho2 ${tycho2Total} `
-      + `(${n(V_TYCHO2_BRANCHES.outside)} outside the counted BT−VT range), gliese ${n('v.gliese')}, `
-      + `curated ${n('v.curated')}, none ${n('v.none')}`,
+      + `(${n(V_TYCHO2_BRANCHES.outside)} outside the counted BT−VT range), `
+      + Object.entries(V_BRANCHES).map(([via, branch]) => `${via} ${n(branch)}`).join(', '),
     `  ci cascade: gaia_relation ${total(CI_RELATION_BRANCHES)} (${n(CI_RELATION_BRANCHES.combined)} on a colour combined with Tycho-2's), printed_hip_bv ${n('ci.printed-hip-bv')}, `
       + `gspc ${n('ci.gspc')}, spectral_derived ${n('ci.spectral-derived')}, solar_fallback ${n('ci.none')}`,
     `  spectral classification: curated ${n('spectral.curated')}, SIMBAD ${simbadTotal} (${ofRecords(simbadTotal)}; `
@@ -234,6 +268,8 @@ export function brightnessColourLineageRows(b: BrightnessColour): LineageRow[] {
     refused(res.refusals, PHOTOMETRY_REFUSAL_BRANCHES.v);
     if (res.via === 'tycho2') {
       row(V_TYCHO2_BRANCHES[res.value.outsideRange ? 'outside' : 'inside'], none, res.evidence);
+    } else if (res.via === 'printed_hip') {
+      row(V_PRINTED_HIP_BRANCHES[res.value.brightestOfDustDimmed ? 'dust' : 'gaia'], none, res.evidence);
     } else if (res.via === 'gaia_riello') {
       relation(V_RIELLO_BRANCHES, res.value.tycho2Weight, res.evidence);
     } else {

@@ -77,8 +77,10 @@ in v6 bit 4) and `scripts/binaries/build-binaries.ts` Stage 2
   ([Which tiers give a system blend](/scripts/catalog/photometry/README.md#which-tiers-give-a-system-blend--vtierissystemblend)).
 - **Role**: the printed tier of two cascades ([§ 5](/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers)).
   `Vmag` serves the V-magnitude cascade for rows whose Gaia photometry is
-  missing or outside the [Riello 2021](/data/papers/index.md#riello2021) transform's validity range — <!-- count:build-catalog/brightness-colour.v.printed-hip -->951<!-- /count -->
-  rows in the current build. `B-V` serves the ci cascade below the
+  missing or outside the [Riello 2021](/data/papers/index.md#riello2021) transform's validity range — <!-- count:build-catalog/brightness-colour.v.printed-hip.gaia-not-applicable -->951<!-- /count -->
+  rows in the current build — and <!-- count:build-catalog/brightness-colour.v.printed-hip.brightest-of-dust-dimmed -->2<!-- /count --> stars their own dust dims, whose
+  printed V is their brightest reading
+  ([Dust-dimmed stars](/scripts/catalog/photometry/README.md#dust-dimmed-stars)). `B-V` serves the ci cascade below the
   synthetic-photometry tier, and is the only **measured** colour reaching
   the rows with no Gaia source at all.
 - **Read by**: `scripts/catalog/photometry/` (`resolveVMagnitude` and

@@ -4,6 +4,7 @@ import { absoluteMagnitude } from '../../../src/astro-core/perceptual-magnitude'
 import { gaiaBMinusV } from '../../catalog/photometry/colour-index-pure';
 import { HIP_PHOTOMETRY } from '../../catalog/photometry/hip-photometry-source';
 import { PI_AQL } from '../../catalog/photometry/photometry-fixture';
+import { GCVS } from '../../catalog/parse/gcvs/gcvs-source';
 import { GAIA_TYC_XMATCH } from '../../catalog/parse/gaia-tyc-xmatch-source';
 import { rielloVMagnitude } from '../../catalog/photometry/v-magnitude-pure';
 import { sourceRowRef } from '../../util/sources/row-ref-pure';
@@ -50,6 +51,17 @@ describe('componentPhotometry', () => {
   it('takes the printed Hipparcos V where the transform refuses a saturated Gaia row', () => {
     const ix = indices({ srcToAstrometry: astrometryMap([gaia('1', { gMag: 2 })]), hipVMag: printed(9, 2.1), hipBv: printed(9, 0.3) });
     expect(componentPhotometry(side(ix, '1', 9), null, 10, ix)).toEqual({ absmag: 2.1, ci: 0.3, photometryVia: 'printed_hip' });
+  });
+
+  it('takes the brightest reading of a star its own dust dims, by its source or its sourceless HIP', () => {
+    const maxV = (value: number) => ({ maxV: { value, ref: sourceRowRef(GCVS, 'R CrB') }, published: {} });
+    const dimmed = indices({
+      srcToAstrometry: astrometryMap([gaia('1')]), hipVMag: printed(9, 6), dustDimmed: { bySource: new Map([['1', maxV(5)]]), bySourcelessHip: new Map([[9, maxV(5)]]) },
+    });
+    expect(componentPhotometry(side(dimmed, '1', 9), null, 10, dimmed)).toMatchObject({ absmag: 5, photometryVia: 'gcvs_max' });
+    expect(componentPhotometry(side(dimmed, null, 9), null, 10, dimmed)).toMatchObject({ absmag: 5, photometryVia: 'gcvs_max' });
+    const plain = indices({ srcToAstrometry: astrometryMap([gaia('1')]), hipVMag: printed(9, 6) });
+    expect(componentPhotometry(side(plain, '1', 9), null, 10, plain).photometryVia).toBe('gaia_riello');
   });
 
   it('is nothing without a distance or a tier', () => {

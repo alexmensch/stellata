@@ -77,6 +77,20 @@ Celest Mech Dyn Astr 130:22 · [doi:10.1007/s10569-017-9805-5](https://doi.org/1
 | 17 non-lunar major moons' linear pole/W terms (Galilean, Saturnian, Uranian, Triton) | e.g. Io 268.05 -0.009T, 64.50 +0.003T, W 200.39 + 203.4889538d; Titan 39.4827/83.4279/186.5855 + 22.5769768d; Iapetus 318.16 -3.949T, 75.03 -1.143T, 355.2 + 4.5379572d; Triton W 296.53 - 61.2572637d | verified | pp. 10-13, Table 2 | “II Europa α0 = 268.08 − 0.009T + 1.086 sin J4 + 0.060 sin J5” |
 | Moon periodic terms kept (Europa J4, Ganymede J5, Callisto J6, Mimas S3/S5, Tethys S4/S5, Rhea S6, Triton N7 series) | e.g. Mimas 13.56/-1.53/-13.48 on S3 = 177.40 - 36505.5T, W -44.85 sin S5; Triton -32.35/22.55/22.25 ... on N7 = 177.85 + 52.316T | verified | pp. 11-14, Table 2 | “W = 333.46 + 381.9945550d − 13.48 sin S3 − 44.85 sin S5” |
 
+<a id="arkhipova2022"></a>
+### Arkhipova 2022 — FG Sge: new multicolor photometry and short-term dust shell clearing in 2019
+
+Astronomy Letters 48, 329-344 (2022) · [doi:10.1134/S1063773722060019](https://doi.org/10.1134/S1063773722060019) · [arXiv:2206.02493](https://arxiv.org/abs/2206.02493)
+
+- **Copy:** `submittedVersion`
+
+| Claim | Value | Status | Page | Passage |
+|---|---|---|---|---|
+| FG Sge began ejecting dust as R CrB stars do | 1992 | verified | p. 1 | “entered the R CrB phase with powerful dust ejections in 1992, which is still lasting nowadays” |
+| Mean V of FG Sge the year before the dust | 9.2 | verified | p. 11 | “if the mean value for FG Sge in 1991 V = 9.m 2 (Arkhipova et al. 2003)” |
+| V of FG Sge behind its dust, 2010–2018 | fainter than 16 | verified | p. 10 | “The star was fainter than 16m in V in 2010–2018 and invisible in B till 2019” |
+| Distance adopted for FG Sge, from Bailer-Jones et al. (2021) | 2278 +1475 −748 pc | verified | p. 11 | “Bailer-Jones et al. (2021) derived D = 2278+1475” |
+
 <a id="arzoumanian2011"></a>
 ### Arzoumanian 2011 — Characterizing interstellar filaments with Herschel in IC 5146
 
@@ -423,6 +437,19 @@ AIP Press / Springer, New York (2000); ISBN 0-387-98746-0 · [doi:10.1007/978-1-
 | lunar phase law m = -12.73 + 1.49\|phi\| + 0.043 phi^4 (DeltaV = 0.026 alpha + 4e-9 alpha^4, to 150 deg) |  | unverified |  |  |
 | twilight illuminance 0.008 lx at 12 deg / 0.0006 lx at 18 deg solar depression |  | unverified |  |  |
 | horizontal illuminance 400 lx at 0 deg (geometric terminator) / 3.4 lx at 6 deg solar depression (civil twilight) |  | unverified |  |  |
+
+<a id="crawford2023"></a>
+### Crawford 2023 — A spectral classification system for hydrogen-deficient carbon stars
+
+MNRAS 521, 1674-1699 (2023) · [doi:10.1093/mnras/stad324](https://doi.org/10.1093/mnras/stad324) · [arXiv:2210.04416](https://arxiv.org/abs/2210.04416)
+
+- **Copy:** `submittedVersion`
+
+| Claim | Value | Status | Page | Passage |
+|---|---|---|---|---|
+| Published effective temperatures of 31 hydrogen-deficient carbon stars | R CrB 6750 K, RS Tel 6750 K, RT Nor 7000 K, RY Sgr 7250 K, S Aps 5400 K, SV Sge 5000 K, U Aqr 6000 K, UW Cen 7500 K, V CrA 6250 K, V482 Cyg 6500 K, VZ Sgr 7000 K, WX CrA 5300 K, XX Cam 7250 K, Y Mus 7250 K, HD 148839 (LV TrA) 5625 K | verified | p. 5, Table 2 | “R CrB            6750          Asplund et al. (2000)” |
+| Spread between methods for one star | up to hundreds of K | verified | p. 3 | “which can vary up to hundreds of degrees K” |
+| Ordinary stars' colours calibrate these stars' temperatures poorly |  | verified | p. 25, Sect. 5.1 | “we concede that this method is extremely likely to introduce a systematic” |
 
 <a id="creevey2023"></a>
 ### Creevey 2023 — Gaia Data Release 3
@@ -869,6 +896,18 @@ A&A 672, A119 (2023) · [doi:10.1051/0004-6361/202245712](https://doi.org/10.105
 | Claim | Value | Status | Page | Passage |
 |---|---|---|---|---|
 | orbital period of LL Aqr, the third of the five systems in the table's lower half | 20.17845(4) d | verified | p. 13, Table 6 | “10.658451(5) 46.81614(3) 20.17845(4) 14.498068(6) 15.269309(6)” |
+
+<a id="gehrz2005"></a>
+### Gehrz 2005 — The Development of a Steady State, Asymptotic Giant Branch Type, Circumstellar Wind around the “Born Again” Star FG Sagittae
+
+ApJ 623, 1105-1114 (2005) · [doi:10.1086/428569](https://doi.org/10.1086/428569) · [2005ApJ...623.1105G](https://ui.adsabs.harvard.edu/abs/2005ApJ...623.1105G)
+
+- **Copy:** `publishedVersion` — PDF page n is printed page 1104 + n
+
+| Claim | Value | Status | Page | Passage |
+|---|---|---|---|---|
+| V of FG Sge before its dust | roughly constant for 10 years before JD 2,448,800 | verified | p. 1113, Fig. 5 | “The visual light remained roughly constant for 10 years before JD 2,448,800, when the thermal IR emission became prominent” |
+| FG Sge's wind hides the star in visible light |  | verified | p. 1105 | “The wind appears to be optically thick in the visual” |
 
 <a id="gieren2013"></a>
 ### Gieren 2013 — THE ARAUCARIA PROJECT. A DISTANCE DETERMINATION TO THE LOCAL GROUP SPIRAL M33 FROM NEAR-INFRARED PHOTOMETRY OF CEPHEID VARIABLES
@@ -1768,6 +1807,20 @@ North J. R., Tuthill P. G., Tango W. J. & Davis J.; MNRAS 377, 415-424 (2007) ·
 |---|---|---|---|---|
 | γ² Vel distance from the interferometric orbit | 336 +8/−7 pc | verified | p. 1, Abstract; p. 10, Table 4 | “our orbital solution produces a distance of 336+8 −7 pc, significantly more distant than the Hipparcos estimation” |
 
+<a id="ohnaka2022"></a>
+### Ohnaka 2022 — Spatially resolved mid-infrared observations of the circumstellar environment of the born-again object FG Sge
+
+A&A 668, A119 (2022) · [doi:10.1051/0004-6361/202244921](https://doi.org/10.1051/0004-6361/202244921) · [arXiv:2212.07448](https://arxiv.org/abs/2212.07448)
+
+- **Copy:** `submittedVersion`
+
+| Claim | Value | Status | Page | Passage |
+|---|---|---|---|---|
+| FG Sge's light curve resembles an R CrB star's |  | verified | p. 2 | “is similar to those of R CrB stars – a class of F–G supergiants in which optically thick dust clouds are ejected in random directions” |
+| Temperature of FG Sge before its dust, Jurcsik & Montesinos's 1999 fit to photometry of 1983, as this paper reports it | 5500 K | verified | p. 4, Sect. 4 | “which they fit with a photospheric model with T eff = 5500 K” |
+| That temperature is disputed: the paper cites 5500 K and 4445 K, and models 4500, 5000 and 5500 K | 4445–5500 K | verified | p. 4, Sect. 4 | “The effective temperature of the central star is controversial” |
+| Distance adopted for FG Sge | 3.0 +1.2 −1.0 kpc | verified | p. 4, Sect. 4 | “In the present work, we adopted a distance of 3.0+1.2” |
+
 <a id="osterbrock2006"></a>
 ### Osterbrock 2006 — Astrophysics of Gaseous Nebulae and Active Galactic Nuclei, 2nd ed.
 
@@ -2248,6 +2301,35 @@ A&A 526, A155 · [doi:10.1051/0004-6361/201016067](https://doi.org/10.1051/0004-
 | M31 intrinsic integrated (B−V)0 | 0.86 | verified | p. 5, Table 2 | “M 31 U−B B−V V−R R−I B … Intrinsic 0.35 0.86 0.63 0.53 4.10” |
 | M31 intrinsic total m_V | 3.24 | verified | p. 1, Abstract | “the total intrinsic absorption-corrected luminosities of M 31 in the B and the V filters are 4.10 and 3.24 mag, respectively.” |
 
+<a id="tisserand2022"></a>
+### Tisserand 2022 — The dawn of a new era for dustless HdC stars with Gaia eDR3
+
+A&A 667, A83 (2022) · [doi:10.1051/0004-6361/202142916](https://doi.org/10.1051/0004-6361/202142916) · [arXiv:2112.07693](https://arxiv.org/abs/2112.07693)
+
+- **Copy:** `acceptedVersion`
+
+| Claim | Value | Status | Page | Passage |
+|---|---|---|---|---|
+| Distances taken for these stars | the geometric ones of Bailer-Jones et al. (2021) | verified | p. 12 | “For distance estimates, we used the geometric distances inferred by Bailer-Jones et al. (2021)” |
+| Brightest absolute magnitude of the class | M_V ≈ −5.2 at (V−I)₀ 0.3 | verified | p. 15 | “maximum absolute magnitudes recorded for each bin of (V-I)0 colours, starting at (MV , (V-I)0 )∼(-5.2 ; 0.3) mag” |
+| Absolute magnitude of Galactic RCB stars | M_V ≈ −4.5 | verified | p. 20 | “while Galactic RCB stars have MV of -4.5 mag” |
+
+<a id="tisserand2024"></a>
+### Tisserand 2024 — HdC and EHe stars through the prism of Gaia DR3: 3D distribution and Gaia's chromatic PSF effects
+
+A&A 684, A131 (2024) · [doi:10.1051/0004-6361/202348005](https://doi.org/10.1051/0004-6361/202348005) · [arXiv:2309.10148](https://arxiv.org/abs/2309.10148)
+
+- **Copy:** `acceptedVersion`
+
+| Claim | Value | Status | Page | Passage |
+|---|---|---|---|---|
+| Gaia DR3's astrometric fit of R CrB | not valid | verified | p. 1 (abstract) | “the astrometric fits for numerous RCB stars, including R CrB itself, are not valid” |
+| V of R CrB at maximum brightness, and its A_V | 5.8, 0.07 | verified | p. 7, Sect. 3.2 | “Using the apparent magnitudes of 5.8, 7.1, 9.75 and 9.8 mag in the V band, measured at maximum brightness” |
+| V of V CrA at maximum brightness | 9.75 | verified | p. 7, Sect. 3.2 | “Using the apparent magnitudes of 5.8, 7.1, 9.75 and 9.8 mag in the V band, measured at maximum brightness” |
+| Possible distances of R CrB | 0.7–1.4 kpc | verified | p. 7, Sect. 3.2 | “R CrB (0.7 - 1.4)” |
+| Favoured absolute magnitude of R CrB | M_V −5 to −4.5 | verified | p. 17, Sect. 5.2 | “the two most favoured scenarios in which R CrB has an absolute magnitude MV ranging between -5 and -4.5 mag” |
+| V of S Aps, UW Cen and RY Sgr | 9.7, 9.33, 6.36 | verified | p. 8, Sect. 3.2 | “using apparent magnitudes of 9.7, 9.33 and 6.36 mag in V” |
+
 <a id="tokovinin2017"></a>
 ### Tokovinin 2017 — Relative Orbit Orientation in Several Resolved Multiple Systems
 
@@ -2272,6 +2354,8 @@ ApJS 235, 6 · [doi:10.3847/1538-4365/aaa1a5](https://doi.org/10.3847/1538-4365/
 | Prim/Sec/Parent hierarchy labels; '*' = root, 't' = trapezium |  | verified | p. 4, Table 2 note a; Sect. 3.3 | “Two special symbols are used: * means root (system at the highest hierarchical level); t means trapezium-type, non-hierarchical system.” |
 | Orbit T0 is a Besselian year when P is in years, JD−2400000 when P is in days |  | verified | p. 5, Table 4 note a | “a Besselian year if P in years, JD−2400000 if P in days.” |
 | Mass codes: r original publication, v absolute magnitude, a spectral type or colour, s sum over a subsystem, q primary's mass and SB2 mass ratio, m minimum secondary mass of an SB1 |  | verified | p. 4, Table 2 note e | “m – minimum secondary mass for SB1.” |
+| Type codes: e and E an eclipsing binary, E* eclipse time variations |  | verified | p. 4, Table 3 | “Eclipse time variations” |
+| A question mark in the type field marks an uncertain pair |  | verified | p. 6, Sect. 3.6 | “Uncertain pairs have a question mark in the type field.” |
 | Two adjacent levels of a stable hierarchy with coplanar orbits differ in period by more than this factor (after Mardling & Aarseth 2001); every hierarchy with measured periods obeys it | P_out/P_in > 4.7 | verified | p. 8, Sect. 5.1 | “Mardling & Aarseth (2001) requires that in stable hierarchies with coplanar orbits Pout /Pin > 4.7.” |
 
 <a id="tomasko2008"></a>

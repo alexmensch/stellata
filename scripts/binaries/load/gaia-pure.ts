@@ -3,6 +3,7 @@
 import { groupRowRef, type GroupRowRef, type RowKeyed } from '../../util/sources/row-ref-pure';
 import type { ColumnTable } from '../../util/tsv/table-pure';
 import { velocityAmplitudes, type VelocityAmplitudes } from './velocity-amplitudes-pure';
+import type { GaiaSolution } from '../multiples-record-pure';
 import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
 
 /** The NSS two-body columns the orbit stages read. */
@@ -55,20 +56,30 @@ export interface NssSolutionType {
   readonly tier: NssPickTier;
 }
 
-export const NSS_SOLUTION_TYPES: ReadonlyMap<string, NssSolutionType> = new Map([
-  ['Orbital', { kind: 'thiele_innes', tier: 'astrometric' }],
-  ['OrbitalAlternative', { kind: 'thiele_innes', tier: 'astrometric' }],
-  ['OrbitalAlternativeValidated', { kind: 'thiele_innes', tier: 'astrometric' }],
-  ['OrbitalTargetedSearch', { kind: 'thiele_innes', tier: 'astrometric' }],
-  ['OrbitalTargetedSearchValidated', { kind: 'thiele_innes', tier: 'astrometric' }],
-  ['AstroSpectroSB1', { kind: 'thiele_innes', tier: 'astrometric' }],
-  ['EclipsingBinary', { kind: 'eclipsing', tier: 'eclipse_only' }],
-  ['EclipsingSpectro', { kind: 'eclipsing', tier: 'double_lined' }],
-  ['SB1', { kind: 'spectroscopic', tier: 'single_lined' }],
-  ['SB1C', { kind: 'spectroscopic', tier: 'single_lined' }],
-  ['SB2', { kind: 'spectroscopic', tier: 'double_lined' }],
-  ['SB2C', { kind: 'spectroscopic', tier: 'double_lined' }],
-]);
+const SOLUTIONS = {
+  Orbital: { kind: 'thiele_innes', tier: 'astrometric' },
+  OrbitalAlternative: { kind: 'thiele_innes', tier: 'astrometric' },
+  OrbitalAlternativeValidated: { kind: 'thiele_innes', tier: 'astrometric' },
+  OrbitalTargetedSearch: { kind: 'thiele_innes', tier: 'astrometric' },
+  OrbitalTargetedSearchValidated: { kind: 'thiele_innes', tier: 'astrometric' },
+  AstroSpectroSB1: { kind: 'thiele_innes', tier: 'astrometric' },
+  EclipsingBinary: { kind: 'eclipsing', tier: 'eclipse_only' },
+  EclipsingSpectro: { kind: 'eclipsing', tier: 'double_lined' },
+  SB1: { kind: 'spectroscopic', tier: 'single_lined' },
+  SB1C: { kind: 'spectroscopic', tier: 'single_lined' },
+  SB2: { kind: 'spectroscopic', tier: 'double_lined' },
+  SB2C: { kind: 'spectroscopic', tier: 'double_lined' },
+} as const satisfies Record<GaiaSolution, NssSolutionType>;
+
+export const NSS_SOLUTION_TYPES: ReadonlyMap<string, NssSolutionType> = new Map(Object.entries(SOLUTIONS));
+
+export function isGaiaSolution(type: string): type is GaiaSolution {
+  return NSS_SOLUTION_TYPES.has(type);
+}
+
+export function isEclipsingSolution(solution: GaiaSolution): boolean {
+  return SOLUTIONS[solution].kind === 'eclipsing';
+}
 
 const NSS_COLUMNS = [
   'source_id', 'nss_solution_type', 'period', 't_periastron', 'eccentricity',

@@ -1,6 +1,6 @@
 // The records stage's count block over the sorted records, and the variability fields each record writes. See README.md.
 
-import { encodeAmpUnits, isPairVariable, NO_PHASE, VAR_TYPE_NAMES, VAR_TYPES, type VarTypeName, type WireStarRecord } from '../../../src/catalog-format/record/catalog-pure';
+import { encodeAmpUnits, hasMeasuredVariability, isPairVariable, NO_PHASE, VAR_TYPE_NAMES, VAR_TYPES, type VarTypeName, type WireStarRecord } from '../../../src/catalog-format/record/catalog-pure';
 import { emptyTallyPartition, percentOf } from '../../util/counts/tally-pure';
 import { phaseAtJ2000 } from '../parse/pulsation-anchor/pulsation-anchor-pure';
 import type { PhaseFields } from '../parse/stars-parse';
@@ -57,7 +57,7 @@ interface ApsisTeff {
 export function wireVariability(
   r: Pick<RecordsStageRecord, 'periodDays' | 'amplitudeMag' | 'maximum'>,
 ): Pick<WireStarRecord, 'ampUnits' | 'periodDays' | 'phaseAtJ2000'> {
-  if (!(r.periodDays > 0 && r.amplitudeMag > 0)) return { ampUnits: 0, periodDays: 0, phaseAtJ2000: NO_PHASE };
+  if (!hasMeasuredVariability(r)) return { ampUnits: 0, periodDays: 0, phaseAtJ2000: NO_PHASE };
   const periodDays = Math.fround(r.periodDays);
   return {
     ampUnits: encodeAmpUnits(r.amplitudeMag),
