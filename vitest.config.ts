@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitest/config';
 
+import { LongestFirst } from './scripts/ci/longest-first.ts';
 import { stuckRunWatchdog } from './scripts/util/stuck-run/stuck-run.ts';
 
 export default defineConfig({
@@ -8,6 +9,7 @@ export default defineConfig({
     environment: 'node',
     include: ['src/**/*.test.ts', 'scripts/**/*.test.ts', 'tests/**/*.test.ts'],
     setupFiles: ['scripts/ci/build-reads.setup.ts'],
+    sequence: { sequencer: LongestFirst },
     // tests/README.md#no-time-limits.
     testTimeout: 0,
     hookTimeout: 0,
