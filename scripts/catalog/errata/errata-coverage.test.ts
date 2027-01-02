@@ -1,3 +1,5 @@
+// @reads-build
+
 // Every hand-kept or corrections-type table under data/ feeds the register or is exempt with a reason. See README.md#the-feeds.
 
 import { relative, resolve } from 'node:path';

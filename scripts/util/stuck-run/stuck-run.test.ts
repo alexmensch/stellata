@@ -94,7 +94,7 @@ describe('stuckMessage', () => {
 
 describe('the repo\'s vitest config', () => {
   it('sets no time limit, and runs the watchdog under a --reporter of the command line\'s', async () => {
-    const vitest = await createVitest('test', { root: REPO_ROOT, watch: false, reporters: ['json'] });
+    const vitest = await createVitest('test', { root: REPO_ROOT, watch: false, reporters: ['json'] }, { publicDir: false });
     try {
       expect([vitest.config.testTimeout, vitest.config.hookTimeout]).toEqual([0, 0]);
       expect(vitest.config.reporters.filter((r) => r instanceof Object && r.constructor.name === StuckRunWatchdog.name)).toHaveLength(1);

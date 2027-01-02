@@ -233,8 +233,8 @@ sid-ledger-guard.test.ts Append-only CI guard for data/sid/ (/docs/sid.md#45-ci-
                          rewrite means editing the guard itself with
                          explicit user sign-off. Self-skips where
                          ledger.tsv is an LFS pointer stub (the bare CI
-                         test job); runs for real in build-catalog's
-                         full vitest and locally.
+                         test job); runs for real in tests-without-build
+                         and locally.
 source-ranking.test.ts   No module under scripts/catalog/ or scripts/binaries/
                          reads one measured quantity (position, parallax,
                          proper motion, V, B−V, spectral type, radial

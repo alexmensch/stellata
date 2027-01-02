@@ -65,8 +65,8 @@ cross-script policy and pointers.
   `*-expected.json` snapshots (`pnpm run docs:figures`). Run it after any
   snapshot regeneration. Not part of the build.
 - `hooks/` — Claude Code guard hooks (PreToolUse / SessionStart).
-- `ci/` — helpers only `.github/workflows/` runs: the catalogue build
-  cache's key.
+- `ci/` — what `.github/workflows/` runs: the data build cache, the Python
+  runner, and the vitest groups a run shares over machines.
 - `pipeline/` — the step table and runner design: one model of which step
   writes which file, in what order, and when each is stale. Every build
   step runs through its runner.

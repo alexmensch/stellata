@@ -219,7 +219,7 @@ sibling-artifacts-pure.ts SIBLING_ARTIFACTS spec (ns / kind / step /
 The append-only CI guard is `tests/sid-ledger-guard.test.ts` (repo-meta:
 it guards committed data, not this folder's code). It self-skips where
 `ledger.tsv` is an LFS pointer stub — the bare CI `test` job — and runs
-for real in `build-catalog`, checked out with the full history its
+for real in `tests-without-build`, checked out with the full history its
 merge-base check reads, and locally.
 
 The LFS-stub predicates themselves (`isLfsPointer`, `isLfsPointerFile`,

@@ -1,3 +1,5 @@
+// @reads-build
+
 // The built catalogue against README.md#system-motion.
 
 import { existsSync } from 'node:fs';

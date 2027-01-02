@@ -1,3 +1,5 @@
+// @reads-build
+
 // Which kept pairs of the built catalogue are drawn apart in distance. See README.md#what-stays-apart.
 
 import { existsSync } from 'node:fs';

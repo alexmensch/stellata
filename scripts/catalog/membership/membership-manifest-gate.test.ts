@@ -1,3 +1,5 @@
+// @reads-build
+
 // See README.md#the-parity-gate.
 
 import { existsSync, readFileSync } from 'node:fs';

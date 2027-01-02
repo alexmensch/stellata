@@ -1,3 +1,5 @@
+// @reads-build
+
 // Tier-A multi-star geometry corpus: per-pair WDS sep+PA pins against
 // catalog.bin xyz, multiples.tsv, and binaries.bin Kepler propagation.
 // Row contract + tolerance discipline in multi-star-regression.tsv.

@@ -1,3 +1,5 @@
+// @reads-build
+
 // Rule 4 over the built artifacts. See README.md#4-each-component-sits-within-its-stated-separation-of-its-own-anchor.
 import { beforeAll, describe, expect, it } from 'vitest';
 import { committedViolations, updatingViolations, violationsFile, writeViolations } from './violations-file';

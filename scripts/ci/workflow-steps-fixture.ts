@@ -12,3 +12,7 @@ export const stepWhere = (steps: readonly string[], pattern: RegExp): string => 
 
 /** The value of a step's `key: value` line, or null where it has none. */
 export const field = (step: string, key: string): string | null => step.match(new RegExp(`^\\s*${key}: (.+)$`, 'm'))?.[1].trim() ?? null;
+
+/** Each job of a workflow by id. */
+export const jobsOf = (text: string): Map<string, string> =>
+  new Map(text.split(/^jobs:$/m)[1].split(/^ {2}(?=[\w-]+:$)/m).slice(1).map((job) => [job.slice(0, job.indexOf(':')), job]));

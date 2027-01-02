@@ -1,3 +1,5 @@
+// @reads-build
+
 // Blend-value gate over the built catalogue: components whose light is withheld for want of their own, and lit
 // companions brighter than their primary whose row states no magnitude of their own. Both ratchet down
 // (README.md#no-light-companions).

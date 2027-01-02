@@ -8,13 +8,18 @@ Scripts that `.github/workflows/` runs.
   picks between two saved builds and extracts one.
 - `python_tests.py` (+ test) — the Python suites' runner, below; locally
   `pnpm run test:py`.
-- `vitest-no-skip.ts`, `vitest-skips-pure.ts` (+ test) — the whole vitest
-  suite, failing on any test that did not run, below; locally
-  `pnpm run test:no-skip`.
+- `vitest-no-skip.ts`, `vitest-skips-pure.ts` (+ test) — the vitest suite, or
+  one machine's part of it, failing on any test that did not run, below;
+  locally `pnpm run test:no-skip`.
+- `test-groups-pure.ts` (+ test), `build-reads.setup.ts` (+ test),
+  `test-seconds.ts` — which test files need the data build, the check on that,
+  and how they are shared over machines ([Test groups](#test-groups)).
+- `test-workflow.test.ts` — `test.yml`'s split jobs against
+  [the required check](#the-required-check).
 - `lfs-cache-action.test.ts` — the restore order and the prune of
   `.github/actions/lfs-cache` ([`lfs-data`](/.github/workflows/README.md#testyml)).
-- `workflow-steps-fixture.ts` — a workflow's or composite action's steps
-  read as text, for the tests that pin them.
+- `workflow-steps-fixture.ts` — a workflow's jobs and a workflow's or composite
+  action's steps, read as text, for the tests that pin them.
 - `toolchain-pins.test.ts` — `.python-version` and `.nvmrc` each name an
   exact patch release ([The data build cache](#the-data-build-cache)).
 
@@ -35,22 +40,68 @@ suites that import numpy fail.
 
 ## Vitest with every input
 
-`build-catalog`'s `Full vitest, smudged and built` step runs `pnpm test`
-through `vitest-no-skip.ts`, which reads vitest's JSON report and **fails
-on any test that did not run** — skipped, pending or todo. That job holds
-every input a suite can gate on: LFS content, the built catalogue and
-layers, and full history. A suite skipping there has lost its input (an
-artifact renamed, a build step dropped), and would otherwise go green
-without running, in the one job meant to run it.
+`tests-without-build` and `tests-with-build` run `pnpm test`'s files through
+`vitest-no-skip.ts`, which reads vitest's JSON report and **fails on any test
+that did not run** — skipped, pending or todo — and on any file of its part
+missing from the report. Between them the two hold every input a suite can gate
+on: LFS content, full history, and the built catalogue and layers. A suite
+skipping there has lost its input (an artifact renamed, a build step dropped),
+and would otherwise go green without running, in the one job meant to run it.
 
 A suite that can never run in CI — the private paper store in
 `tests/citation-index.test.ts` — is not registered under `CI` rather
 than skipped. The bare `test` job still allows skips; it has none of
 these inputs.
 
+## Test groups
+
+A test file that reads the data build carries the line `// @reads-build` and
+runs after the build, in `tests-with-build`. Every other file runs beside it,
+in `tests-without-build`. The mark is the only list.
+
+**A missing or wrong mark fails the file.** `build-reads.setup.ts`, loaded
+before every test file by `vitest.config.ts`, watches `node:fs` for reads under
+`build/` and of anything git does not hold under `public/`, and compares them
+with the mark when the file ends:
+
+- **Unmarked, but it read the build** — fails in every run, `pnpm test`
+  included, built or not: asking whether a built file exists is a read.
+- **Marked, but it read none** — fails only under `test:no-skip`, since a suite
+  that skips for want of LFS content never gets as far as the build.
+
+A scratch folder a file makes with `mkdtempSync` is its own. The watch covers
+the test's own process: a read made only by a child process shows as the
+missing file it is in `tests-without-build`. A file that loads the step table
+reads the build, since the table lists what is on disk.
+
+**The split.** Each job takes its part by index from its matrix, so the count of
+machines is written once, in `test.yml`. Files go longest first to the machine
+with least to do, on the times in `test-seconds.ts`; every machine computes the
+same split from the commit. A part cannot finish before its longest file, so
+more machines stop helping once a part's total over the runner's three vitest
+workers nears that. The times are CI's own, from the log of one run of
+the whole suite on one machine (run 53309667892, 2027-01-02); a run warns when a file
+missing from the list takes over `LIST_OVER_SECONDS`. A stale time costs
+balance, never a test.
+
+## The required check
+
+The ruleset requires one name, `Catalogue, clouds & Local Group build`. The
+`build-catalog` job that carries it only reads the results of `data-build` and
+both test groups, and passes when every one is `success`. It runs `if:
+always()`, because GitHub counts a required job that was skipped as passed, and
+a plain `needs` skips the job when one of them fails.
+`test-workflow.test.ts` fails when a job that builds the data or runs
+`test:no-skip` is not in its `needs`.
+
+The tests take the build from the run's own artifact, not from the cache: a run
+that rebuilt nothing saves no entry, and a later run prunes older ones, which
+would leave a re-run of one failed part with nothing to restore. It is kept for
+a day; re-run the whole workflow after that.
+
 ## The data build cache
 
-`test.yml`'s `build-catalog` job builds every step on the table
+`test.yml`'s `data-build` job builds every step on the table
 (`build:data --verify-committed`,
 [the runner](../pipeline/README.md#the-runner--runts)), which fails on any
 committed output the build moves: the SID registry partitions, the
@@ -144,6 +195,6 @@ newest run's, whatever prefix the others carry. An entry is about 450 to 620 MB
 The run id and attempt in the key decide which is newest, not
 the creation time: a re-run of an older run saves last but holds the
 older commit's build. It runs whether or not
-`build-catalog` passed, since a failed run saves too, and is a job of its own
+`data-build` passed, since a failed run saves too, and is a job of its own
 so that only it holds `actions: write`. `cache-cleanup.yml` deletes a pull
 request's entries when it closes.

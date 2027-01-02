@@ -1,3 +1,5 @@
+// @reads-build
+
 // Deployed-bundle content guard: no source-tree docs/scripts may leak
 // into public/ (and thence dist/) via the mirror steps. Self-skips when
 // public/ hasn't been built (bare CI test job).

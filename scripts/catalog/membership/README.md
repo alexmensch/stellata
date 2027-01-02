@@ -288,7 +288,7 @@ dispositions that settle them and outrank it wherever one keys a row — is
   ([Per-row pipeline](../parse/README.md#per-row-pipeline)), so a
   companion-only record holding an unparked manifest Gaia source counts
   too, less any synthetic key no stored same-as edge bridges. Needs a built catalogue, so it self-skips
-  in the bare `test` job and runs in `build-catalog`'s full vitest.
+  in the bare `test` job and runs in `test.yml`'s `tests-with-build`.
 - **The two joins.** Every disposition names a queue row on the same record
   and the same derived id, and every disposed row ships the value its
   disposition settled on (both files regular git, so this runs in every job).

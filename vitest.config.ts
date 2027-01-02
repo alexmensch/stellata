@@ -7,6 +7,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts', 'scripts/**/*.test.ts', 'tests/**/*.test.ts'],
+    setupFiles: ['scripts/ci/build-reads.setup.ts'],
     // tests/README.md#no-time-limits.
     testTimeout: 0,
     hookTimeout: 0,

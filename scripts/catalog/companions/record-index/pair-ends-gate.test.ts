@@ -1,3 +1,5 @@
+// @reads-build
+
 // The built pair ends hold README.md#the-sidecar-and-how-a-component-resolves; self-skips without a built catalogue.
 
 import { existsSync } from 'node:fs';

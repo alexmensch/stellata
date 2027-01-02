@@ -1,3 +1,5 @@
+// @reads-build
+
 // Pins the clouds.json payload: density-model fields, class defaults,
 // noiseModel constants, and the alias / canonical-name table. Self-skips
 // when the artifact isn't built.

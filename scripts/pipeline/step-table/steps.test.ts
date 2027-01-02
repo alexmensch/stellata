@@ -1,3 +1,5 @@
+// @reads-build
+
 // The real step table loads, orders and stales as README.md#the-step-table--stepsts says.
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs';

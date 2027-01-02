@@ -1,3 +1,5 @@
+// @reads-build
+
 // High-PM sky-position regression harness: catalog.bin directions vs
 // J2016.0 (scene-epoch) positions in sky-position-corpus.tsv.
 // See /scripts/catalog/distance/README.md#direction-resolution.
