@@ -64,7 +64,7 @@ padding collapsed (`*  39 Psc` → `* 39 Psc`). Rows are in `simbad_oid` order.
 
 ## Gates
 
-- **Band** 140,000–170,000 rows. 150,453 at the committed pull (2026-12-31).
+- **Band** 140,000–170,000 rows. 150,454 at the committed pull (2027-01-02).
 - **Spot rows**: 39 Psc, Kapteyn's Star, π² UMi (`18 UMi` too), Kruger 60's
   system object (`** KR 60AB`, keyed HIP 110893 / HD 239960) and β Tau
   (`112 Tau`, `23 Aur`, `γ Aur` and `Elnath` on one object).

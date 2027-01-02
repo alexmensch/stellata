@@ -10,7 +10,7 @@ exactly the gap Gaia DR3
 
 ```
 simbad_sample.tsv          ~5.7 MB, LFS. Stratified random 50k stars.
-simbad_sptype.tsv          ~66 MB, LFS. 966,840 rows. Per-source sp_type /
+simbad_sptype.tsv          ~66 MB, LFS. 966,872 rows. Per-source sp_type /
                            sp_qual / sp_bibcode / otype + HIP / Gaia DR3 /
                            TYC / GJ cross-IDs; the resolver keys all four.
 simbad_values.tsv          ~29 MB, LFS. 115,634 rows. Bibcoded rv,
@@ -26,12 +26,12 @@ simbad_wds_xids.tsv        ~1.2 MB, LFS. Per-WDS-component (Gaia DR3,
 simbad_wds_sptype.tsv      ~0.25 MB, LFS. 23,604 rows. sp_type per WDS
                            component oid, the rows build:binaries reads —
                            see README.md#the-wds-keyed-sp_type-pull.
-simbad_tyc_hd.tsv          ~12 MB, LFS. 378,120 rows. SIMBAD's own HD
+simbad_tyc_hd.tsv          ~12 MB, LFS. 378,305 rows. SIMBAD's own HD
                            attribution per Tycho-2 entry, keyed on TYC —
                            see README.md#the-tyc--hd-pull. Read through
                            SIMBAD_TYC_HD, with data/classic-ids/
                            tyc2_hd_corrections.tsv applied.
-simbad_idents.tsv          ~8 MB, LFS. 150,453 rows. Designation idents per
+simbad_idents.tsv          ~8 MB, LFS. 150,454 rows. Designation idents per
                            object with its catalogue keys — see
                            README.md#the-identifier-pull.
 wds_xids_overrides.tsv     ~1.5 KB, regular git. Hand-curated SIMBAD oids
@@ -138,8 +138,8 @@ A Tycho entry SIMBAD gives no HD is a row with its **key alone**, and an entry
 **absent from the file was never asked about** (`SimbadTycHdAnswer`). The request
 covers every TYC IV/25 or the manifest mentions, and every entry of a Tycho-2
 pair, so only a build on an [owed](/scripts/pipeline/README.md#an-owed-re-pull)
-request meets one. The 2026-12-31 pull asked 378,120 and resolved 378,107;
-336,354 carry an HD, 2,896 of them more than one.
+request meets one. The 2027-01-02 pull asked 378,305 and resolved 378,292;
+336,357 carry an HD, 2,896 of them more than one.
 
 Measured at the 2026-09-09 pull (8.6 min):
 
@@ -179,7 +179,7 @@ numbered `* NN Con` idents, double-star (`**`) discoverer codes, Groombridge
 (`Gmb`), `NAME`, LAL, Ross and Wolf over all of SIMBAD; variable (`V*`) and `X` idents on the
 objects `simbad_sptype.tsv` resolved the manifest to — beside each object's
 HIP, HD, GJ and Gaia DR3 keys, so a record joins an object on an identifier
-it already owns. 150,453 objects at the 2026-12-31 pull. A `* NN Con` ident is
+it already owns. 150,454 objects at the 2027-01-02 pull. A `* NN Con` ident is
 not always a Flamsteed number; which ones are is
 [the Flamsteed rule](/scripts/catalog/flamsteed/README.md#the-rule).
 Pull and gates: [scripts/refresh/simbad-idents/](/scripts/refresh/simbad-idents/README.md).
