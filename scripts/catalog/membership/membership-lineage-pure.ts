@@ -21,7 +21,7 @@ import type { IdentifierCell } from './label-attestation/label-attestation-pure'
 import { BRIGHT_TIER_MAG_CEILING } from '../classic-ids/classic-id-overlay-pure';
 import { BINDING_SOURCES, type BindingSource } from './binding/binding-derivation-pure';
 import {
-  BINDING_CLASSES, BINDING_REVIEW_VERDICTS, V70A_LISTED_REASONS,
+  BINDING_REVIEW_COLUMNS, BINDING_CLASSES, BINDING_REVIEW_VERDICTS, V70A_LISTED_REASONS,
   type V70aListedReason, type V70aListedRow,
   type BindingClass,
   COMPONENT_REASONS, type ComponentReason, type ComponentLedgerRow, type BindingReviewRow, type BindingReviewVerdict,
@@ -418,11 +418,10 @@ function ledCodes<P extends string, O extends string, S extends BindingSource, D
   )));
 }
 
+const isReviewCell = (c: (typeof BINDING_REVIEW_COLUMNS)[number]): c is keyof BindingReviewCells => c !== 'verdict';
 const REVIEW_CELL_PARAMS = {
-  ...optionalTexts('tyc', 'hip', 'hd', 'hr', 'gl', 'derived_source_id', 'derived_via', 'candidates', 'rejected'),
-  v_mag: OPTIONAL_MILLI, v_via: optional(textParam()), derived_g: OPTIONAL_MILLI,
-  ...optionalTexts('derived_simbad', 'identity_source_id'),
-  identity_g: OPTIONAL_MILLI, identity_separation_arcsec: OPTIONAL_MILLI,
+  ...optionalTexts(...BINDING_REVIEW_COLUMNS.filter(isReviewCell)),
+  v_mag: OPTIONAL_MILLI, derived_g: OPTIONAL_MILLI, identity_g: OPTIONAL_MILLI, identity_separation_arcsec: OPTIONAL_MILLI,
 } as const satisfies Record<keyof BindingReviewCells, ParamDeclaration>;
 const QUEUED_PARAMS = { ...REVIEW_CELL_PARAMS, ...LETTER_PARAMS } as const;
 const ASSERTED_PARAMS = textParams('keep_source_id', 'basis');
