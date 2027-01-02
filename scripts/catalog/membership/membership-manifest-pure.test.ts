@@ -23,6 +23,7 @@ import { COMPONENT_LEDGER } from './component-ledger-tsv';
 import { BINDING_CLASSES, COMPONENT_LEDGER_COLUMNS } from './ledger-rows-pure';
 import { BINDING_REVIEW } from './binding-review-tsv';
 import { bindingReviewKey } from './ledger-rows-pure';
+import { withOurs } from '../errata/fault-fixture';
 import type { CellDisposition, UnlinkedDisposition } from './merge-derivation/cell-dispositions-pure';
 import { PAIR_REVIEW } from './pair-review-tsv';
 import {
@@ -842,15 +843,16 @@ describe('codecs', () => {
   });
 
   it('parses dispositions under the closed enums, refusing an unstated basis or evidence', () => {
-    const header = 'tyc\thip\thd\tgl\tderived_source_id\tkeep_source_id\tbasis\tevidence\n';
-    const row = (rest: string): string => `${header}9-8-1\t\t40\t\t\t${rest}\n`;
+    const header = 'tyc\thip\thd\tgl\tderived_source_id\tkeep_source_id\tbasis\tfault\tevidence\n';
+    const cells = (rest: string): string => `${withOurs(`9-8-1\t\t40\t\t\t${rest}`)}\n`;
+    const row = (rest: string): string => `${header}${cells(rest)}`;
     const parsed = parseBindingDispositionsTsv(row('888\ttycho2_position\tsep 0.1"'), FROM);
     expect(parsed.get(HD40_KEY)).toEqual(disposition({ evidence: 'sep 0.1"' }));
     expect(() => parseBindingDispositionsTsv(row('888\tguesswork\tx'), FROM)).toThrow(/basis/);
     expect(() => parseBindingDispositionsTsv(row('keep\ttycho2_position\tx'), FROM)).toThrow(/keep_source_id: "keep" is not a source_id/);
     expect(() => parseBindingDispositionsTsv(row('888\ttycho2_position\t'), FROM)).toThrow(/evidence/);
     expect(() => parseBindingDispositionsTsv(
-      `${row('888\ttycho2_position\tx')}9-8-1\t\t40\t\t\t\ttycho2_position\ty\n`, FROM,
+      `${row('888\ttycho2_position\tx')}${cells('\ttycho2_position\ty')}`, FROM,
     )).toThrow(/duplicate/);
   });
 

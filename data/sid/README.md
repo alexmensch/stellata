@@ -40,7 +40,8 @@ ledger-head.json        { rows, max_sid, sha256 } snapshot of the
                         The sha256 covers the data lines only (each
                         LF-terminated); the header line is pinned
                         structurally by the guard instead.
-sameas-overrides.tsv    Curated same-as edges (a → b → note):
+sameas-overrides.tsv    Curated same-as edges (a → b, fault, note;
+                        /data/errata/README.md#the-fault-column):
                         cross-catalogue merges, synth re-subdivision
                         bridges (/docs/sid.md#5-synthetic-key-churn-wds-re-subdivision), slug-rename bridges,
                         and designation-renumbering bridges (CNS5 moving

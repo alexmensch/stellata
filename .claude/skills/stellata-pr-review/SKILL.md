@@ -60,6 +60,16 @@ says. Where the store is absent, say the value is unchecked rather than
 pass it. A diff that changes which source a shipped value adopts is a
 product decision: flag it for the owner, never approve it as a citation fix.
 
+## Catalogue errors — an entry for each one named
+
+A source error the diff or the PR body names — a catalogue that prints a wrong
+number, name or value — has a row in `data/errata/errata.tsv`. One we correct or
+override gets there through that file's row, with its `fault`
+([How an error gets in](/data/errata/README.md#how-an-error-gets-in)); one we do
+not correct needs a row in `data/errata/observed.tsv`. No entry is P1. So is a
+`fault` the row's own evidence does not show, and an `approved` date in
+`reports.tsv` the owner did not give.
+
 ## GPU and memory cost — scrutinise every PR for it
 
 Stellata is GPU-limited. Treat *"the device has limitless GPU compute and

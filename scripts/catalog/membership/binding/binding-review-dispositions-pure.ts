@@ -7,7 +7,7 @@ import { BINDING_REVIEW_KEY_COLUMNS, bindingReviewKey } from '../ledger-rows-pur
 
 export const BINDING_DISPOSITION_COLUMNS = [
   ...BINDING_REVIEW_KEY_COLUMNS, 'derived_source_id',
-  'keep_source_id', 'basis', 'evidence',
+  'keep_source_id', 'basis', 'fault', 'evidence',
 ] as const;
 /** Which value a disposition settled on, for the count snapshot. */
 export const BINDING_DISPOSITIONS = ['derived', 'other', 'none'] as const;
@@ -18,7 +18,8 @@ export const BINDING_DISPOSITION_BASES = [
   'gaia_photometry', 'pair_component', 'shared_source',
 ] as const;
 export type BindingDispositionBasis = (typeof BINDING_DISPOSITION_BASES)[number];
-export type BindingDispositionRow = Record<(typeof BINDING_DISPOSITION_COLUMNS)[number], string> & {
+/** Less `fault`, which only the errata register reads (/data/errata/README.md#the-fault-column). */
+export type BindingDispositionRow = Record<Exclude<(typeof BINDING_DISPOSITION_COLUMNS)[number], 'fault'>, string> & {
   basis: BindingDispositionBasis;
 };
 
@@ -34,7 +35,7 @@ export function parseBindingDispositionsTsv(
 ): Map<string, BindingDispositionRow> {
   const out = new Map<string, BindingDispositionRow>();
   for (const row of readTable({ ...from, columns: BINDING_DISPOSITION_COLUMNS, exact: true }, text)) {
-    const cells = row.cells();
+    const { fault, ...cells } = row.cells();
     const key = bindingReviewKey(cells);
     for (const column of ['derived_source_id', 'keep_source_id'] as const) row.sourceId(column);
     if (out.has(key)) row.fail(`duplicate record ${key}`);
