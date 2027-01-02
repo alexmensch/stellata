@@ -9,7 +9,7 @@ import {
 } from '../../../src/catalog-format/record/catalog-pure';
 import {
   ALLOCATION_LINEAGE, BRIGHTNESS_COLOUR_LINEAGE, COHERENCE_LINEAGE, MULTIPLICITY_LINEAGE, NAMING_LINEAGE, OVERLAP_LINEAGE, PLACEMENT_LINEAGE,
-  PROMOTION_LINEAGE, SIZE_LINEAGE, type StageLineageSpec,
+  PROMOTION_LINEAGE, RUNTIME_PAIRS_LINEAGE, SIZE_LINEAGE, type StageLineageSpec,
 } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
 import { CATALOG_PARTITION } from '../../../src/catalog-format/pipeline-outputs/data-files';
 import type { IauConstellationLookup } from '../../../src/astro-core/iau-geometry/iau-boundaries-pure';
@@ -25,7 +25,7 @@ import { boundaryArtifactSummary, renderBoundaryArtifact } from '../boundaries/b
 import { BUILD_CATALOG_COUNTS } from '../build-catalog-expected-json';
 import { CATALOG_COUNT_STAGES, type CatalogCountStage } from '../build-counts';
 import { CATALOG_CHUNK_DIR, CATALOG_OUTPUTS } from '../catalog-outputs';
-import { serializeCatalogPairEnds, type EclipsingPairs } from '../companions/record-index/pair-ends-pure';
+import { serializeCatalogPairEnds, type EclipsingPairs, type PairRelation } from '../companions/record-index/pair-ends-pure';
 import { OWN_DISTANCE_ERRORS, ownDistanceErrorRows } from '../distance/parallax/own-distance-errors-tsv';
 import type { MultiplesTsvRow } from '../companions/multiples-row';
 import type { ResolvedPair } from '../companions/record-index/pair-resolution-pure';
@@ -120,6 +120,7 @@ export function catalogEmission(
     componentDesignations: passes.componentDesignations,
     rowIndexMap: passes.rowIndexMap,
     resolvedPairs: passes.resolvedPairs,
+    relations: passes.relations,
     eclipsingPairs: passes.eclipsingPairs,
     systemMembership: passes.systemMembership,
     coherenceMoves: naming.coherenceMoves,
@@ -136,6 +137,7 @@ export function catalogEmission(
       size: walk.sizeEmission,
       coherence: naming.coherenceEmission,
       promotion: promotionEmission,
+      runtimePairs: passes.runtimePairsEmission,
       overlap: passes.overlapEmission,
       multiplicity: passes.multiplicityEmission,
       allocation: allocated.emission,
@@ -156,6 +158,7 @@ export function catalogEmission(
       { stage: 'coherence', block: { kind: 'counted', counts: naming.coherenceEmission.counts } },
       { stage: 'promotion', block: { kind: 'counted', counts: promotion.counts satisfies PromotionCounts } },
       { stage: derivedStage('promotion'), block: { kind: 'counted', counts: promotion.stats } },
+      { stage: 'runtime-pairs', block: { kind: 'counted', counts: passes.runtimePairsEmission.counts } },
       { stage: 'overlap', block: { kind: 'counted', counts: passes.overlapEmission.counts } },
     ],
   });
@@ -174,6 +177,7 @@ interface CatalogEmissionInputs extends Pick<PreAllocation, 'sortedKey'> {
   readonly componentDesignations: ReadonlyMap<number, ComponentDesignation>;
   readonly rowIndexMap: CatalogRowIndexMap;
   readonly resolvedPairs: readonly ResolvedPair[];
+  readonly relations: readonly PairRelation[];
   readonly eclipsingPairs: EclipsingPairs;
   readonly systemMembership: string;
   readonly coherenceMoves: CoherenceMoves;
@@ -190,6 +194,7 @@ interface CatalogEmissionInputs extends Pick<PreAllocation, 'sortedKey'> {
     readonly size: EmissionOf<typeof SIZE_LINEAGE>;
     readonly coherence: EmissionOf<typeof COHERENCE_LINEAGE>;
     readonly promotion: EmissionOf<typeof PROMOTION_LINEAGE>;
+    readonly runtimePairs: EmissionOf<typeof RUNTIME_PAIRS_LINEAGE>;
     readonly overlap: EmissionOf<typeof OVERLAP_LINEAGE>;
     readonly multiplicity: EmissionOf<typeof MULTIPLICITY_LINEAGE>;
     readonly allocation: EmissionOf<typeof ALLOCATION_LINEAGE>;
@@ -201,7 +206,7 @@ interface CatalogEmissionInputs extends Pick<PreAllocation, 'sortedKey'> {
 
 /** Every CATALOG_OUTPUTS file, family member and check, ready for emitArtifacts; logs what it built. */
 function assembleEmission({
-  catalog, sortedKey, encoded, apsisMap, gspcMap, conLookup, inputHashes, figureLines, componentDesignations, rowIndexMap, resolvedPairs, eclipsingPairs, systemMembership, coherenceMoves, ownDistanceErrors, sidEvents, ledgers,
+  catalog, sortedKey, encoded, apsisMap, gspcMap, conLookup, inputHashes, figureLines, componentDesignations, rowIndexMap, resolvedPairs, relations, eclipsingPairs, systemMembership, coherenceMoves, ownDistanceErrors, sidEvents, ledgers,
   lineage, stageCounts,
 }: CatalogEmissionInputs): Emission<CatalogOutputKey> {
   const stars = catalog.records;
@@ -249,13 +254,13 @@ function assembleEmission({
   const multiplesSha1 = handedFileHash(inputHashes, MULTIPLES_TSV.file);
   const rowIndexMapJson = serializeCatalogRowIndexSidecar(multiplesSha1, rowIndexMap);
   const pairEndsJson = serializeCatalogPairEnds({
-    multiplesSha1, pairs: new Map(resolvedPairs.map((r) => [r.pair.systemId, r.rendered])), eclipsing: eclipsingPairs,
+    multiplesSha1, pairs: new Map(resolvedPairs.map((r) => [r.pair.systemId, r.rendered])), relations, eclipsing: eclipsingPairs,
   });
   console.log(
     `Row-index map ${CATALOG_OUTPUTS.files.rowIndexMap} (${Object.keys(rowIndexMap.byGaia).length} ` +
       `Gaia entries, ${Object.keys(rowIndexMap.byHip).length} HIP entries, ` +
       `${Object.keys(rowIndexMap.bySynth).length} synthetic entries); ` +
-      `pair ends ${CATALOG_OUTPUTS.files.pairEnds} (${resolvedPairs.length} pairs)`,
+      `pair ends ${CATALOG_OUTPUTS.files.pairEnds} (${resolvedPairs.length} pairs, ${relations.length} relations)`,
   );
 
   const figures = figuresCounts(figureLines);

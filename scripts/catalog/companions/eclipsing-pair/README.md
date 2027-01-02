@@ -31,8 +31,8 @@ scripts/catalog/companions/eclipsing-pair/
 `../../stages/sorted-stage.ts` runs it after the pair resolution, and the
 chosen pairs, each with the end the verdict was for, are
 `build/catalog-pair-ends.json`'s `eclipsing` section. `build:binaries-runtime` copies each onto its record as
-`FLAG_ECLIPSES` and refuses to emit if one has no record; the viewer's cards
-read the flag ([Shared field formatters](/src/client/format/README.md)).
+`FLAG_ECLIPSES`, and `build:catalog` refuses to emit one that is no
+[relation](../relations/README.md); the viewer's cards read the flag ([Shared field formatters](/src/client/format/README.md)).
 
 ## The order
 
