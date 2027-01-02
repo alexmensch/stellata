@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
+import { companionEntry, type CuratedCoincidence } from '../../binaries/load/coincident/coincident-companions-pure';
 import { parseTyc2HdCorrectionsTsv } from '../classic-ids/crossed-hd/crossed-hd-pure';
 import type { Tyc2HdRow } from '../classic-ids/classic-ids-parse';
 import type { FlamsteedRefusalRow } from '../flamsteed/flamsteed-refusals-pure';
 import type { SimbadTycHdRow } from '../simbad/simbad-tyc-hd-parse';
 import { erratumId } from './erratum-pure';
-import { cellErrata, crossIndexErrata, faultErrata, flamsteedErrata, mscErrata, observedErrata, tyc2HdErrata } from './feeds-pure';
+import { cellErrata, coincidentErrata, crossIndexErrata, faultErrata, flamsteedErrata, mscErrata, observedErrata, tyc2HdErrata } from './feeds-pure';
 
 const FROM = { file: 'fixture/rows.tsv', hint: 'Curate it.' };
 const faulted = (rows: string) => faultErrata(`k\tships\tfault\tevidence\n${rows}`, FROM, {
@@ -38,6 +39,17 @@ describe('mscErrata', () => {
   it('states an orbit\'s two velocities as one cell', () => {
     const [row] = mscErrata('wds_id\tsyst\tper\tprinted_k1_kms\tprinted_k2_kms\tk1_kms\tk2_kms\tevidence\n1+1\tA,B\t9.5\t10.0\t13.8\t13.8\t10.0\twhy\n', FROM);
     expect([erratumId(row), row.printed, row.corrected]).toEqual(['msc/WDS 1+1 A,B P=9.5/K1,K2', ['10.0', '13.8'], ['13.8', '10.0']]);
+  });
+});
+
+describe('coincidentErrata', () => {
+  it('states the second entry of a star listed twice, and nothing for two stars or an undecided pair', () => {
+    const pair = { wdsId: '1+1', first: companionEntry('AB')!, second: companionEntry('AC')!, reason: 'why' };
+    const verdicts: CuratedCoincidence[] = [
+      { ...pair, verdict: 'one-star', magnitudesFrom: 'first' }, { ...pair, verdict: 'two-stars' }, { ...pair, verdict: 'undecided' },
+    ];
+    expect(coincidentErrata(verdicts, FROM.file).map((e) => [erratumId(e), e.printed, e.corrected, e.evidence]))
+      .toEqual([['wds/1+1 AC/pair', ['AC'], [], 'AB and AC list one star twice. why']]);
   });
 });
 

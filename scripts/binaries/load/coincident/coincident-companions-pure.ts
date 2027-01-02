@@ -33,6 +33,8 @@ export type CuratedCoincidence = Verdict & {
   readonly wdsId: string;
   readonly first: CompanionEntry;
   readonly second: CompanionEntry;
+  /** The evidence, as the table words it. */
+  readonly reason: string;
 };
 
 export interface MergedEntry {
@@ -66,10 +68,9 @@ export function parseCoincidentCompanions(text: string, from: Declared): Curated
     if (first === null || second === null || compareAnchorRank(first.letter, second.letter) >= 0) {
       return row.fail(`${label}: "first" names the entry with the earlier companion letter`);
     }
-    const entries = { wdsId, first, second };
+    const entries = { wdsId, first, second, reason: row.requiredText('reason') };
     if (seen.has(label)) row.fail(`${label} is listed twice`);
     seen.add(label);
-    row.requiredText('reason');
     const verdict = row.oneOf('verdict', COINCIDENCE_VERDICTS);
     const from = row.text('magnitudes_from');
     if (verdict !== 'one-star') {

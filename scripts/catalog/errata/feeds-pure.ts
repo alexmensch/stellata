@@ -1,5 +1,6 @@
 // The errata each corrections file states, one function per file shape. See README.md#the-feeds.
 
+import type { CuratedCoincidence } from '../../binaries/load/coincident/coincident-companions-pure';
 import type { Declared } from '../../util/sources/source';
 import { readTable } from '../../util/tsv/table-pure';
 import type { CrossIndexCorrection, CrossIndexRow, Tyc2HdRow } from '../classic-ids/classic-ids-parse';
@@ -143,6 +144,19 @@ export function flamsteedErrata(refusals: readonly FlamsteedRefusalRow[], stated
       error: designation, printed: [designation], corrected: null, evidence, statedIn,
     }];
   });
+}
+
+/** A companion WDS lists under two letters: its second entry is the error. */
+export function coincidentErrata(verdicts: readonly CuratedCoincidence[], statedIn: string): Erratum[] {
+  return verdicts.filter((c) => c.verdict === 'one-star').map(({ wdsId, first, second, reason }) => erratum(
+    { catalogue: 'wds', object: `${wdsId} ${second.components}`, column: 'pair' },
+    {
+      printed: [second.components],
+      corrected: [],
+      evidence: `${first.components} and ${second.components} list one star twice. ${reason}`,
+      statedIn,
+    },
+  ));
 }
 
 const OBSERVED_COLUMNS = ['id', 'error', 'printed', 'corrected', 'evidence'] as const;

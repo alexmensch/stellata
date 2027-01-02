@@ -42,6 +42,7 @@ scripts/catalog/errata/
 | `crossIndexErrata` | the IV/27A corrections | every row |
 | `tyc2HdErrata` | the Tycho-2 HD corrections | every catalogue, IV/25 or SIMBAD, that prints another number on the entry |
 | `flamsteedErrata` | the refused Flamsteed numbers | an `another_star` row |
+| `coincidentErrata` | the companions WDS lists at one place | a `one-star` row: WDS's second entry for the star |
 | `faultErrata` | every override, disposition and mixed corrections file | each cell its `fault` names |
 
 Some Tycho-2 HD rows name no error: `simbad`, since one catalogue disagreeing with
@@ -60,7 +61,7 @@ is called, and a step's own output whose name says it refuses or overrules.
 ## The check against the catalogue
 
 A feed reads what the catalogue prints, before our corrections, through
-`sourceText`. Three checks notice an upstream fix:
+`sourceText`. Four checks notice an upstream fix:
 
 - **the corrections' own loaders** fail once the corrected cell reads anything
   but `printed` ([Cell corrections](/scripts/util/tsv/README.md#cell-corrections)).
@@ -70,7 +71,9 @@ A feed reads what the catalogue prints, before our corrections, through
 - **`heldCells`** looks up every erratum on an HD number in IV/25, SIMBAD or
   I/239, or a magnitude in I/239, and `buildRegister` fails one no longer printed;
 - **`refresh:simbad-wds-xids`** fails an override whose object SIMBAD's own ids
-  now reach.
+  now reach;
+- **`build:binaries`** fails a `one-star` row once WDS drops either entry or parts
+  them ([The merge](/scripts/binaries/load/coincident/README.md#the-merge)).
 
 The rest have no cell to compare: a V/70A position or parallax, a SIMBAD
 component letter, AT-HYG's TYC and a WDS pair row. Those close by hand.

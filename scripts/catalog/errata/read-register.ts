@@ -2,6 +2,7 @@
 
 import { MSC_ORBITS_CORRECTIONS } from '../../binaries/load/msc-corrections-source';
 import { ASTROMETRY_EXCLUSIONS } from '../../binaries/load/astrometry-exclusions-source';
+import { COINCIDENT_COMPANIONS } from '../../binaries/load/coincident/coincident-companions-source';
 import { COMPONENT_SPTYPE_OVERRIDES, OPTICAL_PAIR_REJECTIONS, ORB6_COMPONENT_OVERRIDES } from '../../binaries/load/curated-source';
 import { LG_OVERRIDES } from '../../local-group/lg-overrides-source';
 import { WDS_XIDS_OVERRIDES } from '../../refresh/simbad-wds-xids/wds-xids-overrides-source';
@@ -30,7 +31,7 @@ import { SIMBAD_TYC_HD } from '../simbad/simbad-tyc-hd-source';
 import { SPTYPE_OVERRIDES } from '../spectral/sptype-overrides-source';
 import { parseReading, type CatalogueColumn, type Erratum, type Reading } from './erratum-pure';
 import {
-  cellErrata, crossIndexErrata, faultErrata, flamsteedErrata, mscErrata, tyc2HdErrata,
+  cellErrata, coincidentErrata, crossIndexErrata, faultErrata, flamsteedErrata, mscErrata, tyc2HdErrata,
 } from './feeds-pure';
 import { OBSERVED_ERRATA } from './observed-source';
 import { buildRegister, type HeldCells, type RegisterRow } from './register-pure';
@@ -59,6 +60,7 @@ export const FEEDS: readonly Feed[] = [
   )),
   feed(TYC2_HD_CORRECTIONS, ({ file }, printed) => tyc2HdErrata(TYC2_HD_CORRECTIONS.read(), printed, file)),
   feed(FLAMSTEED_REFUSAL_LEDGER, ({ file }) => flamsteedErrata(readArtifact(FLAMSTEED_REFUSAL_LEDGER), file)),
+  feed(COINCIDENT_COMPANIONS, ({ file }) => coincidentErrata(COINCIDENT_COMPANIONS.read(), file)),
   feed(WAGMAN_CORRECTIONS, (from) => faultErrata(sourceText(WAGMAN_CORRECTIONS), from, {
     columns: ['printed', 'value'], evidence: 'evidence', states: (c) => ({ printed: parseReading(c.printed), corrected: parseReading(c.value) }),
   })),
