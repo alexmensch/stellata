@@ -1,7 +1,8 @@
 // The shipped Local Group catalogue assembled from data/ the way
 // build-local-group.ts does, for the emission suites (no public/ artifact).
 
-import { LG_OVERRIDES, LVDB } from '../../scripts/local-group/local-group-source';
+import { LG_OVERRIDES } from '../../scripts/local-group/lg-overrides-source';
+import { LVDB } from '../../scripts/local-group/local-group-source';
 import { parseLvdb } from '../../scripts/local-group/local-group-parse';
 import {
   buildStandaloneOverride,

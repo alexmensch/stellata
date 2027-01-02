@@ -36,6 +36,8 @@
     "build:naming-parity": "tsx scripts/util/launch.ts scripts/catalog/naming/build-naming-parity.ts",
     "audit:touched-systems": "tsx scripts/util/launch.ts scripts/binaries/touched-systems/touched-systems.ts",
     "build:membership": "tsx scripts/util/launch.ts scripts/pipeline/run.ts build:membership",
+    "build:errata": "tsx scripts/util/launch.ts scripts/pipeline/run.ts build:errata",
+    "errata:report": "tsx scripts/util/launch.ts scripts/catalog/errata/report-errata.ts",
     "advance:release-baseline": "tsx scripts/util/launch.ts scripts/catalog/membership/release-baseline/advance-release-baseline.ts",
     "lineage:codes": "tsx scripts/util/launch.ts scripts/pipeline/run.ts lineage:codes",
     "trace": "tsx scripts/util/launch.ts scripts/catalog/lineage/trace/trace.ts",

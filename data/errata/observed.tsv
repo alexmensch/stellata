@@ -1,0 +1,20 @@
+id	error	printed	corrected	evidence
+# Catalogue errors no corrections file holds. `id` is <catalogue>/<object>/<column>;
+# `error` ties the catalogues printing one error together, blank for the object
+# and column. See README.md.
+iv25/TYC 1230-1424-1/HD		18519	18520	HIP 13914 (eps Ari): IV/25 gives each of the pair's entries the other's HD; the HD catalogue's or V/50's own record of the two numbers orders the entries as SIMBAD does (/scripts/catalog/classic-ids/crossed-hd/README.md#crossed-hd-numbers)
+iv25/TYC 1230-1424-2/HD		18520	18519	HIP 13914 (eps Ari): IV/25 gives each of the pair's entries the other's HD; the HD catalogue's or V/50's own record of the two numbers orders the entries as SIMBAD does (/scripts/catalog/classic-ids/crossed-hd/README.md#crossed-hd-numbers)
+iv25/TYC 5675-662-1/HD		164764	164765	HIP 88404 (tau Oph): IV/25 gives each of the pair's entries the other's HD; the HD catalogue's or V/50's own record of the two numbers orders the entries as SIMBAD does (/scripts/catalog/classic-ids/crossed-hd/README.md#crossed-hd-numbers)
+iv25/TYC 5675-662-2/HD		164765	164764	HIP 88404 (tau Oph): IV/25 gives each of the pair's entries the other's HD; the HD catalogue's or V/50's own record of the two numbers orders the entries as SIMBAD does (/scripts/catalog/classic-ids/crossed-hd/README.md#crossed-hd-numbers)
+iv25/TYC 5313-183-1/HD		26976	(absent)	HD 26976 is 40 Eri B; IV/25 puts it on a background star
+i239/HIP 53953/Vmag	GJ 1141 magnitudes	11.640	11.50	HIP 53953 and HIP 53947 carry each other's brightness order: Gaia puts this star at V 11.50 and its companion at 11.63, Tycho-2 agrees (VT 11.80, 11.90), and Hipparcos alone prints it the fainter
+i239/HIP 53947/Vmag	GJ 1141 magnitudes	11.350	11.63	HIP 53953 and HIP 53947 carry each other's brightness order: Gaia puts this star at V 11.63 and its companion at 11.50, Tycho-2 agrees (VT 11.90, 11.80), and Hipparcos alone prints it the brighter
+iv25/TYC 1066-3553-1/HD		187259	187260	pi Aql: V/50 lists HD 187259 alone, and its magnitude and ADS letter put it on the brighter entry, 1066-3553-2
+iv25/TYC 1066-3553-2/HD		187260	187259	pi Aql: V/50 lists HD 187259 alone, and its magnitude and ADS letter put it on the brighter entry, 1066-3553-2
+iv25/TYC 2772-917-1/HD		224635	224636	HD 224635 / 224636: V/50's magnitude and ADS letter put HD 224635 on the brighter entry, 2772-1532-1
+iv25/TYC 2772-1532-1/HD		224636	224635	HD 224635 / 224636: V/50's magnitude and ADS letter put HD 224635 on the brighter entry, 2772-1532-1
+simbad/TYC 7167-716-1/HD		83232	83231	HIP 47108: the HD catalogue types HD 83231 A3 and HD 83232 G, and the entries read BT-VT 0.205 (7167-716-1) and 0.820 (7167-1508-1), so each number fits the entry IV/25 gives it and not SIMBAD's
+simbad/TYC 7167-1508-1/HD		83231	83232	HIP 47108: the HD catalogue types HD 83231 A3 and HD 83232 G, and the entries read BT-VT 0.205 (7167-716-1) and 0.820 (7167-1508-1), so each number fits the entry IV/25 gives it and not SIMBAD's
+i239/HIP 90265/HD		336187	336196	Ross 709 is HD 336196: its proper motion carries it past both positions the HD extension charts list for the number (HEASARC hdec), and HD 336187 is TYC 2110-1815-1, 12' away
+wgsn/NEC 6339/Designation		If[StringTake["ρ2", 3] == "HIP", "", name]	ρ2 Ara	HIP 83057: the Bayer/other cell prints the spreadsheet formula that should have filled it, with the letter inside
+orb6/22347-0336 GAA 24 Aa,Ab GaA2023/P	LL Aqr period	21.17845 d	20.17845 d	LL Aqr (HIP 111454): the orbit ORB6 cites, Gallenne 2023 (/data/papers/index.md#gallenne2023), prints 20.17845(4) d in Table 6, and GCVS gives 20.1784 d

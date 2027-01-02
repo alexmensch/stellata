@@ -11,6 +11,7 @@ this file carries only the cross-folder policies.
 |---|---|
 | [`classic-ids/`](classic-ids/README.md) | Frozen CDS HD/HR/Bayer/Flamsteed/GJ cross indexes + the source_id-keyed overlay joined from them. |
 | [`flamsteed/`](flamsteed/README.md) | Flamsteed's 1725 catalogue as [Wagman 1987](/data/papers/index.md#wagman1987) accounts for it: his count per constellation and the stars behind his missing numbers. |
+| [`errata/`](errata/README.md) | The errata register: errors in published catalogues, generated from the correction files, with what was verified and reported (NOT external data). |
 | [`membership/`](membership/README.md) | Pipeline-derived membership manifest (`build:membership`): **the record build's membership term**, its [§ 6.1](/docs/catalog-driver.md#61-record-parity) component and parked ledgers, and the binding review queue. |
 | [`lineage/`](lineage/README.md) | The generated, append-only list of record-lineage reason codes every pipeline decision is coded from (`pnpm run lineage:codes`). |
 | [`iau-wgsn/`](iau-wgsn/README.md) | IAU WGSN approved names + glyph-bearing designations (the naming authority) + the derived keyed tables. |
@@ -86,6 +87,14 @@ When adding a new external source:
 5. Write the fetch as a `refresh:<source>` pull
    ([scripts/refresh](/scripts/refresh/README.md)), never part of
    `pnpm run build`.
+
+## Correcting a catalogue
+
+A file that corrects, overrides or rules on what a catalogue prints feeds the
+[errata register](errata/README.md): an override or disposition row states whose
+fault it is in its [`fault`](errata/README.md#the-fault-column) column, and
+`errata-coverage.test.ts` fails on a hand-kept table that neither feeds the
+register nor is exempt with a reason.
 
 ## Licences of catalogue tables
 
