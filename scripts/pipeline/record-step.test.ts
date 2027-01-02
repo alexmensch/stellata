@@ -52,7 +52,7 @@ Path(${JSON.stringify(at('pull.tsv.ckpt'))}).read_text()
 report_service("ari")
 Path(${JSON.stringify(at('pull.tsv'))}).write_text("rows\\n")
 ${body}`);
-  return { name: 'refresh:pull', kind: 'pull', language: 'python', entry: at('steps/pull.py'), outputs: [at('pull.tsv')] };
+  return { name: 'refresh:pull', kind: 'pull', inputs: ['req.tsv'], language: 'python', entry: at('steps/pull.py'), outputs: [at('pull.tsv')] };
 }
 
 /** A pull asking for the keys in manifest.tsv, with `query` as its query text. */
@@ -67,7 +67,7 @@ if sys.argv[1:] == ["--describe"]:
 ${reads === undefined ? '' : `Path(${JSON.stringify(at(reads))}).read_text()`}
 Path(${JSON.stringify(at('keyed.tsv'))}).write_text("\\n".join(keys))
 `);
-  return { name: 'refresh:keyed', kind: 'pull', owable, language: 'python', entry: at('steps/keyed.py'), outputs: [at('keyed.tsv')] };
+  return { name: 'refresh:keyed', kind: 'pull', inputs: [], owable, language: 'python', entry: at('steps/keyed.py'), outputs: [at('keyed.tsv')] };
 }
 
 const pythonBake = (): ManualStep => ({ name: 'build:bake', kind: 'bake', describes: false, language: 'python', entry: at('steps/bake.py'), outputs: [at('baked.bin')] });
@@ -167,7 +167,7 @@ describe('recordStep', () => {
   it('records a TypeScript pull: its derived data inputs, never its code, and the services that answered it', async () => {
     write('roster.json', '["a"]');
     const fixture = await tsManualFixture(root, {
-      name: 'fetch:x', kind: { kind: 'pull' }, out: at('fetched.json'), inputs: [at('roster.json')], source: `
+      name: 'fetch:x', kind: { kind: 'pull', inputs: [] }, out: at('fetched.json'), inputs: [at('roster.json')], source: `
 import { writeFileSync } from 'node:fs';
 import { reportService } from ${JSON.stringify(join(REPO_ROOT, 'scripts/util/answered-by'))};
 export const describe = () => ({ query: 'Q', services: ['ssd.jpl.nasa.gov'] });
@@ -190,7 +190,7 @@ export function main(): void {
   describe('the last run\'s answers a TypeScript pull is told it may keep', () => {
     /** A pull that writes what it was granted to granted.ckpt, answered by `service` unless that is empty. */
     const granting = ({ query = 'Q', release = 'DR3', service = 'esa', incremental = true } = {}) => tsManualFixture(root, {
-      name: 'fetch:x', kind: { kind: 'pull' }, out: at('fetched.tsv'), inputs: [at('ids.tsv')], source: `
+      name: 'fetch:x', kind: { kind: 'pull', inputs: [] }, out: at('fetched.tsv'), inputs: [at('ids.tsv')], source: `
 import { writeFileSync } from 'node:fs';
 import { grantedReuse, reportService } from ${JSON.stringify(join(REPO_ROOT, 'scripts/util/answered-by'))};
 export const describe = () => ({ query: '${query}', services: ['esa', 'ari'], release: '${release}'${incremental ? ', incremental: true' : ''} });
@@ -266,7 +266,7 @@ export function main(): void {
   it('hashes a TypeScript step\'s inputs before it runs, so an input edited mid-run reads stale', async () => {
     write('roster.json', '["a"]');
     const fixture = await tsManualFixture(root, {
-      name: 'fetch:x', kind: { kind: 'pull' }, out: at('fetched.json'), inputs: [at('roster.json')], source: `
+      name: 'fetch:x', kind: { kind: 'pull', inputs: [] }, out: at('fetched.json'), inputs: [at('roster.json')], source: `
 import { writeFileSync } from 'node:fs';
 export const describe = () => ({ query: 'Q', services: ['ssd.jpl.nasa.gov'] });
 export function main(): void { writeFileSync(${JSON.stringify(at('roster.json'))}, '["b"]'); writeFileSync(${JSON.stringify(at('fetched.json'))}, 'rows'); }

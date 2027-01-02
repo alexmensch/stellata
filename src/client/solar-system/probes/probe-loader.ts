@@ -4,7 +4,8 @@
 import { PROBE_MISSIONS } from '../../../catalog-format/probes/probe-roster';
 import type { ProbeTrajectoryFile } from '../../../catalog-format/probes/probe-trajectory-schema';
 import { buildProbeTrajectory, type ProbeTrajectory } from './probe-trajectory';
-import { PUBLIC_FOLDERS, rosterFileName } from '../../../catalog-format/public-artifacts/public-artifacts';
+import { PUBLIC_FOLDERS } from '../../../catalog-format/public-artifacts/public-artifacts';
+import { rosterFileName } from '../../../catalog-format/public-artifacts/roster-file-name';
 
 /**
  * Load every probe whose artifact is present, in roster order. A missing
