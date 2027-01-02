@@ -391,9 +391,16 @@ contract lives beside its module, in [Naming lineage](../naming/README.md#naming
 `build:catalog`'s companion promotion is the stage after coherence; its
 contract lives beside its module, in [Promotion lineage](../companions/promotion-lineage/README.md#promotion-lineage).
 
+## The runtime-pairs stage
+
+`build:catalog`'s relation decision is the stage after promotion: every
+`multiples.tsv` pair's fate, kept as a relation or dropped, keyed on the pair's
+secondary row. Its contract lives beside its module, in
+[Runtime-pairs lineage](../companions/relations/README.md#runtime-pairs-lineage).
+
 ## The overlap stage
 
-`build:catalog`'s overlap gate is the stage after promotion: one row per
+`build:catalog`'s overlap gate is the stage after runtime-pairs: one row per
 pair of records drawn inside one another, keyed on one of the two. Its
 contract lives beside its module, in [Overlap lineage](../overlap/README.md#overlap-lineage).
 
@@ -403,10 +410,3 @@ contract lives beside its module, in [Overlap lineage](../overlap/README.md#over
 after overlap: which claimant set each record's wings bit, and where each
 record sits in its system's tree. Its contract lives beside its module, in
 [Multiplicity lineage](../multiplicity/README.md#multiplicity-lineage).
-
-## The runtime-pairs stage
-
-`build:binaries-runtime` writes it, after naming: every `multiples.tsv`
-pair's fate in `binaries.bin`, keyed on the pair's secondary row. Its
-contract lives beside its module, in
-[Runtime-pairs lineage](/scripts/binaries/runtime/README.md#runtime-pairs-lineage).

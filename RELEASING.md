@@ -279,8 +279,9 @@ the run-condition difference that exceeds it.
 
 A frame row is floored at `max(0.25 ms, 1 % of the baseline)`. A compute row
 is judged on **its vantage's own** statistic and takes its vantage's own
-floor as its whole band — the p10 at mw120 and mw50, the median at sol,
-earth and lg; 0.05 ms everywhere but sol's 0.10 — because neither one
+floor as its whole band — the p10 at mw120 and mw50, the median of the
+dearer of the stream's two modes at sol, earth and lg; 0.05 ms everywhere but
+sol's 0.10 and earth's 0.15 — because neither one
 statistic nor one constant fits the stream across the five
 ([The compute floor](scripts/perf/floors/README.md#the-compute-floor),
 [The compute row](scripts/perf/pins/README.md#the-compute-row)). A `|cpu` row
@@ -317,7 +318,7 @@ are summed, and each marks whatever the others say.
 not the same at every row. A GPU-paced frame row reads `throughput-mean`
 and its main-thread row `cpu-p50`. An rAF-paced frame row reads `gpu-p50`, except where the
 vantage draws two pass classes — `earth` alone — where it reads the plain
-class, `gpu-plain-p50`. A compute row reads `compute-p10` or `compute-p50`,
+class, `gpu-plain-p50`. A compute row reads `compute-p10` or `compute-dear-p50`,
 by vantage. Both exceptions exist for one reason: a stream holding two populations has a median that
 follows their share rather than the work, so it marks on unchanged code when
 a run happens to land the other side of the halfway point. Both classes and

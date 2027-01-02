@@ -418,7 +418,7 @@ at the canonical vantages is what explains a row that moved.
   prepass on recompute frames) is resolved in the same cycle and lands as
   `gpu.compute`, gated by the pin under its own key, on its vantage's own
   statistic and floor, tighter than the frame's at all five — the p10 or
-  the median by vantage, because that stream holds two overlapping modes
+  the dear mode's median by vantage, because that stream holds two overlapping modes
   whose share varies between runs of identical code
   ([The compute row](/scripts/perf/pins/README.md#the-compute-row)). Never
   sum the two into a frame total, and never read a compute dispatch off

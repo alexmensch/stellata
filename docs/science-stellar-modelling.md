@@ -275,8 +275,10 @@ helpers), `src/client/star-pipeline/blackbody-lut.ts` (generated artifact),
 
 GCVS provides a period and a V-band magnitude amplitude per matched
 star. Pulsation runs on the model clock (`getT()`) at real GCVS periods,
-anchored to `φ = 0 = maximum light` (cos convention, composing with the
-M0 epoch anchoring). Three modulations share that phase:
+with `φ = 0 = maximum light` (cos convention). Cepheids and RR Lyrae are held to
+an observed maximum, Gaia DR3's or else GCVS's, so near today most are drawn
+close to where they are in their cycle; every other class is at maximum on J2000
+([Pulsation anchors](/scripts/catalog/parse/pulsation-anchor/README.md)). Three modulations share that phase:
 
 - **Brightness.** `magMod = −(A_V / 2)·cos 2πφ` adjusts `appMag` — the
   full GCVS V-band amplitude, driving point-glow size at distance (a
@@ -351,7 +353,7 @@ GCVS rows without a parseable period, or with zero amplitude, are
 skipped at build time — that excludes constant stars, supernovae, and
 irregular variables. Typical match rate: ~<!-- count:build-catalog/variableCount k2 -->4.6k<!-- /count --> of ~<!-- count:build-catalog/recordCount k2 -->980k<!-- /count --> catalog records (`variableCount`).
 
-Implementation: `../src/client/webgpu/star/star-vertex-tsl.ts` (`iVarType`) and `src/client/camera/controls/star-physics.ts` (CPU-side
+Implementation: `../src/client/webgpu/star/star-vertex-tsl.ts` (`iPulsationCode`) and `src/client/camera/controls/star-physics.ts` (CPU-side
 `renderedSizePx` mirror); see [Variable-star pulsation](/src/client/star-pipeline/pulsation/README.md#variable-star-pulsation)
 and [GCVS variability cross-match](/scripts/catalog/parse/gcvs/README.md#gcvs-variability-cross-match) for the build-time matching rules.
 

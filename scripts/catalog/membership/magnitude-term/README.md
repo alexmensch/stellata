@@ -37,8 +37,8 @@ scripts/catalog/membership/magnitude-term/
   magnitude-term.ts             The record build's streaming reads: the 5p
                                 astrometry over the pull, and the term's own
                                 source_ids out of the manifest;
-                                addMagnitudeTermAstrometry, a keep-set's
-                                pull rows into a Gaia astrometry map. The
+                                readCalibratedAstrometry, the one Gaia map a
+                                build reads (#one-calibrated-gaia-map). The
                                 binaries build takes its keep-set off the
                                 manifest records it already holds.
   magnitude-term-gate.test.ts   The floor measured over the COMMITTED pull and
@@ -264,9 +264,9 @@ which refuses that mint and six more.
 
 ### What that costs on the wire
 
-`RECORD_SIZE` is 100 bytes (`../../../../src/catalog-format/record/README.md`), so the
-record array is linear in the count. Measured on both builds rather than scaled
-from a ratio:
+The record array is linear in the count. Measured on both builds rather than
+scaled from a ratio, at the 100-byte record of the time; today's sizes are in
+[On-disk transport chunking](../../../../src/catalog-format/record/README.md#on-disk-transport-chunking):
 
 | | today | at `V <= 11` |
 |---|---|---|
@@ -291,15 +291,11 @@ reads it**: it is a build- and test-side sidecar addressed only from `scripts/`
 and `tests/`, so it is not a first-load cost and cannot drive a wire-chunking
 decision.
 
-**First paint does not pay any of it.** The whole catalogue on the wire moves
-29.8 → 66.9 MB gz, 2.24×, but the loader paints from the first transport chunk
-and fills behind it ([On-disk transport chunking](../../../../src/catalog-format/record/README.md#on-disk-transport-chunking),
-[Progressive catalog load](../../../../src/client/loaders/README.md#progressive-catalog-load)). That
-chunk is a fixed byte budget, so it holds the same <!-- count:build-catalog/recordsInFirstChunk -->10,413<!-- /count --> records to apparent
-V 6.62 at either depth: the naked-eye sky arrives at the speed it always did
-and the depth streams in. Summed over nine separately-compressed chunks the
-transfer is 65.72 MB gz rather than the 62.4 MB the table's single-blob
-`gzip -9` gives — smaller windows, slightly worse ratio.
+**First paint does not pay any of it.** The loader paints from the first
+transport chunk, a fixed byte budget that holds the naked-eye sky at any depth,
+and fills behind it. Each chunk's size, star count and faintest star:
+[On-disk transport chunking](../../../../src/catalog-format/record/README.md#on-disk-transport-chunking);
+the load: [Progressive catalog load](../../../../src/client/loaders/README.md#progressive-catalog-load).
 
 ### What that costs in video memory
 
@@ -308,32 +304,27 @@ these buffers both say to re-derive rather than trust a byte count
 ([compaction](/src/client/webgpu/star/compaction/README.md#what-it-costs-and-what-it-holds) and
 [extinction](/src/client/webgpu/extinction/README.md#what-it-costs-and-what-it-holds), each *What it costs, and what it holds*):
 
-| resident | B/star | today | at `V <= 11` |
-|---|---|---|---|
-| static record table (`STAR_STATIC_STRIDE`, 12 floats) | 48 | 17.8 MiB | 45.0 MiB |
-| forwarded tables (`iPosition` ×3 + three scalars) | 24 | 8.9 MiB | 22.5 MiB |
-| compaction survivor lists (2 × `u32`) | 8 | 3.0 MiB | 7.5 MiB |
-| extinction prepass (six buffers) | 36 | 13.3 MiB | 33.8 MiB |
-| | **116** | **42.9 MiB** | **108.8 MiB** |
+| resident | B/star | at <!-- count:build-catalog/recordCount -->980,862<!-- /count --> records |
+|---|---|---|
+| static record table (`STAR_STATIC_STRIDE`, 12 floats) | 48 | 44.9 MiB |
+| forwarded tables (`iPosition` ×3 + three scalars) | 24 | 22.5 MiB |
+| compaction survivor lists (2 × `u32`) | 8 | 7.5 MiB |
+| extinction prepass (six buffers) | 36 | 33.7 MiB |
+| | **116** | **108.5 MiB** |
 
-**+65.8 MiB of video memory** — and ordinary memory grows alongside it, which
-is the tighter bound on an integrated or mobile device. Three of those buffers
-keep a copy the renderer never releases: the static table's `Float32Array`
-(48 B/star), extinction's packed position copy (16 B/star) and the order table
-behind it (4 B/star) — 25.2 MiB today against **63.8 MiB** at the floor. The
-forwarded tables add none, their arrays being the shell's, and the decoded
-record columns sit on top of all of it.
-
-A twelfth static field still costs no bytes at this stride; a thirteenth takes
-the stride to 16 and so costs a whole vec4 rather than a slot — 15.0 MiB at the
-floor, 5.9 MiB today.
+Ordinary memory grows alongside it, which is the tighter bound on an integrated
+or mobile device. Three of those buffers keep a copy the renderer never
+releases: the static table's `Float32Array` (48 B/star), extinction's packed
+position copy (16 B/star) and the order table behind it (4 B/star), **63.6 MiB**
+together. The forwarded tables add none, their arrays being the shell's, and the
+decoded record columns sit on top of all of it.
 
 ## The astrometry comes with it
 
 The pull carries full 5p astrometry and `radial_velocity` for every row, on
 `ASTROMETRY_COLUMNS` (`/scripts/refresh/gaia-request/`) — the same schema
-`gaia_dr3_astrometry.tsv` uses. `readMagnitudeTermAstrometry` therefore
-feeds `gaiaAstrometryAccumulator` (`../../sources/gaia-astrometry-source.ts`), the
+`gaia_dr3_astrometry.tsv` uses. Its reads therefore go through
+`gaiaAstrometryLineReader` (`../../sources/gaia-astrometry-source.ts`), the
 fold behind the same parser, so the direction cascade stays single-sourced and
 the overlap between the two files cannot drift. The term needs no request of
 its own; a term row the request carries anyway — a candidate some other
@@ -349,6 +340,15 @@ build's largest artifact once the term is on. Both reads resolve their columns
 from the header by name; neither assumes a column's position.
 [Streaming a committed table](../../parse/README.md#streaming-a-committed-table) carries the pattern and
 why a collect-then-rejoin reader defeats it.
+
+<a id="one-calibrated-gaia-map"></a>**One calibrated Gaia map.**
+`readCalibratedAstrometry` reads the catalogue file, then the pull's rows for
+the keep-set, and calibrates each row as it arrives
+([Gaia DR3 parallax calibration](../../distance/gaia-calibration/README.md)).
+`build:binaries`, `build:astrometry-request` and `build:catalog` take their
+Gaia map from it, never the published rows: a map of those beside the
+calibrated one is some 550 MiB over the ~983,000 rows, at the point where each
+step's other tables are all held.
 
 [Bailer-Jones 2021](/data/papers/index.md#bailerjones2021) distances and
 Apsis parameters for the same population arrive through `deepPopulationPull` (`/scripts/refresh/magnitude/`), not

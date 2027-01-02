@@ -650,21 +650,21 @@ describe('diffRuns — refusals', () => {
 describe('the compute row', () => {
   it("gates the compute stream on its vantage's own statistic beside the frame, keyed |compute", () => {
     const diff = diffRuns(
-      withCompute(18.98, 1.4, { computeMs: [1.2, 1.4] }),
-      withCompute(18.98, 2.0, { computeMs: [1.8, 2.0] }),
+      withCompute(18.98, 1.4, { computeMs: [1.2, 1.4, 1.4] }),
+      withCompute(18.98, 2.0, { computeMs: [1.8, 2.0, 2.0] }),
     );
     expect(diff.refusals).toEqual([]);
     expect(diff.rows.map((r) => [r.key, r.metric, r.verdict])).toEqual([
       ['sol|webgpu|dwell', 'gpu-p50', 'same'],
-      ['sol|webgpu|compute', 'compute-p50', 'dearer'],
+      ['sol|webgpu|compute', 'compute-dear-p50', 'dearer'],
     ]);
     expect(diff.rows[1].bandMs).toBe(computeFloorMs('sol', 1.4));
     expect([diff.rows[1].baselineMs, diff.rows[1].currentMs]).toEqual([1.4, 2.0]);
     expect(diff.rows[1].floorDeltaMs).toBeCloseTo(0.6, 9);
 
     const mw120 = diffRuns(
-      withCompute(18.98, 1.4, { name: 'mw120', computeMs: [1.2, 1.4] }),
-      withCompute(18.98, 2.0, { name: 'mw120', computeMs: [1.8, 2.0] }),
+      withCompute(18.98, 1.4, { name: 'mw120', computeMs: [1.2, 1.4, 1.4] }),
+      withCompute(18.98, 2.0, { name: 'mw120', computeMs: [1.8, 2.0, 2.0] }),
     ).rows[1];
     expect([mw120.metric, mw120.baselineMs, mw120.currentMs, mw120.floorDeltaMs]).toEqual(['compute-p10', 1.2, 1.8, null]);
   });

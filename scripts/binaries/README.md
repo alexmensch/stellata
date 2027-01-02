@@ -65,8 +65,17 @@ scripts/binaries/
   build-binaries.ts (+ test)      build:binaries: runStages calls Stages
                                   1-6 in order, 3-6 reading SIMBAD under
                                   Stage 2's letters
-                                  (resolve/README.md#simbads-letters),
-                                  then main hands
+                                  (resolve/README.md#simbads-letters);
+                                  binariesDecisions cuts their results to
+                                  what they decided (#heap). The test
+                                  runs the stages over the committed
+                                  inputs, holds the records to the
+                                  committed multiples.tsv and Stage 7's
+                                  counts to the count snapshot, byte for
+                                  byte, and runs the spot-check
+                                  (pnpm run test:spotcheck,
+                                  resolve/README.md#the-spot-check).
+  binaries-emission.ts            BinariesDecisions, and binariesEmission:
                                   multiples.tsv, the binding verdicts and
                                   the component-binding
                                   (resolve/README.md#binding-lineage),
@@ -80,18 +89,10 @@ scripts/binaries/
                                   (multiples/README.md#anchors-lineage)
                                   and masses
                                   (multiples/README.md#masses-lineage)
-                                  lineage stages
-                                  to emitArtifacts behind the row bands, the
+                                  lineage stages, behind the row bands, the
                                   companions-at-one-place check
                                   (load/coincident/README.md#the-check) and
-                                  Stage 7's count snapshot check. The test
-                                  runs the stages over the committed
-                                  inputs, holds the records to the
-                                  committed multiples.tsv and Stage 7's
-                                  counts to the count snapshot, byte for
-                                  byte, and runs the spot-check
-                                  (pnpm run test:spotcheck,
-                                  resolve/README.md#the-spot-check).
+                                  Stage 7's count snapshot check.
   build-binaries-nss-tie-order    The stages again with each Gaia NSS
     .test.ts                      source's solutions reversed: multiples.tsv
                                   must not move. Its own file because two
@@ -128,8 +129,9 @@ scripts/binaries/
   multiples-record-pure.ts        MultiplesRecord, the closed value sets
                                   and the properties a set's members
                                   carry (each orbit route's elements,
-                                  regime and Stage 6 estimates), and
-                                  IdOrigin. The stages
+                                  regime and Stage 6 estimates),
+                                  IdOrigin, and RoleFields, a row's role
+                                  with its pair's catalogue. The stages
                                   import these from here, so a step that
                                   runs a stage without reading the file
                                   never reaches the codec
@@ -163,7 +165,7 @@ scripts/binaries/
                                   Aa,b1 → Ab1),
                                   parentComponentToken, isComponentToken,
                                   and relatedHier / compoundContains — the
-                                  test planRecords uses to tell one link
+                                  test sameRelationAlias uses to tell one link
                                   named twice from two stars collapsed onto
                                   one record. Also pairComponentTokens (a
                                   `components` field split by ../wds/'s
@@ -199,8 +201,8 @@ scripts/binaries/
                                   with the divisor's sign, is astro-core's
                                   (src/astro-core/angles.ts).
   epochs-pure.ts (+ test)         How ORB6 and the MSC's periastron
-                                  epochs read as a JD: the truncated-JD
-                                  and MJD offsets, the plausible window
+                                  epochs read as a JD: the MJD
+                                  offset, the plausible window
                                   (isPlausibleT0Jd), yearElseTruncatedJd.
   build-log-pure.ts               count and countsListed: how a build-log
                                   line prints a number and a tally, for
@@ -217,18 +219,18 @@ scripts/binaries/
                                   write, and parseComponentRowKey, its
                                   inverse.
   pairs-pure.ts (+ test)          The pair model: pairs joined from the
-                                  rows (a system with a role missing or
+                                  rows, each with the catalogue that first
+                                  listed it, `source` (a system with a role missing or
                                   doubled, or no WDS id, throws; a companion's
-                                  copy of another star's id left out), parents by
-                                  component-letter prefix, the
-                                  outer-before-inner walk. Read by the
-                                  writer and by the catalogue's pair
-                                  resolution (../catalog/companions/record-index/).
+                                  copy of another star's id left out), and
+                                  primaryRows, the row each pair's elements
+                                  are read off, which the writer takes. Read by
+                                  the catalogue's pair resolution
+                                  (../catalog/companions/record-index/).
   pair-fixture.ts                 Test-only: one MultiplesPair from its
                                   system_id and the cells a test names.
   runtime/                        build:binaries-runtime: the binaries.bin
-                                  writer, its lineage stage and its golden
-                                  test. Own README.
+                                  writer and its golden test. Own README.
   build-binaries-expected.json    The count snapshot (per-strategy /
                                   per-tier counts), refreshed with
                                   --update-snapshots, staged by pipeline
@@ -306,6 +308,19 @@ absmag-from-Δmag).
 
 Build-time statistics for every step land in snapshot JSONs, each
 gating the step's emission; `--update-snapshots` refreshes them.
+
+## Heap
+
+`main` is a chain of two stages
+([A step is a chain of stages](../util/heap-budget/README.md#a-step-is-a-chain-of-stages)).
+`BinariesDecisions` is all that crosses from the first to the second, and it
+holds no reference table: of Stage 1's it carries the calibrated Gaia row of
+each source a component binds (`boundGaiaRows`, for the astrometry lineage's
+calibration rows) and the SIMBAD objects under a pair row's letter
+(`resolveDecisions`), the fates of the WDS rows Stage 1 dropped, merged or left
+blank, the stages' tallies and the checks. A lineage stage that needs another
+table takes the rows it reads through `BinariesDecisions`, cut to the bound
+components, never the table.
 
 ## Pairs lineage
 

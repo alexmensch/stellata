@@ -25,8 +25,12 @@ crossid.txt    ~12 MB, LFS. Hip/HD/Tyc/etc. → GCVS name mappings.
 
 `scripts/catalog/parse/gcvs/gcvs-parse.ts`:
 
-- `parseGcvsMain` extracts GCVS designation, period (days), and
-  magnitude amplitude (max-mag → min-mag-I) per row.
+- `parseGcvsMain` extracts GCVS designation, period (days),
+  magnitude amplitude (max-mag → min-mag-I) and epoch (`M0`, JD less
+  2,400,000) per row. `M0` is a maximum on Cepheids and RR Lyrae, by its
+  agreement with Gaia's
+  ([Which maximum](/scripts/catalog/parse/pulsation-anchor/README.md#which-maximum));
+  GCVS's own definition of it has not been read.
 - `parseGcvsCrossref` reads `crossid.txt`; only `Hip` and `HD`
   prefixes are extracted, the two the join keys on.
 - `gcvsIndex` (`gcvs-index.ts`) finds a star's entry by Gaia source,
@@ -42,4 +46,6 @@ crossid.txt    ~12 MB, LFS. Hip/HD/Tyc/etc. → GCVS name mappings.
   ([Dust-dimmed stars](/scripts/catalog/parse/gcvs/README.md#dust-dimmed-stars)).
 - `scripts/binaries/load/reference-catalogs.ts`, for the same stars.
 - `scripts/catalog/stages/sorted-stage.ts` (`applyVariability` attaches
-  period + amplitude to each record, which catalog.bin carries in bytes 36–39).
+  period + amplitude to each record).
+- `scripts/catalog/parse/pulsation-anchor/` — `M0` anchors the phase of a
+  Cepheid or RR Lyrae star Gaia gives no maximum for.

@@ -10,25 +10,24 @@ import {
   NAMING_CODES, NAMING_INVARIANTS, NAMING_LINEAGE_BUDGET, namingLineageLines,
 } from '../naming/naming-lineage-pure';
 import { CONSTELLATIONS } from '../parse/constellations/constellations';
-import { finalise, type Sorted } from '../record/record-phase';
+import { finalise, type AllocatedSids, type Sorted } from '../record/record-phase';
 import type { Star } from '../parse/stars-parse';
-import type { AllocatedCatalog } from './allocation-stage';
 import { catalogCountedStageLineage } from './catalog-stage-lineage';
 
 export type FinaliseStage = ReturnType<typeof finaliseStage>;
 
 export function finaliseStage(
   sorted: Sorted<Star>,
-  allocated: AllocatedCatalog,
+  recordSids: AllocatedSids,
   componentDesignations: Map<number, ComponentDesignation>,
   stepInputs: FileHashes,
 ) {
   const yielded = yieldStatedLetters(sorted, componentDesignations);
   const display = assignDisplayNames(
-    sorted, componentDesignations, CONSTELLATIONS, NAME_OVERRIDES.read(), allocated.recordSids,
+    sorted, componentDesignations, CONSTELLATIONS, NAME_OVERRIDES.read(), recordSids,
   );
   return {
-    finalised: finalise(sorted, allocated.recordSids, display.displayNames),
+    finalised: finalise(sorted, recordSids, display.displayNames),
     displayCounts: display.counts,
     namingEmission: namingLineage(display.records, sorted, yielded, stepInputs),
   };

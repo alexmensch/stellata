@@ -55,7 +55,8 @@ quantised to the refresh interval exactly as the median is, and on a
 **The `spread` column is `p90 − p10`, and never marks either.** It is the
 reading the gated statistic is chosen not to follow: some frames got dearer
 while the rest did not. A pass spread deliberately across frames moves it and
-leaves `delta`; so does a coincidence of timing, which is why no verdict
+leaves `delta`, up to a tenth of the samples on a `compute-dear-p50` row
+([The dear mode's median](../floors/README.md#the-dear-mode-median)); so does a coincidence of timing, which is why no verdict
 rests on it. What the two tables do differently is only the note: the pin
 calls out a `✗` whose floor did not follow ([Reading](../pins/README.md#reading---against-pin)
 `--against-pin`), and this table has no note column to say it in.
@@ -93,10 +94,10 @@ vantage; here there is a refusal list to say it in.
 
 <a id="the-compute-passes-are-a-second-dwell-row-keyed-compute"></a>**The compute passes are a second dwell row, keyed `|compute`.** Where both
 runs carry the compute stream ([The compute row](../pins/README.md#the-compute-row)) it is
-judged on **that vantage's own statistic**, `compute-p10` or `compute-p50`,
+judged on **that vantage's own statistic**, `compute-p10` or `compute-dear-p50`,
 and banded on its own floor and nothing else — the stream holds two
 overlapping modes whose share varies between runs of identical code, and
-which of the two statistics follows that share depends on where the share
+which statistic follows that share depends on where the share
 sits at the vantage. The statistic, the floor and why the whole-frame
 constant does not fit: [The compute floor](../floors/README.md#the-compute-floor). One side alone refuses the
 row and leaves the frame row standing — an archive written before the compute
