@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { dwellPacing, preconditionRefusal, recordCountRefusal } from '../diff/diff-pure';
+import { dwellPacing, judgedMove, preconditionRefusal, recordCountRefusal } from '../diff/diff-pure';
 import { CANON_POSITIONS } from '../pins/pin-pure';
-import { frameFloor } from '../dwell/dwell-pure';
+import { COMPUTE_VALUE, computeJudgement, dwellComputeReading } from '../dwell/dwell-pure';
 import { readJsonFile } from '../run-file/run-file';
 import { SCENARIO_NAMES, type ScenarioName } from '../scenarios';
 import { assertPerfFile, type ScenarioRecord } from '../schema';
 import {
-  COMPUTE_GATE, type ComputeStatistic, CPU_CLOCK_STEP_MS, CPU_SCATTER_FLOOR_MS, DWELL_FLOOR_FRACTION, DWELL_FLOOR_MS, computeFloorMs, cpuFloorMs, dwellFloorMs,
+  COMPUTE_GATE, type ComputeGate, type ComputeStatistic, CPU_CLOCK_STEP_MS, CPU_SCATTER_FLOOR_MS, DWELL_FLOOR_FRACTION, DWELL_FLOOR_MS, computeFloorMs, cpuFloorMs, dwellFloorMs,
 } from './floors';
 
 /** Every GPU-paced M6 dwell a gate would compare against the pin, grouped by
@@ -24,10 +24,31 @@ const POPULATION_GROUPS: readonly (readonly string[])[] = [
   ['.perf-runs/2026-11-14/hhaw-45-92-tier1.json.gz'],
   ['.perf-runs/2026-12-01/uadc30-tier1.json.gz', '.perf-runs/2026-12-01/uadc30-tier1-run2.json.gz'],
   ['.perf-runs/2026-12-01/8cg-49-50-m6-pin.json.gz'],
+  ['.perf-runs/2026-12-01/uadc-80-tier1.json.gz'],
+  ['.perf-runs/2026-12-01/hooj-17-9-2-tier2.json.gz'],
+  ['.perf-runs/2026-12-01/hooj-17-9-2-tier2-b.json.gz', '.perf-runs/2026-12-01/hooj-17-9-2-tier2-c.json.gz'],
+  ['.perf-runs/2026-12-02/hooj-44-4-3-tier1.json.gz'],
+  ['.perf-runs/2026-12-09/hooj-17-9-12-tier1.json.gz'],
+  ['.perf-runs/2026-12-09/hooj-44-4-1-tier2.json.gz'],
+  ['.perf-runs/2026-12-09/hooj-44-4-1-tier2-rerun.json.gz'],
+  ['.perf-runs/2026-12-09/uadc-81-tier1.json.gz'],
+  ['.perf-runs/2026-12-10/uadc-33-tier2.json.gz'],
+  ['.perf-runs/2026-12-10/uadc-56-tier1.json.gz'],
+  ['.perf-runs/2026-12-13/hooj-62-6-tier1.json.gz'],
+  ['.perf-runs/2027-01-01/uadc-29-tier2.json.gz', '.perf-runs/2027-01-01/uadc-29-tier2-rerun.json.gz'],
+  ['.perf-runs/2027-01-02/67qp-tier2.json.gz'],
 ];
 
-const GROUPS: readonly (readonly ScenarioRecord[])[] = POPULATION_GROUPS
-  .map((group) => group.flatMap((path) => assertPerfFile(readJsonFile(path), path).scenarios));
+const TRENDED: readonly string[] = ['.perf-runs/2027-01-01/uadc-29-tier2-rerun.json.gz mw120'];
+
+const isTrending = (r: ScenarioRecord): boolean => r.dwell?.throughputStats?.stateGuard === 'trending';
+
+const DWELLS = POPULATION_GROUPS.map((group) => group.flatMap(
+  (path) => assertPerfFile(readJsonFile(path), path).scenarios.map((record) => ({ path, record })),
+));
+
+const GROUPS: readonly (readonly ScenarioRecord[])[] = DWELLS
+  .map((group) => group.map(({ record }) => record).filter((r) => !isTrending(r)));
 
 const POPULATION: readonly ScenarioRecord[] = GROUPS.flat();
 
@@ -49,6 +70,11 @@ function repeatSpan(name: ScenarioName, read: Read): number {
 }
 
 describe('the floor population', () => {
+  it('leaves out the trending dwells a gate refuses, and only those', () => {
+    expect(DWELLS.flat().filter(({ record }) => isTrending(record)).map(({ path, record }) => `${path} ${record.name}`))
+      .toEqual(TRENDED);
+  });
+
   it('holds only rows a gate would compare against the pin', () => {
     const catalogue = POPULATION[0].recordCount;
     for (const r of POPULATION) {
@@ -78,28 +104,37 @@ describe('the compute floor', () => {
   it("is the vantage's own, not the whole-frame constant", () => {
     expect(COMPUTE_GATE).toEqual({
       mw120: { statistic: 'p10', scatterFloorMs: 0.05 },
-      sol: { statistic: 'p50', scatterFloorMs: 0.10 },
-      earth: { statistic: 'p50', scatterFloorMs: 0.05 },
+      sol: { statistic: 'dear-p50', scatterFloorMs: 0.10 },
+      earth: { statistic: 'dear-p50', scatterFloorMs: 0.15 },
       mw50: { statistic: 'p10', scatterFloorMs: 0.05 },
-      lg: { statistic: 'p50', scatterFloorMs: 0.05 },
+      lg: { statistic: 'dear-p50', scatterFloorMs: 0.05 },
     });
     expect(computeFloorMs('mw120', 0.413)).toBe(0.05);
     expect(computeFloorMs('sol', 0.946)).toBe(0.10);
   });
 
   // A table that does not re-derive is one a later session re-litigates.
-  it('gates each vantage on whichever of p10 and p50 spans less over the population, floored at 1.5× its repeat span up to 0.05', () => {
-    const statistics: Record<ComputeStatistic, Read> = {
-      p10: (r) => frameFloor(r.dwell!.computeMs)!.p10,
-      p50: (r) => r.dwell!.computeStats!.p50,
+  it('gates each vantage on whichever statistic spans least over the population, floored at 1.5× its repeat span up to 0.05', () => {
+    const readOf = (statistic: ComputeStatistic): Read => (r) => COMPUTE_VALUE[statistic](dwellComputeReading(r.dwell!)!);
+    const derived = (name: ScenarioName): ComputeGate => {
+      const [{ statistic }] = (Object.keys(COMPUTE_VALUE) as ComputeStatistic[])
+        .map((s) => ({ statistic: s, span: populationSpan(name, readOf(s)) }))
+        .sort((a, b) => a.span - b.span);
+      const span = repeatSpan(name, readOf(statistic));
+      return { statistic, scatterFloorMs: Number((Math.ceil(Number((1.5 * span / 0.05).toFixed(9))) * 0.05).toFixed(2)) };
     };
-    for (const name of SCENARIO_NAMES) {
-      const statistic: ComputeStatistic =
-        populationSpan(name, statistics.p10) <= populationSpan(name, statistics.p50) ? 'p10' : 'p50';
-      const span = repeatSpan(name, statistics[statistic]);
-      const derived = Number((Math.ceil(Number((1.5 * span / 0.05).toFixed(9))) * 0.05).toFixed(2));
-      expect([name, COMPUTE_GATE[name]]).toEqual([name, { statistic, scatterFloorMs: derived }]);
-    }
+    expect(Object.fromEntries(SCENARIO_NAMES.map((name) => [name, derived(name)]))).toEqual(COMPUTE_GATE);
+  });
+
+  it('marks no pair of runs of one tree', () => {
+    const marked = SCENARIO_NAMES.flatMap((name) => {
+      const judgement = computeJudgement(name);
+      return GROUPS.flatMap((group) => {
+        const sides = group.filter((r) => r.name === name).map((r) => judgement.side(dwellComputeReading(r.dwell!)!));
+        return sides.flatMap((a) => sides.map((b) => [name, judgedMove(judgement, a, b, name).verdict]));
+      }).filter(([, verdict]) => verdict !== 'same');
+    });
+    expect(marked).toEqual([]);
   });
 
   // A compute mark owes no second cold run only while this holds.
@@ -116,9 +151,9 @@ describe('the compute floor', () => {
 
 describe('the CPU floor', () => {
   it("is the vantage's own, uncapped", () => {
-    expect(CPU_SCATTER_FLOOR_MS).toEqual({ mw120: 1.5, sol: 0.3, earth: 0.2, mw50: 0.2, lg: 0.1 });
+    expect(CPU_SCATTER_FLOOR_MS).toEqual({ mw120: 1.5, sol: 0.3, earth: 0.2, mw50: 0.5, lg: 0.2 });
     expect(cpuFloorMs('mw120', 1.6)).toBeCloseTo(1.55, 12);
-    expect(cpuFloorMs('lg', 1.1)).toBeCloseTo(0.15, 12);
+    expect(cpuFloorMs('lg', 1.1)).toBeCloseTo(0.25, 12);
   });
 
   it('holds each constant at 1.5× its cpu-p50 repeat span, in whole clock steps', () => {

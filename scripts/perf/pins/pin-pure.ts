@@ -9,7 +9,7 @@ import {
 } from '../diff/diff-pure';
 import {
   computeJudgement, COMPUTE_ROW, CPU_JUDGEMENT, CPU_ROW, GPU_FRAME_JUDGEMENT, GPU_PLAIN_FRAME_JUDGEMENT, THROUGHPUT_JUDGEMENT,
-  computeClock, computeReading, cpuClock, dwellComputeReading, frameFloor, gatingClock, recordedPacing, throughputFrameMs, throughputMs,
+  computeClock, computeReading, cpuClock, dearModeMedian, dwellComputeReading, frameFloor, gatingClock, recordedPacing, throughputFrameMs, throughputMs,
   type DwellMetric, type DwellSummary, type FrameFloor, type GpuFrameReading, type RowJudgement, type StateGuard,
 } from '../dwell/dwell-pure';
 import { DWELL_METHOD, contextOrder } from '../run-pure';
@@ -115,6 +115,8 @@ export interface PinRow {
    *  the context. */
   readonly compute?: PinClock | null;
   readonly computeFloor?: FrameFloor | null;
+  /** `../floors/README.md#the-dear-mode-median` */
+  readonly computeDearP50?: number | null;
   /** GPU-paced rows gate on its `meanMs` (../dwell/README.md#cpu-and-gpu-apart). */
   readonly throughput?: (PinClock & { readonly meanMs: number }) | null;
   readonly cpu?: PinClock | null;
@@ -386,6 +388,7 @@ function rowFrom(record: ScenarioRecord, sourceRun: string): PinRow {
     gpuClasses: dwell.gpuStats === null ? null : frameClassesOf(dwell),
     compute: compute === null ? null : clockOf(compute),
     computeFloor: compute === null ? null : frameFloor(dwell.computeMs),
+    computeDearP50: compute === null ? null : dearModeMedian(dwell.computeMs),
     throughput: dwell.throughputStats == null
       ? null
       : { ...clockOf(dwell.throughputStats), meanMs: throughputMs(dwell.deltasMs) },
@@ -648,7 +651,7 @@ function computeStreamRows(pinned: PinRow, dwell: DwellRecord): PinVerdictRow[] 
     key: `${pinned.key}|${COMPUTE_ROW}`,
     stream: 'compute',
     judgement: computeJudgement(pinned.name),
-    pinned: computeReading(pinnedCompute, pinned.computeFloor ?? null),
+    pinned: computeReading(pinnedCompute, pinned.computeFloor ?? null, pinned.computeDearP50 ?? null),
     current: dwellComputeReading(dwell),
     ungatedContext: null,
   })];

@@ -10,7 +10,8 @@ flags and the other modes: `../README.md`.
 scripts/perf/dwell/
   dwell-pure.ts (+ test)    One dwell's percentiles, the vsync-clamp flag,
                             the state guard (quarter medians), the gating
-                            clock a row is judged on, the two pass classes a
+                            clock a row is judged on, the compute stream's
+                            dear-mode median, the two pass classes a
                             split frame draws, the per-frame WebGPU
                             pass-count summary, the pinned readback
                             cadence with the bound that says it held, the

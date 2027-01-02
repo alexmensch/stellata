@@ -406,17 +406,34 @@ export const GPU_PLAIN_FRAME_JUDGEMENT = gpuFrameJudgement<GpuFrameReading & { r
   'gpu-plain-p50', (r) => r.plain,
 );
 
+/** Where the compute stream's dear mode starts, as a share of the dwell's own
+ *  90th percentile — `../floors/README.md#the-dear-mode-median`. */
+export const DEAR_MODE_FROM_P90 = 0.7;
+
+export function dearModeMedian(samples: readonly number[] | null | undefined): number | null {
+  if (samples == null || samples.length === 0) return null;
+  const cutMs = DEAR_MODE_FROM_P90 * percentile(samples, 0.9);
+  return percentile(samples.filter((ms) => ms >= cutMs), 0.5);
+}
+
 export interface ComputeReading {
   readonly clock: { readonly p50: number; readonly p90: number };
   readonly floor: FrameFloor;
+  readonly dearP50: number;
 }
+
+export const COMPUTE_VALUE: Readonly<Record<ComputeStatistic, (r: ComputeReading) => number>> = {
+  p10: (r) => r.floor.p10,
+  p50: (r) => r.clock.p50,
+  'dear-p50': (r) => r.dearP50,
+};
 
 /** Null where a part is missing: a side that retained no compute samples
  *  reads as no stream, rather than being marked on a statistic it cannot supply. */
 export function computeReading(
-  clock: ComputeReading['clock'] | null, floor: FrameFloor | null,
+  clock: ComputeReading['clock'] | null, floor: FrameFloor | null, dearP50: number | null,
 ): ComputeReading | null {
-  return clock === null || floor === null ? null : { clock, floor };
+  return clock === null || floor === null || dearP50 === null ? null : { clock, floor, dearP50 };
 }
 
 /** A recorded dwell's compute stream, reduced to what its row is judged on. */
@@ -424,7 +441,7 @@ export function dwellComputeReading(dwell: {
   readonly computeMs?: readonly number[] | null;
   readonly computeStats?: DwellSummary | null;
 }): ComputeReading | null {
-  return computeReading(computeClock(dwell), frameFloor(dwell.computeMs));
+  return computeReading(computeClock(dwell), frameFloor(dwell.computeMs), dearModeMedian(dwell.computeMs));
 }
 
 /** The vantage's own statistic and floor, the floor alone being the band —
@@ -435,7 +452,7 @@ export function computeJudgement(name: ScenarioName): RowJudgement<ComputeReadin
     metric: `compute-${statistic}`,
     printsFloor: statistic !== 'p10',
     side: (r) => ({
-      valueMs: statistic === 'p10' ? r.floor.p10 : r.clock.p50, standardErrorMs: 0, p10: r.floor.p10, p90: r.clock.p90,
+      valueMs: COMPUTE_VALUE[statistic](r), standardErrorMs: 0, p10: r.floor.p10, p90: r.clock.p90,
     }),
     floorMs: (_name, baseline) => computeFloorMs(name, baseline.valueMs),
   };

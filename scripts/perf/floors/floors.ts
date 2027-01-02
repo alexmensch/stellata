@@ -7,7 +7,7 @@ import type { ScenarioName } from '../scenarios';
 export const DWELL_FLOOR_MS = 0.25;
 export const DWELL_FLOOR_FRACTION = 0.01;
 
-export type ComputeStatistic = 'p10' | 'p50';
+export type ComputeStatistic = 'p10' | 'p50' | 'dear-p50';
 
 export interface ComputeGate {
   readonly statistic: ComputeStatistic;
@@ -17,10 +17,10 @@ export interface ComputeGate {
 /** README.md#the-compute-floor */
 export const COMPUTE_GATE: Readonly<Record<ScenarioName, ComputeGate>> = {
   mw120: { statistic: 'p10', scatterFloorMs: 0.05 },
-  sol: { statistic: 'p50', scatterFloorMs: 0.10 },
-  earth: { statistic: 'p50', scatterFloorMs: 0.05 },
+  sol: { statistic: 'dear-p50', scatterFloorMs: 0.10 },
+  earth: { statistic: 'dear-p50', scatterFloorMs: 0.15 },
   mw50: { statistic: 'p10', scatterFloorMs: 0.05 },
-  lg: { statistic: 'p50', scatterFloorMs: 0.05 },
+  lg: { statistic: 'dear-p50', scatterFloorMs: 0.05 },
 };
 
 /** Chrome's `performance.now()` resolution: every cpu-p50 is a whole number of these. */
@@ -32,8 +32,8 @@ export const CPU_SCATTER_FLOOR_MS: Readonly<Record<ScenarioName, number>> = {
   mw120: 1.5,
   sol: 0.3,
   earth: 0.2,
-  mw50: 0.2,
-  lg: 0.1,
+  mw50: 0.5,
+  lg: 0.2,
 };
 
 function floorFor(floorMs: number, baselineMs: number): number {

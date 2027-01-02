@@ -93,10 +93,10 @@ vantage; here there is a refusal list to say it in.
 
 <a id="the-compute-passes-are-a-second-dwell-row-keyed-compute"></a>**The compute passes are a second dwell row, keyed `|compute`.** Where both
 runs carry the compute stream ([The compute row](../pins/README.md#the-compute-row)) it is
-judged on **that vantage's own statistic**, `compute-p10` or `compute-p50`,
+judged on **that vantage's own statistic**, `compute-p10` or `compute-dear-p50`,
 and banded on its own floor and nothing else — the stream holds two
 overlapping modes whose share varies between runs of identical code, and
-which of the two statistics follows that share depends on where the share
+which statistic follows that share depends on where the share
 sits at the vantage. The statistic, the floor and why the whole-frame
 constant does not fit: [The compute floor](../floors/README.md#the-compute-floor). One side alone refuses the
 row and leaves the frame row standing — an archive written before the compute

@@ -10,6 +10,7 @@ import {
   STATE_GUARD_QUARTERS,
   STATE_GUARD_TREND_MS,
   classClock,
+  dearModeMedian,
   gatingClock,
   quarterMedians,
   readbackCadenceHeld,
@@ -318,5 +319,29 @@ describe('sampleClasses — the two classes a split frame draws', () => {
   it('gives classClock the three fields a band is built from', () => {
     const plain = [12.0, 12.4, 12.9, 13.1, 13.4];
     expect(classClock(plain)).toEqual({ p50: 12.9, iqrMs: interquartileRange(plain), samples: 5 });
+  });
+});
+
+describe('dearModeMedian', () => {
+  const mix = (cheap: number, shiftMs = 0) => Array.from(
+    { length: 100 }, (_, i) => (i < cheap ? 0.42 : 0.9 + 0.001 * (i - cheap)) + shiftMs,
+  );
+
+  it('reads the dear mode whatever share of the samples is cheap', () => {
+    expect(dearModeMedian(mix(0))).toBeCloseTo(0.949, 9);
+    expect(dearModeMedian(mix(20))).toBeCloseTo(0.939, 9);
+    expect(dearModeMedian(mix(60))).toBeCloseTo(0.919, 9);
+  });
+
+  // A cut at a fixed 0.7 ms reads 0.3 ms on every sample as cheaper: the
+  // cheap mode crosses it and takes the median.
+  it('follows a cost every sample pays, cheap mode included', () => {
+    for (const shiftMs of [-0.2, 0.3, 0.5]) {
+      expect(dearModeMedian(mix(60, shiftMs))).toBeCloseTo(0.919 + shiftMs, 9);
+    }
+  });
+
+  it('is null with no samples', () => {
+    expect([dearModeMedian([]), dearModeMedian(null), dearModeMedian(undefined)]).toEqual([null, null, null]);
   });
 });
