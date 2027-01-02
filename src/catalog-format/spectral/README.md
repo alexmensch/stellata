@@ -80,7 +80,8 @@ is sized from the temperature a paper states, before any Apsis one: the
 required `publishedTeffK` argument, which every re-sizing pass hands over from
 the record. Most of them are typed
 as carbon stars, whose table row is a cool giant's: about 3,000 K and a
-correction of −3, which drew RY Sgr, 7,250 K, at 1,597 R☉. Its correction is
+correction of −3, which would size RY Sgr (7,250 K, absmag −4.87) at
+1,234 R☉ against 55. Its correction is
 therefore the one the MK classes have at that temperature (`boloCorrAtTeff`,
 `MK_ANCHORS` read by temperature), and its class takes no part.
 

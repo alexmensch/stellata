@@ -30,8 +30,8 @@ function info(letter: MkLetter, subclass: number, lumClass: MkLumClass | null = 
 
 describe('physicalRadius of a star with a published temperature', () => {
   it('sizes a star on its temperature and that temperature\'s own correction, whatever its class', () => {
-    expect(physicalRadius(-5.43, SPECTRAL_UNKNOWN, 7250)).toMatchObject({ route: 'published-teff', teffK: 7250, clamp: null, rSun: expect.closeTo(72, 0) });
-    expect(physicalRadius(-5.43, classifyFromSimbad('Cpec')!, null).rSun).toBeGreaterThan(1500);
+    expect(physicalRadius(-4.87, SPECTRAL_UNKNOWN, 7250)).toMatchObject({ route: 'published-teff', teffK: 7250, clamp: null, rSun: expect.closeTo(55.4, 1) });
+    expect(physicalRadius(-4.87, classifyFromSimbad('Cpec')!, null).rSun).toBeCloseTo(1234, 0);
   });
 
   it('reads no class and no measured temperature, carrying the one it displaces', () => {
