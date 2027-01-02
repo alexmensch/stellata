@@ -13,8 +13,9 @@ every commit since the newest release tag's commit
 from its PR's release level label (`scripts/release/cut-releases.ts
 plan`), and hands that plan to the `deploy` job's steps; a
 range that ships no release stops there. Otherwise `deploy` makes those
-release tags locally, builds (`build:data --verify-committed`, then both
-Vite builds) — the build's version is the newest of them
+release tags locally, builds (`pnpm run build`, whose data build only checks
+committed records and outputs under `CI`:
+[the runner](/scripts/pipeline/README.md#the-runner--runts)) — the build's version is the newest of them
 — and deploys **once, at HEAD**: uploads the version (`wrangler versions
 upload`), checks it on its preview URL, then moves traffic to it
 (`wrangler versions deploy`) and applies `wrangler.toml`'s routes and

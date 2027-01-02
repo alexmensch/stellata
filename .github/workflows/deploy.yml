@@ -70,7 +70,7 @@ jobs:
           git config user.email 'github-actions[bot]@users.noreply.github.com'
           node scripts/release/cut-releases.ts tag
 
-      - run: pnpm run build:data --verify-committed && pnpm run build:client && pnpm run build:site
+      - run: pnpm run build
 
       - run: pnpm run check:asset-sizes
 

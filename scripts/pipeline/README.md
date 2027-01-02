@@ -50,8 +50,8 @@ A bake marked `rerunAfter` in the step table (`measure:band-resolved`, about
 2 s) is run by the runner itself when stale, recorded as `record.ts` records
 it. The verdict line says whether its outputs now differ from `HEAD`: if none does, its record
 alone is to be committed; if one does, the tests and figures pinned on it are
-still re-pinned by hand. Under `--verify-committed`, which every CI build
-passes, it is checked and stops the build like any other bake.
+still re-pinned by hand. Under `--verify-committed`, which `CI` always
+sets, it is checked and stops the build like any other bake.
 `rerunAfter` names the files its projection reads, so the bake follows their
 writers even when its record is unreadable (a merge conflict in it).
 
@@ -251,7 +251,8 @@ steps and each `rerunAfter` bake.
   `snapshotCheck` reads. A forced rebuild therefore
   still checks counts. Every step it runs also gets `PIPELINE_STEP` set to
   its name, so a drift message names this flag rather than the variable.
-- **`--verify-committed`** fails a step, fresh or built, whose declared
+- **`--verify-committed`**, which `run.ts` sets itself whenever the `CI`
+  variable is set, fails a step, fresh or built, whose declared
   outputs git tracks and whose working copy differs from the index, naming
   the files and the command; its readers are skipped as behind any failure.
   Git decides which outputs are committed; the declaration carries no
@@ -381,7 +382,7 @@ locks' in [locks/](locks/README.md#files).
   stamp keys are relative to it, and a step's build stamp (through
   `stampPath`), manual record, run record, handed inputs and lock folder sit under it.
   `run.ts` passes the repo root; tests pass a temporary folder.
-- `run.ts` — the command line over `step-table/steps.ts`. Under GitHub
+- `run.ts` / `run-args-pure.ts` (+ test) — the command line over `step-table/steps.ts`. Under GitHub
   Actions it also writes `built=true|false` (whether any step built) to
   `GITHUB_OUTPUT`, which gates CI's save.
 - `build-files.ts` (tested through `runner.test.ts`) — `buildClaims`, the

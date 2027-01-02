@@ -84,14 +84,6 @@ describe('the step table', () => {
     expect(STEPS.steps.map((s) => s.entry).filter((entry) => texts.some((text) => text.includes(entry)))).toEqual([]);
   });
 
-  it('has every workflow that builds the data check the committed records: no CI run re-runs a stale bake', () => {
-    const workflows = join(REPO_ROOT, '.github/workflows');
-    const building = readdirSync(workflows).filter((f) => f.endsWith('.yml'))
-      .flatMap((f) => readFileSync(join(workflows, f), 'utf8').split('\n').filter((line) => /pnpm run (build|build:data|dev|deploy)(?![:\w])/.test(line)));
-    expect(building.length).toBeGreaterThan(0);
-    expect(building.filter((line) => !/pnpm run build:data --verify-committed/.test(line))).toEqual([]);
-  });
-
   it('keeps loops only through a manual step, and sets aside exactly the registry edges between the three allocating steps', () => {
     expect(loaded.graph.keptLoops.filter((e) => isBuildStep(e.from))).toEqual([]);
     const allocating = ['build:catalog', 'build:clouds', 'build:local-group'];

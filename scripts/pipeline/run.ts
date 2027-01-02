@@ -4,18 +4,15 @@ import { appendFileSync } from 'node:fs';
 
 import { REPO_ROOT } from '../util/paths';
 import { deriveRepoInputs, loadRepoTable } from './step-table/repo-table';
+import { parseRunArgs, RUN_USAGE } from './run-args-pure';
 import { runSteps } from './runner';
 import { expandTargets } from './step-table/step-table-pure';
 import { STEPS } from './step-table/steps';
 
-const FLAGS = new Set(['--force', '--update-snapshots', '--verify-committed']);
-
 export async function main(): Promise<number> {
-  const args = process.argv.slice(2);
-  const unknown = args.filter((a) => a.startsWith('--') && !FLAGS.has(a));
-  const targets = args.filter((a) => !a.startsWith('--'));
-  if (unknown.length > 0 || targets.length === 0) {
-    console.error(`usage: run.ts <step…|data> ${[...FLAGS].map((f) => `[${f}]`).join(' ')}${unknown.length > 0 ? `; unknown: ${unknown.join(' ')}` : ''}`);
+  const command = parseRunArgs(process.argv.slice(2), process.env.CI);
+  if (command.kind === 'usage') {
+    console.error(`${RUN_USAGE}${command.unknown.length > 0 ? `; unknown: ${command.unknown.join(' ')}` : ''}`);
     return 2;
   }
   const loaded = await loadRepoTable();
@@ -25,10 +22,10 @@ export async function main(): Promise<number> {
   }
   const { status, verdicts } = await runSteps(loaded, {
     root: REPO_ROOT,
-    targets: expandTargets(STEPS.steps, targets),
-    force: args.includes('--force'),
-    updateSnapshots: args.includes('--update-snapshots'),
-    verifyCommitted: args.includes('--verify-committed'),
+    targets: expandTargets(STEPS.steps, command.targets),
+    force: command.force,
+    updateSnapshots: command.updateSnapshots,
+    verifyCommitted: command.verifyCommitted,
     deriveInputs: deriveRepoInputs,
     log: (line) => console.log(line),
   });
