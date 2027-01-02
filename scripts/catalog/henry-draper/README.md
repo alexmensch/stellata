@@ -17,7 +17,8 @@ scripts/catalog/henry-draper/
 ## Reading a row
 
 - **A magnitude is a variant, not a number.** `photovisual` and
-  `photographic` are `null` where the catalogue prints nothing, one of
+  `photographic` are `null` where the catalogue prints nothing (an uncoded `0.0`
+  included), one of
   `nebula` / `variable` / `nova` / `cluster` where it prints that word, which
   VizieR codes as 20, 30, 40 or 50, and otherwise a `magnitude`.
 - **`basis` says whether it was measured.** An `inferred` value was computed

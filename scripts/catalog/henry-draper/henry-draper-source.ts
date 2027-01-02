@@ -45,7 +45,7 @@ function decoded<M extends Readonly<Record<string, unknown>>>(row: Row, column: 
 
 function magnitude(row: Row, band: 'ptm' | 'ptg'): HdMagnitude | null {
   const mag = row.float(band);
-  if (mag === null) return null;
+  if (mag === null || (mag === 0 && row.raw(`q_${band}`) === '')) return null;
   const word = (PRINTED_WORDS as Readonly<Record<number, PrintedWord | undefined>>)[mag];
   if (word !== undefined) return { kind: word };
   return { kind: 'magnitude', mag, basis: decoded(row, `q_${band}`, BASES), combined: decoded(row, `n_${band}`, COMBINED) };

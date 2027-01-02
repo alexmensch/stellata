@@ -25,6 +25,12 @@ describe('parseHenryDraperTsv', () => {
     expect(rows.get(1)).toMatchObject({ dm: null, photographic: null, spectralType: null, remark: null });
   });
 
+  it('reads an uncoded 0 as no magnitude, and a coded one as magnitude 0', () => {
+    const rows = parse('231301\t\t1\t2\t12.0\t0\t\t0.0\t\t\tK7\t\t', '2\t\t1\t2\t0.0\t0\t\t\t\t\tA0\t\t');
+    expect(rows.get(231301)?.photographic).toBeNull();
+    expect(rows.get(2)?.photovisual).toMatchObject({ mag: 0, basis: 'measured' });
+  });
+
   it('says a magnitude with no code is unstated, never measured', () => {
     expect(parse('1\t\t1\t2\t7.0\t\t\t\t\t\tA0\t\t').get(1)?.photovisual).toEqual({ kind: 'magnitude', mag: 7, basis: 'unstated', combined: false });
   });

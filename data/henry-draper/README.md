@@ -38,6 +38,11 @@ prints in the magnitude's place:
 | `40.0` | Nov., a nova | 21 | 21 |
 | `50.0` | Cl., a cluster | 57 | 56 |
 | blank | nothing | 38,921 | 1,365 |
+| `0.0`, its `q_` cell blank | nothing | 0 | 9,200 |
+
+**The 9,200 zeros are missing values**: every number from HD 231301 to 240500,
+where VizieR serves `0.00` in place of the blank its ReadMe gives a value the
+catalogue does not print.
 
 η Carinae (HD 93308) and T Arae (HD 153432) are `30.0`, so neither number's
 star can be told by its magnitude. `HENRY_DRAPER` reads each as its word
