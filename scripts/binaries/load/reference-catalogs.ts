@@ -59,6 +59,7 @@ import { emptySimbadValueIndex, type SimbadValueIndex } from '../../catalog/simb
 import type { Tycho2Row } from '../../catalog/tycho2-parse';
 import { artifactRows } from '../../util/sources/source';
 import type { StarSources } from '../../catalog/distance/space-motion';
+import { matchedEntries, separatedEntries } from '../../catalog/photometry/gaia-photometry/star-colour-pure';
 import { WITHHELD_MANIFEST, buildManifestIndex, type ManifestStar } from './manifest-stars-pure';
 
 /** Expected parse cardinalities, about 10% either side of the frozen
@@ -194,6 +195,8 @@ export function assembleReferenceCatalogs(inputs: Stage1Inputs): ReferenceCatalo
     manifestHips: manifest.hips,
     values,
     tycToGaia: inputs.tycToGaia,
+    matchedTycs: inputs.manifest.kind === 'withheld'
+      ? new Map() : matchedEntries(separatedEntries(inputs.manifest.tycho2), inputs.manifest.records, inputs.tycToGaia, GAIA_TYC_XMATCH),
     srcToNss: inputs.nss,
     srcToAstrometry,
     excludedSources: new Set(inputs.astrometryExclusions.keys()),

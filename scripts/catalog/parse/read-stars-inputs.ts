@@ -14,6 +14,7 @@ import { SPTYPE_OVERRIDES } from '../spectral/sptype-overrides-source';
 import { CURATED_RECORDS } from '../record/curated-records';
 import { SIMBAD_VALUES } from '../simbad/simbad-values-source';
 import { GAIA_GSPC } from '../photometry/gspc-source';
+import { matchedEntries, separatedEntries, type MatchedEntries } from '../photometry/gaia-photometry/star-colour-pure';
 import { HIP_PHOTOMETRY } from '../photometry/hip-photometry-source';
 import { TYCHO2 } from '../tycho2-source';
 import { GLIESE } from '../gliese-source';
@@ -31,6 +32,9 @@ import { bridgedCompanions, companionOwnGaiaSources, readMultiplesTsv } from '..
 import { buildPairMemberParallaxIndex, unpulledSiblingsMessage } from '../distance/parallax/pair-member-parallax';
 import { addMagnitudeTermAstrometry, readMagnitudeTermSourceIds } from '../membership/magnitude-term/magnitude-term';
 import type { ReadStarsOptions } from './stars-parse';
+import { GAIA_TYC_XMATCH } from './gaia-tyc-xmatch-source';
+import { MEMBERSHIP_MANIFEST } from '../membership/membership-manifest-tsv';
+import { artifactRows } from '../../util/sources/source';
 import { stopwatch } from '../../util/stopwatch';
 
 /** The inputs stage's count block: the size of each upstream table loaded. */
@@ -112,6 +116,14 @@ function timed<T>(label: string, read: () => T, size: (value: T) => string): T {
   return value;
 }
 
+async function readMatchedTycs(tycho2: DirectionSources['tycho2']): Promise<MatchedEntries> {
+  const done = timer('Matching close pairs\' Tycho-2 entries to Gaia sources');
+  const separated = separatedEntries(tycho2);
+  const matched = matchedEntries(separated, artifactRows(MEMBERSHIP_MANIFEST), await GAIA_TYC_XMATCH.read(separated), GAIA_TYC_XMATCH);
+  done(`${matched.size} sources by match, of ${separated.size} separated entries`);
+  return matched;
+}
+
 export async function loadReadStarsInputs(): Promise<ReadStarsInputs> {
   const entries = (m: { size: number }) => `${m.size} entries`;
 
@@ -144,6 +156,7 @@ export async function loadReadStarsInputs(): Promise<ReadStarsInputs> {
     tycho2: timed('Parsing Tycho-2 astrometry and BT/VT photometry', () => TYCHO2.read(), entries),
     cns5: timed('Parsing CNS5 astrometry', () => cns5AstrometryByGj(CNS5.read()), entries),
   };
+  const matchedTycs = await readMatchedTycs(directions.tycho2);
   const { vmag: hipVMag, bv: hipBv } = timed(
     'Parsing printed Hipparcos V magnitudes and colours',
     () => HIP_PHOTOMETRY.read(),
@@ -204,7 +217,7 @@ export async function loadReadStarsInputs(): Promise<ReadStarsInputs> {
 
   return {
     curatedRecords: CURATED_RECORDS,
-    bailerJones, apsisMap, gspcMap, simbadSpectral, sptypeOverrides, simbadValues, directions,
+    bailerJones, apsisMap, gspcMap, simbadSpectral, sptypeOverrides, simbadValues, directions, matchedTycs,
     hipVMag, hipBv, gliese, excludedGaiaFits: new Set(ASTROMETRY_EXCLUSIONS.read().keys()), pairMemberParallax, companionGaiaSources, bridgedCompanions: bridged, closestCompanionArcsec, dustGrid, conAssignment, gcvs, counts,
   };
 }
