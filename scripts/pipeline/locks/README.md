@@ -21,7 +21,7 @@ the manual step it runs or marks owed.
   so a pull is never judged against a request mid-replace.
 - **A recorded run** also shares the locks of the writers of the files its
   describe names (`requestFrom`), which a step with no record yet has no
-  graph edge from (`sharedLocks`' `reads`).
+  graph edge from (`sharedLocks`).
 - **Order**: every lock is taken in step-name order (`lockSpecs`), so two runs
   inside a loop cannot each hold one the other wants.
 - **A lost lock fails the step.** A holder that dies while its step runs has
