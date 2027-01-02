@@ -447,7 +447,7 @@ MNRAS 521, 1674-1699 (2023) · [doi:10.1093/mnras/stad324](https://doi.org/10.10
 
 | Claim | Value | Status | Page | Passage |
 |---|---|---|---|---|
-| Published effective temperatures of 31 hydrogen-deficient carbon stars | R CrB 6750 K, RS Tel 6750 K, RT Nor 7000 K, RY Sgr 7250 K, S Aps 5400 K, SV Sge 5000 K, U Aqr 6000 K, UW Cen 7500 K, V482 Cyg 6500 K, VZ Sgr 7000 K, WX CrA 5300 K, XX Cam 7250 K, Y Mus 7250 K, HD 148839 (LV TrA) 5625 K | verified | p. 5, Table 2 | “R CrB            6750          Asplund et al. (2000)” |
+| Published effective temperatures of 31 hydrogen-deficient carbon stars | R CrB 6750 K, RS Tel 6750 K, RT Nor 7000 K, RY Sgr 7250 K, S Aps 5400 K, SV Sge 5000 K, U Aqr 6000 K, UW Cen 7500 K, V CrA 6250 K, V482 Cyg 6500 K, VZ Sgr 7000 K, WX CrA 5300 K, XX Cam 7250 K, Y Mus 7250 K, HD 148839 (LV TrA) 5625 K | verified | p. 5, Table 2 | “R CrB            6750          Asplund et al. (2000)” |
 | Spread between methods for one star | up to hundreds of K | verified | p. 3 | “which can vary up to hundreds of degrees K” |
 | Ordinary stars' colours calibrate these stars' temperatures poorly |  | verified | p. 25, Sect. 5.1 | “we concede that this method is extremely likely to introduce a systematic” |
 
@@ -2314,6 +2314,7 @@ A&A 684, A131 (2024) · [doi:10.1051/0004-6361/202348005](https://doi.org/10.105
 |---|---|---|---|---|
 | Gaia DR3's astrometric fit of R CrB | not valid | verified | p. 1 (abstract) | “the astrometric fits for numerous RCB stars, including R CrB itself, are not valid” |
 | V of R CrB at maximum brightness, and its A_V | 5.8, 0.07 | verified | p. 7, Sect. 3.2 | “Using the apparent magnitudes of 5.8, 7.1, 9.75 and 9.8 mag in the V band, measured at maximum brightness” |
+| V of V CrA at maximum brightness | 9.75 | verified | p. 7, Sect. 3.2 | “Using the apparent magnitudes of 5.8, 7.1, 9.75 and 9.8 mag in the V band, measured at maximum brightness” |
 | Possible distances of R CrB | 0.7–1.4 kpc | verified | p. 7, Sect. 3.2 | “R CrB (0.7 - 1.4)” |
 | Favoured absolute magnitude of R CrB | M_V −5 to −4.5 | verified | p. 17, Sect. 5.2 | “the two most favoured scenarios in which R CrB has an absolute magnitude MV ranging between -5 and -4.5 mag” |
 | V of S Aps, UW Cen and RY Sgr | 9.7, 9.33, 6.36 | verified | p. 8, Sect. 3.2 | “using apparent magnitudes of 9.7, 9.33 and 6.36 mag in V” |

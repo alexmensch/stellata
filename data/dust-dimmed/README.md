@@ -11,7 +11,9 @@ published_values.tsv   One value per row: the star's GCVS name, the quantity
 
 Hand-curated, and read by both builds through
 `scripts/catalog/parse/gcvs/dust-dimmed-source.ts`, which refuses a quantity
-stated twice; `gcvsIndex` refuses a star the class test does not name.
+stated twice; `gcvsIndex` refuses a star the class test does not name. V CrA's
+values move nothing while it is parked for want of a parallax
+([parked-ledger.tsv](/data/membership/README.md)).
 
 ## What each quantity is
 

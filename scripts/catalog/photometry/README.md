@@ -312,8 +312,8 @@ A star its own dust hides or dims
 star, so the reading through the least dust wins, not the highest tier. Its V
 is the published level it holds between fades (`published`,
 [`v_mag`](/data/dust-dimmed/README.md#what-each-quantity-is)) where a paper
-states one: R CrB 5.8, RY Sgr 6.36, UW Cen 9.33, S Aps 9.7. Otherwise it is the
-brightest of
+states one: R CrB 5.8, RY Sgr 6.36, UW Cen 9.33, S Aps 9.7, V CrA 9.75.
+Otherwise it is the brightest of
 
 - the Gaia-derived V;
 - the printed Hipparcos V;

@@ -16,6 +16,8 @@ SV Sge	teff_k	5000	Crawford 2023 (/data/papers/index.md#crawford2023) Table 2
 U Aqr	teff_k	6000	Crawford 2023 (/data/papers/index.md#crawford2023) Table 2
 UW Cen	teff_k	7500	Crawford 2023 (/data/papers/index.md#crawford2023) Table 2
 UW Cen	v_mag	9.33	Tisserand 2024 (/data/papers/index.md#tisserand2024) Sect. 3.2: apparent V at maximum brightness
+V CrA	teff_k	6250	Crawford 2023 (/data/papers/index.md#crawford2023) Table 2
+V CrA	v_mag	9.75	Tisserand 2024 (/data/papers/index.md#tisserand2024) Sect. 3.2: apparent V at maximum brightness
 V0482 Cyg	teff_k	6500	Crawford 2023 (/data/papers/index.md#crawford2023) Table 2
 VZ Sgr	teff_k	7000	Crawford 2023 (/data/papers/index.md#crawford2023) Table 2
 WX CrA	teff_k	5300	Crawford 2023 (/data/papers/index.md#crawford2023) Table 2
