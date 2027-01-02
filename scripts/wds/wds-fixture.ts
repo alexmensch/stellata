@@ -1,8 +1,9 @@
 // Test-only builders for the WDS summary and ORB6 row types.
 
 import { groupRowRef } from '../util/sources/row-ref-pure';
+import { ORB6 } from './orb6-source';
 import type { Orb6Entry, WdsPair } from './wds-pure';
-import { ORB6, WDS_SUMM } from './wds-source';
+import { WDS_SUMM } from './wds-source';
 
 /** Founded on its own WDS summary row unless `over.origin` names another. */
 export function wdsPair(over: Partial<WdsPair> = {}): WdsPair {

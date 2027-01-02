@@ -1,20 +1,11 @@
-// The WDS summary and the Sixth Orbit Catalog, declared.
+// The WDS summary, declared.
 
 import { defineSource } from '../util/sources/source';
-import { parseOrb6, parseWdsSumm, wdsPairRowKey, type Orb6Parse, type WdsPair } from './wds-pure';
-
-const HINT = 'It is frozen; restore it from git (data/wds/README.md).';
+import { parseWdsSumm, WDS_HINT, wdsPairRowKey, type WdsPair } from './wds-pure';
 
 export const WDS_SUMM = defineSource({
   file: 'data/wds/wds_summ.txt',
-  hint: HINT,
+  hint: WDS_HINT,
   rowKey: wdsPairRowKey('wds'),
   parse: (input): WdsPair[] => parseWdsSumm(input.text(), WDS_SUMM),
-});
-
-export const ORB6 = defineSource({
-  file: 'data/wds/orb6_orbits.txt',
-  hint: HINT,
-  rowKey: wdsPairRowKey('orb6'),
-  parse: (input): Orb6Parse => parseOrb6(input.text(), ORB6),
 });

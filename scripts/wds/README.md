@@ -19,7 +19,9 @@ scripts/wds/
                          per row) and measuredOffset (a row's ρ > 0 and θ,
                          or null), which every (ρ, θ) consumer reads;
                          wdsIdPosition, a WDS id's own coordinates.
-  wds-source.ts          WDS_SUMM, ORB6: the two files, declared, each
+  wds-source.ts          WDS_SUMM, and
+  orb6-source.ts         ORB6: the two files, declared apart so a step
+                         reading one does not declare the other, each
                          keyed by wdsPairRowKey (wds_id/discoverer/
                          components as printed), a group key: each file
                          prints some pairs on several rows

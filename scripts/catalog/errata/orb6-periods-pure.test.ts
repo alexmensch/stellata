@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { orb6Entry } from '../../wds/wds-fixture';
+import { ORB6 } from '../../wds/orb6-source';
 import { parseOrb6 } from '../../wds/wds-pure';
-import { ORB6 } from '../../wds/wds-source';
 import { orb6Periods } from './orb6-periods-pure';
 
 const LINE = '073435.86+315317.8 07346+3153 STF1110AB       6175  60178  36850   1.93   2.97    459.1     y   2.3        6.722  a  0.021   115.107    0.060   41.304     0.085   1959.59    y   0.021    0.3382   0.0023   251.84     0.38   2000 2021 3 n CIA2022d wds07346+3153r.png';

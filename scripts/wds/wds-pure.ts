@@ -10,6 +10,8 @@ import { floatCell, intCell } from '../util/tsv/table-pure';
 /** A pair as WDS and ORB6 both name it. */
 export type WdsPairRowKey = Pick<WdsPair, 'wdsId' | 'discoverer' | 'components'>;
 
+export const WDS_HINT = 'It is frozen; restore it from git (data/wds/README.md).';
+
 /** A group key: WDS and ORB6 each print some pairs on several rows. */
 export function wdsPairRowKey(id: string): RowKey<WdsPairRowKey, 'group'> {
   return { id, cardinality: 'group', text: ({ wdsId, discoverer, components }) => `${wdsId}/${discoverer}/${components}` };
