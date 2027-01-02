@@ -87,11 +87,16 @@ export function exactDates<T extends string>(tags: readonly T[], added: Readonly
   return added as Readonly<Record<T, IsoDate>>;
 }
 
+/** Codes built from a list, each branch typed and every declaration's own type, its params included, kept. */
+export function codeEntries<const B extends string, D extends CodeDeclaration>(entries: readonly (readonly [B, D])[]): Record<B, D> {
+  return Object.fromEntries(entries) as Record<B, D>;
+}
+
 /** One code per tag of a closed set, each branch `prefix` plus the tag in dashes. `added` dates every tag, so one the set gains later states its own. */
-export function taggedCodes<T extends string, P extends string>(
-  prefix: P, tags: readonly T[], added: Readonly<Record<NoInfer<T>, IsoDate>>, declare: (added: IsoDate, tag: T) => CodeDeclaration,
-): Record<`${P}${Kebab<T>}`, CodeDeclaration> {
-  return Object.fromEntries(tags.map((tag) => [`${prefix}${kebab(tag)}`, declare(added[tag], tag)])) as Record<`${P}${Kebab<T>}`, CodeDeclaration>;
+export function taggedCodes<T extends string, P extends string, D extends CodeDeclaration>(
+  prefix: P, tags: readonly T[], added: Readonly<Record<NoInfer<T>, IsoDate>>, declare: (added: IsoDate, tag: T) => D,
+): Record<`${P}${Kebab<T>}`, D> {
+  return codeEntries(tags.map((tag) => [`${prefix}${kebab(tag)}`, declare(added[tag], tag)] as const));
 }
 
 export interface StageCodes<
@@ -116,9 +121,9 @@ export interface StageCodes<
   declaredParams(code: string): ParamDeclarations | undefined;
 }
 
-/** Whether every code of `C` declares its params, decided by the stage alone so a generic branch still resolves. */
+/** Whether every live code of `C` a line can carry declares its params, decided by the stage alone so a generic branch still resolves. */
 export type DeclaresAllParams<C> =
-  C extends { readonly declarations: infer D } ? D[keyof D] extends { readonly params: ParamDeclarations } ? true : false : false;
+  C extends { readonly declarations: infer D } ? D[LiveBranch<D> & keyof D] extends { readonly params: ParamDeclarations } ? true : false : false;
 
 /** The param object a row of branch `B` of `C` carries, derived from its declaration. */
 export type CodeParams<C, B extends string> =
