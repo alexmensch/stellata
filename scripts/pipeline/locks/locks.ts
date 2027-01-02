@@ -1,14 +1,14 @@
-// A step's locks, held by a lock_holder.py child for as long as the step runs. See README.md#the-runner--runts.
+// A step's locks, held by a lock_holder.py child for as long as the step runs. See README.md.
 
 import { spawn } from 'node:child_process';
 import { resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 
-import { stepFileName } from '../util/stamp-path-pure';
-import { REPO_ROOT } from '../util/paths';
-import { claims, isBuild, writersOf, type ResolvedStep, type StepGraph } from './step-table/step-table-pure';
+import { stepFileName } from '../../util/stamp-path-pure';
+import { REPO_ROOT } from '../../util/paths';
+import { claims, isBuild, writersOf, type ResolvedStep, type StepGraph } from '../step-table/step-table-pure';
 
-const HOLDER = resolve(REPO_ROOT, 'scripts/pipeline/lock_holder.py');
+const HOLDER = resolve(REPO_ROOT, 'scripts/pipeline/locks/lock_holder.py');
 const WAIT_NOTICE_MS = 1000;
 
 /** A running step holds its own lock exclusive; a checked manual step holds

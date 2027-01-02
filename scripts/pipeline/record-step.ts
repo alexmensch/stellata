@@ -14,7 +14,7 @@ import {
 } from './freshness';
 import type { Rerun } from './record-args-pure';
 import type { LoadedTable } from './step-table/load-table';
-import { holdStepLocks, LOCKS_LOST, type HeldLocks } from './locks';
+import { holdStepLocks, LOCKS_LOST, type HeldLocks } from './locks/locks';
 import { pipelineTree, type PipelineTree } from './pipeline-tree';
 import { runRecorded, runTs, type RecordedRun, type RunRecord } from './processes';
 import {
