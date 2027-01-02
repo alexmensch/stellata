@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { pair } from '../../../binaries/pair-fixture';
 import type { CatalogRowIndexMap } from './catalog-row-index-map-pure';
-import { distinctEnds, resolvePairs } from './pair-resolution-pure';
+import { resolvePairs } from './pair-resolution-pure';
 
 const A = 98630;
 const B = 179304;
@@ -58,14 +58,5 @@ describe('resolvePairs', () => {
   it('an unresolved end is null, not a record index', () => {
     const [r] = resolvePairs([pair(undefined, { primaryGaia: '999' })], castor);
     expect(r.own).toEqual({ primary: null, secondary: null });
-  });
-});
-
-describe('distinctEnds', () => {
-  it('holds only for two resolved, different records', () => {
-    expect(distinctEnds({ primary: 1, secondary: 2 })).toBe(true);
-    expect(distinctEnds({ primary: 1, secondary: 1 })).toBe(false);
-    expect(distinctEnds({ primary: null, secondary: 2 })).toBe(false);
-    expect(distinctEnds({ primary: 1, secondary: null })).toBe(false);
   });
 });

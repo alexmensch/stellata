@@ -163,7 +163,7 @@ scripts/binaries/
                                   Aa,b1 → Ab1),
                                   parentComponentToken, isComponentToken,
                                   and relatedHier / compoundContains — the
-                                  test planRecords uses to tell one link
+                                  test sameRelationAlias uses to tell one link
                                   named twice from two stars collapsed onto
                                   one record. Also pairComponentTokens (a
                                   `components` field split by ../wds/'s
@@ -219,11 +219,9 @@ scripts/binaries/
   pairs-pure.ts (+ test)          The pair model: pairs joined from the
                                   rows (a system with a role missing or
                                   doubled, or no WDS id, throws; a companion's
-                                  copy of another star's id left out), parents by
-                                  component-letter prefix, the
-                                  outer-before-inner walk. Read by the
-                                  writer and by the catalogue's pair
-                                  resolution (../catalog/companions/record-index/).
+                                  copy of another star's id left out). Read by
+                                  the catalogue's pair resolution
+                                  (../catalog/companions/record-index/).
   pair-fixture.ts                 Test-only: one MultiplesPair from its
                                   system_id and the cells a test names.
   runtime/                        build:binaries-runtime: the binaries.bin

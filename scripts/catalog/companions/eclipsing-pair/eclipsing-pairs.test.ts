@@ -12,7 +12,7 @@ import type { DrawnOrbit, EclipseVerdict } from './eclipsing-pair-pure';
 import { drawnOrbits, eclipsingCounts, eclipsingPairs, eclipsingStars, listedPairs } from './eclipsing-pairs';
 
 function resolved(systemId: string, rendered: PairEnds, over: PairOver = ORBIT): ResolvedPair {
-  return { pair: pair(systemId, over), own: rendered, rendered };
+  return { pair: pair(systemId, over), own: rendered, rendered, parent: null };
 }
 
 const row = (systemId: string, gaiaSolution: GaiaSolution | null = null) => ({ systemId, gaiaSolution });

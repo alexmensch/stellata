@@ -1,11 +1,11 @@
 // Every multiples.tsv pair's fate in binaries.bin, keyed on its secondary row, as the `runtime-pairs` lineage stage. See README.md#runtime-pairs-lineage.
 
-import { namedExceptionsInvariant, type LineageInvariant } from '../../catalog/lineage/invariants/lineage-invariant-pure';
-import { stageLineageLine, stageRow, type LineageLine } from '../../catalog/lineage/lineage-row-pure';
-import { outcomeCode, stageCodes } from '../../catalog/lineage/reason-codes/reason-codes-pure';
-import type { MultiplesPair } from '../pairs-pure';
-import type { PairFate } from './runtime-binaries-pure';
-import { RUNTIME_PAIRS_LINEAGE } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
+import { namedExceptionsInvariant, type LineageInvariant } from '../../lineage/invariants/lineage-invariant-pure';
+import { stageLineageLine, stageRow, type LineageLine } from '../../lineage/lineage-row-pure';
+import { outcomeCode, stageCodes, type StageCounts } from '../../lineage/reason-codes/reason-codes-pure';
+import type { ResolvedPair } from '../record-index/pair-resolution-pure';
+import type { PairFate } from './relations-pure';
+import { RUNTIME_PAIRS_LINEAGE } from '../../../../src/catalog-format/pipeline-outputs/lineage-files';
 
 export const RUNTIME_PAIRS_LINEAGE_BUDGET = { gzipBytes: 175_000, writeMs: 1_000 };
 
@@ -17,6 +17,8 @@ export const RUNTIME_PAIRS_CODES = stageCodes(RUNTIME_PAIRS_LINEAGE.stage, {
   'dropped.same-relation-alias': outcomeCode('2026-11-15', 'A pair naming the same physical link as the kept pair of its (primary, secondary) records, at another granularity.'),
   'dropped.duplicate-relation': outcomeCode('2026-11-15', 'A pair whose distinct star collapsed onto the records of another pair, the one kept: a missing minted slot.'),
 });
+
+export type RuntimePairsCounts = StageCounts<typeof RUNTIME_PAIRS_CODES>;
 
 const COLLAPSED_ROWS = new Map([
   ['multiples:07096+3828-A,BD/BD', '07096+3828 BD, onto A,BC\'s records: BC, BD and B share one Gaia source'],
@@ -34,10 +36,10 @@ function fateBranch(fate: PairFate) {
   return fate.kind === 'emitted' ? 'emitted' as const : `dropped.${fate.kind}` as const;
 }
 
-export function runtimePairsLineageLines(pairs: readonly MultiplesPair[], fates: readonly PairFate[]): LineageLine[] {
-  return pairs.map((pair, i) => {
+export function runtimePairsLineageLines(resolved: readonly ResolvedPair[], fates: readonly PairFate[]): LineageLine[] {
+  return resolved.map(({ pair }, i) => {
     const fate = fates[i];
-    const evidence = 'kept' in fate ? [pairs[fate.kept].origin] : [];
+    const evidence = 'kept' in fate ? [resolved[fate.kept].pair.origin] : [];
     return stageLineageLine(RUNTIME_PAIRS_CODES, stageRow(RUNTIME_PAIRS_CODES, pair.origin, fateBranch(fate), {}, evidence));
   });
 }

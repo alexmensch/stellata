@@ -228,6 +228,14 @@
       "companionBlendDimBeyondSeparation": 4848,
       "companionBlendDimMisfit": 1043
     },
+    "runtime-pairs": {
+      "runtime-pairs.emitted": 17969,
+      "runtime-pairs.dropped.primary-unresolved": 2039,
+      "runtime-pairs.dropped.secondary-unresolved": 1124,
+      "runtime-pairs.dropped.degenerate-idx": 8,
+      "runtime-pairs.dropped.same-relation-alias": 5,
+      "runtime-pairs.dropped.duplicate-relation": 1
+    },
     "overlap": {
       "overlap.inside": 3
     },

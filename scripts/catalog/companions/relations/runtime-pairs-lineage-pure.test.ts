@@ -1,22 +1,19 @@
 import { describe, expect, it } from 'vitest';
 
-import { NO_PARENT } from '../../../src/catalog-format/binaries/binaries-format';
-import { SEEDED_BRANCH, seededCodeCheck } from '../../catalog/lineage/count-block-fixture';
-import { invariantViolations } from '../../catalog/lineage/invariants/lineage-invariant-pure';
-import { decodeLineageLine, foldStageLines } from '../../catalog/lineage/lineage-row-pure';
-import { resolvePairs } from '../../catalog/companions/record-index/pair-resolution-pure';
-import { pair } from '../pair-fixture';
-import type { MultiplesPair } from '../pairs-pure';
-import { planRecords } from './runtime-binaries-pure';
+import { SEEDED_BRANCH, seededCodeCheck } from '../../lineage/count-block-fixture';
+import { invariantViolations } from '../../lineage/invariants/lineage-invariant-pure';
+import { decodeLineageLine, foldStageLines } from '../../lineage/lineage-row-pure';
+import { pair } from '../../../binaries/pair-fixture';
+import type { MultiplesPair } from '../../../binaries/pairs-pure';
+import { resolvePairs } from '../record-index/pair-resolution-pure';
+import { decideRelations } from './relations-pure';
 import { RUNTIME_PAIRS_CODES, RUNTIME_PAIRS_INVARIANTS, runtimePairsLineageLines } from './runtime-pairs-lineage-pure';
 
 const MAP = { byGaia: { 1: 100, 2: 320 }, byHip: {}, bySynth: {} };
 
 function lines(pairs: MultiplesPair[]) {
-  const { fates } = planRecords(
-    pairs, pairs.map(() => NO_PARENT), pairs.map((_, i) => i), resolvePairs(pairs, MAP).map((r) => r.rendered), new Map(),
-  );
-  return runtimePairsLineageLines(pairs, fates);
+  const resolved = resolvePairs(pairs, MAP);
+  return runtimePairsLineageLines(resolved, decideRelations(resolved).fates);
 }
 
 describe('runtimePairsLineageLines', () => {

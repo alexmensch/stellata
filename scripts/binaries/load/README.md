@@ -296,7 +296,7 @@ Synthesized pairs then flow through Stages 4-7 like any WDS pair:
 Stage 4 attaches the orbit through its normal routes, Stage 5 keeps
 them (both-Gaia tier for blended children, orbit-on-file otherwise),
 Stage 6 emits them with system-anchor positions, and
-`build:binaries-runtime` nests them under their outer pair via the
+`build:catalog` nests them under their outer pair via the
 component-letter hierarchy. Build counters:
 `synthesized_orb6_orphan_pairs`, `synthesized_nss_inner_pairs`.
 
