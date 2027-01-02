@@ -247,13 +247,13 @@ describe('stage rotation', () => {
     it('has the hash its writer\'s header recorded, whichever stage that is, when that header\'s inputs are the commit\'s', () => {
       emit(UP, atHead);
       emit(MID, atHead);
-      expect(upstreamFilesAt(layout)(head, [pathOf('up.identity'), pathOf('mid'), 'package.json']))
+      expect(upstreamFilesAt(layout, {})(head, [pathOf('up.identity'), pathOf('mid'), 'package.json']))
         .toEqual(onDisk('up', 'up.identity', 'mid'));
     });
 
     it('has none when no stage wrote it, or its writer read something else', () => {
       emit(UP, { 'package.json': 'not what HEAD holds' });
-      const filesAt = upstreamFilesAt(layout);
+      const filesAt = upstreamFilesAt(layout, {});
       expect(filesAt(head, [pathOf('up')])).toEqual({});
       expect(filesAt(head, [pathOf('mid'), 'build/other.json'])).toEqual({});
     });
@@ -263,14 +263,14 @@ describe('stage rotation', () => {
       const base = onDisk('up', 'up.identity');
       emit(UP, { 'package.json': 'an edit' }, { rotate: true, says: 'branch' });
       expect(onDisk('up', 'up.identity')).not.toEqual(base);
-      expect(upstreamFilesAt(layout)(head, [pathOf('up')])).toEqual(base);
+      expect(upstreamFilesAt(layout, {})(head, [pathOf('up')])).toEqual(base);
     });
 
     it('is followed through a writer that itself read another stage\'s file', () => {
       const upIsHead = (inputs: FileHashes) => {
         emit(UP, inputs);
         emit(MID, { ...atHead, ...onDisk('up') });
-        return upstreamFilesAt(layout)(head, [pathOf('mid')]);
+        return upstreamFilesAt(layout, {})(head, [pathOf('mid')]);
       };
       expect(upIsHead(atHead)).toEqual(onDisk('mid'));
       expect(upIsHead({ 'package.json': 'an edit' })).toEqual({});

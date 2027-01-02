@@ -111,10 +111,12 @@ export function inputsAtFrom(
 }
 
 /** Which of `paths` a lineage stage wrote, each as `commit` holds it. See baseline/README.md#the-verdict--one-map-comparison. */
-export function upstreamFilesAt(layout: LineageLayout): (commit: string, paths: readonly string[]) => FileHashes {
+export function upstreamFilesAt(
+  layout: LineageLayout, handed: FileHashes,
+): (commit: string, paths: readonly string[]) => FileHashes {
   const stages = recordedStages(layout.current);
   const memo = new Map<string, FileHashes>();
-  const inputsAt = inputsAtFrom({}, filesAt);
+  const inputsAt = inputsAtFrom(handed, filesAt);
 
   function stageFilesAt(commit: string, { stage, files, inputs }: RecordedStage): FileHashes {
     const key = `${commit}\0${stage}`;
@@ -141,7 +143,7 @@ const stepInputsAt = new WeakMap<FileHashes, { readonly layout: LineageLayout; r
 function inputsAtFor({ layout, inputs }: { readonly layout: LineageLayout; readonly inputs: FileHashes }): InputsAt {
   const held = stepInputsAt.get(inputs);
   if (held?.layout === layout) return held.inputsAt;
-  const inputsAt = inputsAtFrom(inputs, upstreamFilesAt(layout));
+  const inputsAt = inputsAtFrom(inputs, upstreamFilesAt(layout, inputs));
   stepInputsAt.set(inputs, { layout, inputsAt });
   return inputsAt;
 }

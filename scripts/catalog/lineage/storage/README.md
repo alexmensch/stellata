@@ -56,13 +56,12 @@ membership on a branch where 34 of its 167 inputs differ (2026-11-15,
 changed 204 MB LFS input adds its own hash of the local object. The header's input map is not in it: a stage hands
 `stageLineage` the input hashes the runner took for its step's stamp before
 starting it (`stepInputHashes`, `../../../util/step-input-hashes.ts`), so no
-step hashes its own input set. `build:catalog` does hash the inputs of the two
-stages it reads, membership and pairs, from disk, once per build
-(`upstreamFilesAt`), to judge their headers
-against the base: membership's 153 paths in 275–352 ms (2026-11-05,
-`onDiskHashes(stepInputPaths('build:membership'), {})`), inside the first
-catalogue stage's timed window, whose
-`baseline` phase took 1.7–2.2 s for both stages and the step's own base map (2027-01-02).
+step hashes its own input set. To judge the headers of the two stages it reads,
+membership and pairs, against the base, `build:catalog` takes their inputs from
+that same map and hashes from disk only the ones it does not read itself, once
+per build (`upstreamFilesAt`): 128–138 ms, against 829–941 ms with every one
+re-hashed (2027-01-02, `onDiskHashes` over both stages' recorded paths), inside
+the first catalogue stage's timed window.
 A binding derivation's row carries only its winner, route and component
 letters; the binding-review columns ride the rows the queue lists — a
 contested or collision verdict and a disposition — since the candidates and
