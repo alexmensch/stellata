@@ -356,6 +356,10 @@ the terms of their origin, set out in
   CDS/VizieR; these supply every classical designation the catalogue
   carries. `IV/25` is *A&A* copyright; the origins of `IV/27A` and `V/50` state
   no licence.
+- **Henry Draper Catalogue and Extension** (the magnitude, spectral type and
+  position printed for each HD number) —
+  [Cannon 1918](/data/papers/index.md#cannon1918), via CDS/VizieR
+  (`III/135A`); its origin states no licence.
 - **IAU Working Group on Star Names** (approved proper names) —
   [IAU WGSN](https://www.pas.rochester.edu/~emamajek/WGSN/), CC BY 4.0;
   the naming authority for every star that displays a proper name.

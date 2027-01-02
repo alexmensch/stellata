@@ -50,6 +50,7 @@
     "refresh:tycho2": "tsx scripts/util/launch.ts scripts/pipeline/record.ts refresh:tycho2",
     "refresh:wide-binaries": "tsx scripts/util/launch.ts scripts/pipeline/record.ts refresh:wide-binaries",
     "refresh:gliese": "tsx scripts/util/launch.ts scripts/pipeline/record.ts refresh:gliese",
+    "refresh:henry-draper": "tsx scripts/util/launch.ts scripts/pipeline/record.ts refresh:henry-draper",
     "refresh:msc": "tsx scripts/util/launch.ts scripts/pipeline/record.ts refresh:msc",
     "refresh:sb9": "tsx scripts/util/launch.ts scripts/pipeline/record.ts refresh:sb9",
     "refresh:simbad": "tsx scripts/util/launch.ts scripts/pipeline/record.ts refresh:simbad",

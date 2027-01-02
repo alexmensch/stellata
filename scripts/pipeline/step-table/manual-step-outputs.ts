@@ -82,6 +82,7 @@ export const MANUAL_STEPS: readonly ManualStep[] = [
     'scripts/refresh/wide-binaries/wide-binaries-outputs.ts', 'WIDE_BINARIES_OUTPUTS',
   ),
   vizierPull('refresh:gliese', 'refresh-gliese.ts', 'GLIESE_OUTPUTS'),
+  vizierPull('refresh:henry-draper', 'refresh-henry-draper.ts', 'HENRY_DRAPER_OUTPUTS'),
   vizierPull('refresh:msc', 'refresh-msc.ts', 'MSC_OUTPUTS'),
   vizierPull('refresh:sb9', 'refresh-sb9.ts', 'SB9_OUTPUTS'),
   tsManual(

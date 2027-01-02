@@ -216,6 +216,12 @@ What the files built from them are under: [The built catalogue files](README.md#
   transcribing: over all 16 rows it serves, its `Vmag` reproduces the
   printed cell exactly. CNS5 does not retire it — the newer catalogue
   publishes no Johnson V at all (Gaia `G`/`BP`/`RP`, 2MASS, WISE only).
+- **Henry Draper Catalogue and Extension** (`III/135A/catalog`, whole table
+  at `data/henry-draper/`): [Cannon 1918](/data/papers/index.md#cannon1918).
+  The magnitudes, spectral type and position the catalogue that issued an HD
+  number prints for it, the evidence for which star of a close pair the number
+  is. Retrieved 2027-01-02; its origin states no licence
+  ([terms](/data/README.md#licences-of-catalogue-tables)).
 - **GCVS 5.1** (variable-star catalogue + cross-identification):
   http://www.sai.msu.su/gcvs/gcvs/ — [Samus 2017](/data/papers/index.md#samus2017), Sternberg Astronomical
   Institute. `data/gcvs/gcvs5.txt` (main file) + `data/gcvs/crossid.txt`

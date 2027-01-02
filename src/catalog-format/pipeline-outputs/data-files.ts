@@ -26,6 +26,7 @@ export const DATA_FILES = {
   hip2: 'data/hipparcos/hip2_van_leeuwen.tsv',
   hipMainVmag: 'data/hipparcos/hip_main_vmag.tsv',
   gliese: 'data/gliese/gliese_v70a.tsv',
+  henryDraper: 'data/henry-draper/henry_draper.tsv',
   mscSystems: 'data/msc/msc_systems.tsv',
   mscOrbits: 'data/msc/msc_orbits.tsv',
   mscComponents: 'data/msc/msc_components.tsv',

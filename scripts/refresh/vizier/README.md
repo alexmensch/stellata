@@ -10,6 +10,7 @@ and the per-script table are the parent's (`../README.md`).
 | `refresh:hip-vmag` | `I/239/hip_main` | `data/hipparcos/hip_main_vmag.tsv` |
 | `refresh:hip2` | `I/311/hip2` | `data/hipparcos/hip2_van_leeuwen.tsv` |
 | `refresh:gliese` | `V/70A/catalog` | `data/gliese/gliese_v70a.tsv` |
+| `refresh:henry-draper` | `III/135A/catalog` | `data/henry-draper/henry_draper.tsv` |
 | `refresh:msc` | `J/ApJS/235/6/{systems,orbits,catalog}` | `data/msc/msc_{systems,orbits,components}.tsv` |
 | `refresh:sb9` | `B/sb9/{main,orbits,alias}` | `data/sb9/sb9_{main,orbits,alias}.tsv` |
 
@@ -26,9 +27,10 @@ or not at all; there is no per-table run.
   Tycho-2 bands build on too.
 - `vizier.ts` — the `Pull`s; `vizier-outputs.ts`, their
   `declareOutputs`.
-- `refresh-{classic-ids,hipparcos-vmag,hipparcos2,gliese,msc,sb9}.ts` — one entry
+- `refresh-{classic-ids,hipparcos-vmag,hipparcos2,gliese,henry-draper,msc,sb9}.ts` — one entry
   per step.
-- `<table>.cfa.{tsv,fits}` — each table's [replies](#replies) recorded from CfA.
+- `<table>.<mirror>.{tsv,fits}` — each table's [replies](#replies) recorded from CfA (`cfa`),
+  the Henry Draper catalogue's from IDIA (`idia`).
 - `vizier.test.ts` — each table's replies replayed into lines of its
   committed table, its spot rows and its sort order ([Replies](#replies)),
   that no table ties two distinct committed lines under its sort
@@ -79,8 +81,10 @@ is projected `"<VizieR name>" AS <tsv name>`. A VOTable `float` is written
 (`{repr: true}`): the value at its declared precision, as Python's repr of
 it. `STORED_DOUBLE` is a `double` VizieR displays with fewer decimals than its
 catalogue gives, written [as stored](../pull/fits/README.md#fits-replies): SB9's
-period, T0 and their errors. Which columns are which was read from each table's VOTable `FIELD`s on
-the CfA mirror (2026-11-15; SB9's 2026-12-28). `V/70A`'s B1950 position is a computed `double`
+period, T0 and their errors. `STORED_FLOAT` is the same of a `float`: the
+Henry Draper positions, displayed at 0.01° and stored at the catalogue's own
+0.1 minute of RA and 1′ of Dec. Which columns are which was read from each table's VOTable `FIELD`s on
+the CfA mirror (2026-11-15; SB9's 2026-12-28), or on IDIA (`III/135A`, 2027-01-02). `V/70A`'s B1950 position is a computed `double`
 VizieR declares `F8.3`, so it is written to 0.001°, finer than the
 catalogue's own ~6–10″ ([data/gliese](/data/gliese/README.md#the-astrometry-and-cross-name-columns)).
 Hipparcos' printed V and B−V are `{fixed: 3, float32: true}`.
@@ -108,15 +112,14 @@ every column stay tied, and their order cannot show (three in
 
 ## Replies
 
-Each table's replies are CfA's TSV and FITS answers to one query,
-`<table>.cfa.{tsv,fits}` beside the suite (2026-11-15; SB9's 2026-12-28 and
-2026-12-29): a few rows, its spot
+Each table's replies are one mirror's TSV and FITS answers to one query,
+`<table>.<mirror>.{tsv,fits}` beside the suite (CfA's, 2026-11-15; SB9's 2026-12-28 and
+2026-12-29; `henryDraper`'s are IDIA's, 2027-01-02): a few rows, its spot
 rows among them, and for `crossIndex` and `bsc5` a row with a blank integer
 (HD 493's Flamsteed, HR 95's HD), asked by `recno` or a key list in place of
 the whole table. The suite reads them through `tapClient` as a live ASU
 answer, so the join, the header match, ASU's own link columns, the formats
-and the sort are all held against the committed tables, which a CfA run
-wrote. CDS's replies are not recorded:
+and the sort are all held against the committed tables. CDS's replies are not recorded:
 CDS has not answered since 2026-11-14, and whether its TAP serves the same
 cells as FITS is what its live checks settle once it does
 ([The TAP backend](../pull/tap/README.md#the-tap-backend)).

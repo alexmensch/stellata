@@ -157,7 +157,7 @@ describe('the derivations behind those figures', () => {
   });
 
   it('counts the works the citation index records', () => {
-    expect(citedReferenceCount()).toBe(217);
+    expect(citedReferenceCount()).toBe(218);
   });
 });
 

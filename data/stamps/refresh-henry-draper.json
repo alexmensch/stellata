@@ -1,0 +1,12 @@
+{
+  "inputs": {},
+  "outputs": {
+    "data/henry-draper/henry_draper.tsv": "db19d09cb40812d3aeb9d30b2fc37afca6084656"
+  },
+  "query": "38f784038f18e3d5b6cb31b16b37bc0fa60e4a0b",
+  "answeredBy": [
+    "IDIA"
+  ],
+  "release": "VizieR III/135A/catalog",
+  "requestFrom": []
+}

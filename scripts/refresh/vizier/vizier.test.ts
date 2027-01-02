@@ -8,9 +8,9 @@ import { rowOrder } from '../pull/columns-pure';
 import { committedRows, recordedTableCases, type RecordedAsu } from '../pull/recorded-reply';
 import { VIZIER } from '../pull/tap/tap-pure';
 import { REPO_ROOT, lfsContentReadable } from '../../util/paths';
-import { CLASSIC_IDS_PULL, GLIESE_PULL, HIP2_PULL, HIP_VMAG_PULL, MSC_PULL, SB9_PULL } from './vizier';
+import { CLASSIC_IDS_PULL, GLIESE_PULL, HENRY_DRAPER_PULL, HIP2_PULL, HIP_VMAG_PULL, MSC_PULL, SB9_PULL } from './vizier';
 import {
-  BSC5, CNS5, CROSS_INDEX, GLIESE, HIP2, HIP_MAIN_VMAG, MSC_COMPONENTS, MSC_ORBITS, MSC_SYSTEMS, SB9_ALIAS, SB9_MAIN, SB9_ORBITS, TYC2_HD, type VizierTable,
+  BSC5, CNS5, CROSS_INDEX, GLIESE, HENRY_DRAPER, HIP2, HIP_MAIN_VMAG, MSC_COMPONENTS, MSC_ORBITS, MSC_SYSTEMS, SB9_ALIAS, SB9_MAIN, SB9_ORBITS, TYC2_HD, type VizierTable,
 } from './vizier-pure';
 
 const TABLES = [
@@ -21,6 +21,7 @@ const TABLES = [
   { name: 'hipMainVmag', file: DATA_FILES.hipMainVmag, table: HIP_MAIN_VMAG },
   { name: 'hip2', file: DATA_FILES.hip2, table: HIP2 },
   { name: 'gliese', file: DATA_FILES.gliese, table: GLIESE },
+  { name: 'henryDraper', file: DATA_FILES.henryDraper, table: HENRY_DRAPER },
   { name: 'systems', file: DATA_FILES.mscSystems, table: MSC_SYSTEMS },
   { name: 'orbits', file: DATA_FILES.mscOrbits, table: MSC_ORBITS },
   { name: 'components', file: DATA_FILES.mscComponents, table: MSC_COMPONENTS },
@@ -29,10 +30,13 @@ const TABLES = [
   { name: 'sb9Alias', file: DATA_FILES.sb9Alias, table: SB9_ALIAS },
 ] as const;
 
-/** Recorded from the CfA mirror, a few rows each (README.md#replies). */
+/** The tables recorded from a mirror other than CfA. */
+const RECORDED_FROM: Readonly<Record<string, string>> = { henryDraper: 'idia' };
+
+/** Recorded from one mirror, a few rows each (README.md#replies). */
 const recorded = (name: string, table: VizierTable): RecordedAsu => {
   if (table.scope.kind !== 'whole-table' || table.scope.asu === undefined) throw new Error(`${name} has no ASU form`);
-  return { stem: join(REPO_ROOT, `scripts/refresh/vizier/${name}.cfa`), asu: table.scope.asu };
+  return { stem: join(REPO_ROOT, `scripts/refresh/vizier/${name}.${RECORDED_FROM[name] ?? 'cfa'}`), asu: table.scope.asu };
 };
 
 describe.each(TABLES)('$name', ({ name, file, table }) => {
@@ -48,7 +52,7 @@ describe.each(TABLES)('$name', ({ name, file, table }) => {
   });
 });
 
-const PULLS: readonly Pull<string>[] = [CLASSIC_IDS_PULL, HIP_VMAG_PULL, GLIESE_PULL, HIP2_PULL, MSC_PULL, SB9_PULL];
+const PULLS: readonly Pull<string>[] = [CLASSIC_IDS_PULL, HIP_VMAG_PULL, GLIESE_PULL, HENRY_DRAPER_PULL, HIP2_PULL, MSC_PULL, SB9_PULL];
 
 describe('the pulls', () => {
   it('ask each table in one quoted query to CDS, and as the same whole table of its mirrors\' ASU', () => {

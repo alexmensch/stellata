@@ -11,6 +11,8 @@ export const FLOAT: Format = { repr: true, float32: true };
 export const DOUBLE: Format = { repr: true };
 /** A `double` VizieR displays with fewer decimals than its catalogue gives, written as stored. */
 export const STORED_DOUBLE: Format = { repr: true, stored: true };
+/** The same of a `float`. */
+export const STORED_FLOAT: Format = { repr: true, float32: true, stored: true };
 
 /** A column under the name its TSV writes, keeping the VizieR name an ASU mirror asks it by. */
 export interface VizierColumn extends Column {
@@ -177,6 +179,25 @@ export const GLIESE = wholeTable(
   [
     spot('name', 'Gl 699', { comp: null, vmag: near(9.55, 0.005), bv: near(1.74, 0.005), sp: 'M5 V' }),
     spot('name', 'NN 3417', { comp: null, vmag: near(13.65, 0.005), sp: 'm' }),
+  ],
+);
+
+/** A `ptm` or `ptg` of 20, 30, 40 or 50 is a code, not a magnitude: /data/henry-draper/README.md#what-a-magnitude-cell-holds. */
+export const HENRY_DRAPER = wholeTable(
+  'III/135A/catalog',
+  [
+    vizierColumn('HD', 'hd'), vizierColumn('DM', 'dm'),
+    vizierColumn('RAB1900', 'ra_b1900_deg', STORED_FLOAT), vizierColumn('DEB1900', 'de_b1900_deg', STORED_FLOAT),
+    vizierColumn('Ptm', 'ptm', FLOAT), vizierColumn('q_Ptm', 'q_ptm'), vizierColumn('n_Ptm', 'n_ptm'),
+    vizierColumn('Ptg', 'ptg', FLOAT), vizierColumn('q_Ptg', 'q_ptg'), vizierColumn('n_Ptg', 'n_ptg'),
+    vizierColumn('SpT', 'sp'), vizierColumn('Int', 'intensity'), vizierColumn('Rem', 'remark'),
+  ],
+  [integer('hd')],
+  { min: 272_000, max: 272_300 },
+  [
+    spot('hd', '48915', { dm: 'BD-16 1591', ptm: near(-1.58, 0.005), sp: 'A0', remark: 'R' }),
+    spot('hd', '153432', { dm: 'CP-54 7975', ptm: near(30, 0.005), ptg: near(30, 0.005), sp: 'Nb', remark: 'R' }),
+    spot('hd', '62153', { dm: 'CP-73  457 A', ptm: near(7.16, 0.005), n_ptm: null, ptg: near(6, 0.005), n_ptg: 'C', sp: 'B9', intensity: '7' }),
   ],
 );
 

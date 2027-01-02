@@ -1,0 +1,54 @@
+#
+#   VizieR Astronomical Server vizier.idia.ac.za
+#    Date: 2027-01-02T15:04:29 [V7.6.1]
+#   In case of problem, please report to:	cds-question@unistra.fr
+#
+#
+#Coosys	J2000:	eq_FK5 J2000
+#INFO	service_protocol=ASU	  IVOID of the protocol through which the data was retrieved
+#INFO	request_date=2027-01-02T15:04:30	  Query execution date
+#INFO	request=https://vizier.idia.ac.za/viz-bin/asu-tsv?-source=III%2F135A%2Fcatalog&-out=HD%2CDM%2CRAB1900%2CDEB1900%2CPtm%2Cq_Ptm%2Cn_Ptm%2CPtg%2Cq_Ptg%2Cn_Ptg%2CSpT%2CInt%2CRem&HD=1%2C2671%2C26976%2C48915%2C62153%2C153432%2C194648&-out.max=101	  Full request URL
+#INFO	contact=cds-question@unistra.fr	  Email or URL to contact publisher
+#INFO	server_software=VizieR/7.6.1	  Software version
+#INFO	publisher=CDS	  Data centre that produced the VOTable
+
+#RESOURCE=yCat_3135
+#Name: III/135A
+#Title: Henry Draper Catalogue and Extension (Cannon+ 1918-1924; ADC 1989)
+#INFO	ivoid=ivo://cds.vizier/iii/135a	    IVOID of underlying data collection
+#INFO	data_ivoid=ivo://cds.vizier/iii/135a	    IVOID of underlying data collection
+#INFO	creator=Cannon A.J.	    First author or institution
+#INFO	cites=bibcode:1993yCat.3135....0C	    Bibcode of the dataset
+#INFO	journal=yCat	    Journal name
+#INFO	original_date=1993	    Year of the article publication
+#INFO	reference_url=https://cdsarc.cds.unistra.fr/viz-bin/cat/III/135A	    Dataset landing page
+#INFO	publication_date=2018-09-21	    Date of first publication in the data centre
+#INFO	rights_uri=https://cds.unistra.fr/vizier-org/licences_vizier.html	    Licence URI
+#Coosys	B1900_1900.000:	eq_FK4 B1900
+#Table	III_135A_catalog:
+#Name: III/135A/catalog
+#Title: Henry Draper catalogue
+#Column	HD	(I6)	[1/272150]+ Henry Draper Catalog (HD) number	[ucd=meta.id;meta.main]
+#Column	DM	(A12)	Durchmusterung identification (1)	[ucd=meta.id]
+#Column	RAB1900	(A7)	Hours RA, equinox B1900, epoch 1900.0	[ucd=pos.eq.ra;meta.main]
+#Column	DEB1900	(A6)	Degrees Dec, equinox B1900, epoch 1900.0	[ucd=pos.eq.dec;meta.main]
+#Column	Ptm	(F5.2)	? Photovisual magnitude (2)	[ucd=phot.mag;em.opt.V]
+#Column	q_Ptm	(I1)	[0/1]? Code for Ptm: 0 = measured, 1 = value inferred from Ptg and spectral type	[ucd=meta.code.qual]
+#Column	n_Ptm	(A1)	[C] 'C' if Ptm is combined value with Ptg	[ucd=meta.note]
+#Column	Ptg	(F5.2)	? Photographic magnitude (2)	[ucd=phot.mag;em.opt]
+#Column	q_Ptg	(I1)	[0/1]? Code for Ptg: 0 = measured, 1 = value inferred from Ptm and spectral type	[ucd=meta.code.qual]
+#Column	n_Ptg	(A1)	[C] 'C' if Ptg is combined value for this entry and the following or preceding entry	[ucd=meta.note]
+#Column	SpT	(A3)	Spectral type	[ucd=src.spType]
+#Column	Int	(A2)	[ 0-9B] Photographic intensity of spectrum (3)	[ucd=phot.count;em.opt]
+#Column	Rem	(A1)	[DEGMR*] Remarks, see note (4)	[ucd=meta.note]
+HD	DM	RAB1900	DEB1900	Ptm	q_Ptm	n_Ptm	Ptg	q_Ptg	n_Ptg	SpT	Int	Rem
+ 	 	"h:m:s"	"d:m:s"	mag	 	 	mag	 	 	 	 	
+------	------------	-------	------	-----	-	-	-----	-	-	---	--	-
+     1	BD+67 1599  	00 00.0	+67 17	 7.70	0	 	 8.70	1	 	K0 	 3	
+  2671	BD-22   78  	00 25.2	-22 01	 8.80	0	 	 9.60	0	 	K0 	 5	
+ 26976	BD-07  781  	04 10.8	-07 47	 9.70	0	 	 9.70	1	 	A  	 2	
+ 48915	BD-16 1591  	06 40.7	-16 35	-1.58	0	 	-1.58	1	 	A0 	  	R
+ 62153	CP-73  457 A	07 37.4	-74 03	 7.16	0	 	 6.00	0	C	B9 	 7	R
+153432	CP-54 7975  	16 54.4	-54 55	30.00	0	 	30.00	0	 	Nb 	  	R
+194648	BD+74  858 B	20 21.7	+74 16	 8.50	0	 	 9.30	1	 	G5 	 4	D
+

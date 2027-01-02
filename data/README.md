@@ -21,6 +21,7 @@ this file carries only the cross-folder policies.
 | [`tycho2/`](tycho2/README.md) | Tycho-2 mean positions + per-star mean epochs, PM, BT/VT — the first-order source for TYC-bearing rows Gaia misses. |
 | [`wide-binaries/`](wide-binaries/README.md) | [El-Badry 2021](/data/papers/index.md#elbadry2021) wide-binary candidates with each pair's chance-alignment ratio. |
 | [`gliese/`](gliese/README.md) | [Gliese 1991](/data/papers/index.md#gliese1991) V/70A printed Johnson V + B−V, spectral type, parallax — the first-order source behind every `mag_src=GJ` cell. |
+| [`henry-draper/`](henry-draper/README.md) | The Henry Draper catalogue and its first extension ([Cannon 1918](/data/papers/index.md#cannon1918)): the magnitudes, spectral type and position it prints for each HD number. |
 | [`gcvs/`](gcvs/README.md) | GCVS 5.1 variable-star catalogue + cross-IDs. |
 | [`dust-dimmed/`](dust-dimmed/README.md) | Hand-curated published temperatures, brightnesses and one distance for the R CrB stars and FG Sge. |
 | [`wds/`](wds/README.md) | Washington Double Star + ORB6 visual binary orbits. |
@@ -122,7 +123,7 @@ What each settles for the tables here, read 2026-12-28:
 | 3. *A&A*, article not open access: `I/311`, `IV/25` | [EDP Sciences](https://www.edpsciences.org/en/authors/copyright-and-licensing): copyright transferred to the publisher or the journal's owner; permission needed to share or adapt |
 | 3. AAS journals (*AJ*, *ApJ*, *ApJS*), before 2021-10-11 and not gold open access: MSC `J/ApJS/235/6` | [AAS copyright](https://journals.aas.org/article-charges-and-copyright): cite the publication; permission is through IOP Publishing. Later articles are CC BY |
 | 3. *Journal for the History of Astronomy*, no open licence: [Wagman 1987](/data/papers/index.md#wagman1987), transcribed by hand | the publisher's, SAGE: Crossref's record of the paper lists only a text-and-data-mining licence (read 2027-01-02); SAGE's own policy is unread |
-| None of the three: `IV/27A`, `V/50`, `V/70A`, and SB9 `B/sb9`, whose tables *A&A* describes but did not publish | none stated; CDS's scientific-use rule is all there is |
+| None of the three: `III/135A`, `IV/27A`, `V/50`, `V/70A`, and SB9 `B/sb9`, whose tables *A&A* describes but did not publish | none stated; CDS's scientific-use rule is all there is |
 
 Each folder's README names its table's origin and terms. What the files built
 from them are under: [The built catalogue files](/README.md#the-built-catalogue-files).

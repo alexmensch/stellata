@@ -295,6 +295,22 @@ A&A 570, A62 (2014) · [doi:10.1051/0004-6361/201424483](https://doi.org/10.1051
 | light-time terms on top of uniform rectilinear motion |  | verified | p. 1 (abstract) | “assuming uniform rectilinear motion and taking light-time effects into account” |
 | size of the light-time terms | > 0.1 mas over 100 yr for at least 33 Hipparcos stars | verified | p. 1 (abstract) | “light-time effects are generally very small, but exceed 0.1 mas or 0.1 m s−1 over 100 yr for at least 33 stars in the Hipparcos catalogue.” |
 
+<a id="cannon1918"></a>
+### Cannon 1918 — The Henry Draper Catalogue and its first Extension
+
+Cannon A. J. & Pickering E. C.; Annals of Harvard College Observatory 91-99 (1918-1924), Extension in 100 (1925-1936); VizieR III/135A · [1918AnHar..91....1C](https://ui.adsabs.harvard.edu/abs/1918AnHar..91....1C)
+
+- **Copy:** `VizieR ReadMe`
+- **Note:** The bibcode is the first volume's; the ReadMe gives the catalogue one of its own, 1993yCat.3135....0C. No printed volume is held
+
+| Claim | Value | Status | Page | Passage |
+|---|---|---|---|---|
+| entries, the first Extension's among them | 272,150, one per HD number | verified | l. 32, l. 41 | “catalog.dat     48     272150    Henry Draper catalogue” |
+| the machine-readable edition is not the printed one: errors found since are corrected |  | verified | l. 14-15 | “Published and unpublished errors discovered in the previous version have been corrected” |
+| what 20, 30, 40 and 50 mean in a magnitude column | nebula, variable, nova, cluster | verified | l. 71-74 | “30.0 =  variable        (var. in published catalog)” |
+| a magnitude can be computed from the other one and the type | code 1 | verified | l. 48-54 | “1 = value inferred from Ptg and spectral type” |
+| HD 194648 is HD 194629 entered twice |  | verified | l. 88-89 | “194629 is identical to 194648 and the latter should be deleted.” |
+
 <a id="cardelli1989"></a>
 ### Cardelli 1989 — The relationship between infrared, optical, and ultraviolet extinction
 

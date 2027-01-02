@@ -58,6 +58,8 @@ layout, its codec, the chunk plan and the search-index wire entry — is
   sidecar, the renderable-companion wings bit, and the component-letter
   designations the display-name composer builds on; `relations/` decides
   which pairs are relations between two records, and each one's parent.
+- `henry-draper/` — the Henry Draper catalogue as a typed source: what the
+  catalogue that issued an HD number prints for it.
 - `overlap/` — the overlap gate: which records `catalog.bin` draws inside
   one another, catalogue-wide.
 - `naming/` — the IAU WGSN authority ladder end to end: ingest, the

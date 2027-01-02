@@ -159,6 +159,14 @@
       "bytes": 353399
     }
   ],
+  "cannon1918": [
+    {
+      "file": "cannon1918.readme.txt",
+      "source_url": "https://vizier.china-vo.org/ftp/cats/III/135A/ReadMe",
+      "sha256": "b4ed6c028e57f95419398a04db08f46cf702ce54a3a8d4cbd7396aa481938cdf",
+      "bytes": 7696
+    }
+  ],
   "cardelli1989": [
     {
       "file": "cardelli1989.pdf",
