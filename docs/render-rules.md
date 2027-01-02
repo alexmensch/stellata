@@ -34,6 +34,13 @@ and vitest cannot see. No CI job runs it until stellata-uadc.79
 instances that can reach the display from this vantage — never the
 whole catalogue with the invisible members culled inside the shader.
 
+**A population drawn as one object per member owes the same test per
+member**, whatever its size: each frame the layer asks [§ 2](#2-contribution-gated-liveness)'s
+question of every member and hides the ones that cannot change a pixel.
+The layer-level verdict is no substitute, since one legible member holds
+it open for all the rest. Where a member draws two things, each gets its own
+test on its own extent.
+
 **Why.** A vertex that early-outs still ran. Issuing the full catalogue
 count every frame, the mag prefilter's ~30-instruction exit still cost a
 measured ~9 ms pixel-independent floor in the main pass at the default
@@ -56,7 +63,9 @@ that changes instance identity must sweep every consumer of the old
 order (picker sorted arrays and binary relation indices are index-
 coupled; URL-state references are not).
 
-**Where.** The shipped star layer is the compute form:
+**Where.** The per-member form is the molecular clouds
+([Which clouds draw](/src/client/molecular-clouds/README.md#which-clouds-draw)).
+The shipped star layer is the compute form:
 `src/client/webgpu/star/compaction/README.md` — a per-frame kernel over
 the catalogue lists each tier's survivors and the three star draws are
 `drawIndexedIndirect` at those counts, the vertex stage reading every
@@ -88,8 +97,8 @@ band keyed on where Sol is:
 
 1. **Frustum.** The layer's bounding volume, in the renderer-local
    frame, lies wholly outside the view frustum.
-2. **Legibility.** The layer's projected extent is below the shared
-   legibility floor: `isFeatureLegible(sizePc, distancePc, pxPerRad)`
+2. **Legibility.** The layer's projected extent is too small to show
+   anything. For an annotation that is the shared legibility floor: `isFeatureLegible(sizePc, distancePc, pxPerRad)`
    against `FEATURE_LEGIBILITY_MIN_PX` (`util/orbit-line.ts`), with
    `angularDiameterPx` (`camera/controls/star-geometry.ts`) as the
    projection. Do not write a second projected-size helper — but a layer
@@ -99,7 +108,9 @@ band keyed on where Sol is:
    at `TEXTURE_PREFETCH_PX`, below even its own 1 px crossfade floor,
    because its update is where that texture fetch starts). One helper, not
    one constant — and gating looser than the layer draws is always
-   admissible, since the test may only ever dim.
+   admissible, since the test may only ever dim. Something physical, which
+   can show at a size no annotation reads at, is tested against
+   [the visible step](/src/client/visible-step/README.md) instead.
 3. **Opacity.** The layer's own authored, distance-faded opacity has
    reached zero (the galactic disc's early-out).
 4. **Brightness.** The layer's brightest pixel at the live exposure
