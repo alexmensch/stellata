@@ -444,6 +444,9 @@ if (!BRIDGE_FIXTURES_READY) {
   );
 }
 
+/** README.md#the-lettered-twins */
+const TWINS_AWAITING_BINDING_REVIEW = ['Gl 894.2B'];
+
 describe.skipIf(!BRIDGE_FIXTURES_READY)('the same-as bridge, over the built catalogue', () => {
   let map: CatalogRowIndexMap;
   let bridges: ReturnType<typeof syntheticGaiaBridges>;
@@ -458,16 +461,16 @@ describe.skipIf(!BRIDGE_FIXTURES_READY)('the same-as bridge, over the built cata
   });
 
   it('draws no lettered Gliese star beside the companion of its letter', () => {
-    interface Entry { i: number; gl?: string; hip?: number; cl?: string; cp?: number }
+    interface Entry { i: number; gl?: string; cl?: string; cp?: number }
     const entries = JSON.parse(readFileSync(publicFile(PUBLIC_FILES.searchIndex), 'utf-8')) as Entry[];
     const companion = new Map<string, number>(entries.flatMap((e) => (e.cl !== undefined && e.cp !== undefined ? [[`${e.cp} ${e.cl}`, e.i] as const] : [])));
     const primary = new Map(entries.flatMap((e) => (e.gl?.endsWith('A') === true ? [[e.gl.slice(0, -1), e.i] as const] : [])));
-    const twinned = entries.flatMap(({ i, gl, hip, cl }) => {
+    const twinned = entries.flatMap(({ i, gl, cl }) => {
       const [, number, letter] = /^(.*\d)([B-Z])$/.exec(gl ?? '') ?? [];
       const other = letter === undefined ? undefined : companion.get(`${primary.get(number)} ${letter}`);
-      return hip !== undefined || cl !== undefined || other === undefined || other === i ? [] : [gl];
+      return cl !== undefined || other === undefined || other === i ? [] : [gl];
     });
-    expect(twinned).toEqual([]);
+    expect(twinned).toEqual(TWINS_AWAITING_BINDING_REVIEW);
   });
 
   it('never leaves one physical star on two records', () => {

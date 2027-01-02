@@ -124,6 +124,14 @@ The writer's relation-winner dedup stays the writer's: it changes only which
 of several rows wins one relation, never whether two distinct records face
 each other.
 
+### The lettered twins
+
+`record-index.test.ts` holds the built catalogue to one record per lettered
+Gliese star: none is drawn beside the companion of its letter. One is, by name:
+Gl 894.2B (94 Aqr B), whose HIP 115125 binds no Gaia source while the pair's
+companion is drawn from one. HIP 115125 is an `unconfirmed` row of the binding
+review; once a disposition binds it, the name leaves the test.
+
 ## Renderable-companion wings
 
 The three claimants of `FLAG_BINARY_PRIMARY` ahead of this one
