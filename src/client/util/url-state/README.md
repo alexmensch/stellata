@@ -125,7 +125,7 @@ silently.
 **The STAR domain is attached but STILL FILLING when `applyFromUrl`
 runs**, because the catalogue streams ([Progressive catalog load](../../loaders/README.md#progressive-catalog-load)).
 A hit resolves synchronously — which is the
-whole naked-eye sky, records being apparent-V ordered — and only a miss
+whole naked-eye sky ([Record order](/src/catalog-format/record/README.md#record-order)) — and only a miss
 stays `pending` and queues, because the sid may sit in a chunk that has
 not arrived ([A domain that is still filling](../sid-resolver/README.md#a-domain-that-is-still-filling)).
 Withholding the domain until the last chunk instead would make

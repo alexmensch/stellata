@@ -159,7 +159,7 @@ re-anchors systems already there, and that is [§ 8](/docs/catalog-driver.md#8-g
 the moved-field table as the review surface: a field moving on an unexpected
 population is the signal.
 
-**Keyed on `sid`, never on record index.** Records sort by apparent V from Sol,
+**Keyed on `sid`, never on record index.** Records sort by brightness,
 so any membership change re-sorts the whole array and every existing record's
 index moves ([Record order](../../../src/catalog-format/record/README.md#record-order)). An index diff would report
 the whole catalogue. The two derived fields follow the same rule: `companion`

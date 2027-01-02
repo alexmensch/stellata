@@ -19,14 +19,14 @@ scripts/perf/synthetic-catalog/
 
 ## THIS ARTIFACT IS NOT A BUILD OUTPUT
 
-It **violates the brightest-first record sort** that
+It **violates the record order** that
 `src/catalog-format/record/README.md` states as the on-disk contract: synthetic
-records append after the real ones rather than merging into the absmag order.
+records append after the real ones rather than merging into it.
 That is deliberate. Record indices are addressed from outside the binary —
 `companionIdx`, `binaries.bin` relation indices, and
 `catalog-row-index-map.json` — so a merge would have to remap all three, and
-the sort itself is load-bearing only for search, which synthetic render-only
-stars never enter.
+the order matters to first paint alone, whose chunk the real records still
+fill.
 
 Never serve this from the main checkout's `public/`, never commit it, and
 never compare a run over it against a pin taken on the real catalogue as

@@ -298,7 +298,7 @@ its own namespaces:
    partition, canonical key by [§ 4.2](#42-canonical-key--stability-first),
    the build's date, and a `mint` event coded by the lineage decision
    that admitted the record. Within one batch, mint order is
-   deterministic: catalog record order (bright-first — commonly shared
+   deterministic: catalog record order ([Record order](/src/catalog-format/record/README.md#record-order): figure stars, then bright-first — commonly shared
    objects get short LEB128 encodings), then the sol and shell lists;
    each stamp mints in its artifact's order.
 4. Settle every SID in the caller's namespaces that no object keeps any

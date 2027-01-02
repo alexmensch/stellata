@@ -22,14 +22,15 @@ src/catalog-format/record/
 ```
 
 The build-side halves stay in `/scripts/catalog/record/`: the record-order
-key and Sol's place first (`record-order-pure.ts`, [Record order](#record-order)), the
+sort (`record-order-pure.ts`, [Record order](#record-order)), the
 record encoder (`encode-catalog-pure.ts`), the search index's build
 (`search-index-pure.ts`) and the `GAIA_APSIS` source.
 
 ## Record order
 
 Records are sorted by **apparent V from Sol at J2016.0, brightest first**, after
-Sol and the stars the constellation figures visit, by `sortByApparentV`, the one pass that hands on `Sorted` records
+Sol and the stars the constellation figures visit, by `sortByApparentV`, the one
+pass that hands on `Sorted` records
 ([Record phases](/scripts/catalog/record/README.md#record-phases)); indices are final after it. The key is
 `apparentVFromSol` in `/scripts/catalog/record/record-order-pure.ts`: the stored `absmag` is intrinsic,
 so the Sol→star A_V the build subtracted is added back before the distance
@@ -70,17 +71,15 @@ Three consequences for anything addressing a record by index:
   `search-index.json` `i`, the in-record `companionIdx`, and
   `catalog-row-index-map.json`. All are emitted by this same build, so they
   stay consistent by construction; anything generated out of band does not.
-- **First-seen-wins collisions resolve differently.** `hipToIndex` and the
-  typeahead's HD / HR / Gliese maps take the first record carrying a number,
-  which now means the *apparently* brighter component rather than the
-  intrinsically brighter one (`src/client/typeahead/README.md`).
+- **`hipToIndex` takes the first record carrying a HIP**, which is the brighter-looking:
+  records sharing one are all figure stars or none. The search box's maps
+  follow [their own order](/scripts/catalog/record/README.md#search-entry-order).
 - **Stellata IDs are unaffected** — they are frozen per object, so shared v4
-  links survive any reorder (docs/sid.md). Legacy v1–v3 raw-index links were
-  already best-effort across a rebuild.
+  links survive any reorder (docs/sid.md).
 
 ## Binary catalog format (`public/catalog.bin.<i>` + manifest)
 
-Fixed-size records in apparent-V order ([Record order](#record-order)). Current version is
+Fixed-size records in [record order](#record-order). Current version is
 **v12** with a 104-byte stride. Magic and version step together
 (v3=`HYG3` … v9=`HYG9`, v10=`HYGA`, v11=`HYGB`, v12=`HYGC` — the field is four ASCII bytes,
 so v10 on takes the next character rather than a second digit). v12 appended the
@@ -311,8 +310,8 @@ reconstructs the source buffer byte-for-byte.
 limit). Two things follow from the ramp, and both are the point:
 
 - **Chunk 0 is the first-paint payload.** Measured on today's build:
-  **<!-- count:build-catalog/recordsInFirstChunk -->10,012<!-- /count --> records, 703 KB gzipped, ending at apparent V 6.61** — in
-  apparent-V order ([Record order](#record-order)) that is the naked-eye sky, and it is
+  **<!-- count:build-catalog/recordsInFirstChunk -->10,012<!-- /count --> records, 703 KB gzipped, ending at apparent V 6.61** —
+  the constellation figures and the naked-eye sky ([Record order](#record-order)), and it is
   smaller than every other artifact boot fetches, so the star catalogue
   stops being the thing first paint waits on. `recordsInFirstChunk` in
   `../../../scripts/catalog/build-catalog-expected.json` pins the count. **It does not move with

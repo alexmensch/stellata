@@ -53,7 +53,7 @@ layout, its codec, the chunk plan and the search-index wire entry — is
   fade window from.
 - `companions/` — promotion of `data/binaries/multiples.tsv` secondaries
   into first-class catalog records. Its `record-index/` subfolder holds
-  everything that addresses records *after* the apparent-V sort
+  everything that addresses records *after* the sort
   ([Record order](../../src/catalog-format/record/README.md#record-order)): the row-index
   sidecar, the renderable-companion wings bit, and the component-letter
   designations the display-name composer builds on; `relations/` decides

@@ -124,7 +124,7 @@ dust-renderer-mock.ts    A recording renderer stand-in, enough surface
 
 `loadCatalog` resolves on the **first chunk carrying a whole record**, not on
 the whole artifact, so boot paints a sky while the rest is still on the wire.
-Records are apparent-V ordered and the chunk plan ramps from 1 MiB
+The constellation figures' stars and then the brightest come first, and the chunk plan ramps from 1 MiB
 ([Record order](/src/catalog-format/record/README.md#record-order), [On-disk transport
 chunking](/src/catalog-format/record/README.md#on-disk-transport-chunking)), so that prefix is roughly the naked-eye sky.
 
