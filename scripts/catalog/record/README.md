@@ -149,3 +149,13 @@ resolves `curated` is therefore at rest, keeps the absolute magnitude its
 placement states, runs no proper-motion rescue and has no positional
 constellation — the walk reads all four off that one result rather than off
 the record's identity.
+
+## Search entry order
+
+`search-index.json` entries run brightest-looking first, whatever the record
+order is ([Record order](/src/catalog-format/record/README.md#record-order) puts
+the constellation figures' stars ahead). Two readers rest on it: the typeahead
+breaks its last ties by entry order and shows ten rows, and the HD, HR and Gliese
+maps give an ambiguous number to the first entry carrying it. Records with no
+light go last. Each entry states its record in `i`, so nothing reads a record
+index off its place.

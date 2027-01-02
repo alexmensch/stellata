@@ -19,10 +19,11 @@ export type SearchCounts = {
   designationConMismatch: number;
 };
 
-/** One entry per record carrying an identifier a user might type, in record order. */
+/** Ordered as README.md#search-entry-order says, on `sortedKey`: each lit record's apparent V, by record index. */
 export function buildSearchIndex(
   { records, displayNames }: Finalised<SearchEntrySource>,
   components: ReadonlyMap<number, ComponentDesignation>,
+  sortedKey: readonly number[],
 ): { entries: SearchEntry[]; counts: SearchCounts } {
   const entries: SearchEntry[] = [];
   let designationConMismatch = 0;
@@ -32,6 +33,8 @@ export function buildSearchIndex(
     entries.push(entry);
     if (entry.dc !== undefined) designationConMismatch++;
   }
+  const v = ({ i }: SearchEntry): number => sortedKey[i] ?? Number.MAX_VALUE;
+  entries.sort((a, b) => v(a) - v(b) || a.i - b.i);
   return { entries, counts: { searchEntries: entries.length, designationConMismatch } };
 }
 

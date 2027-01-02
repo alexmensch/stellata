@@ -760,16 +760,9 @@ export function flamsteedConIndex(entry: Pick<SearchEntry, 'c' | 'dc' | 'fc'>): 
 /** Index every number a record answers to onto its record index: the numbers
  *  records DISPLAY first, then the aliases beside them.
  *
- *  Two passes and first-write-wins, which settles two collisions with one rule.
- *  Entries arrive apparent-brightest-first (README.md#record-order fixes record
- *  order), so an ambiguous designation resolves to the record that LOOKS
- *  brightest — 57 HD
- *  and 11 HR numbers are displayed by two records each, always a component pair
- *  sharing one catalogue number, and `Gl 277A` likewise. And an alias never
- *  displaces a record that displays that number outright, whichever way the
- *  record order happened to place the two.
- *  `../../../scripts/catalog/classic-ids/label-merge/README.md#an-alias-stops-at-the-blend`
- * is the same rule on the write side;
+ *  Two passes, first write winning. Which record an ambiguous number reaches:
+ *  /src/client/typeahead/README.md, and the same rule on the write side:
+ *  `../../../scripts/catalog/classic-ids/label-merge/README.md#an-alias-stops-at-the-blend`;
  *  `cns5AstrometryByGj` is the same two-pass reduction over CNS5's component
  *  letters.
  *

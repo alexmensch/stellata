@@ -248,7 +248,7 @@ function assembleEmission({
   const boundaries = renderBoundaryArtifact(stars, conLookup);
   console.log(`Built ${CATALOG_OUTPUTS.files.boundaries} ${boundaryArtifactSummary(boundaries)}`);
 
-  const search = buildSearchIndex(catalog, componentDesignations);
+  const search = buildSearchIndex(catalog, componentDesignations, sortedKey);
   const searchJson = JSON.stringify(search.entries) + '\n';
 
   const multiplesSha1 = handedFileHash(inputHashes, MULTIPLES_TSV.file);

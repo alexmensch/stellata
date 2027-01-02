@@ -258,7 +258,7 @@ numbers records DISPLAY are laid down first, then the `hda` / `hra` aliases,
 first write winning. That one rule settles two collisions — 57 HD and 11 HR
 numbers are displayed by two records each (a component pair sharing one
 catalogue number), and entries arrive apparent-brightest-first
-([Record order](/src/catalog-format/record/README.md#record-order)), so an ambiguous number
+([Search entry order](/scripts/catalog/record/README.md#search-entry-order)), so an ambiguous number
 resolves to the record that LOOKS brighter — which is the one a reader typing
 the number is generally after; and an alias never displaces a record that
 displays that number outright. The other two carry no aliases and still take
