@@ -33,7 +33,7 @@ What each step **declares** and what the runner **derives**:
 | outputs | its `declareOutputs` constant, exported from a side-effect-free module (see Load-time rules) | declared in the table entry, checked against the run's recorded writes |
 | code inputs | the esbuild import closure (`util/import-closure.ts`), computed before the run | every `scripts/` module the process loaded, recorded during the run (`build_stamp.py`) |
 | data inputs | the `defineSource` / `defineArtifact` / `defineSnapshot` constants reachable in that closure (the input-boundary design: typed readers, then source declarations) | every repo file the process opened for reading, recorded through Python's audit hook |
-| order | derived: B runs after A when B reads a file A declares | derived the same way, from the files its committed record names |
+| order | derived: B runs after A when B reads a file A declares | derived the same way, from the files its committed record names and a bake's `rerunAfter` |
 
 A `defineArtifact` is both the writer's output and the readers' source, so
 `multiples.tsv` is registered once.
@@ -162,7 +162,8 @@ the others once, and that rebuild appends nothing.
   rule `importTimeProblems`) before importing any, imports the `declareOutputs` constants, rejects a build output
   through a symlink (the path or any folder above it, up to the root), reads
   each manual step's record for its inputs and the files it projects
-  (`requestFrom`), so a pull or bake orders after their writers, then
+  (`requestFrom`), and a bake's declared `rerunAfter`, so a pull or bake
+  orders after their writers, then
   `deriveGraph`. A
   TypeScript step's inputs come from the injected `deriveInputs`, so a
   fixture table can load under a temporary root.
