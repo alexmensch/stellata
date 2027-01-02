@@ -302,7 +302,7 @@ The claims and [system membership](../system-membership/README.md) are one
 stage of the [lineage](../lineage/README.md) contract
 (`multiplicity-lineage-pure.ts`), after overlap. Every record has one
 `primary` and one `system` outcome, or `multiplicity.not-applicable` alone
-where no claimant weighs it and no evidence places it:
+where no claimant weighs it and no double-star evidence names it:
 
 | Code | Written for |
 | --- | --- |
@@ -311,6 +311,7 @@ where no claimant weighs it and no evidence places it:
 | `primary.optical` | the CCDM pick the optical-double gate refused |
 | `system.wds` / `.geometric` / `.ccdm` | a system member, under the route that placed it ([The union](../system-membership/README.md#the-union)), with its `system` and `position` |
 | `system.wds-identity` / `.wds-ambiguous` / `.wds-token-conflict` / `.ccdm-optical` / `.geometric-lent` | evidence naming the record that a gate set aside |
+| `system.wds-alone` / `.ccdm-alone` | evidence that names the record and leaves it no other record to join |
 | `primary.none` / `system.none` | the half that does not hold, for a record the other half names |
 
 `system` is the origin key of the system's first record in catalogue order.

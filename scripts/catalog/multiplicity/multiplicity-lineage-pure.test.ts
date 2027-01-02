@@ -53,6 +53,8 @@ const decisions: MultiplicityDecisions = {
   refusals: [
     { kind: 'ccdm-optical', record: 7, group: optical },
     { kind: 'ccdm-optical', record: 8, group: optical },
+    { kind: 'wds-alone', record: 9, wdsId: '18000+1000', pairs: [OTHER_PAIR] },
+    { kind: 'ccdm-alone', record: 9, group: { id: '18001+1001', members: [9] } },
     { kind: 'wds-identity', record: 11, wdsId: '18000+1000', pairs: [OTHER_PAIR] },
   ],
 };
@@ -70,7 +72,12 @@ describe('multiplicityLineageRows', () => {
       ['primary.ccdm', { ccdm_id: '07346+3153' }, ['i259:3', 'i239-ccdm:100', 'i239-ccdm:103']],
       ['system.wds', { system, position: 'root > AB', wds_id: '07346+3153', component: 'A' }, [PAIR]],
     ]);
-    expect(of(9)).toEqual([['primary.pair-variable', { gcvs: 'Algol' }, []], ['system.none', {}, []]]);
+    expect(of(9)).toEqual([
+      ['primary.pair-variable', { gcvs: 'Algol' }, []],
+      ['system.wds-alone', { wds_id: '18000+1000' }, [OTHER_PAIR]],
+      ['system.ccdm-alone', { ccdm_id: '18001+1001' }, ['i239-ccdm:109']],
+      ['system.none', {}, []],
+    ]);
   });
 
   it('writes a claim passed over beside the holder that won the group', () => {

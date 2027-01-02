@@ -38,7 +38,8 @@ export type WdsRefusal = {
   /** The rows of the pairs naming the record under it. */
   readonly pairs: readonly string[];
 } & (
-  | { readonly kind: 'wds-identity' | 'wds-ambiguous' }
+  /** `wds-alone`: no other record of the system is left for it to join. */
+  | { readonly kind: 'wds-identity' | 'wds-ambiguous' | 'wds-alone' }
   | { readonly kind: 'wds-token-conflict'; readonly component: string }
 );
 
@@ -189,7 +190,11 @@ export function wdsTrees(
     for (const { record, component } of conflicts) {
       refusals.push({ kind: 'wds-token-conflict', record, wdsId, component, pairs: pairsOf(record, wdsId) });
     }
-    if (root?.kind !== 'group') continue;
+    if (root === null) continue;
+    if (root.kind === 'record') {
+      refusals.push({ kind: 'wds-alone', record: root.record, wdsId, pairs: pairsOf(root.record, wdsId) });
+      continue;
+    }
     const placements = new Map([...tokenOf].map(([record, component]): [number, WdsPlacement] =>
       [record, { component, pairs: pairsOf(record, wdsId) }]));
     trees.push({ wdsId, root, placements });

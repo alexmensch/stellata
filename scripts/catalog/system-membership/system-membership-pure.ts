@@ -40,7 +40,8 @@ export type SystemRoute =
 /** Evidence naming a record that a gate set aside. */
 export type SystemRefusal =
   | WdsRefusal
-  | { readonly kind: 'ccdm-optical'; readonly record: number; readonly group: RecordGroup }
+  /** `ccdm-alone`: the group's only catalogue record, or the only one its optical gate left. */
+  | { readonly kind: 'ccdm-optical' | 'ccdm-alone'; readonly record: number; readonly group: RecordGroup }
   | { readonly kind: 'geometric-lent'; readonly record: number; readonly partner: number };
 
 export type SystemMembershipCounts = {
@@ -169,11 +170,11 @@ export function buildSystemMembership(inputs: SystemMembershipInputs): {
   for (const group of inputs.doubles.groups) {
     const { members } = group;
     if (members.length === 1) ccdmSingles.add(members[0]);
-    if (members.length < 2) continue;
     const optical = new Set(members.filter((m) => isOpticalDoubleMember(m, members, inputs.records, inputs.doubles.optical)));
     for (const record of optical) refusals.push({ kind: 'ccdm-optical', record, group });
     const kept = members.filter((m) => !optical.has(m));
     if (kept.length >= 2) ccdmGroups.push({ id: group.id, members: kept });
+    else for (const record of kept) refusals.push({ kind: 'ccdm-alone', record, group });
   }
 
   const geometric = inputs.geometricPairs

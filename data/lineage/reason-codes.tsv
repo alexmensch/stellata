@@ -596,7 +596,7 @@ membership.v70a-listed.component	membership	none	outcome	live	2027-01-01		The V/
 membership.v70a-listed.hd-on-record	membership	none	outcome	live	2027-01-01		The V/70A row founds no record, and none answers to its number: it prints the HD of a star seeded from a Tycho-2 entry or a HIP.
 membership.v70a-listed.star-on-record	membership	none	outcome	live	2027-01-01		The V/70A row founds no record, and none answers to its number: SIMBAD or CNS5 puts the number on a star seeded from the Tycho-2 entry or HIP the evidence names.
 membership.v70a-listed.unidentified	membership	none	outcome	live	2027-01-01		The V/70A row founds no record, and none answers to its number: no held table says which star the number is.
-multiplicity.not-applicable	multiplicity	none	outcome	live	2027-01-02		No claimant weighs the record and no evidence puts it in a system.
+multiplicity.not-applicable	multiplicity	none	outcome	live	2027-01-02		No claimant weighs the record, and no double-star evidence names it.
 multiplicity.primary.ccdm	multiplicity	none	outcome	live	2027-01-02		The record carries the binary-primary flag: it is the brightest lit member of a CCDM or curated double no earlier claimant reached, the rest cited.
 multiplicity.primary.geometric	multiplicity	none	outcome	live	2027-01-02		The record carries the binary-primary flag: it is the brighter of a mutual nearest pair within 0.005 pc, the other cited.
 multiplicity.primary.group-claimed	multiplicity	none	refused	live	2027-01-02		A claimant's pick, passed over because its group already holds the primary params.holder names: the pick itself, or another member.
@@ -605,11 +605,13 @@ multiplicity.primary.optical	multiplicity	none	refused	live	2027-01-02		The CCDM
 multiplicity.primary.pair-variable	multiplicity	none	outcome	live	2027-01-02		The record carries the binary-primary flag: its GCVS type names a close pair, and no earlier claimant took it.
 multiplicity.primary.renderable-companion	multiplicity	none	outcome	live	2027-01-02		The record carries the binary-primary flag: it is the brightest end of its WDS system's drawn pairs, the other ends cited, and no earlier claimant took one.
 multiplicity.system.ccdm	multiplicity	none	outcome	live	2027-01-02		The record joins its system at the root through a CCDM or curated double; no WDS tree or geometric pair places it.
+multiplicity.system.ccdm-alone	multiplicity	none	refused	live	2027-01-02		A CCDM or curated double that places the record in no system: the catalogue holds no other member, or the optical gate left none.
 multiplicity.system.ccdm-optical	multiplicity	none	refused	live	2027-01-02		A CCDM group the record leaves: its nearest member lies over 1 pc from it at Gaia-quality distances.
 multiplicity.system.geometric	multiplicity	none	outcome	live	2027-01-02		The record joins its system beside the mutual nearest neighbour cited, within 0.005 pc; no WDS tree places it.
 multiplicity.system.geometric-lent	multiplicity	none	refused	live	2027-01-02		A mutual nearest pair within 0.005 pc set aside because at least one of the two stands at a distance taken from another record; the other is cited.
 multiplicity.system.none	multiplicity	none	outcome	live	2027-01-02		The record is in no system, though a claimant weighed it or evidence naming it was set aside.
 multiplicity.system.wds	multiplicity	none	outcome	live	2027-01-02		The record sits where its WDS system's component tree puts it, at params.component or, with none, at the tree's root; the founding rows of the pairs naming it are cited.
+multiplicity.system.wds-alone	multiplicity	none	refused	live	2027-01-02		A WDS id that places the record in no system: no other catalogue record is left in it. The pairs naming the record are cited.
 multiplicity.system.wds-ambiguous	multiplicity	none	refused	live	2027-01-02		A WDS id set aside: it is one of several within 30 arcminutes that claim the record, so none places it. The pairs naming it there are cited.
 multiplicity.system.wds-identity	multiplicity	none	refused	live	2027-01-02		A WDS id set aside: several ids claim the record, and this one's coordinates lie over 30 arcminutes from it. The pairs naming it there are cited.
 multiplicity.system.wds-token-conflict	multiplicity	none	refused	live	2027-01-02		A component token set aside: one WDS system reaches the record under this token and under the unrelated one it sits at. The pairs naming it there are cited.

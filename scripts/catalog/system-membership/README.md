@@ -140,7 +140,8 @@ partner can carry one too (owner decision 2026-11-15):
 `buildSystemMembership` returns, beside the trees, each member's `SystemRoute`
 — the evidence that placed it: its WDS tree, else a geometric pair, else a
 CCDM group — and a `SystemRefusal` for each piece of evidence a gate set
-aside. The `multiplicity` lineage stage writes both
+aside or that left the record alone, so every record the evidence names has one
+or the other. The `multiplicity` lineage stage writes both
 ([Multiplicity lineage](../multiplicity/README.md#multiplicity-lineage)).
 
 ## Counts

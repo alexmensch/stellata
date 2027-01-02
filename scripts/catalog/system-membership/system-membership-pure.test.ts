@@ -94,6 +94,7 @@ describe('buildSystemMembership', () => {
     expect(counts.systemGeometricLentDropped).toBe(1);
     expect(refusals).toEqual([
       ...[10, 11].map((record) => ({ kind: 'ccdm-optical', record, group: { id: 'ccdm-2', members: [10, 11] } })),
+      { kind: 'ccdm-alone', record: 18, group: { id: 'ccdm-3', members: [18] } },
       { kind: 'geometric-lent', record: 2, partner: 5 }, { kind: 'geometric-lent', record: 5, partner: 2 },
       { kind: 'geometric-lent', record: 14, partner: 15 }, { kind: 'geometric-lent', record: 15, partner: 14 },
     ]);
@@ -112,6 +113,27 @@ describe('buildSystemMembership', () => {
       [13, { kind: 'geometric', partner: 12 }],
     ]);
     expect(routes.get(3)).toEqual({ kind: 'wds', wdsId: CASTOR, component: 'Ab', pairs: [`multiples:${CASTOR}-Aa,Ab/Ab`] });
+  });
+
+  it('gives every record its evidence names a route or a refusal', () => {
+    const inputs = fixture();
+    const named = new Set([
+      ...inputs.wdsPairs.flatMap(({ rendered }) => [rendered.primary, rendered.secondary].filter((i) => i !== null)),
+      ...inputs.doubles.groups.flatMap((group) => group.members), ...inputs.geometricPairs.flat(),
+    ]);
+    const answered = new Set([...routes.keys(), ...refusals.map((x) => x.record)]);
+    expect([...named].filter((i) => !answered.has(i))).toEqual([]);
+  });
+
+  it('says a member the optical gate leaves alone in its group is alone', () => {
+    const records = [star(OTHER, 60, { hip: 1 }), star(OTHER, 110, { hip: 2 })];
+    const group = { id: 'ccdm-0', members: [0, 1] };
+    const out = buildSystemMembership({
+      records: enterPhase('sorted', records), multiplicityStatus: new Uint8Array(2), wdsPairs: [],
+      doubles: doubles([[0, 1]], [1]), geometricPairs: [], lentDistance: new Set(),
+    });
+    expect(out.membership.systems).toEqual([]);
+    expect(out.refusals).toEqual([{ kind: 'ccdm-optical', record: 1, group }, { kind: 'ccdm-alone', record: 0, group }]);
   });
 
   it('lists the no-record companions as evidenced', () => {

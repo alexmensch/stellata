@@ -43,9 +43,12 @@ describe('wdsTrees', () => {
     expect(trees[0].root).toEqual(g(null, g('A', g('Aa', r(1), r(2)), r(3)), r(4)));
   });
 
-  it('forms no tree from fewer than two records', () => {
-    expect(wdsTrees([pair(CASTOR, 'A', 'B', 1, null)], () => atWds(CASTOR)).trees).toEqual([]);
-    expect(wdsTrees([pair(CASTOR, 'A', 'B', 1, 1)], () => atWds(CASTOR)).trees).toEqual([]);
+  it('forms no tree from fewer than two records, and says the one is alone', () => {
+    for (const secondary of [null, 1]) {
+      expect(wdsTrees([pair(CASTOR, 'A', 'B', 1, secondary)], () => atWds(CASTOR))).toEqual({
+        trees: [], refusals: [{ kind: 'wds-alone', record: 1, wdsId: CASTOR, pairs: [`multiples:${CASTOR}-A,B/B`] }],
+      });
+    }
   });
 
   it('keeps a record claimed by two WDS ids only in the one whose coordinates it sits within the identity bound of', () => {
@@ -74,12 +77,12 @@ describe('wdsTrees', () => {
     const b = '12000+3000';
     const pairs = [pair(a, 'A', 'B', 1, 9), pair(b, 'A', 'B', 2, 9)];
     const inside = wdsTrees(pairs, (i) => (i === 9 ? atWds(a, WDS_IDENTITY_MAX_ARCMIN - 0.01) : atWds(a)));
-    expect(inside.refusals.map((x) => [x.kind, x.wdsId])).toEqual([['wds-identity', b]]);
+    expect(inside.refusals.filter((x) => x.record === 9).map((x) => [x.kind, x.wdsId])).toEqual([['wds-identity', b]]);
     expect(inside.trees.map((t) => t.wdsId)).toEqual([a]);
 
     const near = [pair(a, 'A', 'B', 1, 9), pair(b, 'A', 'B', 2, 9)];
     const outside = wdsTrees(near, (i) => (i === 9 ? atWds(a, WDS_IDENTITY_MAX_ARCMIN + 0.01) : atWds(a)));
-    expect(outside.refusals.map((x) => [x.kind, x.wdsId])).toEqual([['wds-identity', a], ['wds-identity', b]]);
+    expect(outside.refusals.filter((x) => x.record === 9).map((x) => [x.kind, x.wdsId])).toEqual([['wds-identity', a], ['wds-identity', b]]);
     expect(outside.trees).toEqual([]);
   });
 
