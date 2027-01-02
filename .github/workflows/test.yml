@@ -91,33 +91,24 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm run test:spotcheck
 
-  build-catalog:
-    name: Catalogue, clouds & Local Group build
+  data-build:
+    name: Data build
     runs-on: ubuntu-latest
     needs: lfs-data
+    outputs:
+      handed-over: ${{ steps.hand-over.outcome }}
     steps:
-      # Full history: tests/sid-ledger-guard.test.ts reads the merge-base, the
-      # data build cache key reads HEAD^1, and the build records the release
-      # tag HEAD builds on.
+      # Full history: the data build cache key reads HEAD^1, and the build
+      # records the release tag HEAD builds on.
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: ./.github/actions/lfs-cache
-      - id: python
-        uses: actions/setup-python@v7
-        with:
-          python-version-file: .python-version
-      - uses: pnpm/action-setup@v6
-      - id: node
-        uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: 'pnpm'
-      - run: pnpm install --frozen-lockfile
+      - id: inputs
+        uses: ./.github/actions/every-input
       # see /scripts/ci/README.md#the-data-build-cache
       - id: build-cache
         env:
-          PREFIX: ${{ env.DATA_BUILD }}${{ runner.os }}-node${{ steps.node.outputs.node-version }}-py${{ steps.python.outputs.python-version }}-${{ hashFiles('pnpm-lock.yaml') }}-
+          PREFIX: ${{ env.DATA_BUILD }}${{ runner.os }}-node${{ steps.inputs.outputs.node-version }}-py${{ steps.inputs.outputs.python-version }}-${{ hashFiles('pnpm-lock.yaml') }}-
           RUN: ${{ github.run_id }}-${{ github.run_attempt }}
         run: |
           case "$GITHUB_EVENT_NAME" in
@@ -164,7 +155,7 @@ jobs:
       # A tracked file must never come from a cache: only untracked files are
       # saved, and the restore skips any path the checkout already has, which
       # covers a file tracked since the build was saved.
-      - if: ${{ !cancelled() && steps.built.outputs.built == 'true' }}
+      - if: ${{ !cancelled() && (steps.built.outcome == 'success' || steps.built.outputs.built == 'true') }}
         run: |
           set -o pipefail
           pnpm exec tsx scripts/ci/saved-build.ts | tar --null -T - -cf "$RUNNER_TEMP/data-build.tar"
@@ -173,10 +164,16 @@ jobs:
         with:
           path: ${{ runner.temp }}/data-build.tar
           key: ${{ steps.build-cache.outputs.key }}
-      # see /scripts/ci/README.md#vitest-with-every-input
-      - name: Full vitest, smudged and built
+      # Uncompressed: its bulk is textures and dust that are compressed already.
+      - id: hand-over
         if: ${{ !cancelled() && steps.built.outcome == 'success' }}
-        run: pnpm run test:no-skip
+        uses: actions/upload-artifact@v7
+        with:
+          name: data-build
+          path: ${{ runner.temp }}/data-build.tar
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
       - id: deploy-build
         if: ${{ !cancelled() && steps.built.outcome == 'success' }}
         run: pnpm run build:client
@@ -184,12 +181,65 @@ jobs:
         if: ${{ !cancelled() && steps.deploy-build.outcome == 'success' }}
         run: pnpm run check:asset-sizes
 
+  # see /scripts/ci/README.md#test-groups
+  tests-without-build:
+    name: Tests without the data build
+    runs-on: ubuntu-latest
+    needs: lfs-data
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2]
+    steps:
+      # Full history: tests/sid-ledger-guard.test.ts reads the merge-base.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/every-input
+      - run: pnpm run test:no-skip without-build ${{ strategy.job-index }} ${{ strategy.job-total }}
+
+  tests-with-build:
+    name: Tests with the data build
+    runs-on: ubuntu-latest
+    needs: data-build
+    # Runs when only the client build or its asset sizes failed, so both report.
+    if: ${{ !cancelled() && needs.data-build.outputs.handed-over == 'success' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/every-input
+      - uses: actions/download-artifact@v8
+        with:
+          name: data-build
+          path: ${{ runner.temp }}
+      - run: tar -xf "$RUNNER_TEMP/data-build.tar"
+      - run: pnpm run test:no-skip with-build ${{ strategy.job-index }} ${{ strategy.job-total }}
+
+  # The ruleset requires this name. GitHub reads a skipped required job as
+  # passed, so it always runs, and judges every result itself.
+  build-catalog:
+    name: Catalogue, clouds & Local Group build
+    runs-on: ubuntu-latest
+    needs: [data-build, tests-without-build, tests-with-build]
+    if: always()
+    steps:
+      - env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$RESULTS"
+          jq -e 'length > 0 and all(.[]; .result == "success")' <<< "$RESULTS"
+
   # see /scripts/ci/README.md#the-data-build-cache
   prune-older-builds:
     name: Delete this ref's older data builds
     # A fork's token cannot delete.
     if: ${{ !cancelled() && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) }}
-    needs: build-catalog
+    needs: data-build
     runs-on: ubuntu-latest
     permissions:
       actions: write

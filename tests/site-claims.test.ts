@@ -1,3 +1,5 @@
+// @reads-build
+
 // /src/site/README.md#numbers-in-copy.
 
 import { existsSync, readFileSync } from 'node:fs';

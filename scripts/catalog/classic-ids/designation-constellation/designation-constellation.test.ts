@@ -1,3 +1,5 @@
+// @reads-build
+
 // The designation-constellation cascade, pinned against the BUILT search
 // index. See README.md#the-designation-constellation.
 import { existsSync, readFileSync } from 'node:fs';

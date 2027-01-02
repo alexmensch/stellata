@@ -1,3 +1,5 @@
+// @reads-build
+
 // The dev server's routing table, held against the one `src/worker.ts`
 // answers in production: both run `src/routing-cases-fixture.ts`.
 

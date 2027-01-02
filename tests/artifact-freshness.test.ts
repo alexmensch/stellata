@@ -1,3 +1,5 @@
+// @reads-build
+
 // Every stamp under build/stamps/ and data/stamps/ is a step's, and matches the disk the way the runner judges it.
 
 import { existsSync, readdirSync } from 'node:fs';

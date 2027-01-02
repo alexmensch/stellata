@@ -1,3 +1,5 @@
+// @reads-build
+
 // Every identity-bound record's shipped V against its printed Hipparcos V. See README.md#identity-bound-brightness.
 import { existsSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';

@@ -1,3 +1,5 @@
+// @reads-build
+
 // See /src/client/star-pipeline/pulsation/README.md#the-redraw-rate.
 
 import { describe, expect, it } from 'vitest';

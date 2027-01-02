@@ -1,3 +1,4 @@
+// @reads-build
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import type { LoadedTable } from './step-table/load-table';

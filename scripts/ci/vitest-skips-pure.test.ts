@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { testsNotRun, type VitestJsonReport } from './vitest-skips-pure';
+import { filesAstray, testsNotRun, type VitestJsonReport } from './vitest-skips-pure';
 
 const ROOT = '/repo';
 
@@ -27,5 +27,12 @@ describe('testsNotRun', () => {
       'PENDING scripts/x/x.test.ts › case 2',
       'TODO scripts/x/x.test.ts › case 3',
     ]);
+  });
+});
+
+describe('filesAstray', () => {
+  it('names a file asked for that did not run, and one that ran unasked', () => {
+    expect(filesAstray(report('passed'), ['scripts/x/x.test.ts'], ROOT)).toEqual([]);
+    expect(filesAstray(report('passed'), ['tests/y.test.ts'], ROOT)).toEqual(['NOT RUN tests/y.test.ts', 'NOT ASKED FOR scripts/x/x.test.ts']);
   });
 });

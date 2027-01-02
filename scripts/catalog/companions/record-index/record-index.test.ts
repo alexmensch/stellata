@@ -1,3 +1,4 @@
+// @reads-build
 import { beforeAll, describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 

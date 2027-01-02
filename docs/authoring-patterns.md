@@ -174,6 +174,10 @@ to a `*-pure.ts` sibling; a numeric headline claim is pinned with
 triggers grow + shift and asserts at known offsets; a migration path such as
 the v2→v3 URL rewrite is promoted from manual smoke to vitest.
 
+A test file that reads anything the data build writes carries the line
+`// @reads-build`; the run fails where the mark is missing or wrong
+([Test groups](/scripts/ci/README.md#test-groups)).
+
 ## Pattern coverage across peers
 
 Narrows the write-time pattern "Pattern coverage across peers". Peer sets here:

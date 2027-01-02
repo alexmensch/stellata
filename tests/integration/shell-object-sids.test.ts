@@ -10,7 +10,7 @@ import { CATALOG_PARTITION } from '../../src/catalog-format/pipeline-outputs/dat
 
 // The append-only ledger is LFS; in the bare CI `test` job it is a pointer
 // stub, so this suite self-skips there and runs for real locally + in the
-// lfs-enabled build-catalog job (mirrors sol-object-sids.test.ts).
+// tests-without-build job (mirrors sol-object-sids.test.ts).
 const registry = isReadable(LEDGERS[CATALOG_PARTITION]) ? loadRegistry() : null;
 
 const suite = registry ? describe : describe.skip;

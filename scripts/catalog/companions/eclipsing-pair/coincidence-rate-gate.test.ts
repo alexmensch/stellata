@@ -1,3 +1,5 @@
+// @reads-build
+
 // What each coincidence rate costs, measured on the built catalogue. See README.md#the-coincidence-rate; self-skips without built artifacts.
 
 import { existsSync } from 'node:fs';

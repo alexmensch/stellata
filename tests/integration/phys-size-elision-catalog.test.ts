@@ -1,3 +1,5 @@
+// @reads-build
+
 // The elision's margin over the built catalog: how much sits inside the
 // window, how far the worst gated star moves its exponent. Self-skips
 // without public/catalog.bin, as the other artifact-backed suites do.

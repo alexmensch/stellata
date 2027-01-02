@@ -1,3 +1,5 @@
+// @reads-build
+
 // The built file's eclipsing pairs against their own geometry. See README.md#the-geometry-check; self-skips without built artifacts.
 
 import { existsSync, readFileSync } from 'node:fs';

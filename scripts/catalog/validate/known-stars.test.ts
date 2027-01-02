@@ -1,3 +1,5 @@
+// @reads-build
+
 // Tier-A regression harness driving per-row assertions over
 // known-stars.tsv + system-pair-topology.tsv against public/catalog.bin
 // and data/binaries/multiples.tsv.
@@ -35,12 +37,6 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const KNOWN_STARS_TSV = resolve(__dirname, 'known-stars.tsv');
 const TOPOLOGY_TSV = resolve(__dirname, 'system-pair-topology.tsv');
 
-// The corpus needs public/catalog.bin and data/binaries/multiples.tsv —
-// the first is generated (gitignored, ~24 MB), the second is LFS-tracked.
-// CI's plain `pnpm test` job pulls neither, so the suite skips itself with
-// a console hint when either is missing. The .github/workflows/test.yml
-// `build-catalog` job runs the full suite after `pnpm run build:catalog`
-// + LFS pull, so the assertions execute against real data on every PR.
 const CATALOG_BIN_PRESENT = existsSync(publicFile(CATALOG_MANIFEST_FILENAME));
 const MULTIPLES_PRESENT = existsSync(MULTIPLES_TSV_PATH);
 const FIXTURES_READY = CATALOG_BIN_PRESENT && MULTIPLES_PRESENT;

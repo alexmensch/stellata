@@ -84,5 +84,7 @@ research/star-spectral-rendition/athyg_33_classic_ids.csv
 .dolt/
 *.db
 .beads-credential-key
+# bd's workspace lock, in the main checkout's root.
+*.gate.lock*
 
 .worktreeinclude

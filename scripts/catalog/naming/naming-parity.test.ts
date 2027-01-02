@@ -1,3 +1,5 @@
+// @reads-build
+
 // The naming parity gate (/docs/star-naming.md#8-parity--the-gate-on-any-naming-change) over the built
 // artifacts. See README.md#the-parity-ledger.
 
