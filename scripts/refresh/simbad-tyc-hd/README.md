@@ -65,7 +65,9 @@ Rows are written in `tyc` text order.
 ## Gates
 
 - **Band** 340,000–420,000 rows, one per requested TYC: 378,120 at the committed
-  pull. The spot rows, not the band, catch a SIMBAD that names no HDs.
+  pull.
+- **Named band** 300,000–380,000 rows carrying an HD (`NAMED_BAND`): 336,354. A
+  short reply would otherwise be written as SIMBAD naming no HD.
 - **Spot rows**: eight close pairs whose two Tycho entries carry adjacent HD
   numbers (f Eri A/B, τ Oph A/B, α Psc A, ε Boo B, κ¹/κ² CrA) — the shape the
   table exists to adjudicate.

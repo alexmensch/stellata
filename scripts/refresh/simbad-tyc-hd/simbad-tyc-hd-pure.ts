@@ -4,6 +4,7 @@ import { ascending, compareCodeUnits } from '../../../src/astro-core/order-pure'
 import { percentOf } from '../../util/counts/tally-pure';
 import type { DeclaredOutputs } from '../../util/emit-artifacts';
 import { cellReader, type Column, type Row } from '../pull/columns-pure';
+import { bandCheck } from '../pull/gates-pure';
 import type { Phase, PhasedPull, WrittenTable } from '../pull/pull';
 import { SIMBAD } from '../pull/tap/tap-pure';
 import { fetchBasic, fetchIdentSets, parseLedger, resolveOids, simbadPhases, type BasicCells } from '../simbad/simbad-fetch-pure';
@@ -37,6 +38,9 @@ export const TYC_HD_TABLE: WrittenTable = {
     spot('7902-1905-1', '170868', '* kap01 CrA'),
   ],
 };
+
+/** README.md#gates. */
+export const NAMED_BAND = { min: 300_000, max: 380_000 };
 
 const leadingNumber = (hd: string): number => {
   const lead = /^\d+/.exec(hd);
@@ -78,7 +82,7 @@ export function tycHdPull(outputs: DeclaredOutputs<'tycHd'>, { request, requestF
       const rows = tycHdRows(tycs, oidByTyc, hds, basic);
       const named = rows.flatMap((row) => cellReader(TYC_HD_COLUMNS, 'tycHd')(row)(TYC_HD.hd) ?? []);
       log(`rows: ${rows.length}, ${named.length} with an HD, ${named.filter((hd) => hd.includes('|')).length} carrying more than one`);
-      return { rows: { tycHd: rows }, checks: [ledger.check('idents')] };
+      return { rows: { tycHd: rows }, checks: [ledger.check('idents'), bandCheck('tycHd with an HD', named.length, NAMED_BAND)] };
     },
   };
 }
