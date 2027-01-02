@@ -1,11 +1,15 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, expectTypeOf, it } from 'vitest';
 
 import { artifactText, readArtifact } from '../../../util/sources/source';
 import { describeCommittedRoundTrip, firstDifferingLine } from '../../../util/tsv/committed-round-trip';
 import type { IsoDate } from '../../../util/iso-date-pure';
+import { PAIRS_CODES } from '../../../binaries/pairs-lineage-pure';
+import { BINDING_CODES } from '../../../binaries/resolve/binding-lineage-pure';
+import { CLASSIC_ID_CODES } from '../../classic-ids/classic-id-lineage-pure';
+import { MEMBERSHIP_CODES } from '../../membership/membership-lineage-pure';
 import { LINEAGE_STAGES } from '../lineage-stages';
 import { appendOnlyViolations, reasonCodeList, undeclaredNewCodes } from './reason-code-list-pure';
-import { admissionCode, exactDates, LIVE, outcomeCode, refusalCode, retired, stageCodes, taggedCodes, withParams, type CodeStatus } from './reason-codes-pure';
+import { admissionCode, exactDates, LIVE, outcomeCode, refusalCode, retired, stageCodes, taggedCodes, withParams, type CodeStatus, type DeclaresAllParams } from './reason-codes-pure';
 import { listedCodesAtMergeBase, parseListedCodes, REASON_CODES } from './reason-codes-tsv';
 
 describeCommittedRoundTrip(REASON_CODES);
@@ -36,6 +40,25 @@ describe('the committed reason-code list', () => {
 });
 
 const ADDED = '2026-01-01';
+
+describe('the stages whose live codes do not all declare params', () => {
+  it('are exactly the ones still to convert', () => {
+    const undeclared = LINEAGE_STAGES.map((s) => s.codes)
+      .filter((codes) => codes.live.some((code) => codes.declaredParams(code) === undefined))
+      .map((codes) => codes.stage);
+    expect(undeclared).toEqual([
+      'resolve', 'astrometry', 'orbits', 'anchors', 'masses', 'placement', 'brightness-colour', 'promotion', 'overlap',
+      'allocation', 'naming', 'runtime-pairs', 'allocation-clouds', 'allocation-local-group',
+    ]);
+  });
+
+  it('leave a converted stage\'s rows typed by its declarations', () => {
+    expectTypeOf<DeclaresAllParams<typeof BINDING_CODES>>().toEqualTypeOf<true>();
+    expectTypeOf<DeclaresAllParams<typeof PAIRS_CODES>>().toEqualTypeOf<true>();
+    expectTypeOf<DeclaresAllParams<typeof CLASSIC_ID_CODES>>().toEqualTypeOf<true>();
+    expectTypeOf<DeclaresAllParams<typeof MEMBERSHIP_CODES>>().toEqualTypeOf<true>();
+  });
+});
 
 describe('undeclaredNewCodes', () => {
   const stage = stageCodes('demo', {

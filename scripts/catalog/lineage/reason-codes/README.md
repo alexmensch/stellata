@@ -16,7 +16,9 @@ scripts/catalog/lineage/reason-codes/
                                  admissionCode, the declaration shapes;
                                  retired, a retired code's status and day;
                                  taggedCodes, one code per tag of a closed
-                                 set, underscores as dashes (kebab);
+                                 set, underscores as dashes (kebab), over
+                                 codeEntries, codes built from a list with
+                                 each declaration's own type kept;
                                  StageCounts, a stage's count block type;
                                  codeCount, a count block read by live
                                  branch (LiveBranchOf), as each stage's log
@@ -24,7 +26,8 @@ scripts/catalog/lineage/reason-codes/
                                  param declarations, and CodeParams, the
                                  param type a branch's rows carry, derived
                                  from them (#declared-params).
-  code-params-pure.ts (+ test)   textParam, decimalParam, enumParam and
+  code-params-pure.ts (+ test)   textParam, textParams (one per name),
+                                 decimalParam, enumParam and
                                  optional, the param declarations;
                                  ParamValues, the type one derives;
                                  declaredParams, the check and order
@@ -41,7 +44,8 @@ scripts/catalog/lineage/reason-codes/
                                  ../lineage-stages.ts.
   reason-codes.test.ts           The list equals its generation, is
                                  append-only against the merge-base, and
-                                 every code new since it declares params.
+                                 every code new since it declares params;
+                                 the stages still to convert, by name.
 ```
 
 ## Declared params
@@ -56,8 +60,9 @@ snake_case, which `withParams` checks. That declaration is the one owner:
 - **The TypeScript type derives from it.** `CodeParams<typeof CODES, B>` is
   the object a branch's rows carry, an enum param typed as its value union,
   an optional one as an optional key; a stage writes no param type by hand.
-  `stageRow` takes that type for its params in a stage whose every code
-  declares them (`DeclaresAllParams`), and any params in another.
+  `stageRow` takes that type for its params in a stage whose every live code
+  declares them (`DeclaresAllParams`), and any params in another;
+  `rowParamsAs` reads a row back under it.
 - **`stageRow` enforces it.** A row of a code that declares params is
   refused for an undeclared, missing or ill-typed param, naming its code and
   key, and its params are written in declaration order, so one payload has
@@ -66,8 +71,9 @@ snake_case, which `withParams` checks. That declaration is the one owner:
   ([One owner per fact](/src/catalogue-interface/architecture/README.md#one-owner-per-fact)).
 
 A code with no params declares `{}`. A code without `withParams` declares
-nothing, and `stageRow` writes its params as given: size, coherence and
-multiplicity declare every code's params; the other stages are converted one by one. A code a line can
+nothing, and `stageRow` writes its params as given. A retired code needs none,
+since no build writes it. The stages with a live code still undeclared are
+listed in `reason-codes.test.ts`, and are converted one by one. A code a line can
 carry that the merge-base list does not hold must declare its params, even
 in an unconverted stage: `reason-codes.test.ts` fails it
 (`undeclaredNewCodes`). Admission codes are exempt.
