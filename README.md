@@ -296,7 +296,10 @@ The code in this repository is licensed under AGPL-3.0-only. See
 
 ### The built catalogue files
 
-`catalog.bin` and `search-index.json`, as the build writes them:
+Every file the build makes from the star catalogues: `catalog.bin`,
+`search-index.json`, `binaries.bin` and `system-membership.json`, and the built
+tables committed under `data/`, such as the membership manifest and
+`multiples.tsv`.
 
 - **Our own work in them** is licensed under
   [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
