@@ -32,7 +32,7 @@ export function hip2Position(row: Hip2Place): MeasuredPosition {
 }
 
 /** Which of a Tycho-2 row's positions stands for its star: its mean solution, a
- *  mean solution that is an unresolved double's photocentre, or the observed
+ *  mean solution that is a pair's photocentre, or the observed
  *  position of a row with no mean solution. */
 export type Tycho2SolutionKind = 'mean' | 'photocentre' | 'observed';
 

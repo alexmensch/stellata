@@ -74,6 +74,7 @@ import {
   lookupGlieseOwnRow,
   type GlieseIndex,
 } from '../gliese-parse-pure';
+import { tycho2ColourOf, type MatchedEntries } from '../photometry/gaia-photometry/star-colour-pure';
 import { ciIsObserved, resolveColourIndex } from '../photometry/colour-index-pure';
 import type { GspcColour } from '../photometry/gspc-parse';
 import { printedByHip, type PrintedHipValue } from '../photometry/hip-photometry-parse-pure';
@@ -283,6 +284,8 @@ export interface ReadStarsOptions {
    *  the Table-5.9 relation. */
   gspcMap?: Map<string, GspcColour>;
   directions?: DirectionSources;
+  /** `matchedEntries`: the Tycho-2 entry of a source whose record names none. */
+  matchedTycs?: MatchedEntries;
   /** Printed Johnson V per HIP — the V cascade's bright tier. Absent leaves
    *  every saturated row on the tier below, which shows up as vVia drift
    *  against the pinned count snapshot. */
@@ -346,6 +349,7 @@ export function rowResolver({
     tycho2: new Map(),
     cns5: new Map(),
   },
+  matchedTycs = new Map(),
   hipVMag = new Map(),
   hipBv = new Map(),
   gliese = emptyGlieseIndex(),
@@ -431,8 +435,10 @@ export function rowResolver({
       tycho2: simbadKeys.tyc === null ? [] : [simbadKeys.tyc],
       gliese: simbadKeys.gl === null ? [] : [simbadKeys.gl],
     }, printedVLookup);
+    const tycho2Colour = tycho2ColourOf({ sourceId: gaiaSourceId, tyc: simbadKeys.tyc }, { tycho2: directions.tycho2, matched: matchedTycs });
     const vRes = resolveVMagnitude({
       photometry: gaiaRow,
+      tycho2Colour,
       printed,
       curatedV: curated?.vMagnitude ?? null,
     });
@@ -531,6 +537,7 @@ export function rowResolver({
     const gspc = gaiaSourceId ? gspcMap.get(gaiaSourceId) ?? null : null;
     const ciRes = resolveColourIndex({
       photometry: gaiaRow,
+      tycho2Colour,
       gspc,
       printedHipBv: printedByHip(hipBv, hip),
       apsisTeff: citedApsisTeff,
@@ -538,7 +545,7 @@ export function rowResolver({
         ? { value: spectralClassCi(spectInfo), evidence: spectral.via === 'none' ? [] : spectral.evidence }
         : null,
     });
-    let ci = ciRes.via === 'none' ? SOLAR_BV_FALLBACK : ciRes.value;
+    let ci = ciRes.via === 'none' ? SOLAR_BV_FALLBACK : ciRes.value.bMinusV;
 
     // Build-time de-extinction: absmag and an observed ci are
     // observed-convention (embed the real Sol→star A_V), so subtract
