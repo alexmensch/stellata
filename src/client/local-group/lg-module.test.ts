@@ -78,6 +78,7 @@ describe('lg kind module', () => {
   it('degrades to absence before load / when the artifact is missing', async () => {
     stubFetch(false);
     const m = createLgKindModule();
+    expect(m.glows).toEqual([]);
     expect(m.searchEntries()).toEqual([]);
     expect(m.displayName(0)).toBe('');
     expect(m.pinnable(0)).toBe(false);
@@ -113,6 +114,9 @@ describe('lg kind module', () => {
     expect(m.emission).not.toBeNull();
 
     expect(sidsOf(m.sidDomain(), 2)).toEqual([1, 2]);
+    // The emission envelope: the disc's own, and uMax × the half-light axis.
+    expect(m.glows.map((g) => g.radiusPc)).toEqual([21_200, 4.6 * 280]);
+    expect(m.glows[0].centreAbs.x).toBe(776_000);
     expect(m.searchEntries().map((e) => e.label))
       .toEqual([
         'M31', 'Andromeda Galaxy', 'NGC 224', 'M 31', 'Messier 31',

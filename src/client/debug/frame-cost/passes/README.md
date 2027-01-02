@@ -46,7 +46,8 @@ is already gone. `planetDepthStamp` is the model — it walks the entries and
 reads `stamp.visible`.
 
 **`group.visible` is not that condition for two of the three.** The clouds hide
-the absorption group beneath the parent, so the accessor reads both; the band
+the absorption group beneath the parent and each mesh beneath that, so the
+accessor reads all three; the band
 hides its two MESHES and leaves the group visible, since that group also
 carries the chart isobar treatment ([Chart mode + warp](../../../milkyway/README.md#chart-mode--warp)).
 Only the LG glow's group tracks every term on its own.

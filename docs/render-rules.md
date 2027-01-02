@@ -34,13 +34,23 @@ and vitest cannot see. No CI job runs it until stellata-uadc.79
 instances that can reach the display from this vantage — never the
 whole catalogue with the invisible members culled inside the shader.
 
+**A population drawn as one object per member owes the same test per
+member**, whatever its size: each frame the layer asks [§ 2](#2-contribution-gated-liveness)'s
+question of every member and hides the ones that cannot change a pixel.
+The view test is three's own per-mesh cull where the mesh's transform alone
+places it, floating-origin offset included.
+The layer-level verdict is no substitute, since one legible member holds
+it open for all the rest. Where a member draws two things, each gets its own
+test on its own extent.
+
 **Why.** A vertex that early-outs still ran. Issuing the full catalogue
 count every frame, the mag prefilter's ~30-instruction exit still cost a
 measured ~9 ms pixel-independent floor in the main pass at the default
 view (the dpr 2 → 0.5 scaling run recorded in stellata-8cg.1's notes). Three.js
-frustum culling is off on every layer (`frustumCulled = false`) because
-floating-origin rebasing invalidates the bounding spheres three would
-test — so a population out of view still pays its full vertex floor
+frustum culling is off on nearly every layer (`frustumCulled = false`), and
+has to be wherever per-instance attributes or a vertex stage place the
+geometry: the bounding sphere three would test does not know where it
+lands — so such a population out of view still pays its full vertex floor
 unless it compacts.
 
 **How to apply.** Any population past roughly ten thousand instances
@@ -56,7 +66,9 @@ that changes instance identity must sweep every consumer of the old
 order (picker sorted arrays and binary relation indices are index-
 coupled; URL-state references are not).
 
-**Where.** The shipped star layer is the compute form:
+**Where.** The per-member form is the molecular clouds
+([Which clouds draw](/src/client/molecular-clouds/README.md#which-clouds-draw)).
+The shipped star layer is the compute form:
 `src/client/webgpu/star/compaction/README.md` — a per-frame kernel over
 the catalogue lists each tier's survivors and the three star draws are
 `drawIndexedIndirect` at those counts, the vertex stage reading every
@@ -71,7 +83,7 @@ layer that cannot skips its draw and its per-frame update.
 
 **Why.** This is the layer-level twin of the per-star vertex-stage
 collapse (rule 4). Layers pay their draw and their CPU update from every
-vantage, and with frustum culling off (rule 1) a molecular cloud behind
+vantage, and with frustum culling off (rule 1) a layer behind
 the camera, a shell subtending a fraction of a pixel, or an emitter whose
 peak is under the display floor all cost what they would cost if they
 were filling the screen. Each adopted gate started as exactly this test
@@ -88,8 +100,8 @@ band keyed on where Sol is:
 
 1. **Frustum.** The layer's bounding volume, in the renderer-local
    frame, lies wholly outside the view frustum.
-2. **Legibility.** The layer's projected extent is below the shared
-   legibility floor: `isFeatureLegible(sizePc, distancePc, pxPerRad)`
+2. **Legibility.** The layer's projected extent is too small to show
+   anything. For an annotation that is the shared legibility floor: `isFeatureLegible(sizePc, distancePc, pxPerRad)`
    against `FEATURE_LEGIBILITY_MIN_PX` (`util/orbit-line.ts`), with
    `angularDiameterPx` (`camera/controls/star-geometry.ts`) as the
    projection. Do not write a second projected-size helper — but a layer
@@ -99,7 +111,9 @@ band keyed on where Sol is:
    at `TEXTURE_PREFETCH_PX`, below even its own 1 px crossfade floor,
    because its update is where that texture fetch starts). One helper, not
    one constant — and gating looser than the layer draws is always
-   admissible, since the test may only ever dim.
+   admissible, since the test may only ever dim. Something physical, which
+   can show at a size no annotation reads at, is tested against
+   [the visible step](/src/client/visible-step/README.md) instead.
 3. **Opacity.** The layer's own authored, distance-faded opacity has
    reached zero (the galactic disc's early-out).
 4. **Brightness.** The layer's brightest pixel at the live exposure

@@ -45,10 +45,11 @@ export type KindModules =
 /** A factory rather than a module-scope constant because modules are
  *  stateful — they hold their loaded artifact and attach-time runtime. */
 export function buildKindModules() {
+  const lg = createLgKindModule();
   return {
     star: createStarKindModule(),
-    cloud: createCloudKindModule(),
-    lg: createLgKindModule(),
+    cloud: createCloudKindModule(() => lg.glows),
+    lg,
     planet: createPlanetKindModule(),
     shell: createShellKindModule(),
     probe: createProbeKindModule(),

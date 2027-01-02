@@ -14,6 +14,14 @@ import type { HoverHit } from '../hover/hover-types';
 import { applyRimParams, type RimParams } from '../fresnel-shell/fresnel-shell';
 import { setRawChromeColour } from '../hdr/chrome/chrome-colour';
 import type { EmitterMaterial } from '../scene/emitter-material';
+import { cameraAbsInto, type FrameCtx } from '../scene/scene-layer';
+import {
+  brickAvAreaMagPc2,
+  DimmingVisibility,
+  modelAvAreaMagPc2,
+  type CompactLight,
+  type PlacedDimmingVolume,
+} from './absorption/cloud-dimming-pure';
 import {
   type CloudAbsorptionSpec,
   type CloudFieldSpec,
@@ -49,6 +57,31 @@ const ABSORPTION_RENDER_ORDER = -2;
 // chrome, deliberately NOT extincted by the absorption pass.
 const RIM_RENDER_ORDER = -1;
 
+/** What the per-cloud draw tests read off the frame. */
+export type CloudFrame = Pick<FrameCtx, 'camera' | 'worldOffset' | 'pxPerRadian' | 'exposure'>;
+
+/** One cloud's two draws and the geometry each is tested and aimed by.
+ *  The shell and the absorption envelope have different centres and sizes
+ *  (README.md#which-clouds-draw). */
+interface CloudParts {
+  readonly cloud: Cloud;
+  readonly rim: {
+    readonly mesh: THREE.Mesh;
+    /** The traced mesh's vertex centroid + max vertex radius, else the
+     *  ellipsoid centroid + envelope extent. A traced core can sit far
+     *  off-centre in its bbox (Orion λ), so fly-to / orbit / warp / labels
+     *  aim here, never at `centerAbs`. */
+    readonly centreAbs: THREE.Vector3;
+    readonly extentPc: number;
+    readonly traced: boolean;
+    readonly labelSamplesAbs: Float32Array;
+  };
+  readonly absorption: PlacedDimmingVolume & {
+    readonly mesh: THREE.Mesh;
+    readonly surface: EmitterMaterial;
+  };
+}
+
 /**
  * Molecular-cloud layer — two decoupled components per cloud:
  *
@@ -72,7 +105,6 @@ export class MolecularClouds {
   private readonly envelopeFadeStart: number;
   private absorptionGroup: THREE.Group;
   private rimGroup: THREE.Group;
-  private absorptionSurfaces: EmitterMaterial[] = [];
   private rimSurface: EmitterMaterial;
   private readonly materials: CloudMaterials;
   private absorptionGeometry: THREE.SphereGeometry;
@@ -81,26 +113,11 @@ export class MolecularClouds {
   private rimSurfaceGeometries: THREE.BufferGeometry[] = [];
   /** Owned here, disposed with the layer. */
   private brickTextures: THREE.Data3DTexture[] = [];
-  /** Absolute ICRS, for the silhouette labels. */
-  private labelSampleAbs: Float32Array[] = [];
-  /** Effective focus geometry: the traced mesh's vertex centroid + max
-   *  vertex radius, else the Zucker ellipsoid centroid + envelope extent.
-   *  A traced core can sit far off-centre in its bbox (Orion λ), so
-   *  fly-to / orbit / warp / labels aim here, never at `centerAbs`. */
-  private focusCenters: THREE.Vector3[] = [];
-  private focusExtents: number[] = [];
-  private traced: boolean[] = [];
   private mono = false;
   private absorptionEnabled = true;
-  /** In catalog order. The *depicted* shape (traced isosurface, or the
-   *  u = uEnv ellipsoid for fallback clouds) — the same geometry that
-   *  renders the fresnel rim and the chart stipple outline, so the hitbox
-   *  matches the silhouette in both
-   *  modes, chart mode included. Cloud index
-   *  rides `mesh.userData.cloudIdx`. The absorption meshes deliberately do
-   *  NOT pick — their ellipsoid is only the raymarch domain, far larger than
-   *  the shell for complex clouds (Aquila Rift). */
-  private pickMeshes: THREE.Mesh[] = [];
+  /** In catalog order. */
+  private readonly parts: readonly CloudParts[];
+  private readonly dimming: DimmingVisibility;
 
   // Pick-path scratch — valid only inside one `pick()` call.
   private readonly pickRaycaster = new THREE.Raycaster();
@@ -109,8 +126,8 @@ export class MolecularClouds {
   private readonly pickViewDir = new THREE.Vector3();
   private readonly pickScreen: [number, number] = [0, 0];
 
-  // Contribution-test scratch — valid only inside one `anyCloudLegible()`.
-  private readonly tmpLegible = new THREE.Vector3();
+  // Draw-test scratch — valid only inside one `anyCloudDraws` / `update`.
+  private readonly tmpCameraAbs = new THREE.Vector3();
 
   // User-tunable from the dev console via `stellata.kinds.cloud.layer.set*()`.
   private rimGain = RIM_GAIN_DEFAULT;
@@ -119,6 +136,7 @@ export class MolecularClouds {
     catalog: CloudCatalog,
     surfaces: Map<number, CloudSurface> | null = null,
     materials: CloudMaterials,
+    compactLights: () => readonly CompactLight[],
   ) {
     this.materials = materials;
     this.clouds = catalog.clouds;
@@ -143,68 +161,55 @@ export class MolecularClouds {
       inkHex: INK_COLOR_DEFAULT, inkAlpha: INK_ALPHA_DEFAULT, opacity: this.rimGain,
     });
 
-    for (let i = 0; i < this.clouds.length; i++) {
-      const c = this.clouds[i];
-
+    this.parts = this.clouds.map((c, i) => {
       const surfaceForCloud = surfaces?.get(c.sid);
-      const absorptionSurface = this.materials.absorption(
-        this.absorptionSpec(c, surfaceForCloud));
-      this.absorptionSurfaces.push(absorptionSurface);
-      const mesh = new THREE.Mesh(this.absorptionGeometry, absorptionSurface.material);
+      const spec = this.absorptionSpec(c, surfaceForCloud);
+      const surface = this.materials.absorption(spec);
+      const mesh = new THREE.Mesh(this.absorptionGeometry, surface.material);
       mesh.position.copy(c.centerAbs);
       mesh.quaternion.copy(c.quat);
       mesh.scale.set(c.axes[0], c.axes[1], c.axes[2]);
-      mesh.frustumCulled = false; // group origin is offset per frame
       mesh.renderOrder = ABSORPTION_RENDER_ORDER;
       this.absorptionGroup.add(mesh);
 
       const rimMesh = this.makeRimMesh(c, surfaceForCloud);
       rimMesh.userData.cloudIdx = i;
       this.rimGroup.add(rimMesh);
-      this.pickMeshes.push(rimMesh);
-      this.labelSampleAbs.push(buildLabelSamples(c, surfaceForCloud));
 
-      if (surfaceForCloud) {
-        const n = surfaceForCloud.positions.length / 3;
-        let cx = 0; let cy = 0; let cz = 0;
-        for (let k = 0; k < n; k++) {
-          cx += surfaceForCloud.positions[k * 3];
-          cy += surfaceForCloud.positions[k * 3 + 1];
-          cz += surfaceForCloud.positions[k * 3 + 2];
-        }
-        const center = new THREE.Vector3(cx / n, cy / n, cz / n);
-        let extentSq = 0;
-        for (let k = 0; k < n; k++) {
-          const dx = surfaceForCloud.positions[k * 3] - center.x;
-          const dy = surfaceForCloud.positions[k * 3 + 1] - center.y;
-          const dz = surfaceForCloud.positions[k * 3 + 2] - center.z;
-          const d2 = dx * dx + dy * dy + dz * dz;
-          if (d2 > extentSq) extentSq = d2;
-        }
-        this.focusCenters.push(center);
-        this.focusExtents.push(Math.sqrt(extentSq));
-        this.traced.push(true);
-      } else {
-        this.focusCenters.push(c.centerAbs.clone());
-        this.focusExtents.push(
-          Math.max(c.axes[0], c.axes[1], c.axes[2]) * c.uEnv);
-        this.traced.push(false);
-      }
-    }
+      return {
+        cloud: c,
+        rim: {
+          mesh: rimMesh,
+          ...rimExtent(c, surfaceForCloud),
+          traced: surfaceForCloud !== undefined,
+          labelSamplesAbs: buildLabelSamples(c, surfaceForCloud),
+        },
+        absorption: {
+          mesh,
+          surface,
+          centreAbs: c.centerAbs,
+          radiusPc: Math.max(...c.axes) * spec.uEnv,
+          avAreaMagPc2: surfaceForCloud
+            ? brickAvAreaMagPc2(surfaceForCloud.brick)
+            : modelAvAreaMagPc2({ ...c, envelopeFadeStart: this.envelopeFadeStart }),
+        },
+      };
+    });
+    this.dimming = new DimmingVisibility(this.parts.map((part) => part.absorption), compactLights);
   }
 
   /** Effective focus centre (absolute ICRS pc) written into `out`;
    *  false when the index is out of range. */
   focusCenterAbsInto(cloudIdx: number, out: THREE.Vector3): boolean {
-    const c = this.focusCenters[cloudIdx];
-    if (!c) return false;
-    out.copy(c);
+    const part = this.parts[cloudIdx];
+    if (!part) return false;
+    out.copy(part.rim.centreAbs);
     return true;
   }
 
   /** Representative radius of the rendered shape (pc). */
   focusExtentPc(cloudIdx: number): number {
-    return this.focusExtents[cloudIdx] ?? 0;
+    return this.parts[cloudIdx]?.rim.extentPc ?? 0;
   }
 
   /** Comfortable fly-to park distance for the rendered shape — the
@@ -222,18 +227,17 @@ export class MolecularClouds {
     angularToPx: number,
     viewDir?: THREE.Vector3,
   ): number {
-    const cloud = this.clouds[cloudIdx];
-    if (!cloud) return 0;
-    if (this.traced[cloudIdx]) {
-      return angularDiameterPx(
-        this.focusExtents[cloudIdx], Math.max(dCamPc, 1e-30), angularToPx);
+    const part = this.parts[cloudIdx];
+    if (!part) return 0;
+    if (part.rim.traced) {
+      return angularDiameterPx(part.rim.extentPc, Math.max(dCamPc, 1e-30), angularToPx);
     }
-    return renderedCloudSizePx(cloud, dCamPc, angularToPx, viewDir);
+    return renderedCloudSizePx(part.cloud, dCamPc, angularToPx, viewDir);
   }
 
   /** Number of silhouette samples for cloud `cloudIdx` (0 if out of range). */
   labelSampleCount(cloudIdx: number): number {
-    return (this.labelSampleAbs[cloudIdx]?.length ?? 0) / 3;
+    return (this.parts[cloudIdx]?.rim.labelSamplesAbs.length ?? 0) / 3;
   }
 
   /** Surface sample `i` of cloud `cloudIdx` in renderer-local coords
@@ -245,25 +249,29 @@ export class MolecularClouds {
     worldOffset: Readonly<THREE.Vector3>,
     out: THREE.Vector3,
   ): THREE.Vector3 {
-    const s = this.labelSampleAbs[cloudIdx];
+    const s = this.parts[cloudIdx].rim.labelSamplesAbs;
     return out.set(s[i * 3], s[i * 3 + 1], s[i * 3 + 2]).sub(worldOffset);
   }
 
-  /** Whether any cloud's silhouette still clears the shared legibility
-   *  floor — the layer-level contribution test (`/docs/render-rules.md#2-contribution-gated-liveness`),
-   * so the whole population has to fail it. One cloud of ninety-six
-   *  behind the camera is rule 1's per-instance territory instead. */
-  anyCloudLegible(
-    worldOffset: Readonly<THREE.Vector3>,
-    cameraPos: Readonly<THREE.Vector3>,
-    pxPerRadian: number,
-  ): boolean {
-    for (let i = 0; i < this.clouds.length; i++) {
-      if (!this.cloudLocalPositionInto(i, worldOffset, this.tmpLegible)) continue;
-      const dCam = this.tmpLegible.distanceTo(cameraPos);
-      if (isFeatureLegible(this.focusExtentPc(i), dCam, pxPerRadian)) return true;
-    }
-    return false;
+  /** The layer-level contribution test (`/docs/render-rules.md#2-contribution-gated-liveness`):
+   *  false only when `update` would leave every cloud undrawn. */
+  anyCloudDraws(frame: CloudFrame): boolean {
+    cameraAbsInto(frame, this.tmpCameraAbs);
+    return this.parts.some((part) => this.isRimDrawn(part, frame.pxPerRadian))
+      || this.dimsVisibly(frame.exposure, frame.pxPerRadian).some(Boolean);
+  }
+
+  private isRimDrawn({ rim }: CloudParts, pxPerRadian: number): boolean {
+    return this.mono || isFeatureLegible(
+      rim.extentPc, rim.centreAbs.distanceTo(this.tmpCameraAbs), pxPerRadian);
+  }
+
+  /** Per cloud, in catalog order. */
+  private dimsVisibly(exposure: CloudFrame['exposure'], pxPerRadian: number): readonly boolean[] {
+    if (!exposure) return this.parts.map(() => true);
+    return this.dimming.evaluate(this.tmpCameraAbs, {
+      pxPerRadian, omegaSummationArcsec2: exposure.omegaSummationArcsec2,
+    });
   }
 
   /** Contribution gate. `rimGroup` is cleared as well as the parent
@@ -276,16 +284,21 @@ export class MolecularClouds {
   }
 
   isAbsorptionDrawn(): boolean {
-    return this.group.visible && this.absorptionGroup.visible;
+    return this.group.visible && this.absorptionGroup.visible
+      && this.parts.some((part) => part.absorption.mesh.visible);
   }
 
-  /** Per-frame: rebase to the floating origin and gate the rim shells on
-   *  the declutter permit. Absorption is physics — it stays on in
-   *  realistic mode regardless of `rimPermitted`. */
-  update(worldOffset: THREE.Vector3, rimPermitted: boolean) {
-    this.group.position.copy(worldOffset).negate();
+  /** See README.md#which-clouds-draw. */
+  update(frame: CloudFrame, rimPermitted: boolean) {
+    this.group.position.copy(frame.worldOffset).negate();
     this.absorptionGroup.visible = !this.mono && this.absorptionEnabled;
     this.rimGroup.visible = rimPermitted;
+    cameraAbsInto(frame, this.tmpCameraAbs);
+    const dims = this.dimsVisibly(frame.exposure, frame.pxPerRadian);
+    this.parts.forEach((part, i) => {
+      part.rim.mesh.visible = this.isRimDrawn(part, frame.pxPerRadian);
+      part.absorption.mesh.visible = dims[i];
+    });
   }
 
   /** The cloud provider's localPositionInto leg: writes the cloud's
@@ -297,9 +310,9 @@ export class MolecularClouds {
     worldOffset: Readonly<THREE.Vector3>,
     out: THREE.Vector3,
   ): boolean {
-    const c = this.focusCenters[cloudIdx];
-    if (!c) return false;
-    out.copy(c).sub(worldOffset);
+    const part = this.parts[cloudIdx];
+    if (!part) return false;
+    out.copy(part.rim.centreAbs).sub(worldOffset);
     return true;
   }
 
@@ -343,7 +356,7 @@ export class MolecularClouds {
    *  sampling rules themselves are not. */
   setSteps(n: number) {
     const steps = Math.max(4, Math.min(24, Math.round(n)));
-    for (const s of this.absorptionSurfaces) s.uniforms.uSteps.value = steps;
+    for (const part of this.parts) part.absorption.surface.uniforms.uSteps.value = steps;
   }
   /** Rim shape + camera-distance levers, one call shared with the fresnel
    *  shells. The depth-dim pair is on one absolute scale across both, so
@@ -368,8 +381,8 @@ export class MolecularClouds {
    * is in, and the cross-layer comparator ranks that answer against every
    * other kind (`../hover/hover-pick-disambiguator.ts`).
    *
-   * Returns null whenever the rim shells are not permitted — the rim is
-   * the only mark the layer paints for itself (README.md#picking--hover).
+   * Answers only for a cloud whose rim is drawn — the rim is the only mark
+   * the layer paints for itself (README.md#picking--hover).
    */
   pick(
     camera: THREE.PerspectiveCamera,
@@ -388,7 +401,8 @@ export class MolecularClouds {
       -((cursorY / rect.height) * 2 - 1),
     );
     this.pickRaycaster.setFromCamera(this.pickNdc, camera);
-    const hits = this.pickRaycaster.intersectObjects(this.pickMeshes, false);
+    const hits = this.pickRaycaster.intersectObjects(
+      this.parts.map((part) => part.rim.mesh).filter((m) => m.visible), false);
     if (hits.length === 0) return null;
 
     const centre = this.pickCentreLocal;
@@ -441,7 +455,7 @@ export class MolecularClouds {
     this.rimFallbackGeometry.dispose();
     for (const g of this.rimSurfaceGeometries) g.dispose();
     for (const t of this.brickTextures) t.dispose();
-    for (const s of this.absorptionSurfaces) s.dispose();
+    for (const part of this.parts) part.absorption.surface.dispose();
     this.rimSurface.dispose();
   }
 
@@ -525,10 +539,36 @@ export class MolecularClouds {
         cloud.axes[2] * cloud.uEnv,
       );
     }
-    mesh.frustumCulled = false;
     mesh.renderOrder = RIM_RENDER_ORDER;
     return mesh;
   }
+}
+
+/** Centre and radius of the depicted shape, absolute ICRS. */
+function rimExtent(
+  cloud: Cloud,
+  surface: CloudSurface | undefined,
+): { centreAbs: THREE.Vector3; extentPc: number } {
+  if (!surface) {
+    return { centreAbs: cloud.centerAbs.clone(), extentPc: Math.max(...cloud.axes) * cloud.uEnv };
+  }
+  const { positions } = surface;
+  const n = positions.length / 3;
+  let cx = 0; let cy = 0; let cz = 0;
+  for (let k = 0; k < n; k++) {
+    cx += positions[k * 3];
+    cy += positions[k * 3 + 1];
+    cz += positions[k * 3 + 2];
+  }
+  const centreAbs = new THREE.Vector3(cx / n, cy / n, cz / n);
+  let extentSq = 0;
+  for (let k = 0; k < n; k++) {
+    const dx = positions[k * 3] - centreAbs.x;
+    const dy = positions[k * 3 + 1] - centreAbs.y;
+    const dz = positions[k * 3 + 2] - centreAbs.z;
+    extentSq = Math.max(extentSq, dx * dx + dy * dy + dz * dz);
+  }
+  return { centreAbs, extentPc: Math.sqrt(extentSq) };
 }
 
 const scratchSampleVec = /*@__PURE__*/ new THREE.Vector3();

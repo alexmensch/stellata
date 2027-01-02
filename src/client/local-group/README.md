@@ -56,7 +56,9 @@ artifact (warn + null) when the version mismatches or any sid is
 missing or duplicated — a stale or sid-less `local-group.json` needs
 `pnpm run build:local-group`. The `lg` SID domain is the module's
 `sidDomain()` leg, attached by main.ts's roster loop (see
-`../util/sid-resolver/README.md`).
+`../util/sid-resolver/README.md`). `glows` gives each object's centre and the
+radius that bounds its emission envelope; the molecular clouds read it
+([When a cloud's dimming is skipped](../molecular-clouds/absorption/README.md#when-a-clouds-dimming-is-skipped)).
 
 Each object also carries an `emission` block — the solved luminosity
 model (per-family profile params + density0; [Local Group luminosity model](/docs/science-local-group.md#local-group-luminosity-model),
