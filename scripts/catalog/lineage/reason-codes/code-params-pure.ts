@@ -27,6 +27,11 @@ export function textParams<const K extends string>(...names: readonly K[]) {
   return paramPerName(names, textParam());
 }
 
+/** An optional text param per name, in order. */
+export function optionalTexts<const K extends string>(...names: readonly K[]) {
+  return paramPerName(names, optional(textParam()));
+}
+
 /** A number written with exactly `places` decimal places. */
 export function decimalParam(places: number): ParamDeclaration<{ readonly kind: 'decimal'; readonly places: number }, false> {
   if (!Number.isInteger(places) || places < 1) throw new Error(`a decimal param needs a positive whole number of places, not ${places}`);

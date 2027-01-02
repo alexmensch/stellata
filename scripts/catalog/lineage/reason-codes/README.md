@@ -29,7 +29,8 @@ scripts/catalog/lineage/reason-codes/
   code-params-pure.ts (+ test)   textParam, decimalParam, enumParam and
                                  optional, the param declarations;
                                  paramPerName, one of them under each of
-                                 several names, and textParams, it for text;
+                                 several names, and textParams and
+                                 optionalTexts, it for text;
                                  ParamValues, the type one derives;
                                  declaredParams, the check and order
                                  stageRow applies.
