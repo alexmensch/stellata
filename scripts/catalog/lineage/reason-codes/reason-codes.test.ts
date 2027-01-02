@@ -1,15 +1,19 @@
-import { describe, expect, expectTypeOf, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { artifactText, readArtifact } from '../../../util/sources/source';
 import { describeCommittedRoundTrip, firstDifferingLine } from '../../../util/tsv/committed-round-trip';
 import type { IsoDate } from '../../../util/iso-date-pure';
 import { PAIRS_CODES } from '../../../binaries/pairs-lineage-pure';
+import { SYSTEM_PLACEMENT_CODES } from '../../../binaries/placement/placement-lineage-pure';
 import { BINDING_CODES } from '../../../binaries/resolve/binding-lineage-pure';
 import { CLASSIC_ID_CODES } from '../../classic-ids/classic-id-lineage-pure';
 import { MEMBERSHIP_CODES } from '../../membership/membership-lineage-pure';
+import { COHERENCE_CODES } from '../../multiplicity/coherence-lineage-pure';
+import { MULTIPLICITY_CODES } from '../../multiplicity/multiplicity-lineage-pure';
+import { SIZE_CODES } from '../../spectral/size-lineage-pure';
 import { LINEAGE_STAGES } from '../lineage-stages';
 import { appendOnlyViolations, reasonCodeList, undeclaredNewCodes } from './reason-code-list-pure';
-import { admissionCode, exactDates, LIVE, outcomeCode, refusalCode, retired, stageCodes, taggedCodes, withParams, type CodeStatus, type DeclaresAllParams } from './reason-codes-pure';
+import { admissionCode, exactDates, LIVE, outcomeCode, refusalCode, retired, stageCodes, taggedCodes, withParams, type CodeDeclaration, type CodeStatus, type DeclaresAllParams } from './reason-codes-pure';
 import { listedCodesAtMergeBase, parseListedCodes, REASON_CODES } from './reason-codes-tsv';
 
 describeCommittedRoundTrip(REASON_CODES);
@@ -41,22 +45,27 @@ describe('the committed reason-code list', () => {
 
 const ADDED = '2026-01-01';
 
-describe('the stages whose live codes do not all declare params', () => {
-  it('are exactly the ones still to convert', () => {
-    const undeclared = LINEAGE_STAGES.map((s) => s.codes)
-      .filter((codes) => codes.live.some((code) => codes.declaredParams(code) === undefined))
+/** A stage's name, accepted only where its declarations type its rows. */
+const typedStage = <C extends { readonly stage: string }>(codes: C & (DeclaresAllParams<C> extends true ? unknown : never)): string => codes.stage;
+
+/** Every stage whose live codes all declare their params, in pipeline order. */
+const CONVERTED = [
+  typedStage(BINDING_CODES), typedStage(SYSTEM_PLACEMENT_CODES), typedStage(PAIRS_CODES), typedStage(CLASSIC_ID_CODES),
+  typedStage(MEMBERSHIP_CODES), typedStage(SIZE_CODES), typedStage(COHERENCE_CODES), typedStage(MULTIPLICITY_CODES),
+];
+
+describe('the converted stages', () => {
+  it('are exactly those whose every live code declares its params', () => {
+    const declared = LINEAGE_STAGES.map((s) => s.codes)
+      .filter((codes) => codes.live.every((code) => codes.declaredParams(code) !== undefined))
       .map((codes) => codes.stage);
-    expect(undeclared).toEqual([
-      'resolve', 'astrometry', 'orbits', 'anchors', 'masses', 'placement', 'brightness-colour', 'promotion', 'overlap',
-      'allocation', 'naming', 'runtime-pairs', 'allocation-clouds', 'allocation-local-group',
-    ]);
+    expect(declared).toEqual(CONVERTED);
   });
 
-  it('leave a converted stage\'s rows typed by its declarations', () => {
-    expectTypeOf<DeclaresAllParams<typeof BINDING_CODES>>().toEqualTypeOf<true>();
-    expectTypeOf<DeclaresAllParams<typeof PAIRS_CODES>>().toEqualTypeOf<true>();
-    expectTypeOf<DeclaresAllParams<typeof CLASSIC_ID_CODES>>().toEqualTypeOf<true>();
-    expectTypeOf<DeclaresAllParams<typeof MEMBERSHIP_CODES>>().toEqualTypeOf<true>();
+  it('refuse one whose codes\' types lost their params', () => {
+    const erased: Record<'kept', CodeDeclaration> = { kept: withParams(outcomeCode(ADDED, 'kept'), {}) };
+    // @ts-expect-error the widened declaration no longer types the stage's rows
+    expect(typedStage(stageCodes('demo', erased))).toBe('demo');
   });
 });
 

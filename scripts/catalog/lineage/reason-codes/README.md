@@ -45,7 +45,8 @@ scripts/catalog/lineage/reason-codes/
   reason-codes.test.ts           The list equals its generation, is
                                  append-only against the merge-base, and
                                  every code new since it declares params;
-                                 the stages still to convert, by name.
+                                 CONVERTED, the stages whose live codes
+                                 all declare them.
 ```
 
 ## Declared params
@@ -72,8 +73,9 @@ snake_case, which `withParams` checks. That declaration is the one owner:
 
 A code with no params declares `{}`. A code without `withParams` declares
 nothing, and `stageRow` writes its params as given. A retired code needs none,
-since no build writes it. The stages with a live code still undeclared are
-listed in `reason-codes.test.ts`, and are converted one by one. A code a line can
+since no build writes it. Stages are converted one by one: `CONVERTED` in
+`reason-codes.test.ts` names those done, and holds each one's rows typed by its
+declarations. A code a line can
 carry that the merge-base list does not hold must declare its params, even
 in an unconverted stage: `reason-codes.test.ts` fails it
 (`undeclaredNewCodes`). Admission codes are exempt.
