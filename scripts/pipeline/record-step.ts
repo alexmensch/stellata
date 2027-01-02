@@ -34,8 +34,7 @@ export interface RecordOptions {
 export type RecordOutcome =
   | { readonly kind: 'fresh' }
   | { readonly kind: 'settled' }
-  /** `moved`: the declared outputs, repo-relative, the run changed on disk. */
-  | { readonly kind: 'recorded'; readonly record: ManualRecord; readonly moved: readonly string[] }
+  | { readonly kind: 'recorded'; readonly record: ManualRecord }
   | { readonly kind: 'partial' }
   | { readonly kind: 'failed'; readonly reason: string };
 
@@ -120,9 +119,6 @@ async function runAndRead(
   return pythonReads(resolved, described, await runRecorded(tree, step.name, entry, options.args, process.env), tree);
 }
 
-const movedBetween = (before: FileHashes, after: FileHashes): string[] =>
-  [...new Set([...Object.keys(before), ...Object.keys(after)])].filter((p) => before[p] !== after[p]).sort();
-
 interface HeldStep {
   readonly resolved: ResolvedStep & { readonly step: ManualStep };
   readonly tree: PipelineTree;
@@ -204,16 +200,14 @@ export async function recordStep(loaded: LoadedTable, options: RecordOptions): P
     const services = options.rerun === 'all' ? null : reusableServices(step, resolved.outputs, tree, described);
     if (services === null && options.rerun === 'empty') return { kind: 'failed', reason: 'its last run left nothing it may keep: re-run it whole with --force' };
     const reuse = services && { services, reaskEmpty: options.rerun === 'empty' };
-    const before = fileHashes(stampedOutputs(resolved.outputs), tree.root);
     const reads = await runAndRead(resolved, described, reuse, options, tree);
     if (typeof reads === 'string') return { kind: 'failed', reason: reads };
     if (partial) return { kind: 'partial' };
     const files = stampedOutputs(resolved.outputs);
     const missing = files.filter((p) => !existsSync(p));
     if (missing.length > 0) return { kind: 'failed', reason: `declared outputs not written: ${missing.map(tree.rel).join(', ')}` };
-    const after = fileHashes(files, tree.root);
-    const record = manualRecord(step, described, reads, after);
+    const record = manualRecord(step, described, reads, fileHashes(files, tree.root));
     const landed = await land(record);
-    return landed.kind === 'failed' ? landed : { kind: 'recorded', record, moved: movedBetween(before, after) };
+    return landed.kind === 'failed' ? landed : { kind: 'recorded', record };
   });
 }

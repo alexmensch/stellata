@@ -71,6 +71,10 @@ const write = (name: string, text: string): void => {
   writeFileSync(at(name), text);
 };
 const read = (name: string): string => readFileSync(at(name), 'utf8');
+const commit = (...names: string[]): void => {
+  execFileSync('git', ['add', '--', ...names], { cwd: root });
+  execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '--no-gpg-sign', '-m', 'c'], { cwd: root });
+};
 const killLockHolder = (): void => { execFileSync('pkill', ['-f', pipelineTree(root).locks]); };
 const log = (): string => join(logDir, 'log');
 const builds = (): string[] => (existsSync(log()) ? readFileSync(log(), 'utf8').trim().split('\n') : []);
@@ -391,11 +395,6 @@ export const OUT = declareOutputs({ out: ${JSON.stringify(at('a.out'))}, rewritt
 });
 
 describe('runSteps — --verify-committed', () => {
-  const commit = (...names: string[]): void => {
-    execFileSync('git', ['add', '--', ...names], { cwd: root });
-    execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '--no-gpg-sign', '-m', 'c'], { cwd: root });
-  };
-
   it('passes a build whose committed outputs come out unchanged, fresh or rebuilt', async () => {
     write('a.in', 'x');
     const steps = [tsStep('a', 'a.out', ['a.in']), tsStep('b', 'b.out', ['a.out'])];
@@ -705,6 +704,7 @@ export const OUT = declareOutputs({ out: ${JSON.stringify(at('table.txt'))} });
   }
 
   const TARGETS = ['measure', 'reader'];
+  const MEASURE_RECORD = 'data/stamps/measure.json';
   const table = (rerunAfter?: readonly string[]): StepEntry[] => [
     measure(rerunAfter), tsStep('reader', 'reader.out', ['table.txt']), tsStep('cat', 'cat.out', ['cat.in']),
   ];
@@ -712,7 +712,9 @@ export const OUT = declareOutputs({ out: ${JSON.stringify(at('table.txt'))} });
 
   beforeEach(async () => {
     write('cat.in', 'one x');
+    commit('cat.in');
     await run(table(['cat.out']), TARGETS);
+    commit('table.txt', MEASURE_RECORD);
   });
   afterEach(() => { vi.unstubAllEnvs(); });
 
@@ -734,6 +736,15 @@ export const OUT = declareOutputs({ out: ${JSON.stringify(at('table.txt'))} });
     const result = await run(table(['cat.out']), TARGETS);
     expect(result.kinds).toEqual({ cat: 'built', measure: 'rebaked', reader: 'fresh' });
     expect(result.lines).toContain('✓ measure re-recorded: table.txt unchanged; commit its record');
+  });
+
+  it('still says the output moved when a second run before the commit leaves it as the first did, staged or not', async () => {
+    write('cat.in', 'three x');
+    await run(table(['cat.out']), TARGETS);
+    execFileSync('git', ['add', 'table.txt'], { cwd: root });
+    write('cat.in', 'seven x');
+    const result = await run(table(['cat.out']), TARGETS);
+    expect(result.verdicts.get('measure')).toEqual({ kind: 'rebaked', moved: ['table.txt'] } satisfies Verdict);
   });
 
   it('still runs it after the build it projects when its record cannot be read', async () => {

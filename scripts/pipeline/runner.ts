@@ -23,7 +23,7 @@ import {
 export type Verdict =
   | { readonly kind: 'fresh' }
   | { readonly kind: 'built' }
-  /** A bake run because it was stale; `moved` is the outputs that changed. */
+  /** A bake run because it was stale; `moved` is its committed outputs that now differ from HEAD. */
   | { readonly kind: 'rebaked'; readonly moved: readonly string[] }
   | { readonly kind: 'owed'; readonly bead: string }
   | { readonly kind: 'stale'; readonly changed: readonly Change[] }
@@ -84,19 +84,19 @@ class Run {
   private async settle(resolved: ResolvedStep): Promise<Verdict> {
     const verdict = await this.visit(resolved);
     return verdict.kind === 'stale' && isRerunBake(resolved.step) && !this.options.verifyCommitted
-      ? this.rebake(resolved.step.name)
+      ? this.rebake(resolved)
       : verdict;
   }
 
   /** Takes the bake's own locks, so `visit`'s are released first, and judges it again under them. */
-  private async rebake(name: string): Promise<Verdict> {
+  private async rebake({ step: { name }, outputs }: ResolvedStep): Promise<Verdict> {
     const { root, deriveInputs, log } = this.options;
     try {
       const outcome = await recordStep(this.loaded, { root, step: name, rerun: 'stale', args: [], deriveInputs, log });
       switch (outcome.kind) {
         case 'fresh':
         case 'failed': return outcome;
-        case 'recorded': return { kind: 'rebaked', moved: outcome.moved };
+        case 'recorded': return { kind: 'rebaked', moved: movedCommittedOutputs(this.tree, outputs, 'HEAD') };
         case 'settled':
         case 'partial': throw new Error(`a bake run whole came back ${outcome.kind}`);
       }
@@ -147,7 +147,7 @@ class Run {
   }
 
   private verifyCommitted(name: string, outputs: OutputClaims, verdict: Verdict): Verdict {
-    const moved = movedCommittedOutputs(this.tree, outputs);
+    const moved = movedCommittedOutputs(this.tree, outputs, 'index');
     return moved.length === 0 ? verdict : {
       kind: 'failed',
       reason: `its committed outputs differ from this build (${moved.join(', ')}): run ${rerunCommand(name)} and commit them`,
@@ -164,11 +164,11 @@ class Run {
   }
 }
 
-/** Repo-relative: the declared outputs git tracks whose working copy differs from the index. */
-function movedCommittedOutputs(tree: PipelineTree, outputs: OutputClaims): string[] {
+/** Repo-relative: the declared outputs git tracks whose working copy differs from `against`. */
+function movedCommittedOutputs(tree: PipelineTree, outputs: OutputClaims, against: 'index' | 'HEAD'): string[] {
   const paths = [...outputs.files, ...outputs.families.map((f) => f.dir)].map(tree.rel);
   if (paths.length === 0) return [];
-  const diff = execFileSync('git', ['diff', '--name-only', '-z', '--', ...paths], { cwd: tree.root, encoding: 'utf8' });
+  const diff = execFileSync('git', ['diff', '--name-only', '-z', ...(against === 'HEAD' ? ['HEAD'] : []), '--', ...paths], { cwd: tree.root, encoding: 'utf8' });
   return diff.split('\0').filter((p) => p !== '' && claims(outputs, tree.abs(p)));
 }
 

@@ -48,8 +48,8 @@ rebuild.
 
 A bake marked `rerunAfter` in the step table (`measure:band-resolved`, about
 2 s) is run by the runner itself when stale, recorded as `record.ts` records
-it. The verdict line says whether its outputs moved: if none did, its record
-alone is to be committed; if one did, the tests and figures pinned on it are
+it. The verdict line says whether its outputs now differ from `HEAD`: if none does, its record
+alone is to be committed; if one does, the tests and figures pinned on it are
 still re-pinned by hand. Under `--verify-committed`, which every CI build
 passes, it is checked and stops the build like any other bake.
 `rerunAfter` names the files its projection reads, so the bake follows their
