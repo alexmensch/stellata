@@ -109,7 +109,8 @@ const RANKED = [
 export const WITNESSES = [...RANKED, LAST] as const;
 
 /** The witnesses a disagreement's row can name. */
-export const HEARD_WITNESSES: readonly WitnessName[] = RANKED.filter(({ voice }) => voice !== 'quiet').map(({ name }) => name);
+export const HEARD_WITNESSES: readonly HeardWitness[] = RANKED
+  .filter((w): w is Extract<(typeof RANKED)[number], { readonly voice: HeardVoice }> => w.voice !== 'quiet').map(({ name }) => name);
 
 const SUFFIX = { physical: 'kept', optical: 'rejected' } as const satisfies Record<Answer, string>;
 
@@ -168,8 +169,10 @@ export function judgePair(e: PairEvidence): Judgement {
 }
 
 type NameOf<V extends Voice> = Extract<WitnessEntry, { readonly voice: V }>['name'];
+type HeardVoice = Exclude<Voice, 'quiet'>;
+export type HeardWitness = NameOf<HeardVoice>;
 /** `<decider>_over_<the highest-ranked witness it overruled>`. */
-export type DisagreeTag = `${NameOf<'strong'>}_over_${NameOf<'strong' | 'dissents'>}`;
+export type DisagreeTag = `${NameOf<'strong'>}_over_${HeardWitness}`;
 
 const disagreeTag = (decider: string, dissenter: string) => `${decider}_over_${dissenter}` as DisagreeTag;
 

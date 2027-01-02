@@ -6,9 +6,10 @@ import { REPO_ROOT } from '../util/paths';
 import { defineArtifact, nullableCell } from '../util/tsv/artifact-pure';
 import { MULTIPLES_ROW_KEY } from './multiples-row-key-pure';
 import { wdsRootOf } from './component-tokens-pure';
+import { PAIR_SOURCES } from '../../src/catalogue-interface/declarations';
 import { DATA_FILES } from '../../src/catalog-format/pipeline-outputs/data-files';
 import {
-  ASTROMETRY_VIA, A_VIA, type IdentifierWithOrigin, type MultiplesRecord, ORBIT_ROLES, ORBIT_VIA, PHOTOMETRY_VIA, Q_VIA, RESOLVE_VIA, type ResolveVia, SPECT_VIA, GAIA_SOLUTIONS, type OrbitVia, formatIdOrigin, gaiaFields, hipFields, parseIdOrigin,
+  ASTROMETRY_VIA, A_VIA, type IdentifierWithOrigin, type MultiplesRecord, ORBIT_ROLES, ORBIT_VIA, PHOTOMETRY_VIA, Q_VIA, RESOLVE_VIA, type ResolveVia, SPECT_VIA, GAIA_SOLUTIONS, type OrbitVia, type RoleFields, formatIdOrigin, gaiaFields, hipFields, parseIdOrigin,
 } from './multiples-record-pure';
 
 export const MULTIPLES_COLUMNS = [
@@ -17,7 +18,7 @@ export const MULTIPLES_COLUMNS = [
   'regime',
   'resolve_via', 'gaia_origin', 'hip_origin', 'astrometry_via', 'orbit_via', 'gaia_solution', 'spect_via',
   'photometry_via', 'a_via', 'q_via',
-  'orbit_role',
+  'orbit_role', 'pair_source',
   'P_days', 'T_jd', 'e', 'a_AU', 'i_rad', 'omega_rad', 'Omega_rad', 'q', 'dist_pc',
   'sep_arcsec', 'pa_deg', 'sep_pa_epoch_jd', 'dmag',
   'anchor_sep_arcsec', 'anchor_pa_deg', 'anchor_comp', 'mag_pri', 'mag_sec',
@@ -73,6 +74,12 @@ export const MULTIPLES_TSV = defineArtifact({
       const cell = row.raw('gaia_solution');
       return cell === '' ? null : row.fail(`gaia_solution ${cell} on a ${via} orbit`);
     };
+    const roleFields = (): RoleFields => {
+      const orbitRole = row.oneOf('orbit_role', ORBIT_ROLES);
+      if (orbitRole !== 'standalone') return { orbitRole, pairSource: row.oneOf('pair_source', PAIR_SOURCES) };
+      const cell = row.raw('pair_source');
+      return cell === '' ? { orbitRole, pairSource: null } : row.fail(`pair_source ${cell} on a standalone row`);
+    };
     return {
       systemId,
       comp,
@@ -93,7 +100,7 @@ export const MULTIPLES_TSV = defineArtifact({
       photometryVia: row.oneOf('photometry_via', PHOTOMETRY_VIA),
       aVia: row.oneOf('a_via', A_VIA),
       qVia: row.oneOf('q_via', Q_VIA),
-      orbitRole: row.oneOf('orbit_role', ORBIT_ROLES),
+      ...roleFields(),
       pDays: positive('P_days'),
       tJd: row.float('T_jd'),
       e: eccentricity,
@@ -138,6 +145,7 @@ export const MULTIPLES_TSV = defineArtifact({
     a_via: r.aVia,
     q_via: r.qVia,
     orbit_role: r.orbitRole,
+    pair_source: nullableCell(r.pairSource),
     P_days: fixed(r.pDays, PLACES.P_days),
     T_jd: fixed(r.tJd, PLACES.T_jd),
     e: fixed(r.e, PLACES.e),
