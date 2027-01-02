@@ -7,7 +7,9 @@ import {
   TYCHO2_BT_MINUS_VT_MIN,
   TYCHO2_V_FROM_VT_COEFF,
   rielloVMagnitude,
+  clearerCatalogue,
   resolveVMagnitude,
+  type DustDimmed,
   rielloGMinusV,
   PRINTED_V_TIERS,
   V_VIA_VALUES,
@@ -180,6 +182,15 @@ describe('a dust-dimmed star', () => {
       { tier: 'gaia_riello', reason: 'uncalibrated', ref: PHOTOMETRY_REF },
       { tier: 'printed_hip', reason: 'dimmed_by_dust', ref: HIP_REF },
     ]);
+  });
+
+  it('names the catalogue that read it brighter, GCVS aside', () => {
+    const clearer = (gMag: number | null, printed: PrintedV | null, dustDimmed: DustDimmed | null = { maxV: { value: 1, ref: GCVS_REF } }) => clearerCatalogue({
+      photometry: gMag === null ? null : photometry({ gMag, bpMag: gMag + 0.5, rpMag: gMag - 0.3 }), tycho2Colour: null, printed, curatedV: null, dustDimmed,
+    });
+    expect([clearer(8.8, printedHip(5.89)), clearer(8.8, printedHip(9.9)), clearer(8.8, null), clearer(2.1, printedHip(5.89)), clearer(null, null)])
+      .toEqual(['hipparcos', 'gaia', 'gaia', 'hipparcos', null]);
+    expect(clearer(8.8, printedHip(5.89), null)).toBeNull();
   });
 
   it('falls through to the ordinary tiers where none of the three reads it', () => {

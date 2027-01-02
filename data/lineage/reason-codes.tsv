@@ -98,6 +98,7 @@ brightness-colour.ci.none	brightness-colour	none	outcome	live	2026-11-08		No tie
 brightness-colour.ci.printed-hip-bv	brightness-colour	none	outcome	live	2026-11-08		The printed Hipparcos B−V of the record's own HIP (I/239).
 brightness-colour.ci.refused.apsis-teff-renders	brightness-colour	none	refused	live	2026-11-08		The spectral-class colour stands down: the shader colours the record from its Apsis Teff instead.
 brightness-colour.ci.refused.colour-out-of-range	brightness-colour	none	refused	live	2026-11-08		The record's Gaia BP−RP lies outside the range the colour tier holds over.
+brightness-colour.ci.refused.dimmed-by-dust	brightness-colour	none	refused	live	2027-01-02		The record is a star its own dust dims (GCVS type RCB or RCB:, or FG Sge), and the colour comes from whichever of Gaia DR3 and Hipparcos read it brighter, which this tier is not.
 brightness-colour.ci.refused.non-finite	brightness-colour	none	refused	live	2026-11-08		The printed Hipparcos B−V is not a finite number.
 brightness-colour.ci.refused.uncalibrated	brightness-colour	none	refused	live	2026-11-08		The record's Gaia photometry has a band missing or non-finite, or G is brighter than the saturation bound, so a Gaia colour does not apply.
 brightness-colour.ci.spectral-derived	brightness-colour	none	outcome	live	2026-11-08		The intrinsic colour of the record's spectral class, for a record with no Apsis Teff.

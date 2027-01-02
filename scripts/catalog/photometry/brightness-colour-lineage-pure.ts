@@ -9,7 +9,7 @@ import { decimalParam } from '../lineage/reason-codes/code-params-pure';
 import { percentOf } from '../../util/counts/tally-pure';
 import { sourceRowRefText, type AnySourceRowRef } from '../../util/sources/row-ref-pure';
 import type { CascadeRefusal } from '../cascade-result';
-import type { ColourIndexResolution, CiVia } from './colour-index-pure';
+import { CI_VIA_VALUES, type ColourIndexResolution, type CiVia } from './colour-index-pure';
 import type { PhotometryRefusal } from './gaia-photometry/gaia-photometry-pure';
 import {
   TYCHO2_BT_MINUS_VT_MAX, TYCHO2_BT_MINUS_VT_MIN, V_VIA_VALUES, type VMagnitudeResolution, type VVia,
@@ -79,6 +79,7 @@ const CI_REFUSAL_BRANCHES = {
   ...PHOTOMETRY_REFUSAL_BRANCHES.ci,
   non_finite: 'ci.refused.non-finite',
   apsis_teff_renders: 'ci.refused.apsis-teff-renders',
+  dimmed_by_dust: 'ci.refused.dimmed-by-dust',
 } as const satisfies Record<ColourIndexResolution['refusals'][number]['reason'], string>;
 
 const SPECTRAL_BRANCHES = {
@@ -139,6 +140,10 @@ export const BRIGHTNESS_COLOUR_CODES = stageCodes(BRIGHTNESS_COLOUR_LINEAGE.stag
   'ci.refused.colour-out-of-range': refusalCode('2026-11-08', 'The record\'s Gaia BP−RP lies outside the range the colour tier holds over.'),
   'ci.refused.non-finite': refusalCode('2026-11-08', 'The printed Hipparcos B−V is not a finite number.'),
   'ci.refused.apsis-teff-renders': refusalCode('2026-11-08', 'The spectral-class colour stands down: the shader colours the record from its Apsis Teff instead.'),
+  'ci.refused.dimmed-by-dust': withParams(
+    refusalCode('2027-01-02', `The record is ${DUST_DIMMED}, and the colour comes from whichever of Gaia DR3 and Hipparcos read it brighter, which this tier is not.`),
+    { tier: enumParam(CI_VIA_VALUES) },
+  ),
   'spectral.curated': outcomeCode('2026-11-08', 'The curated MK type: the record\'s own (Sol) or the hand-curated override for its HIP.'),
   'spectral.simbad': outcomeCode('2026-11-08', `${SIMBAD}.`, 'none', retired('2026-11-11')),
   'spectral.simbad.source-id': outcomeCode('2026-11-11', `${SIMBAD}: its Gaia DR3 source_id.`),

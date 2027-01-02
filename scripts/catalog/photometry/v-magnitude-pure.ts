@@ -230,6 +230,17 @@ function gaiaReading({ photometry, tycho2Colour }: Pick<VMagnitudeSources, 'phot
   return { kind: 'value', reading: { via: 'gaia_riello', value: { vMag, tycho2Weight }, evidence } } as const;
 }
 
+/** The catalogue that read a dust-dimmed star brighter, so through less dust; null for every other star and where neither read it. */
+export type ClearerCatalogue = 'gaia' | 'hipparcos';
+export function clearerCatalogue({ photometry, tycho2Colour, printed, dustDimmed }: VMagnitudeSources): ClearerCatalogue | null {
+  if (dustDimmed === null) return null;
+  const gaia = gaiaReading({ photometry, tycho2Colour });
+  const gaiaV = gaia?.kind === 'value' ? gaia.reading.value.vMag : null;
+  const hipparcosV = printed?.vVia === 'printed_hip' ? printed.vMag : null;
+  if (hipparcosV === null) return gaiaV === null ? null : 'gaia';
+  return gaiaV !== null && gaiaV <= hipparcosV ? 'gaia' : 'hipparcos';
+}
+
 /** V through the cascade: Riello-transformed Gaia photometry, else the
  *  printed V `printedV` resolved, else curated. Tier rationale — why the bright
  *  tier is a condition rather than a magnitude cut, and why there is no SIMBAD

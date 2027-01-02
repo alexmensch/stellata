@@ -4,7 +4,7 @@ import { absoluteMagnitude } from '../../../src/astro-core/perceptual-magnitude'
 import type { CalibratedGaiaRow } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
 import { resolveColourIndex } from '../../catalog/photometry/colour-index-pure';
 import { tycho2ColourOf } from '../../catalog/photometry/gaia-photometry/star-colour-pure';
-import { printedV, resolveVMagnitude } from '../../catalog/photometry/v-magnitude-pure';
+import { clearerCatalogue, printedV, resolveVMagnitude, type VMagnitudeSources } from '../../catalog/photometry/v-magnitude-pure';
 import { componentHip, designationsOf, type RoutedIdentifiers } from '../astrometry/routes-pure';
 import type { LitIndices } from '../components/component-light';
 import type { IdentifierIndices } from '../load/indices-pure';
@@ -46,14 +46,15 @@ function lightOf({ gaia, hip, tyc, gl }: PhotometryKeys, { light: { photometry }
   const listed = <T>(key: T | null): T[] => (key === null ? [] : [key]);
   const tycho2Colour = tycho2ColourOf({ sourceId: gaia?.ref.row ?? null, tyc }, { tycho2: values.directions.tycho2, matched: matchedTycs });
   const dustDimmed = (gaia === null ? null : bySource.get(gaia.ref.row)) ?? (hip === null ? null : bySourcelessHip.get(hip)) ?? null;
-  const v = resolveVMagnitude({
+  const sources: VMagnitudeSources = {
     photometry: gaia, tycho2Colour, printed: printedV({ printed_hip: listed(hip), tycho2: listed(tyc), gliese: listed(gl) }, photometry.printedV), curatedV: null, dustDimmed,
-  });
+  };
+  const v = resolveVMagnitude(sources);
   if (v.via === 'curated') throw new Error('component photometry: the curated tier answered without being offered');
   if (v.via === 'none') return null;
   const ci = resolveColourIndex({
     photometry: gaia, tycho2Colour, gspc: gaia === null ? null : photometry.gspc.get(gaia.ref.row) ?? null,
-    printedHipBv: hip === null ? null : photometry.hipBv.get(hip) ?? null, apsisTeff: null, spectralCi: null,
+    printedHipBv: hip === null ? null : photometry.hipBv.get(hip) ?? null, apsisTeff: null, spectralCi: null, clearer: clearerCatalogue(sources),
   });
   return { vMag: v.value.vMag, ci: ci.via === 'none' ? null : ci.value.bMinusV, via: v.via };
 }

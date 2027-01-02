@@ -64,9 +64,11 @@ import {
   type SimbadValueIndex,
 } from '../simbad/simbad-values-parse';
 import {
+  clearerCatalogue,
   printedV,
   printedVLookups,
   resolveVMagnitude,
+  type VMagnitudeSources,
   type VVia,
 } from '../photometry/v-magnitude-pure';
 import {
@@ -442,14 +444,14 @@ export function rowResolver({
       gliese: simbadKeys.gl === null ? [] : [simbadKeys.gl],
     }, printedVLookup);
     const tycho2Colour = tycho2ColourOf({ sourceId: gaiaSourceId, tyc: simbadKeys.tyc }, { tycho2: directions.tycho2, matched: matchedTycs });
-    const dustDimmed = dustDimmedOf(gcvs.match(row));
-    const vRes = resolveVMagnitude({
+    const vSources: VMagnitudeSources = {
       photometry: gaiaRow,
       tycho2Colour,
       printed,
       curatedV: curated?.vMagnitude ?? null,
-      dustDimmed,
-    });
+      dustDimmed: dustDimmedOf(gcvs.match(row)),
+    };
+    const vRes = resolveVMagnitude(vSources);
     if (vRes.via === 'none') {
       return {
         kind: 'parked',
@@ -553,6 +555,7 @@ export function rowResolver({
       spectralCi: spectralClassColorIsDerivable(spectInfo)
         ? { value: spectralClassCi(spectInfo), evidence: spectral.via === 'none' ? [] : spectral.evidence }
         : null,
+      clearer: clearerCatalogue(vSources),
     });
     let ci = ciRes.via === 'none' ? SOLAR_BV_FALLBACK : ciRes.value.bMinusV;
 

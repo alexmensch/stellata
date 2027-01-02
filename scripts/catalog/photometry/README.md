@@ -325,6 +325,12 @@ R CrB is the case: Gaia's 2014–2017 mean sat inside its 2007–2018 minimum, V
 `dimmed_by_dust` refusal. Where none of the three reads the star, the ordinary
 cascade runs (WX CrA, on Tycho-2).
 
+Dust also reddens, so its B−V comes from whichever of Gaia and Hipparcos read
+the star brighter (`clearerCatalogue`): R CrB takes Hipparcos's 0.608, not the
+1.34 Gaia saw through the minimum, and RS Tel keeps Gaia's. That catalogue's
+tiers go first (`CLEARER_CI_TIERS`), Gaia's relation and its synthetic colour
+both ahead of the printed one where Gaia is the clearer; GCVS states no colour.
+
 ## Which tiers give a system blend — `vTierIsSystemBlend`
 
 A printed tier publishes one magnitude per catalogue entry, and a close pair is
