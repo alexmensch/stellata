@@ -37,7 +37,7 @@ scripts/catalog/simbad/
                                   (../classic-ids/label-merge/README.md#the-close-pair-rule),
                                   and the adjudication test call it;
                                   iv25HdSets, IV/25's HD set per Tycho entry,
-                                  which the spine's link tables read too.
+                                  which ../primaries/link-tables-pure.ts reads too.
                                   Pure.
   simbad-idents-source.ts         SIMBAD_IDENTS, data/simbad/simbad_idents.tsv
   simbad-idents-parse.ts          declared and read as one object per row; which of
