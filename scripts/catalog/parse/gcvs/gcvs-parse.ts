@@ -13,6 +13,7 @@ import {
   VAR_TYPE_SEMIREGULAR,
   VAR_TYPE_UNKNOWN,
 } from '../../../../src/catalog-format/record/catalog-pure';
+import { TRUNCATED_JD_TO_JD_OFFSET } from '../../../../src/astro-core/astronomy-constants';
 import { CON_INDEX } from '../constellations/constellations';
 import { ascending } from '../../../../src/astro-core/order-pure';
 import type { NamedStar, VariableFields } from '../stars-parse';
@@ -143,8 +144,6 @@ const GCVS_MAIN_COL_MIN_MAG = 5;
 const GCVS_MAIN_COL_EPOCH = 8;
 const GCVS_MAIN_COL_PERIOD = 10;
 
-const GCVS_EPOCH_ZERO_JD = 2_400_000;
-
 // crossid.txt column indices (pipe-delimited).
 const GCVS_CROSSID_COL_LEFT = 0;   // "<CATALOG> <NUM>"
 const GCVS_CROSSID_COL_RIGHT = 1;  // "= <GCVS_NAME>"
@@ -177,7 +176,7 @@ export function parseGcvsMain(text: string): GcvsMain {
         : null;
     if (amp === null || amp <= 0) continue;
     const epoch = parseGcvsNumber(fields[GCVS_MAIN_COL_EPOCH] ?? '');
-    variables.set(name, { periodDays, amplitudeMag: amp, varType, epochJd: epoch === null ? null : GCVS_EPOCH_ZERO_JD + epoch });
+    variables.set(name, { periodDays, amplitudeMag: amp, varType, epochJd: epoch === null ? null : TRUNCATED_JD_TO_JD_OFFSET + epoch });
   }
   return { variables, closePairs };
 }
