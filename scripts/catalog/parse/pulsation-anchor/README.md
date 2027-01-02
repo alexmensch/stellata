@@ -14,7 +14,9 @@ scripts/catalog/parse/pulsation-anchor/
                               G-band maximum (epoch_g + 2,455,197.5).
   pulsation-anchor-pure.ts    holdsPhase, the classes anchored;
     (+ test)                  anchorPulsations, which attaches PhaseFields
-                              and returns PulsationAnchorCounts; and
+                              and returns PulsationAnchorCounts, the
+                              anchors by source and GCVS's measured
+                              miss; and
                               phaseAtJ2000, the phase an anchor gives.
 ```
 
@@ -35,18 +37,11 @@ epoch is its minimum, mid-eclipse.
    anchored.
 
 `pulsationAnchors` in `../../build-catalog-expected.json` pins how many stars
-each supplies.
+each supplies: <!-- count:build-catalog/pulsationAnchors.gaia -->451<!-- /count -->, <!-- count:build-catalog/pulsationAnchors.gcvs -->37<!-- /count --> and <!-- count:build-catalog/pulsationAnchors.none -->6<!-- /count -->.
 
 Gaia goes first because its maxima are recent, 2014 to 2017, where `M0` is a
-median 38 years older for Cepheids and 41 for RR Lyrae, and a small error in
-the period grows with every cycle since. Carrying `M0` forward at the GCVS
-period to Gaia's maximum, on shared stars whose two periods agree within 1 %
-(2027-01-02), misses by:
-
-| | stars | median miss, cycles |
-|---|---|---|
-| Cepheid | 279 | 0.047 |
-| RR Lyrae | 156 | 0.109 |
+median <!-- count:build-catalog/cepheidGcvsMiss.medianYears d0 -->38<!-- /count --> years older for Cepheids and <!-- count:build-catalog/rrLyraeGcvsMiss.medianYears d0 -->42<!-- /count --> for RR Lyrae, and a small error in
+the period grows with every cycle since.
 
 Gaia's maximum is a G-band one and the drawn light is V. Its time scale is
 barycentric coordinate time, about 80 s ahead of the clock's: under 0.5 % of
@@ -61,17 +56,45 @@ off its own anchor by the difference times every cycle between.
 
 ## How far the phase can be trusted
 
-Near the anchor, to the anchor's own error. Away from it the phase drifts, as
-no star keeps one constant period: at the rate the table above shows, a median
-of 1.7 cycles per thousand years for Cepheids and 4.1 for RR Lyrae.
+Near the anchor, to the anchor's own error. Away from it the phase drifts: the
+printed period is rounded, and no star keeps one constant period. Where a star
+has both maxima, GCVS's `M0` carried at the shipped period to Gaia's maximum
+measures the drift, which the build pins (`cepheidGcvsMiss`,
+`rrLyraeGcvsMiss`), in cycles:
 
-| Date | Cepheid | RR Lyrae |
+| | Stars | Median gap, years | Median miss | Miss over 0.1 | Miss over 0.25 |
+|---|---|---|---|---|---|
+| Cepheid, gaps of 5 to 17 years | <!-- count:build-catalog/cepheidGcvsMiss.recentStars -->58<!-- /count --> | <!-- count:build-catalog/cepheidGcvsMiss.recentMedianYears d0 -->12<!-- /count --> | <!-- count:build-catalog/cepheidGcvsMiss.recentMedianCycles d2 -->0.02<!-- /count --> | <!-- count:build-catalog/cepheidGcvsMiss.recentOverTenth -->4<!-- /count --> | <!-- count:build-catalog/cepheidGcvsMiss.recentOverQuarter -->2<!-- /count --> |
+| RR Lyrae, gaps of 5 to 17 years | <!-- count:build-catalog/rrLyraeGcvsMiss.recentStars -->33<!-- /count --> | <!-- count:build-catalog/rrLyraeGcvsMiss.recentMedianYears d0 -->11<!-- /count --> | <!-- count:build-catalog/rrLyraeGcvsMiss.recentMedianCycles d2 -->0.07<!-- /count --> | <!-- count:build-catalog/rrLyraeGcvsMiss.recentOverTenth -->9<!-- /count --> | <!-- count:build-catalog/rrLyraeGcvsMiss.recentOverQuarter -->4<!-- /count --> |
+| Cepheid, every gap | <!-- count:build-catalog/cepheidGcvsMiss.stars -->284<!-- /count --> | <!-- count:build-catalog/cepheidGcvsMiss.medianYears d0 -->38<!-- /count --> | <!-- count:build-catalog/cepheidGcvsMiss.medianCycles d2 -->0.05<!-- /count --> | | |
+| RR Lyrae, every gap | <!-- count:build-catalog/rrLyraeGcvsMiss.stars -->160<!-- /count --> | <!-- count:build-catalog/rrLyraeGcvsMiss.medianYears d0 -->42<!-- /count --> | <!-- count:build-catalog/rrLyraeGcvsMiss.medianCycles d2 -->0.12<!-- /count --> | | |
+
+**Today.** Gaia's maxima are about as far from the 2020s as the first two rows'
+gaps, so they say what to expect of a Gaia-anchored star now: most are close, and
+about one Cepheid in fourteen and one RR Lyrae in four is off by more than a
+tenth of a cycle. A star anchored to `M0` has drifted for longer. Where its
+period is printed short the phase carries no information: V0429 Ori's rounding
+alone (0.5017 d, `M0` in 1937) is several cycles. Polaris rests on an `M0` from
+1945.
+
+A star that has drifted keeps its anchor. Without one it would be drawn at an
+arbitrary phase, never a better one.
+
+**At the ends of the clock** no phase means anything; only the rate of pulsing
+does. Scaling the every-gap medians gives, in cycles:
+
+| | AD 3000 | 3000 BC |
 |---|---|---|
-| 2027 | 0.02 cycle | 0.05 cycle |
-| AD 3000 | 1.7 cycles | 4 cycles |
-| 3000 BC | 9 cycles | 20 cycles |
+| Cepheid, a fixed error in the period | 1 | 6 |
+| Cepheid, a period changing steadily | 30 | 800 |
+| RR Lyrae, a fixed error in the period | 3 | 14 |
+| RR Lyrae, a period changing steadily | 60 | 1,700 |
 
-Past about half a cycle the drawn phase says nothing about the real star, so
-at either end of the clock a star pulses at its right rate and an arbitrary
-phase. Stars with an unsteady period drift sooner: RR Lyrae itself misses by
-0.46 cycle between its `M0` and Gaia's maximum.
+The first of each pair grows with time and the second with its square. Both are
+low: a miss is counted to the nearest maximum, so it never reads above half a
+cycle.
+
+**The shipped period is GCVS's even where Gaia's differs.** Over the 5-to-17-year
+gaps GCVS's period lands as close to Gaia's maximum as Gaia's own does
+(2027-01-02): over 0.1 cycle out, 4 Cepheids against 6, and 9 RR Lyrae against
+13.

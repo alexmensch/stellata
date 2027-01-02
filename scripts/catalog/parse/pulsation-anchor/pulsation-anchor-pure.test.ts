@@ -43,6 +43,20 @@ describe('anchorPulsations', () => {
   });
 });
 
+describe('GCVS\'s miss at Gaia\'s maximum', () => {
+  const YEAR = 365.25;
+  /** A period that divides the gap, so the miss is exactly `cycles`. */
+  const shared = (years: number, cycles: number) => variable({ gaiaSourceId: '1', periodDays: 5, gcvsEpochJd: GAIA_JD - years * YEAR + ((years * YEAR) % 5) - cycles * 5 });
+
+  it('takes the median over every shared star, and the tail over the recent gaps', () => {
+    const { counts } = anchor(shared(10, 0.05), shared(12, 0.15), shared(14, 0.3), shared(40, 0.4), variable({ gaiaSourceId: '3' }));
+    expect(counts.cepheidGcvsMiss).toMatchObject({
+      stars: 4, medianCycles: 0.225, recentStars: 3, recentMedianCycles: 0.15, recentOverTenth: 2, recentOverQuarter: 1,
+    });
+    expect(counts.rrLyraeGcvsMiss).toMatchObject({ stars: 0, medianCycles: NaN });
+  });
+});
+
 describe('phaseAtJ2000', () => {
   it('is how far past the last maximum J2000 falls, whichever side the anchor is on', () => {
     expect(phaseAtJ2000(J2000_JD - 12.5, 10)).toBeCloseTo(0.25, 12);
