@@ -33,7 +33,6 @@ export type CuratedCoincidence = Verdict & {
   readonly wdsId: string;
   readonly first: CompanionEntry;
   readonly second: CompanionEntry;
-  /** The evidence, as the table words it. */
   readonly reason: string;
 };
 
