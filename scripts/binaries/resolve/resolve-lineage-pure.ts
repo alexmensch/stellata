@@ -201,7 +201,7 @@ function touchParams({ verdict, sourceId }: VerdictTouch): LineageParams {
   };
 }
 
-export type IdParams = { readonly gaia?: string; readonly hip?: string };
+type IdParams = { readonly gaia?: string; readonly hip?: string };
 
 /** A Gaia source bare and a HIP as `hip:`, where bound: the forms trace matches a query on. */
 export function idParams(gaia: string | null, hip: number | null): IdParams {
