@@ -117,7 +117,7 @@ type rules it out).
 (`CascadeResult`, `../cascade-result.ts`): the value **and** the tier that
 produced it, which the stage's lineage codes, the source row it read (the Gaia
 row, or the HIP, Tycho-2 or Gliese row each `printedVLookups` answer cites),
-and on any result the Riello transform's refusal of the row's Gaia photometry
+and on any result below `gcvs_middle`, which answers before Gaia is read, the Riello transform's refusal of the row's Gaia photometry
 (`uncalibrated` or `colour_out_of_range`), citing that row. The tier also rides on the record,
 because it answers a question no consumer can answer from the magnitude alone.
 
