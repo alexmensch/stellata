@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { ascending } from '../../src/astro-core/order-pure';
 import { restoreBuild, type SavedBuild } from './restore-build';
 import { field, stepsOf, stepWhere } from './workflow-steps-fixture';
 
@@ -100,6 +101,6 @@ describe("test.yml's data build restore", () => {
   it("restores both from the saved path, the PR's moved aside before main's arrives", () => {
     expect([own, main].map((step) => field(step, 'path'))).toEqual([field(save, 'path'), field(save, 'path')]);
     const order = [own, moved, main, restore, build].map((step) => steps.indexOf(step));
-    expect(order).toEqual([...order].sort((a, b) => a - b));
+    expect(order).toEqual([...order].sort(ascending));
   });
 });
