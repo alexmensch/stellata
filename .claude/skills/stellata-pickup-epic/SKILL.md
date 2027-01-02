@@ -153,7 +153,7 @@ and a failed install exits 1, which reads as a failed check.
 A failure names each README over the cap and its line count, and the worker
 splits it
 ([Split, don't shave](/AGENTS.md#split-dont-shave)). A check added here reads
-only committed files, needs no build and finishes in seconds.
+no Git LFS file: the trial's tree holds only their pointers.
 
 ## The post-landing step is `build:seed`
 
