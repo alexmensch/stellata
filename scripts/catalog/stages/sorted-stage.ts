@@ -4,7 +4,7 @@
 
 import { OVERLAP_LINEAGE } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
 import { serializeSystemMembership } from '../../../src/catalog-format/system-membership/system-membership-format';
-import { MSC_SYSTEMS } from '../../binaries/load/msc-source';
+import { MSC_SYSTEMS } from '../../binaries/load/msc-systems-source';
 import { pairsFromRows } from '../../binaries/pairs-pure';
 import type { FileHashes } from '../../util/build-stamp';
 import type { MultiplesTsvRow } from '../companions/multiples-row';

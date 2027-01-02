@@ -18,7 +18,8 @@ import {
 import { COINCIDENT_COMPANIONS } from './load/coincident/coincident-companions-source';
 import { ASTROMETRY_EXCLUSIONS } from './load/astrometry-exclusions-source';
 import { WIDE_BINARIES } from './optical/wide-binaries-source';
-import { MSC_COMPONENTS, MSC_ORBITS, MSC_SYSTEMS } from './load/msc-source';
+import { MSC_COMPONENTS, MSC_ORBITS } from './load/msc-source';
+import { MSC_SYSTEMS } from './load/msc-systems-source';
 import { SIMBAD_WDS_SPTYPE } from './load/simbad-wds-sptype-source';
 
 export const BUILD_BINARIES_INPUTS = [
