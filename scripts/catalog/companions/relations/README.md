@@ -59,9 +59,8 @@ name the SAME physical link at different granularity (18025+4414 `AB` vs
 two DISTINCT stars collapsed onto one record — each a missing minted slot.
 Those rows are `runtime-pairs.dropped.duplicate-relation`, and the stage's
 invariant allows only the row it names: 07096+3828's
-`A,BD`, whose `BD` shares one Gaia source with `BC` and `B` — two compounds
-overlapping on a letter, which the token test cannot call one link
-(stellata-hooj.17.9.6 classifies them by evidence)
+`A,BD`, whose `BD` is bound to B's Gaia source although its measurement fits
+C's, so it lands on `A,BC`'s records (stellata-hooj.17.9.18)
 ([Runtime-pairs lineage](#runtime-pairs-lineage)).
 
 ## Runtime-pairs lineage
