@@ -21,7 +21,7 @@ catalogue, and is not in this table.
 | `ra_b1900_deg`, `de_b1900_deg` | equinox and epoch 1900, in degrees. Printed to 0.1 minute of RA and 1′ of Dec, so a place is good to ±45″ of RA (at the equator) and ±30″ of Dec at best |
 | `ptm`, `ptg` | photovisual and photographic magnitude, or a code ([What a magnitude cell holds](#what-a-magnitude-cell-holds)) |
 | `q_ptm`, `q_ptg` | `0` measured, `1` computed from the other magnitude and the type, blank where the table does not say |
-| `n_ptm`, `n_ptg` | `C`: a combined value, of this entry and a neighbour's (796 and 802 magnitudes, and two codes of each column) |
+| `n_ptm`, `n_ptg` | `C`: a combined value, of this entry and a neighbour's (796 and 802 magnitudes, and two codes of each column). The ReadMe says so of `ptg` only, and of `ptm` that it is combined "with Ptg"; all 798 flagged `ptm` cells sit beside another flagged entry and 788 share its value, so both are read as the pair's |
 | `sp` | spectral type, in the catalogue's own classes (`Ma`, `Nb`, `Pec`); blank on 4 rows |
 | `intensity` | photographic intensity of the spectrum, 1 to 10; blank on 52,891 rows. As published: `14` once, `B` twice, `0` once (HD 59026), and a leading zero on 14 |
 | `remark` | `D` entry deleted (13 rows), `E` image at the plate's edge, `G` place taken from AGK1, `M` multiple images used, `R` a remark is printed in the volumes, `*` the type is a cluster's, a nebula's or a nebulous star's |

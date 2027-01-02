@@ -309,6 +309,8 @@ Cannon A. J. & Pickering E. C.; Annals of Harvard College Observatory 91-99 (191
 | the machine-readable edition is not the printed one: errors found since are corrected |  | verified | l. 14-15 | “Published and unpublished errors discovered in the previous version have been corrected” |
 | what 20, 30, 40 and 50 mean in a magnitude column | nebula, variable, nova, cluster | verified | l. 71-74 | “30.0 =  variable        (var. in published catalog)” |
 | a magnitude can be computed from the other one and the type | code 1 | verified | l. 48-54 | “1 = value inferred from Ptg and spectral type” |
+| what C means beside the photovisual magnitude | combined with the photographic one | verified | l. 52 | “'C' if Ptm is combined value with Ptg” |
+| what C means beside the photographic magnitude | combined with the next or previous entry | verified | l. 56-57 | “'C' if Ptg is combined value for this entry and the following or preceding entry” |
 | HD 194648 is HD 194629 entered twice |  | verified | l. 88-89 | “194629 is identical to 194648 and the latter should be deleted.” |
 
 <a id="cardelli1989"></a>
