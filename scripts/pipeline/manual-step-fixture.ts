@@ -32,7 +32,8 @@ export interface TsManualSpec {
   readonly others?: readonly StepEntry[];
 }
 
-export async function tsManualFixture(root: string, { name, kind, source, out, inputs, others = [] }: TsManualSpec): Promise<TsManualFixture> {
+/** Writes the entry and its outputs module, and hands back the step's table entry. */
+export function writeTsManual(root: string, { name, kind, source, out }: Pick<TsManualSpec, 'name' | 'kind' | 'source' | 'out'>): ManualStep {
   const base = join(root, 'steps', stepFileName(name));
   mkdirSync(join(root, 'steps'), { recursive: true });
   writeFileSync(`${base}.ts`, source);
@@ -40,13 +41,17 @@ export async function tsManualFixture(root: string, { name, kind, source, out, i
 import { ${declareOutputs.name} } from ${JSON.stringify(join(REPO_ROOT, 'scripts/util/emit-artifacts'))};
 export const OUT = ${declareOutputs.name}({ out: ${JSON.stringify(out)} });
 `);
-  const step: ManualStep = { name, ...kind, language: 'ts', entry: `${base}.ts`, outputs: { module: `${base}-outputs.ts`, name: 'OUT' } };
+  return { name, ...kind, language: 'ts', entry: `${base}.ts`, outputs: { module: `${base}-outputs.ts`, name: 'OUT' } };
+}
+
+export async function tsManualFixture(root: string, { inputs, others = [], ...spec }: TsManualSpec): Promise<TsManualFixture> {
+  const step = writeTsManual(root, spec);
   const loaded = await loadTable({ steps: [step, ...others], registryFiles: [] }, { root, deriveInputs: async () => [] });
   if (loaded.kind !== 'loaded') throw new Error(loaded.problems.join('; '));
   const tree = pipelineTree(root);
   return {
     step,
-    record: (rerun = 'stale') => recordStep(loaded, { root, step: name, rerun, args: [], deriveInputs: async () => [step.entry, ...inputs], log: () => {} }),
-    freshness: () => manualFreshness(step, { files: [out], families: [] }, tree, manualDescription(step, tree)),
+    record: (rerun = 'stale') => recordStep(loaded, { root, step: step.name, rerun, args: [], deriveInputs: async () => [step.entry, ...inputs], log: () => {} }),
+    freshness: () => manualFreshness(step, { files: [spec.out], families: [] }, tree, manualDescription(step, tree)),
   };
 }

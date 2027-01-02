@@ -18,6 +18,7 @@ import {
 } from './step-table/load-table';
 import { buildFiles } from './build-files';
 import { LOCKS_LOST } from './locks/locks';
+import { writeTsManual } from './manual-step-fixture';
 import { pipelineTree } from './pipeline-tree';
 import { runSteps, type RunOptions, type Verdict } from './runner';
 import type { RerunAfter, StepEntry, StepTable } from './step-table/step-table-pure';
@@ -683,25 +684,17 @@ if sys.argv[1:] == ["--describe"]:
 
 describe('runSteps — a stale bake', () => {
   /** A bake measuring the first word of `cat.out`, which `cat` builds from `cat.in`. */
-  function measure(rerunAfter?: RerunAfter): StepEntry {
-    write('steps/measure.ts', `
-import { readFileSync, writeFileSync } from 'node:fs';
+  const measure = (rerunAfter?: RerunAfter): StepEntry => writeTsManual(root, {
+    name: 'measure', kind: { kind: 'bake', describes: true, rerunAfter }, out: at('table.txt'), source: `
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 const word = (): string => readFileSync(${JSON.stringify(at('cat.out'))}, 'utf8').split(' ')[0];
 export const describe = () => ({ request: [word()], requestFrom: ['cat.out'] });
 export function main(): void {
-  if (${JSON.stringify(at('fail-measure'))} === process.env.FAIL_MEASURE) process.exit(3);
+  if (existsSync(${JSON.stringify(at('fail-measure'))})) process.exit(3);
   writeFileSync(${JSON.stringify(at('table.txt'))}, String(word().length));
 }
-`);
-    write('steps/measure-outputs.ts', `
-import { declareOutputs } from ${JSON.stringify(EMIT_ARTIFACTS)};
-export const OUT = declareOutputs({ out: ${JSON.stringify(at('table.txt'))} });
-`);
-    return {
-      name: 'measure', kind: 'bake', describes: true, rerunAfter, language: 'ts',
-      entry: at('steps/measure.ts'), outputs: { module: at('steps/measure-outputs.ts'), name: 'OUT' },
-    };
-  }
+`,
+  });
 
   const TARGETS = ['measure', 'reader'];
   const MEASURE_RECORD = 'data/stamps/measure.json';
@@ -716,7 +709,6 @@ export const OUT = declareOutputs({ out: ${JSON.stringify(at('table.txt'))} });
     await run(table(['cat.out']), TARGETS);
     commit('table.txt', MEASURE_RECORD);
   });
-  afterEach(() => { vi.unstubAllEnvs(); });
 
   it('runs one the table lets it run, after the build it projects and before its readers, and leaves its record fresh', async () => {
     write('cat.in', 'three x');
@@ -792,7 +784,7 @@ export const OUT = declareOutputs({ out: ${JSON.stringify(at('table.txt'))} });
   it('fails one whose run fails, skips its readers, and leaves its record as it was', async () => {
     const before = record();
     write('cat.in', 'three x');
-    vi.stubEnv('FAIL_MEASURE', at('fail-measure'));
+    write('fail-measure', '');
     const result = await run(table(['cat.out']), TARGETS);
     expect(result.kinds).toEqual({ cat: 'built', measure: 'failed', reader: 'skipped' });
     expect(result.status).toBe(1);

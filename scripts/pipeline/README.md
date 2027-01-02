@@ -407,7 +407,8 @@ locks' in [locks/](locks/README.md#files).
   build steps whose inputs or outputs this branch changed, and the build steps
   downstream of them. The branch's own changes are its differences from one
   merge of its merge-bases with main and every `<ref>` (`withoutBranch`).
-- `manual-step-fixture.ts` — test support: `tsManualFixture` writes a
+- `manual-step-fixture.ts` — test support: `tsManualFixture` writes (through
+  `writeTsManual`, which `runner.test.ts` calls alone) a
   TypeScript pull or bake and its outputs module under a fixture root and
   hands back its `record()` and `freshness()`, for every suite that records
   one (`record-step.test.ts`, `../catalog/columns/catalog-columns.test.ts`).
