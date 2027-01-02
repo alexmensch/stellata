@@ -63,26 +63,46 @@ The base's map is `inputHashesAt` over the compared paths
 (`../../../util/input-hashes-at.ts`): each path git reports changed since the
 base commit is re-hashed from the base's copy, the rest taken from the
 runner's handed map or hashed from disk (`onDiskHashes`). Each `(commit,
-paths)` is hashed once per stage (`inputsAtFrom`, `../stage-lineage.ts`). The
+paths)` is hashed once per step (`inputsAtFrom`, `../stage-lineage.ts`). The
 map is `unknown`, and the baseline refused, where an input has no copy at the
 base to hash:
 
-- A git-ignored build output. The catalogue's stages read `build/lineage/`'s
-  membership files, so `build:catalog` names membership as their `upstream`
-  (`upstreamLineage`, one per build over its layout, hashed once per commit):
-  when membership's previous or current header's input map is the base
-  commit's (`acceptedFiles`, the same comparison over membership's own
-  recorded map, with the current header's paths as the branch's), its
-  `files` map is those files' hash at the base, the same bytes sha1 the input
-  map holds. Any other ignored input stays `unknown`.
-- An LFS input whose base content is not in the local LFS store; it is never
-  fetched.
+- A git-ignored input that is not a lineage file, or is one whose stage has no
+  header matching the base: [Git-ignored inputs](#git-ignored-inputs).
+- An LFS input whose base content is not in the local LFS store; the verdict
+  never fetches it. CI's pull-request jobs hold the objects of HEAD's first
+  parent, main as the PR is merged onto it, beside their own
+  ([`lfs-data`](/.github/workflows/README.md#testyml)), so a PR that changes
+  an LFS table is compared. A stack member's first parent is the branch below
+  it, so a table that a lower branch changed stays `unknown` there.
 
 A pinned merge-base copy in `lineage.previous/` is held to the same check.
 `--any-baseline` accepts a refused baseline anyway, and `--against <dir>`
 diffs against that directory instead. A refused diff fails nothing: the
 stage's lineage still lands, no diff is written, and a stale one is deleted,
 so a missing report is visible rather than out of date.
+
+## Git-ignored inputs
+
+Git holds no copy of a build output, so its hash at the base comes from the
+stage that wrote it. `upstreamFilesAt` (`../stage-lineage.ts`) finds that stage
+from the headers in `build/lineage/`, by the file names each records: the
+input map decides which stages are upstream, and no step names them. When the
+stage's previous or current header's input map is the base commit's
+(`acceptedFiles`, the same comparison over that stage's own recorded map, with
+the current header's paths as the branch's), its `files` map is those files'
+hash at the base, the same bytes sha1 the input map holds. An ignored input of
+that stage is followed the same way.
+
+Known at the base: every `build/lineage/<stem>.tsv.gz`. Today the steps that
+write lineage read four, all in `build:catalog`: membership's two files and
+pairs' two. No other ignored file has a recorded hash, so a lineage-writing
+step that read one would have every diff refused;
+`../ignored-inputs.test.ts` fails on it, over the loaded step table.
+
+One step's stages share the input map they are handed, so its upstream stages
+and its own base map are each hashed once per build, in the first stage's
+timed window.
 
 ## On main
 

@@ -1,7 +1,7 @@
 // One stage's lineage for its emitArtifacts call: render, header, baseline verdict, diff, budget. See README.md#run-to-run-diff.
 
 import { existsSync } from 'node:fs';
-import { relative } from 'node:path';
+import { relative, resolve } from 'node:path';
 import { performance } from 'node:perf_hooks';
 
 import type { FileHashes } from '../../util/build-stamp';
@@ -14,14 +14,16 @@ import {
   ACCEPT_ANY_BASELINE_FLAG, AGAINST_FLAG, acceptedFiles, baseAt, planBaseline, type BaselineContext, type BaselineSource,
   type InputsAt,
 } from './baseline/lineage-header-pure';
-import { readStageHeader, stageEmission, stageProvenance, streamLineage } from './lineage-io';
+import {
+  readHeader, readStageHeader, recordedStages, stageEmission, stageProvenance, streamLineage, type RecordedStage,
+} from './lineage-io';
 import { invariantCheck, invariantViolations, type LineageInvariant } from './invariants/lineage-invariant-pure';
 import { phaseClock } from './storage/phase-clock-pure';
 import { LINEAGE_LAYOUT } from './storage/lineage-layout-pure';
 import { foldStageLines, sortLineageLines, stageLineageText, type LineageLine } from './lineage-row-pure';
 import type { StageCodes, StageCounts } from './reason-codes/reason-codes-pure';
 import {
-  stageFile, stageFileName, type LineageLayout, type StageLineageSpec, type StageOutputKey,
+  stageFile, type LineageLayout, type StageLineageSpec, type StageOutputKey,
 } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
 
 /** The stage's measured cost, pinned so lineage cannot quietly grow. See storage/README.md#format-and-budgets. */
@@ -49,8 +51,6 @@ export interface StageLineageRun<F extends string, S extends string> {
   /** Checked over `lines`; a violation fails the emission. */
   readonly invariants: readonly LineageInvariant[];
   readonly argv: readonly string[];
-  /** The stages whose `build/lineage/` files are among `inputs`. See baseline/README.md. */
-  readonly upstream?: UpstreamLineage;
 }
 
 export interface StageLineageEmission<F extends string, S extends string> {
@@ -87,12 +87,10 @@ function baselineSource<F extends string, S extends string>(run: StageLineageRun
   return { kind: 'checkout', header: readStageHeader(run.layout.current, run.spec) };
 }
 
-export type Known =
-  | { readonly kind: 'known'; readonly hashes: FileHashes }
-  | { readonly kind: 'failed'; readonly reason: string };
-
-/** Each `(commit, paths)` hashed once; a failure to hash is a refusal, never a failed build. */
-export function inputsAtFrom(handed: FileHashes, known: (commit: string) => Known): InputsAt {
+/** Each `(commit, paths)` hashed once; a failure to hash is a refusal, never a failed build. `known`: what git-ignored paths hold at a commit. */
+export function inputsAtFrom(
+  handed: FileHashes, known: (commit: string, paths: readonly string[]) => FileHashes,
+): InputsAt {
   const memo = new Map<string, HashesAt>();
   return (commit, paths) => {
     let key = commit;
@@ -101,10 +99,7 @@ export function inputsAtFrom(handed: FileHashes, known: (commit: string) => Know
       key = `${commit}\0${listed.join('\0')}`;
       const held = memo.get(key);
       if (held !== undefined) return held;
-      const upstream = known(commit);
-      const at: HashesAt = upstream.kind === 'failed'
-        ? { kind: 'unknown', reason: upstream.reason }
-        : inputHashesAt(commit, onDiskHashes(listed, handed), REPO_ROOT, upstream.hashes);
+      const at = inputHashesAt(commit, onDiskHashes(listed, handed), REPO_ROOT, known(commit, listed));
       memo.set(key, at);
       return at;
     } catch (err) {
@@ -115,43 +110,40 @@ export function inputsAtFrom(handed: FileHashes, known: (commit: string) => Know
   };
 }
 
-export interface UpstreamLineage {
-  /** Each upstream stage's files as `commit` holds them, by repo-relative path; hashed once per commit. */
-  readonly filesAt: (commit: string) => Known;
-}
+/** Which of `paths` a lineage stage wrote, each as `commit` holds it. See baseline/README.md#the-verdict--one-map-comparison. */
+export function upstreamFilesAt(layout: LineageLayout): (commit: string, paths: readonly string[]) => FileHashes {
+  const stages = recordedStages(layout.current);
+  const memo = new Map<string, FileHashes>();
+  const inputsAt = inputsAtFrom({}, filesAt);
 
-export function upstreamLineage(layout: LineageLayout, specs: readonly StageLineageSpec<string>[]): UpstreamLineage {
-  const memo = new Map<string, Known>();
-  return {
-    filesAt: (commit) => {
-      let known = memo.get(commit);
-      if (known === undefined) memo.set(commit, known = upstreamFiles(layout, specs, commit));
-      return known;
-    },
-  };
-}
-
-/** From the first of each stage's headers whose inputs are `commit`'s. */
-function upstreamFiles(layout: LineageLayout, specs: readonly StageLineageSpec<string>[], commit: string): Known {
-  const hashes: Record<string, string> = {};
-  try {
-    for (const spec of specs) {
-      const headers = [readStageHeader(layout.previous, spec), readStageHeader(layout.current, spec)];
-      const current = headers[1];
-      const read = current.kind === 'read' ? Object.keys(current.header.inputs) : [];
-      const files = acceptedFiles(headers, {
-        base: { kind: 'fixed', commit, paths: () => read },
-        inputsAt: inputsAtFrom({}, () => ({ kind: 'known', hashes: {} })),
-      });
-      if (files === null) continue;
-      for (const stem of spec.files) {
-        hashes[relative(REPO_ROOT, stageFile(layout.current, stem))] = files[stageFileName(stem)];
-      }
-    }
-  } catch (err) {
-    return { kind: 'failed', reason: `upstream lineage: ${err instanceof Error ? err.message : String(err)}` };
+  function stageFilesAt(commit: string, { stage, files, inputs }: RecordedStage): FileHashes {
+    const key = `${commit}\0${stage}`;
+    const held = memo.get(key);
+    if (held !== undefined) return held;
+    const headers = [layout.previous, layout.current].map((dir) => readHeader(dir, stage, files));
+    const accepted = acceptedFiles(headers, { base: { kind: 'fixed', commit, paths: () => Object.keys(inputs) }, inputsAt }) ?? {};
+    const at = Object.fromEntries(Object.entries(accepted).map(([name, hash]) => [relative(REPO_ROOT, resolve(layout.current, name)), hash]));
+    memo.set(key, at);
+    return at;
   }
-  return { kind: 'known', hashes };
+
+  function filesAt(commit: string, paths: readonly string[]): FileHashes {
+    const asked = new Set(paths);
+    const wrote = (stage: RecordedStage) => stage.files.some((name) => asked.has(relative(REPO_ROOT, resolve(layout.current, name))));
+    return Object.assign({}, ...stages.filter(wrote).map((stage) => stageFilesAt(commit, stage)));
+  }
+  return filesAt;
+}
+
+/** A step hands every stage one input map, so its stages share one memo. */
+const stepInputsAt = new WeakMap<FileHashes, { readonly layout: LineageLayout; readonly inputsAt: InputsAt }>();
+
+function inputsAtFor({ layout, inputs }: { readonly layout: LineageLayout; readonly inputs: FileHashes }): InputsAt {
+  const held = stepInputsAt.get(inputs);
+  if (held?.layout === layout) return held.inputsAt;
+  const inputsAt = inputsAtFrom(inputs, upstreamFilesAt(layout));
+  stepInputsAt.set(inputs, { layout, inputsAt });
+  return inputsAt;
 }
 
 function baselineContext<F extends string, S extends string>(run: StageLineageRun<F, S>): BaselineContext | null {
@@ -162,7 +154,7 @@ function baselineContext<F extends string, S extends string>(run: StageLineageRu
       { onMainBranch: onMainBranch(), commit: headCommit() }, mergeBase, inHeadHistory,
       () => Object.keys(run.inputs),
     ),
-    inputsAt: inputsAtFrom(run.inputs, (commit) => run.upstream?.filesAt(commit) ?? { kind: 'known', hashes: {} }),
+    inputsAt: inputsAtFor(run),
   };
 }
 
@@ -174,7 +166,6 @@ export type NamedStage<F extends string, S extends F, C extends StageCodes<strin
   readonly budget: LineageBudget;
   readonly invariants: readonly LineageInvariant[];
   readonly inputs: FileHashes;
-  readonly upstream?: UpstreamLineage;
 } & ([Exclude<F, S>] extends [never]
   ? { readonly siblings?: never }
   : { readonly siblings: () => Readonly<Record<Exclude<F, S>, string | Uint8Array>> });
@@ -182,7 +173,7 @@ export type NamedStage<F extends string, S extends F, C extends StageCodes<strin
 export function namedStageRun<F extends string, S extends F, C extends StageCodes<string, S>>(
   stage: NamedStage<F, S, C>,
 ): StageLineageRun<F, S> {
-  const { spec, codes, siblings, upstream } = stage;
+  const { spec, codes, siblings } = stage;
   return {
     layout: LINEAGE_LAYOUT,
     spec,
@@ -194,7 +185,6 @@ export function namedStageRun<F extends string, S extends F, C extends StageCode
     budget: stage.budget,
     invariants: stage.invariants,
     argv: process.argv.slice(2),
-    ...(upstream === undefined ? {} : { upstream }),
   };
 }
 
