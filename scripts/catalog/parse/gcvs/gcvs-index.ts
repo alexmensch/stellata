@@ -26,7 +26,7 @@ export interface GcvsIndex {
   readonly sizes: GcvsTableSizes;
 }
 
-export function gcvsIndex(main: GcvsMain, xref: VarStarXref, published: ReadonlyMap<string, PublishedValues> = new Map()): GcvsIndex {
+export function gcvsIndex(main: GcvsMain, xref: VarStarXref, published: ReadonlyMap<string, PublishedValues>): GcvsIndex {
   for (const name of published.keys()) {
     if (main.get(name)?.dustDimmed !== true) throw new Error(`${DUST_DIMMED_PUBLISHED.file}: ${name} is no dust-dimmed GCVS entry. ${DUST_DIMMED_PUBLISHED.hint}`);
   }
@@ -50,7 +50,7 @@ export function gcvsIndex(main: GcvsMain, xref: VarStarXref, published: Readonly
   };
 }
 
-export const NO_GCVS: GcvsIndex = gcvsIndex(new Map(), { byHip: new Map(), byHd: new Map(), byGaia: new Map() });
+export const NO_GCVS: GcvsIndex = gcvsIndex(new Map(), { byHip: new Map(), byHd: new Map(), byGaia: new Map() }, new Map());
 
 /** The dust-dimmed stars among the manifest's records, by what a component is bound to. */
 export interface DustDimmedStars {
