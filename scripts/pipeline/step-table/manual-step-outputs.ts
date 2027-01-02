@@ -41,6 +41,10 @@ export const MANUAL_STEPS: readonly ManualStep[] = [
     'scripts/refresh/gaia-whole-table/gaia-whole-table-outputs.ts', 'GAIA_NSS_OUTPUTS',
   ),
   tsManual(
+    { kind: 'pull', inputs: [] }, 'refresh:gaia-pulsators', 'scripts/refresh/gaia-whole-table/refresh-gaia-pulsators.ts',
+    'scripts/refresh/gaia-whole-table/gaia-whole-table-outputs.ts', 'GAIA_PULSATORS_OUTPUTS',
+  ),
+  tsManual(
     { kind: 'pull', inputs: [DATA_FILES.astrometryRequest] }, 'refresh:gaia-astrometry', 'scripts/refresh/gaia-request/refresh-gaia-astrometry.ts',
     'scripts/refresh/gaia-request/gaia-request-outputs.ts', 'GAIA_ASTROMETRY_OUTPUTS',
   ),

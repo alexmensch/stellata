@@ -196,7 +196,7 @@ export function pulsationRadiusFactor(pulsRho: number, phase: PulsationPhase): n
 /** `pulsationRadiusFactor` over a catalog index, for callers holding no
  *  phase of their own. */
 export function livePulsationRadiusFactor(
-  catalog: Pick<Catalog, 'periodDays' | 'amplitudeMag' | 'pulsRho'>,
+  catalog: Pick<Catalog, 'periodDays' | 'amplitudeMag' | 'pulsRho' | 'pulsationCode'>,
   idx: number,
   suppressPulsation: Float32Array | null | undefined,
   u: Pick<StarPhysicsUniforms, 'uPulsationClock'>,

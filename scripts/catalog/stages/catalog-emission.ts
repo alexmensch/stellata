@@ -148,6 +148,7 @@ export function catalogEmission(
       { stage: 'multiplicity', block: { kind: 'counted', counts: passes.multiplicityEmission.counts } },
       { stage: derivedStage('multiplicity'), block: { kind: 'counted', counts: passes.multiplicityDerived } },
       { stage: 'gcvs', block: { kind: 'counted', counts: passes.gcvsCounts } },
+      { stage: 'pulsation-anchor', block: { kind: 'counted', counts: passes.pulsationAnchorCounts } },
       { stage: 'allocation', block: { kind: 'counted', counts: allocated.emission.counts } },
       { stage: 'naming', block: { kind: 'counted', counts: { ...final.namingEmission.counts, ...naming.starNamingCounts } satisfies NamingCounts } },
       { stage: derivedStage('naming'), block: { kind: 'counted', counts: namingDerived } },

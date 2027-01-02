@@ -1,5 +1,5 @@
 // Per-type variable-star pulsation params (radius-swing ρ, colour-swing
-// ΔB−V), which the star vertex stage looks up by iVarType. See
+// ΔB−V), which the star vertex stage looks up by class code. See
 // /docs/science-stellar-modelling.md#variable-star-pulsation.
 import {
   VAR_TYPE_MIRA,

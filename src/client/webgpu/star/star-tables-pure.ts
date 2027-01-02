@@ -27,7 +27,7 @@ export function buildStaticTable(sources: StaticFieldSources, count: number): Fl
 }
 
 /** `buildStaticTable` over one record window. The table is a COPY of the
- *  twelve source columns, so a progressive load that refills the columns
+ *  source columns, so a progressive load that refills the columns
  *  alone never reaches the GPU — the window has to be re-interleaved and
  *  its range flagged on the storage attribute. */
 export function writeStaticTable(

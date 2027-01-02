@@ -2,6 +2,7 @@
 // distance against SIMBAD's published values. Run: `pnpm run
 // validate:simbad`. See /scripts/catalog/validate/README.md#validation-harness-1.
 
+import { quantile } from '../../util/quantile-pure';
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -23,7 +24,6 @@ import { percentOf } from '../../util/counts/tally-pure';
 import { REPO_ROOT } from '../../util/paths';
 import { artifactRows } from '../../util/sources/source';
 import { SIMBAD_SAMPLE } from './simbad-sample-source';
-import { ascending } from '../../../src/astro-core/order-pure';
 
 const DEFAULT_REPORT_PATH = resolve(REPO_ROOT, 'docs/validation-residuals.md');
 
@@ -91,18 +91,6 @@ export interface PercentileStats {
   absP50: number;
   absP95: number;
   absP99: number;
-}
-
-/** O(n log n) sort-then-index quantile. Returns NaN when `values` is
- *  empty so callers can branch cleanly. */
-export function quantile(values: readonly number[], q: number): number {
-  if (values.length === 0) return NaN;
-  const sorted = [...values].sort(ascending);
-  const idx = (sorted.length - 1) * q;
-  const lo = Math.floor(idx);
-  const hi = Math.ceil(idx);
-  if (lo === hi) return sorted[lo];
-  return sorted[lo] + (sorted[hi] - sorted[lo]) * (idx - lo);
 }
 
 export function summarise(values: readonly number[]): PercentileStats {

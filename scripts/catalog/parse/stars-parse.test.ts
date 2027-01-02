@@ -282,10 +282,10 @@ describe('readStars record layout', () => {
     const { stars: [star] } = readStarsDiscarding(manifestRows([AT_ORIGIN_SIGHTLINE]), {
       ...BASE_OPTIONS, directions: AT_ORIGIN_DIRECTIONS(), gliese: glieseParallaxes([{ gl: ORIGIN_GL, distPc: 100 }]),
     });
-    const { desigCon, iauName, eponym, bayer, bayerSup, bayerComponent, gould, gouldHalf, aliases, companionIdx, periodDays, amplitudeMag, varType, pairComponent, gcvsName } = makeStar();
+    const { desigCon, iauName, eponym, bayer, bayerSup, bayerComponent, gould, gouldHalf, aliases, companionIdx, periodDays, amplitudeMag, varType, gcvsEpochJd, pairComponent, gcvsName } = makeStar();
     const naming: NamingFields = { desigCon, iauName, eponym, bayer, bayerSup, bayerComponent, gould, gouldHalf, aliases };
     const multiplicity: MultiplicityFields = { companionIdx };
-    const variable: VariableFields = { periodDays, amplitudeMag, varType, pairComponent, gcvsName };
+    const variable: VariableFields = { periodDays, amplitudeMag, varType, gcvsEpochJd, pairComponent, gcvsName };
     for (const group of [naming, multiplicity, variable]) Object.assign(star, group);
     expect(isFast(star)).toBe(true);
   });

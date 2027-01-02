@@ -1,6 +1,6 @@
 # Catalog record — the on-disk contract
 
-The shapes the build writes and the runtime reads: the v11 `catalog.bin` record
+The shapes the build writes and the runtime reads: the v12 `catalog.bin` record
 layout with both directions of its codec, the record order, the transport chunk
 plan, and the
 `search-index.json` wire entry. `catalog-pure.ts` is the single statement of
@@ -12,7 +12,7 @@ viewer's readers all import it, and it imports nothing
 
 ```
 src/catalog-format/record/
-  catalog-pure.ts (+ test)        The v11 binary layout and its codec, the
+  catalog-pure.ts (+ test)        The v12 binary layout and its codec, the
                                   chunk plan, the SearchEntry wire shape, the
                                   DistVia enum, the record's field
                                   encodings, the aliased-id index the
@@ -78,9 +78,10 @@ Three consequences for anything addressing a record by index:
 ## Binary catalog format (`public/catalog.bin.<i>` + manifest)
 
 Fixed-size records in apparent-V order ([Record order](#record-order)). Current version is
-**v11** with a 100-byte stride. Magic and version step together
-(v3=`HYG3` … v9=`HYG9`, v10=`HYGA`, v11=`HYGB` — the field is four ASCII bytes,
-so v10 on takes the next character rather than a second digit). v11 states the
+**v12** with a 104-byte stride. Magic and version step together
+(v3=`HYG3` … v9=`HYG9`, v10=`HYGA`, v11=`HYGB`, v12=`HYGC` — the field is four ASCII bytes,
+so v10 on takes the next character rather than a second digit). v12 appended the
+pulsation phase as `float32` at byte 100; v11 states the
 variability period as `float32` days at byte 96 and the amplitude as a `uint16`
 in 0.001 mag at byte 38; v10 moved the name table
 ahead of the records and changed no record byte; v9 added a `uint8`
@@ -98,8 +99,8 @@ keyed by the v5 `gaia_source_id` field — see [Gaia DR3 Apsis surfacing](../../
 for its coverage and the runtime colour-LUT re-key it enables.
 
 - Header (32 bytes)
-  - 0–3   ASCII `HYGB`
-  - 4–7   `uint32` version (currently 11)
+  - 0–3   ASCII `HYGC`
+  - 4–7   `uint32` version (currently 12)
   - 8–11  `uint32` count
   - 12–15 `uint32` nameTableOffset (= `HEADER_SIZE`; readers indirect through
                           the field rather than assuming it)
@@ -108,7 +109,7 @@ for its coverage and the runtime colour-LUT re-key it enables.
 - Name table, then records. **Record 0 starts at
   `nameTableOffset + nameTableLength`**, which `recordsOffset(header)` is the
   single statement of — no reader adds `HEADER_SIZE` to reach a record.
-- Record (100 bytes per star)
+- Record (104 bytes per star)
   - 0–11  `float32 × 3`  x, y, z in parsecs (equatorial, Sol at origin)
   - 12–15 `float32`      absmag — **intrinsic** (de-extincted). The build
                           subtracts the Sol→star
@@ -208,6 +209,10 @@ for its coverage and the runtime colour-LUT re-key it enables.
   - 88–91 `float32`      **vy** — space-motion velocity y (pc/yr).
   - 92–95 `float32`      **vz** — space-motion velocity z (pc/yr).
   - 96–99 `float32`      **variability period** in days (0 = not variable)
+  - 100–103 `float32`    **phaseAtJ2000** — the cycle fraction at J2000.0, 0 =
+                          maximum light. NaN (`NO_PHASE`) = no observed maximum
+                          anchors it, as on every class but Cepheids and RR Lyrae
+                          ([Pulsation anchors](/scripts/catalog/parse/pulsation-anchor/README.md)).
 - Name table: length-prefixed UTF-8 strings (`uint16` length then bytes).
   **Offset 0 is reserved** as the "no name" sentinel (2 zero bytes of
   padding); real names start at offset ≥ 2. It sits **ahead of** the records
@@ -232,7 +237,7 @@ written per variability class.
 
 The byte plan above is encoded once in `src/catalog-format/record/catalog-pure.ts` as
 `HEADER_LAYOUT`, `RECORD_LAYOUT`, `RECORD_FIELD_KINDS`, `HEADER_SIZE`,
-`RECORD_SIZE`, `MAGIC`, `BINARY_VERSION`, `NO_COMPANION`, and `NO_APSIS`.
+`RECORD_SIZE`, `MAGIC`, `BINARY_VERSION`, `NO_COMPANION`, `NO_APSIS`, and `NO_PHASE`.
 Writer (`../../../scripts/catalog/record/encode-catalog-pure.ts`), runtime reader
 (`src/client/loaders/catalog-loader.ts`), and the verify tool
 (`../../../scripts/catalog/validate/verify-catalog.ts`) all index off those constants —
@@ -303,7 +308,7 @@ reconstructs the source buffer byte-for-byte.
 limit). Two things follow from the ramp, and both are the point:
 
 - **Chunk 0 is the first-paint payload.** Measured on today's build:
-  **<!-- count:build-catalog/recordsInFirstChunk -->10,413<!-- /count --> records, 731 KB gzipped, ending at apparent V 6.65** — in
+  **<!-- count:build-catalog/recordsInFirstChunk -->10,012<!-- /count --> records, 703 KB gzipped, ending at apparent V 6.61** — in
   apparent-V order ([Record order](#record-order)) that is the naked-eye sky, and it is
   smaller than every other artifact boot fetches, so the star catalogue
   stops being the thing first paint waits on. `recordsInFirstChunk` in
@@ -314,21 +319,22 @@ limit). Two things follow from the ramp, and both are the point:
 - **Each chunk roughly doubles the star count until the ramp tops out**,
   which is a near-constant perceptual step (a magnitude is ~2.5× the count,
   so a doubling is ~0.75 mag). Past the 16 MiB ceiling each chunk is a flat
-  ~168k records instead, ~0.3 mag apiece at this density. Measured,
+  ~161k records instead, ~0.3 mag apiece at this density. Measured,
   cumulative, today's <!-- count:build-catalog/recordCount -->980,862<!-- /count -->-record build; the build prints this table's
   `records` and `faintest V` columns on every run:
 
   | chunk | raw | gz | cumulative gz | records | faintest V |
   | --- | --- | --- | --- | --- | --- |
-  | 0 | 1 MiB | 731 KB | 731 KB | <!-- count:build-catalog/recordsInFirstChunk -->10,413<!-- /count --> | 6.65 |
-  | 1 | 2 MiB | 1.49 MB | 2.22 MB | 31,384 | 7.65 |
-  | 2 | 4 MiB | 2.96 MB | 5.18 MB | 73,327 | 8.44 |
-  | 3 | 8 MiB | 5.81 MB | 10.99 MB | 157,213 | 9.18 |
-  | 4 | 16 MiB | 11.44 MB | 22.43 MB | 324,986 | 9.91 |
-  | 5 | 16 MiB | 11.31 MB | 33.74 MB | 492,758 | 10.33 |
-  | 6 | 16 MiB | 11.28 MB | 45.02 MB | 660,530 | 10.64 |
-  | 7 | 16 MiB | 11.27 MB | 56.29 MB | 828,302 | 10.88 |
-  | 8 | 14.55 MiB | 9.98 MB | 66.27 MB | <!-- count:build-catalog/recordCount -->980,862<!-- /count --> | 26.60 |
+  | 0 | 1 MiB | 703 KB | 703 KB | <!-- count:build-catalog/recordsInFirstChunk -->10,012<!-- /count --> | 6.61 |
+  | 1 | 2 MiB | 1.43 MB | 2.14 MB | 30,177 | 7.61 |
+  | 2 | 4 MiB | 2.84 MB | 4.98 MB | 70,507 | 8.41 |
+  | 3 | 8 MiB | 5.58 MB | 10.56 MB | 151,167 | 9.14 |
+  | 4 | 16 MiB | 10.96 MB | 21.52 MB | 312,486 | 9.87 |
+  | 5 | 16 MiB | 10.83 MB | 32.36 MB | 473,805 | 10.29 |
+  | 6 | 16 MiB | 10.79 MB | 43.15 MB | 635,125 | 10.60 |
+  | 7 | 16 MiB | 10.78 MB | 53.93 MB | 796,444 | 10.84 |
+  | 8 | 16 MiB | 10.71 MB | 64.64 MB | 957,764 | 11.56 |
+  | 9 | 2.29 MiB | 1.33 MB | 65.98 MB | <!-- count:build-catalog/recordCount -->980,862<!-- /count --> | 26.60 |
 
   The last row's faintest V is a promoted companion at 3.6 pc with M_V 28.8,
   not a bad sort — the column is each chunk's faintest, so it tracks the
