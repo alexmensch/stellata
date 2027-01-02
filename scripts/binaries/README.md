@@ -65,8 +65,17 @@ scripts/binaries/
   build-binaries.ts (+ test)      build:binaries: runStages calls Stages
                                   1-6 in order, 3-6 reading SIMBAD under
                                   Stage 2's letters
-                                  (resolve/README.md#simbads-letters),
-                                  then main hands
+                                  (resolve/README.md#simbads-letters);
+                                  binariesDecisions cuts their results to
+                                  what they decided (#heap). The test
+                                  runs the stages over the committed
+                                  inputs, holds the records to the
+                                  committed multiples.tsv and Stage 7's
+                                  counts to the count snapshot, byte for
+                                  byte, and runs the spot-check
+                                  (pnpm run test:spotcheck,
+                                  resolve/README.md#the-spot-check).
+  binaries-emission.ts            BinariesDecisions, and binariesEmission:
                                   multiples.tsv, the binding verdicts and
                                   the component-binding
                                   (resolve/README.md#binding-lineage),
@@ -80,18 +89,10 @@ scripts/binaries/
                                   (multiples/README.md#anchors-lineage)
                                   and masses
                                   (multiples/README.md#masses-lineage)
-                                  lineage stages
-                                  to emitArtifacts behind the row bands, the
+                                  lineage stages, behind the row bands, the
                                   companions-at-one-place check
                                   (load/coincident/README.md#the-check) and
-                                  Stage 7's count snapshot check. The test
-                                  runs the stages over the committed
-                                  inputs, holds the records to the
-                                  committed multiples.tsv and Stage 7's
-                                  counts to the count snapshot, byte for
-                                  byte, and runs the spot-check
-                                  (pnpm run test:spotcheck,
-                                  resolve/README.md#the-spot-check).
+                                  Stage 7's count snapshot check.
   build-binaries-nss-tie-order    The stages again with each Gaia NSS
     .test.ts                      source's solutions reversed: multiples.tsv
                                   must not move. Its own file because two
@@ -306,6 +307,18 @@ absmag-from-Δmag).
 
 Build-time statistics for every step land in snapshot JSONs, each
 gating the step's emission; `--update-snapshots` refreshes them.
+
+## Heap
+
+`main` is a chain of two stages
+([A step is a chain of stages](../util/heap-budget/README.md#a-step-is-a-chain-of-stages)).
+`BinariesDecisions` is all that crosses from the first to the second, and it
+holds no reference table: of Stage 1's it carries the calibrated Gaia row of
+each source a component binds (`boundGaiaRows`, for the astrometry lineage's
+calibration rows), the fates of the WDS rows Stage 1 dropped, merged or left
+blank, the stages' tallies and the checks. A lineage stage that needs another
+table takes the rows it reads through `BinariesDecisions`, cut to the bound
+components, never the table.
 
 ## Pairs lineage
 
