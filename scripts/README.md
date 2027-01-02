@@ -191,13 +191,6 @@ process is gone is cleared on sight.
   every stamp: it takes the next free slot, before every job whose command
   has not started, one waiting only on load included, and no job behind it
   starts until it has. Landing tickets keep arrival order among themselves. A running command is never stopped.
-- **Older scripts in the queue.** A worktree on an older branch runs its own
-  `heavy.sh`, whose tickets have no state line and which counts only the names
-  ahead of its own. While such a ticket is live, `--landing` joins in arrival
-  order and says so, because a job sorting in ahead of one already running
-  could exceed the slots; a later landing job joins behind it in turn. An old
-  waiter that arrives after a landing ticket
-  counts it as ahead, like any other.
 - **Load** is the second gate, for work started outside the script (a dev
   server, another session); after `HEAVY_LOAD_WAIT_S` (default 600 s) of load
   at or above the cores, the command runs anyway.
