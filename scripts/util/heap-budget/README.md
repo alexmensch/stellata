@@ -112,17 +112,15 @@ of heap at 1,800 (Node 26.15, 2027-01-02), 45% under the budget.
 
 ### build:catalog
 
-`build:catalog` completes at `--max-old-space-size=3200` and runs out of
-heap at 3,100 (Node 26.15, 2026-12-26, the step run with `--any-baseline` so
-all three record-walk lineage diffs ran, each against a baseline from the same
-inputs). That is 8% under the 3,481 MiB budget (0.85 × 4,096). On
-2026-12-11 (Node 26.7) the same limits held, and one commit before the
-catalogue read calibrated Gaia rows it completed at 3,000 and ran out at 2,925: each row's `parallaxCalibration`
-([Gaia DR3 parallax calibration](../../catalog/distance/gaia-calibration/README.md))
-costs 100–275 MiB over the ~1 M-row Gaia map. Both runs run out while
-reading the membership manifest, the reference tables already held;
-`preAllocationStages` releases them before SID allocation, whose working set
-otherwise pushed the step past the budget. A diff against
+`build:catalog` completes at `--max-old-space-size=3100` and runs out of
+heap at 3,000 (Node 26.15, 2027-01-02, the step run with `--any-baseline` so
+every stage's lineage diff ran, each against a baseline from the same inputs):
+11% under the budget. It runs out at the end of the manifest walk, as the walk
+writes placement's lineage with the reference tables and every walked record
+held, so the walk is where a saving would count. SID allocation's working set
+comes after the reference tables are released
+([Heap](../../catalog/stages/README.md#heap)); beside them it pushed the step
+past the budget. A diff against
 a baseline that differs by many keys holds its changed lines briefly on top
 ([Run-to-run diff](../../catalog/lineage/README.md#run-to-run-diff)), which
 this figure does not include.
