@@ -77,7 +77,7 @@ A feed reads what the catalogue prints, before our corrections, through
   them ([The merge](/scripts/binaries/load/coincident/README.md#the-merge)).
 
 The rest have no cell to compare: a V/70A position or parallax, a SIMBAD
-component letter, AT-HYG's TYC and a WDS pair row. Those close by hand.
+component letter, AT-HYG's TYC and a WDS pair rejected as optical. Those close by hand.
 
 ## Drafting a report
 
