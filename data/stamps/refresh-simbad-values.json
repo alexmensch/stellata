@@ -1,17 +1,13 @@
 {
   "inputs": {},
   "outputs": {
-    "data/simbad/simbad_values.tsv": "13f7790c138c26ffebc93cee144c04412f93d2b9"
+    "data/simbad/simbad_values.tsv": "0c3ce5d4b92194da380f6d109f771f6d230da252"
   },
   "query": "db54bdbf566b8e5a0835e1ac2e291e00c60cef25",
   "answeredBy": [
     "SIMBAD-Harvard"
   ],
-  "owed": {
-    "request": "ab1a44713e0a9260fdc726b960a702b344dce6a6",
-    "bead": "stellata-hhaw.70.2"
-  },
-  "request": "1cb1ac04a214fc84f607be967c2e3900881da176",
+  "request": "ab1a44713e0a9260fdc726b960a702b344dce6a6",
   "requestFrom": [
     "data/membership/membership-manifest.tsv",
     "data/gaia/gaia_dr3_astrometry.tsv",

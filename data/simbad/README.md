@@ -13,7 +13,7 @@ simbad_sample.tsv          ~5.7 MB, LFS. Stratified random 50k stars.
 simbad_sptype.tsv          ~66 MB, LFS. 966,872 rows. Per-source sp_type /
                            sp_qual / sp_bibcode / otype + HIP / Gaia DR3 /
                            TYC / GJ cross-IDs; the resolver keys all four.
-simbad_values.tsv          ~29 MB, LFS. 115,634 rows. Bibcoded rv,
+simbad_values.tsv          ~29 MB, LFS. 115,661 rows. Bibcoded rv,
                            parallax, PM, coordinates and B/V fluxes for
                            the /docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers value cohort — see README.md#the-values-pull.
 simbad_wds_xids.tsv        ~1.2 MB, LFS. Per-WDS-component (Gaia DR3,
@@ -66,8 +66,8 @@ costs is visible in the pull's own report, which prints values reached
 before it prints values shipped.
 
 **The request set is an enumerated cohort, not the catalogue.** It is the
-**membership manifest** rows a [§ 5](/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers) value tier can reach — 120,861 of the
-manifest's rows (12.4%, 2026-12-31), keyed `gaia_source_id` → HIP → TYC → GJ. That first number is the
+**membership manifest** rows a [§ 5](/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers) value tier can reach — 120,883 of the
+manifest's rows (12.4%, 2027-01-02), keyed `gaia_source_id` → HIP → TYC → GJ. That first number is the
 row count of `membershipKeys(manifest, valueCohort(…))`
 over the committed manifest and both Gaia 5p tables, so calling the predicate
 directly re-derives it in seconds and costs no network.
@@ -83,35 +83,35 @@ tables state every [§ 5](/docs/catalog-driver.md#5-per-field-cascades-and-rescu
 and what an identity-only predicate loses — is
 [The cohort is two questions](/scripts/refresh/simbad/README.md#the-cohort-is-two-questions-and-the-manifest-answers-one).
 
-Coverage over the cohort, measured at the 2026-12-31 pull (<!-- count:build-catalog/simbadValuesEntries -->115,634<!-- /count --> oids, up
+Coverage over the cohort, measured at the 2027-01-02 pull (<!-- count:build-catalog/simbadValuesEntries -->115,661<!-- /count --> oids, up
 from 74,446 at the 2026-09-08 pull, before the magnitude term). Every count below is
 what **ships**, i.e. post-policy — the file holds no unbibcoded value, so each
 field's value count equals its bibcode count.
 
 | Field | Reaches a shipped value |
 |---|---|
-| coordinates | 115,633 (100.0%) |
-| proper motion | 115,224 (99.6%) |
-| parallax | 108,754 (94.1%) |
-| flux V | 100,786 (87.2%) |
-| flux B | 100,517 (86.9%) |
-| radial velocity | 50,722 (43.9%) |
+| coordinates | 115,660 (100.0%) |
+| proper motion | 115,252 (99.6%) |
+| parallax | 108,783 (94.1%) |
+| flux V | 100,792 (87.1%) |
+| flux B | 100,518 (86.9%) |
+| radial velocity | 50,733 (43.9%) |
 
 **The two fluxes are the sparsest fields after rv, and the bibcode policy is
-why.** They sit at 87.2% and 86.9% against parallax's 94.1% and PM's 99.6%,
+why.** They sit at 87.1% and 86.9% against parallax's 94.1% and PM's 99.6%,
 because `allfluxes` — the view whose B/V coverage is wider — carries no bibcode
 at all, so the long-format `flux` table is the only consumable source and an
-unattributable value is dropped whole: the 2026-12-31 pull's report counts
-10,582 B and 9,290 V values reached and dropped. The committed file holds no
+unattributable value is dropped whole: the 2027-01-02 pull's report counts
+10,590 B and 9,291 V values reached and dropped. The committed file holds no
 unbibcoded value by construction, so the pull's own report is the only place
 that number is ever read.
 
-**rv Gaia-bibcode skip rule** ([§ 5](/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers)): of the 50,722 rv values in the pull,
-**25,133 carry a Gaia catalogue bibcode** — 23,625 `2018yCat.1345....0G`
+**rv Gaia-bibcode skip rule** ([§ 5](/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers)): of the 50,733 rv values in the pull,
+**25,135 carry a Gaia catalogue bibcode** — 23,627 `2018yCat.1345....0G`
 ([Gaia Collaboration 2018](/data/papers/index.md#gaiacollab2018cat)) and 1,508 `2022yCat.1355....0G` ([Gaia Collaboration 2022](/data/papers/index.md#gaiacollab2022cat)). Those are the values the rv
 cascade must skip on rows whose own 5p gate withheld Gaia rv, so the pull
 cannot launder a withheld value back in. The rest are literature, led by
-`2020AJ....160..120J` ([Jönsson 2020](/data/papers/index.md#jonsson2020), 5,510),
+`2020AJ....160..120J` ([Jönsson 2020](/data/papers/index.md#jonsson2020), 5,513),
 `2006AstL...32..759G` ([Gontcharov 2006](/data/papers/index.md#gontcharov2006), 3,636) and
 `2020AJ....160...83S` ([Steinmetz 2020](/data/papers/index.md#steinmetz2020), 3,231).
 
