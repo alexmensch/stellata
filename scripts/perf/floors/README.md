@@ -151,7 +151,7 @@ meets one.
 of the stream holds still, so the row reads one mode of it: `dear-p50`, the
 median of the samples in the dear mode.** The stream holds a cheap mode near
 0.40–0.45 ms and a dear one near 0.75–1.0, and the cheap mode's share is set
-per run: 2–21 % of the samples in most, 43–60 % in some, on identical code
+per run: under 22 % of the samples in most, 43–60 % in some, on identical code
 (earth's two `uadc-29` runs: 60 % and 2 %). The p10 crosses modes at the first
 range and the median at the second; the dear mode's own median moves by 0.021
 between those two runs, where the whole stream's moves by 0.539.

@@ -151,7 +151,7 @@ time is unchanged — 13.06 ms against 12.68 at earth, the cheap frames split
 by their own sample's mode — so it is not the GPU downclocking, and it is
 uncorrelated with the readback class. The share of the dear mode runs **0 %
 to 58 % across runs of identical code on the M4**, where the median followed
-it and the p10 did not, and **40 % to 98 % on the M6** at sol, earth and lg,
+it and the p10 did not, and from two fifths to nearly all of the samples on the M6 at sol, earth and lg,
 where both follow it and the median of the dear samples does not; at mw120
 and mw50 the dear mode is a minority and the M4's order holds. The statistic
 is chosen per vantage,
