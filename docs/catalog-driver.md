@@ -603,9 +603,9 @@ being retired; the tier after each is its replacement:
 | direction / xyz | SHIPPED — Gaia DR3 5p → HIP2 → Tycho-2 position, PM-propagated to J2016 from its per-star, per-coordinate mean epochs (record's own TYC) → CNS5 astrometry, from the row's own `pos_epoch` (GJ) → SIMBAD coordinates (bibcoded, J2000) → curated (Sol) |
 | space-motion velocity | SHIPPED — PM from whichever tier direction selected (Gaia / HIP2 / Tycho-2 / CNS5 / SIMBAD) + rv; where that tier states a position but no PM, a designation-keyed rescue cascade (Tycho-2 by TYC → CNS5 by GJ → Gliese `V/70A` by GJ → bibcoded SIMBAD, Gaia-bibcode skip rule below) supplies the tangential term, and carries that tier's position to J2016.0 as well so the two read one motion; zero where that too finds nothing |
 | distance | SHIPPED — the smallest-error parallax among Gaia DR3, HIP2 (own HIP, above an S/N floor) and Gliese `V/70A` trigonometric ([The smallest error wins](/scripts/catalog/distance/parallax/README.md#the-smallest-error-wins)); where Gaia wins it, the B-J posterior, else LMC kinematic, else the inversion → CNS5 parallax, ahead of `V/70A` where neither Gaia nor HIP2 measures → SIMBAD `plx_value` (bibcoded) → a bound sibling's clean DR3 parallax → `V/70A` photometric estimate → curated (Sol); no owned parallax is a [§ 6](#6-parity--the-gate-on-any-membership-change) ledger drop — ~~spine printed~~ |
-| V magnitude | SHIPPED — [Riello 2021](/data/papers/index.md#riello2021) transform V = G − f(BP−RP) inside validity → printed HIP V (`I/239` Vmag) → Tycho-2 V = VT − 0.090(BT−VT) ([ESA 1997](/data/papers/index.md#esa1997)) → Gliese `V/70A` printed `Vmag` → curated (Sol). **No SIMBAD flux tier**: Gliese reaches every row Tycho-2 misses, and SIMBAD publishes no `V` flux at all for the nine it would have been asked for |
+| V magnitude | SHIPPED — [Riello 2021](/data/papers/index.md#riello2021) transform V = G − f(BP−RP) inside validity, BP−RP combined with the star's own Tycho-2 entry's, each weighted by its error, where a close neighbour may be mixed into Gaia's ([Whose colour it is](/scripts/catalog/photometry/gaia-photometry/README.md#whose-colour-it-is)) → printed HIP V (`I/239` Vmag) → Tycho-2 V = VT − 0.090(BT−VT) ([ESA 1997](/data/papers/index.md#esa1997)) → Gliese `V/70A` printed `Vmag` → curated (Sol). **No SIMBAD flux tier**: Gliese reaches every row Tycho-2 misses, and SIMBAD publishes no `V` flux at all for the nine it would have been asked for |
 | absmag | always derived from (V, distance) + build-time de-extinction — one code path, no tabulated absmag |
-| ci (B−V) | Gaia Table-5.9 relation, BP−RP ≤ 1.75 → printed `I/239` B−V (HIP) → GSPC synthetic B−V (BP−RP ≤ 3.0, a **measured** bound — see the ci bullet) → intrinsic spectral-class colour → solar — ~~spine `ci`~~ |
+| ci (B−V) | Gaia Table-5.9 relation, BP−RP ≤ 1.75, at the same colour V reads → printed `I/239` B−V (HIP) → GSPC synthetic B−V (BP−RP ≤ 3.0, a **measured** bound — see the ci bullet) → intrinsic spectral-class colour → solar — ~~spine `ci`~~ |
 | spectral string | SIMBAD sp_type (in-tree; request set keyed source_id → HIP → TYC) → unknown — ~~spine `spect` display fallback~~ |
 | radial velocity | SHIPPED — Gaia DR3 `radial_velocity` on a 5p row → SIMBAD `rvz_radvel` (bibcoded; Gaia-bibcode skip rule below) → zero radial term — ~~spine `rv`~~ |
 | constellation (position) | IAU-positional assignment, catalogue-wide — an AT-HYG-free pipeline has no editorial `con` for any row |
@@ -635,7 +635,7 @@ Measured exposure and expected coverage (2026-08-14; pins in
   `spectral_derived` **279** · `solar_fallback` **1,525** — a 1,804-row
   derived residual against the ≈1.0–1.5k this section projected, and the
   right colour family since it is M-class dominated. **No Tycho BT−VT ci
-  tier**: the [ESA 1997](/data/papers/index.md#esa1997) colour transform's validity ends near BT−VT ≈ 1.8,
+  tier for these rows**: the [ESA 1997](/data/papers/index.md#esa1997) colour transform's validity ends near BT−VT ≈ 1.8,
   exactly this population — adopting it would rebuild the out-of-validity
   transform the printed cell embeds. Extending the Table-5.9 relation past
   1.75 is equally inadmissible: note (k) publishes that range **for M
@@ -753,10 +753,10 @@ Measured exposure and expected coverage (2026-08-14; pins in
 
   Those three are pinned as `directionTycho2FromIcrs`, and a further **2** of
   the 43 are `directionTycho2Photocentre` — a `pflag='P'` mean solution, so the
-  position is an unresolved double's light-centre rather than one star's place.
+  position is a pair's light-centre rather than one star's place.
   Both are counted rather than gated: no tier sits below this one for a
-  TYC-keyed row, so gating either would cost the record. The V side of a `P`
-  row is marked a system blend for the same reason.
+  TYC-keyed row, so gating either would cost the record. A V from any
+  Tycho-2 row counts as a system blend.
 
 - **the tangential term on rows no direction tier states a PM for** — SHIPPED
   (`stellata-13dx`). A separate defect from the retirement above, and a

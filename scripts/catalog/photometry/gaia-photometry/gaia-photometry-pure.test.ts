@@ -5,7 +5,7 @@ import {
   calibratedPhotometry,
   polynomial,
 } from './gaia-photometry-pure';
-import { photometry } from './photometry-fixture';
+import { photometry } from '../photometry-fixture';
 
 describe('polynomial', () => {
   // Both published relations are transcribed in ascending powers, so a

@@ -59,7 +59,7 @@ describe('brightnessColourLineageRows', () => {
         refusals: [{ tier: 'simbad', reason: 'gaia_id_contradicts', ref: OTHER_SIMBAD_REF, namespace: 'source_id' }],
       },
       ci: {
-        via: 'spectral_derived', value: 0.65, evidence: [SIMBAD_REF],
+        via: 'spectral_derived', value: { bMinusV: 0.65 }, evidence: [SIMBAD_REF],
         refusals: [{ tier: 'gspc', reason: 'colour_out_of_range', ref: GSPC_REF }],
       },
       dust: { av: 0.123456, ciDereddened: false },
@@ -84,7 +84,7 @@ describe('brightnessColourLineageRows', () => {
       v: { via: 'curated', value: { vMag: -26.74 }, evidence: [], refusals: [] },
       spectral: { via: 'gspspec', value: G2V, evidence: [APSIS_REF], refusals: [] },
       ci: {
-        via: 'printed_hip_bv', value: 0.65, evidence: [HIP_REF],
+        via: 'printed_hip_bv', value: { bMinusV: 0.65 }, evidence: [HIP_REF],
         refusals: [{ tier: 'gaia_relation', reason: 'uncalibrated', ref: PHOTOMETRY_REF }],
       },
       dust,
@@ -130,6 +130,18 @@ describe('brightnessColourLineageRows', () => {
     expect(tycho2(true)).toEqual(['v.tycho2.outside-bt-vt-range']);
   });
 
+  it('codes the Gaia relations by whether Tycho-2\'s colour was weighed in, with its share', () => {
+    const codes = (tycho2Weight: number | null) => summary({
+      kind: 'shipped', key: KEY,
+      v: { via: 'gaia_riello', value: { vMag: 9, tycho2Weight }, evidence: [PHOTOMETRY_REF, TYCHO2_REF], refusals: [] },
+      spectral: { via: 'gspspec', value: G2V, evidence: [APSIS_REF], refusals: [] },
+      ci: { via: 'gaia_relation', value: { bMinusV: 0.5, tycho2Weight }, evidence: [TYCHO2_REF], refusals: [] },
+      dust: null,
+    }).map((r) => (r.params.tycho2_weight === undefined ? r.code : `${r.code} ${r.params.tycho2_weight}`));
+    expect(codes(null)).toEqual(['v.gaia-riello.gaia-colour', 'spectral.gspspec', 'ci.gaia-relation.gaia-colour']);
+    expect(codes(0.87654)).toEqual(['v.gaia-riello.combined-colour 0.877', 'spectral.gspspec', 'ci.gaia-relation.combined-colour 0.877']);
+  });
+
   it('encodes its rows as stage lines that decode back', () => {
     const b: BrightnessColour = { kind: 'v-only', key: 'i259:9', v: { via: 'tycho2', value: { vMag: 9, outsideRange: false }, evidence: [TYCHO2_REF], refusals: [] } };
     const [line] = brightnessColourLineageLines(b);
@@ -147,7 +159,7 @@ describe('the brightness-colour count block', () => {
     kind: 'shipped', key: KEY,
     v: { via: 'printed_hip', value: { vMag: 2.5 }, evidence: [HIP_REF], refusals: [] },
     spectral: { via: 'simbad', value: { ...G2V, namespace: 'tyc' }, evidence: [SIMBAD_REF], refusals: [] },
-    ci: { via: 'gspc', value: 1.9, evidence: [GSPC_REF], refusals: [] },
+    ci: { via: 'gspc', value: { bMinusV: 1.9 }, evidence: [GSPC_REF], refusals: [] },
     dust: null,
   };
   const lines = [tycho2(true), tycho2(false), shipped].flatMap(brightnessColourLineageLines);

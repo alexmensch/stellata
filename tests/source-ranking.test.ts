@@ -24,12 +24,12 @@ const MEASURED = {
     simbad: ['SimbadAstrometry.pm'], gliese: ['V70aAstrometry.pmArcsecYr'],
   },
   V: {
-    gaia: ['GaiaAstrometryRow.gMag', 'GaiaPhotometry.gMag'], hip: ['HipPhotometryTables.vmag', 'IndexInputs.hipVMag'], tycho2: ['Tycho2Row.vtMag'],
+    gaia: ['GaiaAstrometryRow.gMag', 'GaiaPhotometry.gMag', 'CalibratedPhotometry.gMag'], hip: ['HipPhotometryTables.vmag', 'IndexInputs.hipVMag'], tycho2: ['Tycho2Row.vtMag'],
     gliese: ['GlieseRow.vMag'],
   },
   'B−V': {
-    gaia: ['GaiaPhotometry.bpMag', 'GaiaAstrometryRow.bpMag'], hip: ['HipPhotometryTables.bv', 'PhotometrySources.hipBv'], gspc: ['GspcColour.bMinusV'],
-    gliese: ['GlieseRow.bMinusV'],
+    gaia: ['GaiaPhotometry.bpMag', 'GaiaAstrometryRow.bpMag', 'CalibratedPhotometry.bpMag'], hip: ['HipPhotometryTables.bv', 'PhotometrySources.hipBv'], gspc: ['GspcColour.bMinusV'],
+    tycho2: ['Tycho2Row.btMag'], gliese: ['GlieseRow.bMinusV'],
   },
   'spectral type': {
     simbad: ['SimbadSpectralRow.spType'], simbadWds: ['IdentifierIndices.simbadWdsSpectra', 'TypedWdsObject.spType'], msc: ['MscLookup.spectByComp'],
@@ -58,6 +58,8 @@ const ALLOWED: Record<string, string> = {
   'parallax | scripts/catalog/distance/parallax/parallax-cascade.ts': 'the shared order',
   'parallax | scripts/catalog/parse/stars-parse.ts': HANDS_OVER,
   'V | scripts/catalog/photometry/v-magnitude-pure.ts': 'the shared order',
+  'V | scripts/catalog/photometry/gaia-photometry/star-colour-pure.ts': 'the shared order: whose colour the Gaia relations read',
+  'B−V | scripts/catalog/photometry/gaia-photometry/star-colour-pure.ts': 'the shared order: whose colour the Gaia relations read',
   'V | scripts/catalog/membership/binding/binding-evidence.ts': IDENTITY,
   'proper motion | scripts/catalog/membership/positional-witness/positional-witness-pure.ts': IDENTITY,
   'position | scripts/catalog/membership/positional-witness/positional-witness-pure.ts': IDENTITY,
