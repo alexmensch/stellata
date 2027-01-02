@@ -53,7 +53,8 @@ both forms.
 
 Each pull answered by one mirror alone into a scratch folder and compared byte
 for byte with `data/`, whose files CfA had answered (Tycho-2's were since re-pulled
-from IDIA, to the same bytes):
+from IDIA, to the same bytes; the Henry Draper catalogue, answered by IDIA, is
+measured below the table):
 
 | Mirror | Measured | Result |
 |---|---|---|
@@ -64,6 +65,9 @@ from IDIA, to the same bytes):
   `HIP` column when asked for the pull's 17 columns (`Unclosed tag <FIELD
   name="HIP"`) and sends a file with no table, on every try; 14 of them come
   whole. `refresh:classic-ids` therefore fails there and writes nothing.
+- **`henry_draper.tsv`** (2027-01-02): China-VO gives every cell of the whole
+  table the same but the two positions, which were compared on seven rows
+  only, the same there.
 
 China-VO loses its own database for minutes at a time, when it answers `200`
 with an error line or a text reply that stops in its preamble, and IDIA under
