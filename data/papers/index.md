@@ -859,6 +859,17 @@ Gaia Data Release 3 Documentation, Chapter 5 (Photometric data), ESA · [gea.esa
 | G − B quartic in BP − RP (with the G − V cubic gives B − V) | 0.01448, −0.6874, −0.3604, 0.06718, −0.006061; σ 0.0633 | verified | Table 5.9, Johnson-Cousins block | “G − B 0.01448 −0.6874 −0.3604 0.06718 −0.006061 0.0633” |
 | G − B validity range and M-giant-only branch | −0.5 < BP−RP < 4.0; M giants only above BP−RP 1.75 | verified | Table 5.10, note k | “G − B = f(GBP − GRP) is only valid for M giants when GBP − GRP > 1.75” |
 
+<a id="gallenne2023"></a>
+### Gallenne 2023 — The Araucaria project: High-precision orbital parallaxes and masses of binary stars. I. VLTI/GRAVITY observations of ten double-lined spectroscopic binaries
+
+A&A 672, A119 (2023) · [doi:10.1051/0004-6361/202245712](https://doi.org/10.1051/0004-6361/202245712) · [arXiv:2302.12960](https://arxiv.org/abs/2302.12960)
+
+- **Copy:** `acceptedVersion`
+
+| Claim | Value | Status | Page | Passage |
+|---|---|---|---|---|
+| orbital period of LL Aqr, the third of the five systems in the table's lower half | 20.17845(4) d | verified | p. 13, Table 6 | “10.658451(5) 46.81614(3) 20.17845(4) 14.498068(6) 15.269309(6)” |
+
 <a id="gieren2013"></a>
 ### Gieren 2013 — THE ARAUCARIA PROJECT. A DISTANCE DETERMINATION TO THE LOCAL GROUP SPIRAL M33 FROM NEAR-INFRARED PHOTOMETRY OF CEPHEID VARIABLES
 
@@ -2261,6 +2272,8 @@ ApJS 235, 6 · [doi:10.3847/1538-4365/aaa1a5](https://doi.org/10.3847/1538-4365/
 | Prim/Sec/Parent hierarchy labels; '*' = root, 't' = trapezium |  | verified | p. 4, Table 2 note a; Sect. 3.3 | “Two special symbols are used: * means root (system at the highest hierarchical level); t means trapezium-type, non-hierarchical system.” |
 | Orbit T0 is a Besselian year when P is in years, JD−2400000 when P is in days |  | verified | p. 5, Table 4 note a | “a Besselian year if P in years, JD−2400000 if P in days.” |
 | Mass codes: r original publication, v absolute magnitude, a spectral type or colour, s sum over a subsystem, q primary's mass and SB2 mass ratio, m minimum secondary mass of an SB1 |  | verified | p. 4, Table 2 note e | “m – minimum secondary mass for SB1.” |
+| Type codes: e and E an eclipsing binary, E* eclipse time variations |  | verified | p. 4, Table 3 | “Eclipse time variations” |
+| A question mark in the type field marks an uncertain pair |  | verified | p. 6, Sect. 3.6 | “Uncertain pairs have a question mark in the type field.” |
 | Two adjacent levels of a stable hierarchy with coplanar orbits differ in period by more than this factor (after Mardling & Aarseth 2001); every hierarchy with measured periods obeys it | P_out/P_in > 4.7 | verified | p. 8, Sect. 5.1 | “Mardling & Aarseth (2001) requires that in stable hierarchies with coplanar orbits Pout /Pin > 4.7.” |
 
 <a id="tomasko2008"></a>

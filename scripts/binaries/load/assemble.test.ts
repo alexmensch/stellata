@@ -70,7 +70,7 @@ describe('assembleReferenceCatalogs', () => {
     const W = '40000+0000';
     const pair = (components: string, magSec: number) => wdsPair({ wdsId: W, components, magSec });
     const xid: SimbadWdsXid = { wdsId: W, component: 'C', simbadOid: 7, simbadMainId: 'X', gaiaSourceId: '5', hip: null };
-    const verdict: CuratedCoincidence = { wdsId: W, first: companionEntry('AB')!, second: companionEntry('AC')!, verdict: 'one-star', magnitudesFrom: 'second' };
+    const verdict: CuratedCoincidence = { wdsId: W, first: companionEntry('AB')!, second: companionEntry('AC')!, verdict: 'one-star', magnitudesFrom: 'second', reason: 'why' };
     const over: Partial<Stage1Inputs> = {
       wdsSumm: [pair('AB', 10), pair('AC', 12)], coincidentCompanions: [verdict],
       simbadWdsXids: new Map([[componentKey(W, 'C'), xid]]), simbadSptypeByOid: new Map([[7, 'M2']]),

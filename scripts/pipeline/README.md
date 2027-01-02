@@ -35,7 +35,7 @@ then Vite.
 
 | Kind | Runner runs it? | Record | Stale when | Today |
 |---|---|---|---|---|
-| `build` | yes | `build/stamps/<step>.json` (gitignored) | an input or an output hash moved | the catalogue chain, the four generators, binaries, clouds, local-group, the mirrors |
+| `build` | yes | `build/stamps/<step>.json` (gitignored) | an input or an output hash moved | the catalogue chain, the four generators, the errata register, binaries, clouds, local-group, the mirrors |
 | `pull` | never | `data/stamps/<step>.json` (committed) | its request rows, a data input, its query or an output hash moved, or a service that answered it left its list | every `refresh:*` (the two Edenhofer variants among them); both `fetch:*` |
 | `bake` | never | `data/stamps/<step>.json` (committed) | an input, its projection of a file it reads, or an output hash moved | dust, local-bubble, cloud-surfaces, textures, icons, og (Python); `measure:band-resolved` (TypeScript, declared as a TypeScript pull is) |
 

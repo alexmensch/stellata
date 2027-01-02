@@ -11,14 +11,16 @@ import { GAIA_ASTROMETRY } from '../catalog/sources/gaia-astrometry-source';
 import { MEMBERSHIP_MANIFEST } from '../catalog/membership/membership-manifest-tsv';
 import { MAGNITUDE_PULL } from '../catalog/membership/magnitude-term/magnitude-pull-source';
 import { TYCHO2 } from '../catalog/tycho2-source';
-import { ORB6, WDS_SUMM } from '../wds/wds-source';
+import { ORB6 } from '../wds/orb6-source';
+import { WDS_SUMM } from '../wds/wds-source';
 import {
   COMPONENT_SPTYPE_OVERRIDES, OPTICAL_PAIR_REJECTIONS, ORB6_COMPONENT_OVERRIDES,
 } from './load/curated-source';
 import { COINCIDENT_COMPANIONS } from './load/coincident/coincident-companions-source';
 import { ASTROMETRY_EXCLUSIONS } from './load/astrometry-exclusions-source';
 import { WIDE_BINARIES } from './optical/wide-binaries-source';
-import { MSC_COMPONENTS, MSC_ORBITS, MSC_SYSTEMS } from './load/msc-source';
+import { MSC_COMPONENTS, MSC_ORBITS } from './load/msc-source';
+import { MSC_SYSTEMS } from './load/msc-systems-source';
 import { SIMBAD_WDS_SPTYPE } from './load/simbad-wds-sptype-source';
 
 export const BUILD_BINARIES_INPUTS = [

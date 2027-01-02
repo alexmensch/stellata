@@ -32,7 +32,8 @@ import {
 import {
   buildMscLookup, type MscComponentRow, type MscOrbitRow, type MscSystemRow,
 } from './msc-pure';
-import { MSC_COMPONENTS, MSC_ORBITS, MSC_SYSTEMS } from './msc-source';
+import { MSC_COMPONENTS, MSC_ORBITS } from './msc-source';
+import { MSC_SYSTEMS } from './msc-systems-source';
 import { joinSimbadWdsSpectra, parseSimbadWdsXids, typedWdsSources, type SimbadWdsXid, type TypedWdsObject } from './simbad-pure';
 import { SIMBAD_WDS_SPTYPE } from './simbad-wds-sptype-source';
 import {
@@ -43,7 +44,8 @@ import {
   dedupWdsPairRows, type Orb6Entry, type Orb6GradeOutcome, type Orb6Parse, type WdsDedupDecision,
   type WdsPair,
 } from '../../wds/wds-pure';
-import { ORB6, WDS_SUMM } from '../../wds/wds-source';
+import { ORB6 } from '../../wds/orb6-source';
+import { WDS_SUMM } from '../../wds/wds-source';
 import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
 import { calibrateGaiaRows } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
 import { MEMBERSHIP_MANIFEST, type ManifestRecord } from '../../catalog/membership/membership-manifest-tsv';

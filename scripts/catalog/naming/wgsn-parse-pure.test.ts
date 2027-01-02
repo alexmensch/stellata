@@ -102,7 +102,7 @@ describe('NEC.csv corrections', () => {
 describe('wgsnFaints.csv Vmag', () => {
   const G_ROW = '10032,Atakoraka,,101.1,-32.8,G12.53,,,_,WASP-64,CanisMajor,,,,,_';
   const fix = (body: string) => ({
-    sets: parseFaintsCorrections(`wgsn_id\tcolumn\tvalue\tevidence\n${body}`, CORRECTIONS),
+    sets: parseFaintsCorrections(`wgsn_id\tcolumn\tprinted\tvalue\tevidence\n${body}`, CORRECTIONS),
     file: CORRECTIONS.file,
   });
 
@@ -112,18 +112,20 @@ describe('wgsnFaints.csv Vmag', () => {
   });
 
   it('a curated correction empties the cell before the parse reads it', () => {
-    const [row] = parseWgsnFaintsCsv([FAINTS_HEADER, G_ROW].join('\n'), FAINTS, fix('10032\tVmag\t\tG in the V column\n'));
+    const [row] = parseWgsnFaintsCsv([FAINTS_HEADER, G_ROW].join('\n'), FAINTS, fix('10032\tVmag\tG12.53\t\tG in the V column\n'));
     expect(row.vmag).toBeNull();
   });
 
   it('refuses a correction keying no row, restating the cell, or naming no column or evidence', () => {
     const csv = [FAINTS_HEADER, G_ROW].join('\n');
-    expect(() => parseWgsnFaintsCsv(csv, FAINTS, fix('99999\tVmag\t\tx\n')))
+    expect(() => parseWgsnFaintsCsv(csv, FAINTS, fix('99999\tVmag\tG12.53\t\tx\n')))
       .toThrow('fixture/iau-wgsn/wgsn_faints_corrections.tsv: row "99999" matches no fixture/iau-wgsn/wgsnFaints.csv row');
-    expect(() => parseWgsnFaintsCsv(csv, FAINTS, fix('10032\tVmag\tG12.53\tx\n')))
+    expect(() => parseWgsnFaintsCsv(csv, FAINTS, fix('10032\tVmag\tG12.53\tG12.53\tx\n')))
       .toThrow(/sets Vmag to the value the fixture\/iau-wgsn\/wgsnFaints\.csv already states/);
-    expect(() => fix('10032\tVmagg\t\tx\n')).toThrow(/column: "Vmagg" is not one of/);
-    expect(() => fix('10032\tVmag\t\t\n')).toThrow(/row 10032 states no evidence/);
+    expect(() => fix('10032\tVmagg\tG12.53\t\tx\n')).toThrow(/column: "Vmagg" is not one of/);
+    expect(() => parseWgsnFaintsCsv(csv.replace('G12.53', '12.7'), FAINTS, fix('10032\tVmag\tG12.53\t\tx\n')))
+      .toThrow(/corrects Vmag "G12\.53", but the .* states "12\.7"/);
+    expect(() => fix('10032\tVmag\tG12.53\t\t\n')).toThrow(/row 10032 states no evidence/);
   });
 
   it('the committed file parses strictly under the committed corrections', () => {

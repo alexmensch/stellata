@@ -4,10 +4,12 @@
 
 import { MULTIPLICITY_LINEAGE, OVERLAP_LINEAGE } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
 import { serializeSystemMembership } from '../../../src/catalog-format/system-membership/system-membership-format';
+import { MSC_SYSTEMS } from '../../binaries/load/msc-systems-source';
 import { pairsFromRows } from '../../binaries/pairs-pure';
 import type { FileHashes } from '../../util/build-stamp';
 import type { MultiplesTsvRow } from '../companions/multiples-row';
 import { systemLookup, systemRows } from '../companions/identity/system-members-pure';
+import { decideEclipsingPairs, drawnOrbits, eclipsingStars, listedPairs, periodDisagreements } from '../companions/eclipsing-pair/eclipsing-pairs';
 import { resolvePairs } from '../companions/record-index/pair-resolution-pure';
 import {
   buildCatalogRowIndexMap, buildComponentDesignations, renderableCompanionClaims, renderableOrbitRelations,
@@ -83,6 +85,16 @@ export function sortedPasses(sorted: Sorted, inputs: SortedPassInputs) {
     'renderable-companion': (claimed) => renderableCompanionClaims(resolvedPairs, records, claimed),
   });
 
+  const eclipsing = decideEclipsingPairs(
+    eclipsingStars(records),
+    drawnOrbits(resolvedPairs, inputs.multiplesRows),
+    listedPairs(MSC_SYSTEMS.read()),
+  );
+  console.log(`  eclipsing companions: ${eclipsing.pairs.size} named for ${eclipsing.verdicts.length} eclipsing stars on a drawn orbit`);
+  for (const v of periodDisagreements(eclipsing.verdicts)) {
+    console.log(`    ${overlapLabel(records[v.record], v.record)}: ${v.settledBy} names ${v.orbit?.systemId ?? 'none'}, the period ${v.byPeriod?.systemId ?? 'none'}`);
+  }
+
   const overlaps = physicalOverlaps(
     records, shippedPosition, orbitChainExemption(renderableOrbitRelations(resolvedPairs)),
   );
@@ -110,13 +122,14 @@ export function sortedPasses(sorted: Sorted, inputs: SortedPassInputs) {
     budget: MULTIPLICITY_LINEAGE_BUDGET, invariants: [], inputs: inputs.stepInputs,
   });
   const multiplicityDerived: MultiplicityDerivedCounts = {
-    ...binaries.counts, ccdmGroups: doubles.ccdmGroupCount, ccdmResolved: doubles.groups.length,
+    ...binaries.counts, ccdmGroups: doubles.ccdmGroupCount, ccdmResolved: doubles.groups.length, ...eclipsing.counts,
     ...componentCount, ...statuses.counts, ...systems.counts,
   };
   console.log(`  ${multiplicitySummary(multiplicityEmission.counts, multiplicityDerived)}`);
 
   return {
     records, figureLines, gcvsCounts, componentDesignations, rowIndexMap, resolvedPairs, overlapEmission, multiplicityEmission, multiplicityDerived,
+    eclipsingPairs: eclipsing.pairs,
     binaryPrimaries: primaries.primaries,
     multiplicityStatus: statuses.status,
     systemMembership: serializeSystemMembership(systems.membership),
