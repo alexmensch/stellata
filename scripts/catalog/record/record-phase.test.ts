@@ -50,8 +50,8 @@ describe('record phases', () => {
       ],
       [
         // @ts-expect-error the sort takes promoted records
-        () => sortByApparentV(named, () => 0),
-        () => sortByApparentV(promoted, () => 0),
+        () => sortByApparentV(named, () => 0, () => false),
+        () => sortByApparentV(promoted, () => 0, () => false),
       ],
       [
         // @ts-expect-error HIP → index is keyed on the sorted order

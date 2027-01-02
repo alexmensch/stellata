@@ -11,6 +11,8 @@ import { avSolToStar } from './distance/dust/dust-deextinction-pure';
 import { ownMotionFrom } from './distance/space-motion';
 import { ownDistanceErrors } from './distance/parallax/own-parallax-pure';
 import { loadReadStarsInputs } from './parse/read-stars-inputs';
+import { figureHips } from './parse/constellations/constellations';
+import { STELLARIUM } from './parse/constellations/stellarium-source';
 import { sortByApparentV } from './record/record-order-pure';
 import { allocationStage } from './stages/allocation-stage';
 import { catalogEmission, startCatalogBuild, type PreAllocation } from './stages/catalog-emission';
@@ -49,7 +51,10 @@ async function preAllocationStages(inputHashes: FileHashes): Promise<PreAllocati
     synthGaiaBridges,
     deferred: walk.stats.deferred,
   }, walk.manifestFounded, naming.coherenceVerdicts);
-  const { sorted, sortedKey } = sortByApparentV(promoted, (s) => avSolToStar(inputs.dustGrid, s.x, s.y, s.z));
+  const figures = figureHips(STELLARIUM.read());
+  const { sorted, sortedKey } = sortByApparentV(
+    promoted, (s) => avSolToStar(inputs.dustGrid, s.x, s.y, s.z), (s) => s.hip !== null && figures.has(s.hip),
+  );
   const { records, ...passes } = sortedPasses(sorted, {
     multiplesRows, synthGaiaBridges, simbadSpectral: inputs.simbadSpectral, gcvs: inputs.gcvs, movedRecords: promotion.movedRecords,
     stepInputs: inputHashes,

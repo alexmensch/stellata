@@ -22,15 +22,21 @@ describe('sortByApparentV', () => {
     const near = record(10, 5);
     const reddened = record(10, 1);
     const av = (r: { x: number; absmag: number }) => (r === reddened ? 6 : 0);
-    const { sorted, sortedKey } = sortByApparentV(enterPhase('promoted', [near, reddened, sol]), av);
+    const { sorted, sortedKey } = sortByApparentV(enterPhase('promoted', [near, reddened, sol]), av, () => false);
     expect([...sorted]).toEqual([sol, near, reddened]);
     expect(sortedKey).toEqual([apparentVFromSol(sol, 0), apparentVFromSol(near, 0), apparentVFromSol(reddened, 6)]);
   });
 
+  it('puts the figure stars straight after Sol, brightest first, however faint they are', () => {
+    const [sol, bright, faintFigure, figure] = [record(0, 4.83, FLAG_IS_SOL), record(10, 1), record(10, 9), record(10, 3)];
+    const { sorted } = sortByApparentV(enterPhase('promoted', [bright, faintFigure, figure, sol]), () => 0, (r) => r === figure || r === faintFigure);
+    expect([...sorted]).toEqual([sol, figure, faintFigure, bright]);
+  });
+
   it('throws on a non-finite key before sorting, and unless Sol sorts first', () => {
-    expect(() => sortByApparentV(enterPhase('promoted', [record(0, 4.83, FLAG_IS_SOL), record(10, NaN)]), () => 0))
+    expect(() => sortByApparentV(enterPhase('promoted', [record(0, 4.83, FLAG_IS_SOL), record(10, NaN)]), () => 0, () => false))
       .toThrow('Record 1 has a non-finite apparent V sort key');
-    expect(() => sortByApparentV(enterPhase('promoted', [record(10, 5)]), () => 0)).toThrow('found 0');
+    expect(() => sortByApparentV(enterPhase('promoted', [record(10, 5)]), () => 0, () => false)).toThrow('found 0');
   });
 
   it('sorts no-light records after every lit one, in input order, and keys only the lit', () => {
@@ -42,6 +48,7 @@ describe('sortByApparentV', () => {
     const { sorted, sortedKey } = sortByApparentV(
       enterPhase('promoted', [darkA, faint, darkB, sol]),
       (r) => { seen.push(r); return 0; },
+      () => false,
     );
     expect([...sorted]).toEqual([sol, faint, darkA, darkB]);
     expect(sortedKey).toEqual([apparentVFromSol(sol, 0), apparentVFromSol(faint, 0)]);

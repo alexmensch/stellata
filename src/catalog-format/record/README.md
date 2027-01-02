@@ -28,8 +28,8 @@ record encoder (`encode-catalog-pure.ts`), the search index's build
 
 ## Record order
 
-Records are sorted by **apparent V from Sol at J2016.0, brightest first**, by
-`sortByApparentV`, the one pass that hands on `Sorted` records
+Records are sorted by **apparent V from Sol at J2016.0, brightest first**, after
+Sol and the stars the constellation figures visit, by `sortByApparentV`, the one pass that hands on `Sorted` records
 ([Record phases](/scripts/catalog/record/README.md#record-phases)); indices are final after it. The key is
 `apparentVFromSol` in `/scripts/catalog/record/record-order-pure.ts`: the stored `absmag` is intrinsic,
 so the Sol→star A_V the build subtracted is added back before the distance
@@ -47,10 +47,13 @@ directions. `NaN` also scrambles every run it takes part in rather than just
 its own record, so the key is the only thing worth asserting on.
 
 **The order is load-bearing, not cosmetic.** Any prefix of the record array is
-then the brightest-looking sky, which is exactly what the progressive load
+then the figures and the brightest-looking sky, which is exactly what the progressive load
 paints from its first transport chunk ([On-disk transport chunking](#on-disk-transport-chunking),
-[Progressive catalog load](/src/client/loaders/README.md#progressive-catalog-load)). It also puts Sol at
-index 0 (`SOL_RECORD_INDEX`) by some twenty-two magnitudes, which the build asserts
+[Progressive catalog load](/src/client/loaders/README.md#progressive-catalog-load)). The figure stars go ahead
+of brighter ones so that first paint can draw every line
+([Stick figures from Stellarium](/scripts/catalog/parse/constellations/README.md#stick-figures-from-stellarium)):
+by brightness alone the faintest, EZ CMa at V 6.83, falls in the second chunk. Sol is at
+index 0 (`SOL_RECORD_INDEX`), which the build asserts
 (`assertSolFirst`, `/scripts/catalog/record/`) — and `catalog.solIndex` gates the boot
 focus, the floating-origin seed and the whole solar system, none of which could
 exist in a prefix under the absolute-magnitude order this replaced.

@@ -200,6 +200,11 @@ export function createConstellationAssignment(
   };
 }
 
+/** Every star a stick figure visits. */
+export function figureHips({ constellations = [] }: StellariumSkyCulture): Set<number> {
+  return new Set(constellations.flatMap(({ lines = [] }) => lines.flat()));
+}
+
 // An unresolved HIP is a hard error unless KNOWN_MISSING_HIPS carries it:
 // deterministic HIP mapping is the whole point of the Stellarium source, and
 // a soft warning gives it up.
