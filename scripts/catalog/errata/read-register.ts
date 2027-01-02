@@ -10,6 +10,7 @@ import { SAMEAS_OVERRIDES } from '../../sid/sameas-source';
 import { CITATION_INDEX } from '../../site/citation-index-source';
 import { readArtifact, sourceText, type Declared } from '../../util/sources/source';
 import { readTable } from '../../util/tsv/table-pure';
+import { ORB6 } from '../../wds/wds-source';
 import { parseCrossIndexTsv, parseTyc2HdTsv, type Tyc2HdRow } from '../classic-ids/classic-ids-parse';
 import { CROSS_INDEX_CORRECTIONS } from '../classic-ids/cross-index-corrections-source';
 import { CROSS_INDEX } from '../classic-ids/cross-index-source';
@@ -96,6 +97,7 @@ function heldCells({ iv25: iv25Rows, simbad }: PrintedTables): HeldCells {
     const value = hipparcos.get(object)?.text(column) ?? null;
     return value === null ? [] : [value];
   };
+  const orbits = ORB6.read().entries;
   const tyc = (object: string): string => object.replace(/^TYC /, '');
   return new Map<CatalogueColumn, (object: string) => Reading>([
     ['iv25/HD', (object) => [...(iv25.get(tyc(object)) ?? [])].map(String)],
@@ -105,6 +107,7 @@ function heldCells({ iv25: iv25Rows, simbad }: PrintedTables): HeldCells {
     }],
     ['i239/HD', (object) => cell(object, 'hd')],
     ['i239/Vmag', (object) => cell(object, 'vmag')],
+    ['orb6/P', (object) => orbits.filter((o) => `${o.wdsId} ${o.components}` === object).map((o) => `${o.pVal} ${o.pUnit}`)],
   ]);
 }
 
