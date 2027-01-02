@@ -48,8 +48,8 @@ scripts/catalog/parse/
                                   matched Tycho-2 colour (`gaia-dr3-tyc:<tyc>`).
   gaia-xmatch.ts (+ test)         Gaia DR3 best-neighbour cross-walk parsing
                                   (HIP + TYC, one shared accumulator). The HIP
-                                  walk now serves the GCVS byGaia bridge in
-                                  ../stages/sorted-stage.ts, not the record walk. The
+                                  walk serves the GCVS byGaia bridge
+                                  (gcvs/gcvs-index.ts), not the record walk. The
                                   TYC reader streams and takes a keep-set —
                                   its table is 2.5 M rows — and a lookup
                                   outside that set throws (`keptTycSources`),
@@ -60,7 +60,11 @@ scripts/catalog/parse/
                                   walks too.
   gcvs/                           GCVS variable-star parsing and the
                                   variability cross-match, with its own
-                                  README. Read by build-catalog only.
+                                  README. The binaries' Stage 1 reads its
+                                  dust-dimmed stars.
+  pulsation-anchor/               The observed maximum each Cepheid and RR
+                                  Lyrae is held to, and the phase it gives
+                                  at J2000, with its own README.
   constellations/                 The IAU-88 table, byte 34's positional
                                   membership and the Stellarium stick
                                   figures, with its own README.
@@ -199,6 +203,9 @@ never a membership decision — so the walk throws, naming the row.
    `vVia`, because it decides whether the magnitude is the system's blend or
    one component's — companion promotion's flux conservation may only subtract
    a companion's light from a blend ([Anchor flux conservation](../companions/post-passes/README.md#anchor-flux-conservation)).
+   The row's GCVS entry is looked up here (`gcvs.dustDimmed`), before any value it
+   decides for a [dust-dimmed star](gcvs/README.md#dust-dimmed-stars): V, the
+   distance (step 4), B−V (step 8) and the radius (step 9).
 2. **Direction resolution** (`resolveDirection` in `direction-cascade.ts`)
    selects the tier's solution. See [Direction resolution](../distance/README.md#direction-resolution).
    Every solution propagates rather than shipping its source's own
@@ -218,7 +225,8 @@ never a membership decision — so the walk throws, naming the row.
    parallax must not be regressed onto its Galactic-density prior — then the
    **LMC kinematic override** (`applyLmcKinematicOverride`), which gates on the
    direction tier's own place, the motion steps 2–3 settled, and step 0's
-   parallax with its error. See
+   parallax with its error. A dust-dimmed star's published distance outranks
+   them all. See
    [Multi-layer distance refinement](../distance/refinement/README.md#multi-layer-distance-refinement).
 5. **`MAX_DIST_PC = 50_000` bounded-scope cutoff** (`stars-parse.ts`). A
    row still beyond LMC depth after every override **fails the walk**.
@@ -238,9 +246,10 @@ never a membership decision — so the walk throws, naming the row.
    three measured tiers and the two intrinsic outcomes part company here
    rather than at the dust integral.
 9. **Physical radius** (`physicalRadius`). Stefan-Boltzmann from absmag
-   and the resolved Teff — the measured Apsis Teff (gspphot → gspspec
+   and the resolved Teff — a dust-dimmed star's published Teff, else the
+   measured Apsis Teff (gspphot → gspspec
    via `resolveApsisTeff`, 2–60 kK sanity window) when present, else
-   the class-table value; BC always class-table. White dwarfs
+   the class-table value; BC class-table, or a published Teff's own. White dwarfs
    special-cased to 0.013 R☉; Wolf-Rayets keep their own ramps (Apsis
    models neither). Clamped to [0.08, 2500] R☉. It returns the route it took
    ([The radius chain](../../../src/catalog-format/spectral/README.md#the-radius-chain)),

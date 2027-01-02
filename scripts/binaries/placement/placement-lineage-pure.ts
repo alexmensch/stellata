@@ -111,7 +111,7 @@ export function* placementLineageRows(decisions: PlacementDecisions): Generator<
       const { distance } = outcome;
       yield stageRow(SYSTEM_PLACEMENT_CODES, key, outcome.kind, {
         ...params, ...parallaxParams(outcome.parallax), pc: distance.distPc.toFixed(PC_PARAM_DECIMALS), pc_via: distance.via,
-      }, [...outcome.from, ...(distance.posterior === null ? [] : [distance.posterior])].map(sourceRowRefText));
+      }, [...outcome.from, ...(distance.readOff === null ? [] : [distance.readOff])].map(sourceRowRefText));
       for (const r of outcome.refused) {
         yield stageRow(SYSTEM_PLACEMENT_CODES, keys.get(r.component)!, 'left-out', { ...parallaxParams(r.parallax), ...groupParallaxParams(outcome.parallax) }, [sourceRowRefText(r.ref)]);
       }

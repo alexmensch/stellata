@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  APSIS_FIELDS,
   FLAG_BINARY_PRIMARY,
   FLAG_HAS_BAYER,
   FLAG_HAS_NAME,
@@ -85,6 +86,12 @@ describe('encodeCatalog', () => {
     expect(readRecordField(view, star, 'periodDays')).toBe(10);
     expect(readRecordField(view, star, 'sid')).toBe(102);
     expect(readRecordField(view, star, 'multiplicityStatus')).toBe(2);
+  });
+
+  it('writes a published temperature in the slot readers take first, and blanks the record\'s Apsis fields', () => {
+    const { buffer, recordsOffset: offset } = encode([SOL, makeStar({ conIndex: 3 }), { ...STAR, publishedTeffK: 6750 }]);
+    const view = new DataView(buffer);
+    expect(APSIS_FIELDS.map((f) => readRecordField(view, offset + 2 * RECORD_SIZE, f))).toEqual([6750, NaN, NaN, NaN, NaN, NaN, NaN]);
   });
 
   it('sets FLAG_HAS_NAME from the display name, FLAG_HAS_BAYER from the Bayer letter and FLAG_BINARY_PRIMARY from the claims, beside the record\'s own flags', () => {

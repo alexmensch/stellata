@@ -156,6 +156,7 @@ describe('catalog-loader / parseBinary', () => {
         flags: FLAG_HAS_BAYER | FLAG_BINARY_PRIMARY,
         ampUnits: 450,
         periodDays: 123.4,
+        phaseAtJ2000: 0.25,
         varType: 2,
         hip: 65241,
         gaiaSourceId: 3716436373755666432n, // > 2^53: must survive BigUint64
@@ -184,6 +185,7 @@ describe('catalog-loader / parseBinary', () => {
       expect(cat.amplitudeMag[1]).toBeCloseTo(0.45, 5);
       expect(cat.periodDays[1]).toBeCloseTo(123.4, 4);
       expect(cat.varType[1]).toBe(2);
+      expect([...cat.pulsationCode].slice(0, 2)).toEqual([0, 2.25]);
       expect(cat.hip[1]).toBe(65241);
       expect(cat.gaiaSourceId[1]).toBe(3716436373755666432n);
       expect(cat.teffGspphot[1]).toBeCloseTo(5777, 1);

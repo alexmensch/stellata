@@ -22,11 +22,12 @@ scripts/catalog/stages/
                            distance.
   sorted-stage.ts          sortedPasses: every index-keyed pass over the
                            sorted records — figures, geometric binaries,
-                           GCVS, the CCDM evidence, pair resolution, the
+                           GCVS, pulsation anchors, the CCDM evidence, pair resolution, the
                            four binary-primary claimants in their one
-                           combine, overlaps, component designations,
-                           multiplicity statuses and system membership,
-                           with overlap's and multiplicity's lineage.
+                           combine, which companion eclipses, overlaps,
+                           component designations, multiplicity statuses and
+                           system membership, with overlap's and
+                           multiplicity's lineage.
   allocation-stage.ts      allocationStage: SID allocation, throwing before
                            anything is staged when it fails
                            (../README.md#sid-allocation).

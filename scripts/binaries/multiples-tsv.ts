@@ -8,14 +8,14 @@ import { MULTIPLES_ROW_KEY } from './multiples-row-key-pure';
 import { wdsRootOf } from './component-tokens-pure';
 import { DATA_FILES } from '../../src/catalog-format/pipeline-outputs/data-files';
 import {
-  ASTROMETRY_VIA, A_VIA, type IdentifierWithOrigin, type MultiplesRecord, ORBIT_ROLES, ORBIT_VIA, PHOTOMETRY_VIA, Q_VIA, RESOLVE_VIA, type ResolveVia, SPECT_VIA, formatIdOrigin, gaiaFields, hipFields, parseIdOrigin,
+  ASTROMETRY_VIA, A_VIA, type IdentifierWithOrigin, type MultiplesRecord, ORBIT_ROLES, ORBIT_VIA, PHOTOMETRY_VIA, Q_VIA, RESOLVE_VIA, type ResolveVia, SPECT_VIA, GAIA_SOLUTIONS, type OrbitVia, formatIdOrigin, gaiaFields, hipFields, parseIdOrigin,
 } from './multiples-record-pure';
 
 export const MULTIPLES_COLUMNS = [
   'system_id', 'comp', 'hip', 'gaia_source_id', 'hd',
   'x_pc', 'y_pc', 'z_pc', 'absmag', 'ci', 'spect',
   'regime',
-  'resolve_via', 'gaia_origin', 'hip_origin', 'astrometry_via', 'orbit_via', 'spect_via',
+  'resolve_via', 'gaia_origin', 'hip_origin', 'astrometry_via', 'orbit_via', 'gaia_solution', 'spect_via',
   'photometry_via', 'a_via', 'q_via',
   'orbit_role',
   'P_days', 'T_jd', 'e', 'a_AU', 'i_rad', 'omega_rad', 'Omega_rad', 'q', 'dist_pc',
@@ -67,6 +67,12 @@ export const MULTIPLES_TSV = defineArtifact({
       if (gaia === null) return via === 'unresolved' ? null : row.fail(`resolve_via ${via} with no gaia_source_id`);
       return via === 'unresolved' ? row.fail(`gaia_source_id ${gaia.value} with resolve_via unresolved`) : { ...gaia, via };
     };
+    const orbitVia = row.oneOf('orbit_via', ORBIT_VIA);
+    const gaiaSolution = (via: OrbitVia) => {
+      if (via === 'gaia_nss') return row.oneOf('gaia_solution', GAIA_SOLUTIONS);
+      const cell = row.raw('gaia_solution');
+      return cell === '' ? null : row.fail(`gaia_solution ${cell} on a ${via} orbit`);
+    };
     return {
       systemId,
       comp,
@@ -81,7 +87,8 @@ export const MULTIPLES_TSV = defineArtifact({
       spect: row.raw('spect'),
       regime,
       astrometryVia: row.oneOf('astrometry_via', ASTROMETRY_VIA),
-      orbitVia: row.oneOf('orbit_via', ORBIT_VIA),
+      orbitVia,
+      gaiaSolution: gaiaSolution(orbitVia),
       spectVia: row.oneOf('spect_via', SPECT_VIA),
       photometryVia: row.oneOf('photometry_via', PHOTOMETRY_VIA),
       aVia: row.oneOf('a_via', A_VIA),
@@ -125,6 +132,7 @@ export const MULTIPLES_TSV = defineArtifact({
     hip_origin: r.hipOrigin === null ? '' : formatIdOrigin(r.hipOrigin),
     astrometry_via: r.astrometryVia,
     orbit_via: r.orbitVia,
+    gaia_solution: nullableCell(r.gaiaSolution),
     spect_via: r.spectVia,
     photometry_via: r.photometryVia,
     a_via: r.aVia,

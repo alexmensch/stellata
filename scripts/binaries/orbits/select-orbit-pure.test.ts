@@ -61,8 +61,8 @@ describe('selectOrbit', () => {
   });
 
   it('reads the secondary\'s NSS row when the primary has no source', () => {
-    expect(via(select({ primary: { gaiaSourceId: null }, secondary: { gaiaSourceId: '99' }, nss: [nss({ sourceId: '99', periodDays: 100 })] })))
-      .toBe('gaia_nss');
+    expect(select({ primary: { gaiaSourceId: null }, secondary: { gaiaSourceId: '99' }, nss: [nss({ sourceId: '99', periodDays: 100 })] }))
+      .toMatchObject({ orbitVia: 'gaia_nss', gaiaSolution: 'Orbital' });
   });
 
   it('refuses an NSS orbit whose partner is a different source, and attaches it when both sides share the blended source (Castor CIA 29)', () => {

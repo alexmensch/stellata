@@ -8,6 +8,7 @@ const HINT = 'They are frozen: restore them from the repo (data/gcvs/README.md).
 export const GCVS = defineSource({
   file: 'data/gcvs/gcvs5.txt',
   hint: HINT,
+  rowKey: { id: 'gcvs', cardinality: 'one', text: (name: string) => name },
   parse: (input) => parseGcvsMain(input.text()),
 });
 

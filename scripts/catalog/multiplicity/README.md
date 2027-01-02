@@ -41,7 +41,8 @@ scripts/catalog/multiplicity/
     (+ test)                      lineage row states, which each pass
                                   returns its share of under its snapshot
                                   key (system membership's included,
-                                  ../system-membership/README.md#counts);
+                                  ../system-membership/README.md#counts,
+                                  and ../companions/eclipsing-pair/'s);
                                   the stage's log lines; and
                                   multiplicityStatuses (#multiplicity-status).
   visual-doubles.ts (+ test)      The CCDM cross-match: parseHipCcdm,
@@ -322,8 +323,8 @@ the tree drops when a token holds one record. A curated
 and cite no CCDM row.
 
 The stage's count block is its lines folded per code; the counts no row
-states (pairs, groups, systems, the status byte's tallies and the no-record
-companions') are `multiplicity-derived`. It founds
+states (pairs, groups, systems, the status byte's tallies, the no-record
+companions' and the eclipsing companions') are `multiplicity-derived`. It founds
 no record, so it writes no identity rows, and every code's effect is `none`.
 `MULTIPLICITY_LINEAGE_BUDGET` pins 10.2 MB and 18 s: 1,065,763 rows came to
 9,967,596 bytes gzipped, written in 3.1 s with no diff on the M6 (2027-01-02).

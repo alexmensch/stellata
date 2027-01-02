@@ -37,7 +37,9 @@ Rigel 77 vs ~74, all within ~10%; Sirius runs 1.92 vs interferometric
 the extreme supergiants land low where the de-extincted AT-HYG mean
 magnitude sits under the literature mean, Betelgeuse 577 vs 764⁺¹¹⁶).
 The bright Gaia-saturated set has no Apsis row, so these ride the
-class table. Clamped to `[0.08, 2500]` so pathological catalog rows
+class table. A star its own dust dims ([which stars](/scripts/catalog/parse/gcvs/README.md#dust-dimmed-stars))
+takes its published temperature and that temperature's BC instead
+([The radius chain](/src/catalog-format/spectral/README.md#the-radius-chain)). Clamped to `[0.08, 2500]` so pathological catalog rows
 don't produce absurd sizes. White dwarfs are special-cased to 0.013 R☉ (absmag
 doesn't translate reliably for them) and Wolf-Rayets to their own
 Teff/BC ramps — gspphot models neither atmosphere, so a published
@@ -203,7 +205,8 @@ catalog `ci` field at build time**. The shipped shader routing
 
 where `iTeffApsis` is the best Apsis Teff (`bestApsisTeff`, gspphot over
 gspspec) and `iCi` is the build-time-baked intrinsic B−V. Full priority,
-first match wins:
+first match wins, after the published temperature of a star its own dust dims,
+which the build writes in the first tier's slot:
 
 1. **Gaia DR3 Apsis `teff_gspphot`** — primary, ~62% of catalog records.
    Shader tier (via `iTeffApsis`).
@@ -272,8 +275,10 @@ helpers), `src/client/star-pipeline/blackbody-lut.ts` (generated artifact),
 
 GCVS provides a period and a V-band magnitude amplitude per matched
 star. Pulsation runs on the model clock (`getT()`) at real GCVS periods,
-anchored to `φ = 0 = maximum light` (cos convention, composing with the
-M0 epoch anchoring). Three modulations share that phase:
+with `φ = 0 = maximum light` (cos convention). Cepheids and RR Lyrae are held to
+an observed maximum, Gaia DR3's or else GCVS's, so near today most are drawn
+close to where they are in their cycle; every other class is at maximum on J2000
+([Pulsation anchors](/scripts/catalog/parse/pulsation-anchor/README.md)). Three modulations share that phase:
 
 - **Brightness.** `magMod = −(A_V / 2)·cos 2πφ` adjusts `appMag` — the
   full GCVS V-band amplitude, driving point-glow size at distance (a
@@ -348,7 +353,7 @@ GCVS rows without a parseable period, or with zero amplitude, are
 skipped at build time — that excludes constant stars, supernovae, and
 irregular variables. Typical match rate: ~<!-- count:build-catalog/variableCount k2 -->4.6k<!-- /count --> of ~<!-- count:build-catalog/recordCount k2 -->980k<!-- /count --> catalog records (`variableCount`).
 
-Implementation: `../src/client/webgpu/star/star-vertex-tsl.ts` (`iVarType`) and `src/client/camera/controls/star-physics.ts` (CPU-side
+Implementation: `../src/client/webgpu/star/star-vertex-tsl.ts` (`iPulsationCode`) and `src/client/camera/controls/star-physics.ts` (CPU-side
 `renderedSizePx` mirror); see [Variable-star pulsation](/src/client/star-pipeline/pulsation/README.md#variable-star-pulsation)
 and [GCVS variability cross-match](/scripts/catalog/parse/gcvs/README.md#gcvs-variability-cross-match) for the build-time matching rules.
 

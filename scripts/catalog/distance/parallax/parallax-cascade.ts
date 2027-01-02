@@ -52,7 +52,7 @@ export interface ParallaxSources {
 
 /** The tiers `resolveParallax` answers on: every `DistVia` but the two override layers. */
 export const PARALLAX_TIERS = DIST_VIA_VALUES.filter(
-  (via): via is Exclude<DistVia, 'bailer_jones' | 'lmc_kinematic'> => via !== 'bailer_jones' && via !== 'lmc_kinematic',
+  (via): via is Exclude<DistVia, 'bailer_jones' | 'published' | 'lmc_kinematic'> => via !== 'bailer_jones' && via !== 'published' && via !== 'lmc_kinematic',
 );
 export type ParallaxTier = (typeof PARALLAX_TIERS)[number];
 
