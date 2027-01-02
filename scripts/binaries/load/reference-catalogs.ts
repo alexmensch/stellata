@@ -81,7 +81,7 @@ export const ROW_BANDS = {
 export type ManifestInput =
   | {
     readonly kind: 'read'; readonly records: Iterable<ManifestRecord>; readonly tycho2: ReadonlyMap<string, Tycho2Row>;
-    readonly gliese: GlieseIndex; readonly cns5: ReadonlyMap<string, Cns5Astrometry>; readonly simbadValues: SimbadValueIndex; 
+    readonly gliese: GlieseIndex; readonly cns5: ReadonlyMap<string, Cns5Astrometry>; readonly simbadValues: SimbadValueIndex;
     /** GCVS matched to the stars `directions` places. */
     readonly gcvs: (directions: DirectionLookups) => GcvsIndex;
   }
