@@ -16,7 +16,7 @@ here are the published schema's
 | name table | wire — the display names at the approved-name tiers, composed by the exporter |
 | manifest `chunkBytes`, `totalBytes` | wire — transport chunking |
 | manifest `sidSuccessors` | data — `objects.successor_sid` |
-| record order (apparent V from Sol at J2016.0, brightest first) | wire — the exporter computes the key from `absmag`, `av_sol_j2016` and the position (`apparentVFromSol`); no-light records sort last, keyless |
+| [record order](/src/catalog-format/record/README.md#record-order) (Sol, the constellation figures' stars, then the rest, each by apparent V from Sol at J2016.0) | wire — the exporter takes the figures' stars from Stellarium's figures (`figureHips`) and computes the key from `absmag`, `av_sol_j2016` and the position (`apparentVFromSol`); no-light records sort last, keyless |
 
 ## `catalog.bin` record
 
