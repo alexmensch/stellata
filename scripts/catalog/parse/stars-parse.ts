@@ -624,10 +624,9 @@ export function rowResolver({
       brightness: { kind: 'shipped', key, v: vRes, spectral, ci: ciRes, dust },
       size: {
         key,
-        radius,
+        ...(radius.route === 'published-teff' ? { radius, publishedTeff: publishedTeff!.ref } : { radius }),
         apsis: apsis === null ? null : { ref: apsis.ref, outOfWindow: apsisTeff.outOfWindow },
         classEvidence: spectral.via === 'none' ? [] : spectral.evidence,
-        publishedTeff: publishedTeff?.ref ?? null,
       },
       star,
       facts: {

@@ -249,6 +249,10 @@ export type RadiusResolution =
     readonly absmag: number;
   };
 
+export type PublishedTeffRadius = Extract<RadiusResolution, { readonly route: 'published-teff' }>;
+/** Any radius no published temperature sized. */
+export type UnpublishedRadius = Exclude<RadiusResolution, PublishedTeffRadius>;
+
 function classIndex(info: Exclude<SpectralInfo, { kind: 'white-dwarf' }>): ClassIndex {
   return info.kind === 'unknown' ? 'unknown-class' : info.subclass === null ? 'default' : 'stated';
 }
@@ -265,7 +269,7 @@ function radiusOf(absmag: number, bc: number, teffK: number): { readonly rSun: n
   return { rSun: R, clamp: null };
 }
 
-const standIn = (absmag: number): RadiusResolution => ({ route: 'non-finite-luminosity', rSun: NON_FINITE_LUMINOSITY_RADIUS_R_SUN, absmag });
+const standIn = (absmag: number): UnpublishedRadius => ({ route: 'non-finite-luminosity', rSun: NON_FINITE_LUMINOSITY_RADIUS_R_SUN, absmag });
 
 function publishedTeffRadius(absmag: number, teffK: number, refusedTeff: ApsisTeff | null): RadiusResolution {
   const radius = radiusOf(absmag, boloCorrAtTeff(teffK), teffK);
@@ -278,6 +282,8 @@ function publishedTeffRadius(absmag: number, teffK: number, refusedTeff: ApsisTe
 // both). White dwarfs and Wolf-Rayets keep their dedicated treatments —
 // gspphot doesn't model either atmosphere, so a published value there is
 // the companion's or a misfit.
+export function physicalRadius(absmag: number, info: SpectralInfo, publishedTeffK: null, measuredTeff?: ApsisTeff | null): UnpublishedRadius;
+export function physicalRadius(absmag: number, info: SpectralInfo, publishedTeffK: number | null, measuredTeff?: ApsisTeff | null): RadiusResolution;
 export function physicalRadius(
   absmag: number, info: SpectralInfo, publishedTeffK: number | null, measuredTeff: ApsisTeff | null = null,
 ): RadiusResolution {

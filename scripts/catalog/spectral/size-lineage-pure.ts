@@ -10,7 +10,7 @@ import { decimalParam, enumParam, optional } from '../lineage/reason-codes/code-
 import { sourceRowRefText, type AnySourceRowRef } from '../../util/sources/row-ref-pure';
 import {
   APSIS_SOLUTIONS, APSIS_TEFF_MAX_K, APSIS_TEFF_MIN_K, CLASS_INDEXES, NON_FINITE_LUMINOSITY_RADIUS_R_SUN, RADIUS_CLAMPS,
-  type ApsisSolution, type RadiusClamp, type RadiusResolution,
+  type ApsisSolution, type PublishedTeffRadius, type RadiusClamp, type RadiusResolution, type UnpublishedRadius,
 } from '../../../src/catalog-format/spectral/physical-radius';
 import { SIZE_LINEAGE } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
 
@@ -72,18 +72,20 @@ export function radiusRouteParams(radius: RadiusResolution): RadiusRouteParams {
 }
 
 /** See README.md#size-lineage. */
-export interface Size {
+export type Size = {
   readonly key: string;
-  readonly radius: RadiusResolution;
   readonly apsis: { readonly ref: AnySourceRowRef; readonly outOfWindow: readonly ApsisSolution[] } | null;
   readonly classEvidence: readonly AnySourceRowRef[];
-  /** The row a `published-teff` radius read its temperature from. */
-  readonly publishedTeff: AnySourceRowRef | null;
-}
+} & (
+  | { readonly radius: UnpublishedRadius }
+  /** `publishedTeff` is the row the temperature was read from. */
+  | { readonly radius: PublishedTeffRadius; readonly publishedTeff: AnySourceRowRef }
+);
 
 /** Every row one record's Size serialises to; the `switch` is exhaustive, so
  *  a new route without rows fails typecheck. */
-export function sizeLineageRows({ key, radius, apsis, classEvidence, publishedTeff }: Size): LineageRow[] {
+export function sizeLineageRows(size: Size): LineageRow[] {
+  const { key, apsis, classEvidence } = size;
   const out: LineageRow[] = [];
   const push = <B extends Branch>(branch: B, params: SizeParams<B>, refs: readonly AnySourceRowRef[]): void => {
     out.push(stageRow(SIZE_CODES, key, branch, params, refs.map(sourceRowRefText)));
@@ -92,6 +94,13 @@ export function sizeLineageRows({ key, radius, apsis, classEvidence, publishedTe
   for (const solution of apsis?.outOfWindow ?? []) {
     push('refused.apsis-teff-out-of-window', { solution }, apsisRefs);
   }
+  if ('publishedTeff' in size) {
+    const { refusedTeff } = size.radius;
+    if (refusedTeff !== null) push('refused.apsis-teff-published-stated', { solution: refusedTeff.solution }, apsisRefs);
+    push('published-teff', ROUTE_PARAMS['published-teff'](size.radius), [size.publishedTeff]);
+    return out;
+  }
+  const { radius } = size;
   switch (radius.route) {
     case 'white-dwarf':
       if (radius.refusedTeff !== null) {
@@ -101,12 +110,6 @@ export function sizeLineageRows({ key, radius, apsis, classEvidence, publishedTe
       return out;
     case 'apsis-teff':
       push('apsis-teff', ROUTE_PARAMS['apsis-teff'](radius), [...apsisRefs, ...classEvidence]);
-      return out;
-    case 'published-teff':
-      if (radius.refusedTeff !== null) {
-        push('refused.apsis-teff-published-stated', { solution: radius.refusedTeff.solution }, apsisRefs);
-      }
-      push('published-teff', ROUTE_PARAMS['published-teff'](radius), publishedTeff === null ? [] : [publishedTeff]);
       return out;
     case 'class-teff':
       if (radius.refusedTeff !== null) {
