@@ -10,7 +10,7 @@
     "scripts/util/paths.ts": "57cc218a71295c2f51e5f3b5f4657c26e6b13927",
     "scripts/util/staged-write.ts": "33b66e0828f74af840ad7bd4c3b195d5c1b5e12c",
     "scripts/util/stamp-hash.ts": "06bb1b80efc9333d0ea2fdf52a592e0173faaa7e",
-    "src/astro-core/astronomy-constants.ts": "2835a05fa50aa4f22dea06c2dd1275dc92e768bd",
+    "src/astro-core/astronomy-constants.ts": "884060c1c853c7595d99e167e5fc96f416fcd78b",
     "src/astro-core/baker-constants.json": "a4371f30cbf172f8f21a12e147f20b904a82280b",
     "src/astro-core/baker-constants.ts": "2c76bd671c87cfa7d9e5ef7efe5799740f81cfdc",
     "src/astro-core/colour/blackbody-lut-pure.ts": "9d61e33c0bb2b7ea8e39c5db510654c568a01a76",
@@ -23,7 +23,7 @@
     "src/astro-core/milkyway/column/milkyway-column-pure.ts": "05659cdc2b1eeb615875af698320072c332bfd69",
     "src/astro-core/perceptual-magnitude.ts": "6d7aac33f16b24ca26a5110d33b86c4e70fb0c52",
     "src/astro-core/tonemap/tonemap-pure.ts": "18dda3006619a2623a578456ee9e013947355f05",
-    "src/catalog-format/record/catalog-pure.ts": "fc3c2ce9be06572f633bbc3af179980cc9e70b1e"
+    "src/catalog-format/record/catalog-pure.ts": "aab1e2ae11204561f1059ad5682def82872c76b0"
   },
   "outputs": {
     "src/astro-core/milkyway/calibration/resolved-hole-table.ts": "c7d0062925db5c86b0f82157d340ab3dd3fe46b0"
