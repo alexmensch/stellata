@@ -30,6 +30,8 @@ scripts/catalog/parse/gcvs/
                            GcvsIndex.light / gcvsLights: what the V, B−V and
                            distance cascades read of a star, for one star or
                            for a whole manifest.
+  gcvs-position-check.test.ts  The furthest star the position check accepts and
+                           the nearest it refuses, over the manifest.
   gcvs-light-pure.ts       GcvsLight, what those cascades read, its published
                            values (publishedOf), and gcvsLightAt, the
                            binaries' read of it by a component's identifiers.
@@ -57,21 +59,24 @@ scripts/catalog/parse/gcvs/
 
 A star an identifier gives a variable's name is that variable only if it
 stands where GCVS puts it: within 30″ where a HIP named it, directly or through
-its Gaia source, and within 13″ where its HD did (`GCVS_MATCH_MAX_ARCSEC`).
+its Gaia source, and within 12.4″ where its HD did (`GCVS_MATCH_MAX_ARCSEC`).
 Further off it takes nothing from the entry, name, period and V alike. The star
 is placed by the catalogue's own [direction cascade](../../distance/README.md#direction-resolution),
 carried to the epoch GCVS's position states. Where either side states no
 position the identifier stands.
 
-The HD is the weak link: no record states it itself, IV/25 pairs it with a
-Tycho-2 entry, and a Mira faint when Tycho-2 observed it is often missing
-there, so its HD sits on a brighter neighbour. Of
-<!-- count:build-catalog/gcvsRefusedByPlace -->75<!-- /count --> stars refused, 73 were named by HD, 14″ to 190″ off but for
-EQ Vul, 14° off. Measured 2027-01-02 on the manifest: the furthest right HD match is
-ξ UMa B at 11.7″, the closest wrong one 14.3″ (V732 Sgr, a nova), and GCVS's own GSC number
-names another star than the record's TYC on every HD match refused that has
-one, except AM Pic B, which GCVS's position tells from A. HIP matches are right to 19″, where GCVS's position is coarse or
-its motion poor, and wrong at 51″ and 61″.
+The HD is the weak link: no record states it itself. GCVS gives the variable an
+HD number, IV/25 pairs that number with a Tycho-2 entry, and where the two mean
+different stars the entry's star takes the name. Most such variables are Miras,
+often too faint for Tycho-2 on the night it looked. Over the manifest's rows
+(`gcvs-position-check.test.ts`) the check refuses 73 stars named by HD and two by HIP:
+
+| Named by | Furthest accepted | Nearest refused |
+|---|---|---|
+| HD | ξ UMa B, 11.7″ | V807 Cen, 13.1″ (GCVS's own GSC number is another star's) |
+| HIP or its Gaia source | GS Leo, 13.9″ | V1165 Aql, 51.2″ |
+
+Shipped records it refuses, the parked rows aside: <!-- count:build-catalog/gcvsRefusedByPlace -->74<!-- /count -->.
 
 ## What a matched star takes
 

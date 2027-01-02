@@ -15,19 +15,22 @@ import { GCVS, GCVS_CROSSID } from './gcvs-source';
 export type GcvsKeys = Pick<WalkedStar, 'gaiaSourceId' | 'hip' | 'hd' | 'tyc' | 'gl'>;
 
 /** How far from GCVS's position a star may stand and still be its variable, by the identifier that named it: README.md#the-position-check. */
-export const GCVS_MATCH_MAX_ARCSEC = { gaia: 30, hip: 30, hd: 13 } as const satisfies Record<GcvsMatch['by'], number>;
+export const GCVS_MATCH_MAX_ARCSEC = { gaia: 30, hip: 30, hd: 12.4 } as const satisfies Record<GcvsMatch['by'], number>;
 
 export interface GcvsMatch {
   readonly kind: 'matched';
   readonly name: string;
   readonly by: 'gaia' | 'hip' | 'hd';
+  /** From GCVS's position; null where GCVS or every catalogue states none, which refutes nothing. */
+  readonly apartArcsec: number | null;
   /** Null where the main table holds no entry under the name the cross-reference gives. */
   readonly entry: GcvsEntry | null;
 }
 
 /** A star whose identifier the cross-reference gives a variable that GCVS puts elsewhere. */
-export interface GcvsElsewhere {
+export interface GcvsElsewhere extends Pick<GcvsMatch, 'name' | 'by'> {
   readonly kind: 'elsewhere';
+  readonly apartArcsec: number;
 }
 
 export type GcvsTableSizes = Pick<GcvsCounts, 'gcvsEntries' | 'gcvsHipXrefs' | 'gcvsHdXrefs' | 'gcvsGaiaXrefs'>;
@@ -40,8 +43,7 @@ export interface GcvsIndex {
   readonly sizes: GcvsTableSizes;
 }
 
-/** Null where GCVS or every catalogue states no position, which refutes nothing. */
-function apartArcsec(place: MeasuredPosition | null, { gaiaSourceId, hip, tyc, gl }: GcvsKeys, directions: DirectionLookups): number | null {
+function separationFrom(place: MeasuredPosition | null, { gaiaSourceId, hip, tyc, gl }: GcvsKeys, directions: DirectionLookups): number | null {
   if (place === null) return null;
   const star = resolveDirection({ sourceId: gaiaSourceId, hip, tyc, gl, simbad: null, closestCompanionArcsec: null, curated: null }, directions);
   if (star.via === 'none') return null;
@@ -66,9 +68,9 @@ export function gcvsIndex(main: GcvsMain, xref: VarStarXref, published: Readonly
     for (const [by, name] of names) {
       if (name === undefined) continue;
       const entry = main.get(name) ?? null;
-      const apart = apartArcsec(entry?.place ?? null, star, directions);
-      if (apart === null || apart <= GCVS_MATCH_MAX_ARCSEC[by]) return { kind: 'matched', name, by, entry };
-      elsewhere = { kind: 'elsewhere' };
+      const apartArcsec = separationFrom(entry?.place ?? null, star, directions);
+      if (apartArcsec === null || apartArcsec <= GCVS_MATCH_MAX_ARCSEC[by]) return { kind: 'matched', name, by, entry, apartArcsec };
+      elsewhere = { kind: 'elsewhere', name, by, apartArcsec };
     }
     return elsewhere;
   };
