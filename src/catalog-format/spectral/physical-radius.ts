@@ -21,6 +21,27 @@ interface ClassTables {
   unknown: number;
 }
 
+interface MkAnchor {
+  readonly subclass: number;
+  readonly teffK: number;
+  readonly bc: number;
+}
+
+const anchor = (subclass: number, teffK: number, bc: number): MkAnchor => ({ subclass, teffK, bc });
+
+/** Each MK letter's temperature and bolometric correction at its table subclasses, hottest first throughout. */
+const MK_ANCHORS: readonly (readonly MkAnchor[])[] = [
+  [anchor(0, 50000, -4.9), anchor(5, 42000, -4.4), anchor(9, 34000, -3.3)],     // O
+  [anchor(0, 30000, -3.16), anchor(5, 15200, -1.46), anchor(9, 10500, -0.51)],  // B
+  [anchor(0, 9790, -0.30), anchor(5, 8180, -0.15), anchor(9, 7600, -0.10)],     // A
+  [anchor(0, 7300, -0.09), anchor(5, 6650, -0.14), anchor(9, 6050, -0.16)],     // F
+  [anchor(0, 5940, -0.18), anchor(5, 5560, -0.21), anchor(9, 5310, -0.31)],     // G
+  [anchor(0, 5150, -0.31), anchor(5, 4410, -0.72), anchor(9, 3900, -1.20)],     // K
+  [anchor(0, 3840, -1.38), anchor(5, 3170, -2.73), anchor(9, 2500, -4.10)],     // M
+];
+
+const mkRows = (quantity: (a: MkAnchor) => number): ClassRow[] => MK_ANCHORS.map((row) => row.map((a) => [a.subclass, quantity(a)]));
+
 function interpolate(table: ClassRow, key: number): number {
   // Explicit high-end clamp: callers contract for keys in [0, 9] and the
   // tables span [0, 9] inclusive, so any key >= the last bucket boundary
@@ -65,15 +86,7 @@ function fromClassTables(
 // and WC9 at ~44 kK; the ramp meets it only at WC9 and runs 8–29 kK under it
 // for WC4–WC8.
 const T_TABLES: ClassTables = {
-  byLetter: [
-    [[0, 50000], [5, 42000], [9, 34000]],             // O
-    [[0, 30000], [5, 15200], [9, 10500]],             // B
-    [[0,  9790], [5,  8180], [9,  7600]],             // A
-    [[0,  7300], [5,  6650], [9,  6050]],             // F
-    [[0,  5940], [5,  5560], [9,  5310]],             // G
-    [[0,  5150], [5,  4410], [9,  3900]],             // K
-    [[0,  3840], [5,  3170], [9,  2500]],             // M
-  ],
+  byLetter: mkRows(({ teffK }) => teffK),
   carbon: [[0, 4000], [5, 3000], [9, 2500]],          // C/S/N/R (cool carbon) — rough
   wolfRayet: [[0, 140000], [5, 75000], [9, 44000]],
   unknown: 5000,                                      // neutral default
@@ -117,19 +130,22 @@ export function spectralClassColorIsDerivable(info: SpectralInfo): boolean {
 // Bolometric correction by spectral class + subclass. Mostly negligible for
 // solar-type stars; large negatives for O/B (lots of UV) and M (lots of IR).
 const BC_TABLES: ClassTables = {
-  byLetter: [
-    [[0, -4.9], [5, -4.4], [9, -3.3]],
-    [[0, -3.16], [5, -1.46], [9, -0.51]],
-    [[0, -0.30], [5, -0.15], [9, -0.10]],
-    [[0, -0.09], [5, -0.14], [9, -0.16]],
-    [[0, -0.18], [5, -0.21], [9, -0.31]],
-    [[0, -0.31], [5, -0.72], [9, -1.20]],
-    [[0, -1.38], [5, -2.73], [9, -4.10]],
-  ],
+  byLetter: mkRows(({ bc }) => bc),
   carbon: [[0, -2.00], [5, -3.00], [9, -4.00]],
   wolfRayet: [[0, -6.0], [5, -4.0], [9, -2.7]],
   unknown: 0,
 };
+
+const BC_BY_TEFF = MK_ANCHORS.flat();
+
+/** The bolometric correction of the MK class a temperature falls in, for a star whose own class has no usable one. */
+export function boloCorrAtTeff(teffK: number): number {
+  const i = BC_BY_TEFF.findIndex((a) => a.teffK <= teffK);
+  if (i === 0) return BC_BY_TEFF[0].bc;
+  if (i === -1) return BC_BY_TEFF[BC_BY_TEFF.length - 1].bc;
+  const [hot, cool] = [BC_BY_TEFF[i - 1], BC_BY_TEFF[i]];
+  return cool.bc + (hot.bc - cool.bc) * ((teffK - cool.teffK) / (hot.teffK - cool.teffK));
+}
 
 export function boloCorr(info: SpectralInfo): number {
   if (info.kind === 'white-dwarf') {
@@ -210,6 +226,15 @@ export type RadiusResolution =
     readonly clamp: RadiusClamp | null;
   }
   | {
+    readonly route: 'published-teff';
+    readonly rSun: number;
+    readonly absmag: number;
+    readonly teffK: number;
+    readonly clamp: RadiusClamp | null;
+    /** The Apsis Teff it displaces. */
+    readonly refusedTeff: ApsisTeff | null;
+  }
+  | {
     readonly route: 'class-teff';
     readonly rSun: number;
     readonly absmag: number;
@@ -225,18 +250,45 @@ export type RadiusResolution =
     readonly absmag: number;
   };
 
+export type PublishedTeffRadius = Extract<RadiusResolution, { readonly route: 'published-teff' }>;
+/** Any radius no published temperature sized. */
+export type UnpublishedRadius = Exclude<RadiusResolution, PublishedTeffRadius>;
+
 function classIndex(info: Exclude<SpectralInfo, { kind: 'white-dwarf' }>): ClassIndex {
   return info.kind === 'unknown' ? 'unknown-class' : info.subclass === null ? 'default' : 'stated';
 }
 
-// A measured Teff replaces the class-table Teff when present; BC stays
+/** Stefan-Boltzmann, clamped to the empirical stellar range; null where no float holds the luminosity. */
+function radiusOf(absmag: number, bc: number, teffK: number): { readonly rSun: number; readonly clamp: RadiusClamp | null } | null {
+  const L = Math.pow(10, (MBOL_SUN - (absmag + bc)) / 2.5); // L/L☉
+  if (!Number.isFinite(L) || L <= 0) return null;
+  const R = Math.sqrt(L) * (T_SUN / teffK) * (T_SUN / teffK);
+  // Red dwarfs bottom around 0.08 R☉, extreme supergiants top around
+  // ~2000 R☉. Beyond these is bad catalog data.
+  if (R < RADIUS_FLOOR_R_SUN) return { rSun: RADIUS_FLOOR_R_SUN, clamp: 'floor' };
+  if (R > RADIUS_CEILING_R_SUN) return { rSun: RADIUS_CEILING_R_SUN, clamp: 'ceiling' };
+  return { rSun: R, clamp: null };
+}
+
+const standIn = (absmag: number): UnpublishedRadius => ({ route: 'non-finite-luminosity', rSun: NON_FINITE_LUMINOSITY_RADIUS_R_SUN, absmag });
+
+function publishedTeffRadius(absmag: number, teffK: number, refusedTeff: ApsisTeff | null): RadiusResolution {
+  const radius = radiusOf(absmag, boloCorrAtTeff(teffK), teffK);
+  return radius === null ? standIn(absmag) : { route: 'published-teff', ...radius, absmag, teffK, refusedTeff };
+}
+
+// A published Teff decides alone, whatever the class: README.md#the-radius-chain.
+// A measured one replaces the class-table Teff when present; BC stays
 // class-table (class-table BC against a measured T still beats class-table
 // both). White dwarfs and Wolf-Rayets keep their dedicated treatments —
 // gspphot doesn't model either atmosphere, so a published value there is
 // the companion's or a misfit.
+export function physicalRadius(absmag: number, info: SpectralInfo, publishedTeffK: null, measuredTeff?: ApsisTeff | null): UnpublishedRadius;
+export function physicalRadius(absmag: number, info: SpectralInfo, publishedTeffK: number | null, measuredTeff?: ApsisTeff | null): RadiusResolution;
 export function physicalRadius(
-  absmag: number, info: SpectralInfo, measuredTeff: ApsisTeff | null = null,
+  absmag: number, info: SpectralInfo, publishedTeffK: number | null, measuredTeff: ApsisTeff | null = null,
 ): RadiusResolution {
+  if (publishedTeffK !== null) return publishedTeffRadius(absmag, publishedTeffK, measuredTeff);
   if (info.kind === 'white-dwarf') {
     // White dwarfs cluster tightly around 0.01 R☉; absmag doesn't translate
     // reliably into a radius for them.
@@ -244,20 +296,11 @@ export function physicalRadius(
   }
   const teff = info.kind === 'wolf-rayet' ? null : measuredTeff;
   const T = teff !== null ? teff.kelvin : tempKelvin(info);
-  const BC = boloCorr(info);
-  const Mbol = absmag + BC;
-  const L = Math.pow(10, (MBOL_SUN - Mbol) / 2.5); // L/L☉
-  if (!Number.isFinite(L) || L <= 0) {
-    return { route: 'non-finite-luminosity', rSun: NON_FINITE_LUMINOSITY_RADIUS_R_SUN, absmag };
-  }
-  const R = Math.sqrt(L) * (T_SUN / T) * (T_SUN / T);
-  // Empirical stellar range: red dwarfs bottom around 0.08 R☉, extreme
-  // supergiants top around ~2000 R☉. Beyond these is bad catalog data.
-  const clamp: RadiusClamp | null = R < RADIUS_FLOOR_R_SUN ? 'floor' : R > RADIUS_CEILING_R_SUN ? 'ceiling' : null;
-  const rSun = clamp === 'floor' ? RADIUS_FLOOR_R_SUN : clamp === 'ceiling' ? RADIUS_CEILING_R_SUN : R;
+  const radius = radiusOf(absmag, boloCorr(info), T);
+  if (radius === null) return standIn(absmag);
   return teff !== null
-    ? { route: 'apsis-teff', rSun, absmag, teff, classIndex: classIndex(info), clamp }
-    : { route: 'class-teff', rSun, absmag, teffK: T, classIndex: classIndex(info), clamp, refusedTeff: measuredTeff };
+    ? { route: 'apsis-teff', ...radius, absmag, teff, classIndex: classIndex(info) }
+    : { route: 'class-teff', ...radius, absmag, teffK: T, classIndex: classIndex(info), refusedTeff: measuredTeff };
 }
 
 // Absolute visual magnitude M_V by spectral class + subclass, calibrated

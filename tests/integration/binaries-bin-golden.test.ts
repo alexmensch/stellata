@@ -27,11 +27,14 @@ const FIXTURE_ROW_INDEX_MAP = join(HERE, 'fixture-row-index-map.json');
 const GOLDEN = join(HERE, 'binaries.golden.bin');
 const UPDATE_ENV_VAR = 'UPDATE_BINARIES_GOLDEN';
 const UPDATE_COMMAND = `${UPDATE_ENV_VAR}=1 pnpm vitest run tests/integration/binaries-bin-golden.test.ts`;
+/** Algol, by its Aa2. */
+const ECLIPSING = new Map([['03082+4057-Aa1,2', new Set(['primary' as const])]]);
 const EXPECTED_COUNTS = {
   pairs_total: 91,
   pairs_with_orbit: 24,
   pairs_with_inclination: 20,
   pairs_inner_of_hierarchy: 23,
+  pairs_eclipsing: 1,
 };
 const EXPECTED_FATES = {
   'runtime-pairs.emitted': 65,
@@ -68,8 +71,10 @@ describe('binaries.bin golden', () => {
     const rows = MULTIPLES_TSV.parse(readFileSync(FIXTURE_MULTIPLES, 'utf8'));
     const map = parseCatalogRowIndexMap(readFileSync(FIXTURE_ROW_INDEX_MAP, 'utf8'));
     const rendered = new Map(resolvePairs(pairsFromRows(rows), map).map((r) => [r.pair.systemId, r.rendered]));
-    const pairEnds = parseCatalogPairEnds(serializeCatalogPairEnds(map.multiplesSha1, rendered));
-    encoded = encodeRuntimeBinaries(rows, pairEnds.pairs);
+    const pairEnds = parseCatalogPairEnds(serializeCatalogPairEnds({
+      multiplesSha1: map.multiplesSha1, pairs: rendered, eclipsing: ECLIPSING,
+    }));
+    encoded = encodeRuntimeBinaries(rows, pairEnds);
   });
 
   it('the fixture exercises every count', () => {

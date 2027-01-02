@@ -4,10 +4,12 @@
 
 import { MULTIPLICITY_LINEAGE, OVERLAP_LINEAGE } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
 import { serializeSystemMembership } from '../../../src/catalog-format/system-membership/system-membership-format';
+import { MSC_SYSTEMS } from '../../binaries/load/msc-systems-source';
 import { pairsFromRows } from '../../binaries/pairs-pure';
 import type { FileHashes } from '../../util/build-stamp';
 import type { MultiplesTsvRow } from '../companions/multiples-row';
 import { systemLookup, systemRows } from '../companions/identity/system-members-pure';
+import { decideEclipsingPairs, drawnOrbits, eclipsingStars, listedPairs, periodDisagreements } from '../companions/eclipsing-pair/eclipsing-pairs';
 import { resolvePairs } from '../companions/record-index/pair-resolution-pure';
 import {
   buildCatalogRowIndexMap, buildComponentDesignations, renderableCompanionClaims, renderableOrbitRelations,
@@ -32,9 +34,9 @@ import {
 } from '../overlap/overlap-lineage-pure';
 import { buildFigureLines } from '../parse/constellations/constellations';
 import { STELLARIUM } from '../parse/constellations/stellarium-source';
-import { GAIA_HIP_XMATCH } from '../parse/gaia-hip-xmatch-source';
-import { applyVariability, bridgeGcvsByGaia, gcvsSummary, type VariabilitySource } from '../parse/gcvs/gcvs-parse';
-import { GCVS, GCVS_CROSSID } from '../parse/gcvs/gcvs-source';
+import { applyVariability, gcvsSummary } from '../parse/gcvs/gcvs-parse';
+import { GAIA_VARI_CEPHEID, GAIA_VARI_RRLYRAE } from '../parse/pulsation-anchor/gaia-pulsators-source';
+import { anchorPulsations } from '../parse/pulsation-anchor/pulsation-anchor-pure';
 import type { ReadStarsInputs } from '../parse/read-stars-inputs';
 import type { MultiplicityFields, NamedStar } from '../parse/stars-parse';
 import { attach, type Sorted } from '../record/record-phase';
@@ -47,6 +49,7 @@ export interface SortedPassInputs {
   readonly multiplesRows: readonly MultiplesTsvRow[];
   readonly synthGaiaBridges: ReadonlyMap<string, string>;
   readonly simbadSpectral: ReadStarsInputs['simbadSpectral'];
+  readonly gcvs: ReadStarsInputs['gcvs'];
   /** Records coherence moved onto their system's distance or promotion re-curated onto their anchor's. */
   readonly movedRecords: ReadonlySet<NamedStar>;
   readonly stepInputs: FileHashes;
@@ -65,7 +68,9 @@ export function sortedPasses(sorted: Sorted, inputs: SortedPassInputs) {
   const linked = attach(sorted, (_, i): MultiplicityFields => ({ companionIdx: binaries.nearest[i] }));
   console.log(`  in ${binariesTime()}`);
 
-  const { records, counts: gcvsCounts } = variability(linked);
+  const { records: variable, counts: gcvsCounts } = applyVariability(linked, inputs.gcvs);
+  console.log(`  ${gcvsSummary(gcvsCounts)}`);
+  const { records, counts: pulsationAnchorCounts } = anchorPulsations(variable, [GAIA_VARI_CEPHEID.read(), GAIA_VARI_RRLYRAE.read()]);
 
   console.log('Parsing Hipparcos CCDM double-star cross-reference...');
   const ccdmTime = stopwatch();
@@ -82,6 +87,16 @@ export function sortedPasses(sorted: Sorted, inputs: SortedPassInputs) {
     'pair-variable': (claimed) => pairVariableClaims(records, claimed),
     'renderable-companion': (claimed) => renderableCompanionClaims(resolvedPairs, records, claimed),
   });
+
+  const eclipsing = decideEclipsingPairs(
+    eclipsingStars(records),
+    drawnOrbits(resolvedPairs, inputs.multiplesRows),
+    listedPairs(MSC_SYSTEMS.read()),
+  );
+  console.log(`  eclipsing companions: ${eclipsing.pairs.size} named for ${eclipsing.verdicts.length} eclipsing stars on a drawn orbit`);
+  for (const v of periodDisagreements(eclipsing.verdicts)) {
+    console.log(`    ${overlapLabel(records[v.record], v.record)}: ${v.settledBy} names ${v.orbit?.systemId ?? 'none'}, the period ${v.byPeriod?.systemId ?? 'none'}`);
+  }
 
   const overlaps = physicalOverlaps(
     records, shippedPosition, orbitChainExemption(renderableOrbitRelations(resolvedPairs)),
@@ -110,31 +125,16 @@ export function sortedPasses(sorted: Sorted, inputs: SortedPassInputs) {
     budget: MULTIPLICITY_LINEAGE_BUDGET, invariants: [], inputs: inputs.stepInputs,
   });
   const multiplicityDerived: MultiplicityDerivedCounts = {
-    ...binaries.counts, ccdmGroups: doubles.ccdmGroupCount, ccdmResolved: doubles.groups.length,
+    ...binaries.counts, ccdmGroups: doubles.ccdmGroupCount, ccdmResolved: doubles.groups.length, ...eclipsing.counts,
     ...componentCount, ...statuses.counts, ...systems.counts,
   };
   console.log(`  ${multiplicitySummary(multiplicityEmission.counts, multiplicityDerived)}`);
 
   return {
-    records, figureLines, gcvsCounts, componentDesignations, rowIndexMap, resolvedPairs, overlapEmission, multiplicityEmission, multiplicityDerived,
+    records, figureLines, gcvsCounts, pulsationAnchorCounts, componentDesignations, rowIndexMap, resolvedPairs, overlapEmission, multiplicityEmission, multiplicityDerived,
+    eclipsingPairs: eclipsing.pairs,
     binaryPrimaries: primaries.primaries,
     multiplicityStatus: statuses.status,
     systemMembership: serializeSystemMembership(systems.membership),
   };
-}
-
-/** GCVS onto the records: xref.byGaia is bridged from byHip through the Gaia
- *  DR3 ↔ HIP cross-walk, so a record with a gaia_source_id but no HIP still resolves. */
-function variability<S extends VariabilitySource>(sorted: Sorted<S>) {
-  console.log('Parsing GCVS variable-star catalogue...');
-  const gcvsTime = stopwatch();
-  const gcvs = GCVS.read();
-  const xref = GCVS_CROSSID.read();
-  const crosswalkTime = stopwatch();
-  const hipToGaia = GAIA_HIP_XMATCH.read().sources;
-  console.log(`  Gaia DR3 ↔ HIP cross-walk: ${hipToGaia.size} entries in ${crosswalkTime()}`);
-  bridgeGcvsByGaia(xref, hipToGaia);
-  const variable = applyVariability(sorted, gcvs, xref);
-  console.log(`  ${gcvsSummary(variable.counts)} in ${gcvsTime()}`);
-  return variable;
 }

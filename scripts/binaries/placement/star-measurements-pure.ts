@@ -4,6 +4,7 @@ import { gaia5pUnreliable } from '../../catalog/distance/gaia-distrust';
 import { belowParallaxSnFloor } from '../../catalog/distance/parallax/parallax-cascade';
 import type { BailerJonesIndex } from '../../catalog/distance/refinement/distance-overrides-pure';
 import type { CalibratedGaiaRow } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
+import { dustDimmedAt } from '../../catalog/parse/gcvs/gcvs-index';
 import { lookupGlieseOwnRow } from '../../catalog/gliese-parse-pure';
 import { sourceRowRefText, type AnySourceRowRef } from '../../util/sources/row-ref-pure';
 import type { StatedProperMotion, UnitVector } from '../../../src/astro-core/equatorial-basis';
@@ -50,13 +51,14 @@ export function starMeasurements(c: ResolvedComponent, a: MeasuredAstrometry, in
   const hip2 = hip === null ? null : indices.hipToHip2.get(hip) ?? null;
   const v70a = lookupGlieseOwnRow(indices.values.gliese, designationsOf(valueOf(c.gaia), hip, indices.manifestDesignations).gl);
   const direction = sceneDirection(a);
+  const published = dustDimmedAt(indices.dustDimmed, valueOf(c.gaia), hip)?.published.dist_pc ?? null;
 
   const parallaxes = new Map<string, ParallaxReading>();
   const add = (value: Parallax, ref: AnySourceRowRef, source: string | null, row: CalibratedGaiaRow | null, standing: Standing, printedInV70a = false): ParallaxReading => {
     const key = printedInV70a ? `v70a ${value.parallaxMas} ${value.parallaxErrorMas}` : sourceRowRefText(ref);
     const known = parallaxes.get(key);
     if (known !== undefined) return known;
-    const reading = { value, error: value.parallaxErrorMas, standing, ref, gaia: row, key, alone: () => distanceAlone(a, value, source, bailerJones) };
+    const reading = { value, error: value.parallaxErrorMas, standing, ref, gaia: row, key, alone: () => distanceAlone(a, value, source, { published, bailerJones }) };
     parallaxes.set(key, reading);
     return reading;
   };

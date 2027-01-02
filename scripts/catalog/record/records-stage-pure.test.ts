@@ -2,20 +2,30 @@ import { describe, expect, it } from 'vitest';
 
 import { apsisCoverageSummary, recordsCounts, wireVariability } from './records-stage-pure';
 import { enterPhase } from './record-phase';
-import { VAR_TYPE_DSCT, VAR_TYPE_ECLIPSING, VAR_TYPE_UNKNOWN } from '../../../src/catalog-format/record/catalog-pure';
+import { J2000_JD } from '../../../src/astro-core/astronomy-constants';
+import { NO_PHASE, VAR_TYPE_DSCT, VAR_TYPE_ECLIPSING, VAR_TYPE_UNKNOWN } from '../../../src/catalog-format/record/catalog-pure';
 
 const record = (gaiaSourceId: string | null, periodDays = 0, amplitudeMag = 0, varType: number = VAR_TYPE_UNKNOWN) => (
-  { gaiaSourceId, periodDays, amplitudeMag, varType });
+  { gaiaSourceId, periodDays, amplitudeMag, varType, maximum: null });
 
 describe('wireVariability', () => {
   it('writes only a record with both a period and an amplitude', () => {
-    expect(wireVariability({ periodDays: 332, amplitudeMag: 6.2 })).toEqual({ ampUnits: 6200, periodDays: 332 });
-    expect(wireVariability({ periodDays: 332, amplitudeMag: 0 })).toEqual({ ampUnits: 0, periodDays: 0 });
-    expect(wireVariability({ periodDays: Number.NaN, amplitudeMag: 1 })).toEqual({ ampUnits: 0, periodDays: 0 });
+    const none = { ampUnits: 0, periodDays: 0, phaseAtJ2000: NO_PHASE };
+    expect(wireVariability({ periodDays: 332, amplitudeMag: 6.2, maximum: null })).toEqual({ ampUnits: 6200, periodDays: 332, phaseAtJ2000: NO_PHASE });
+    expect(wireVariability({ periodDays: 332, amplitudeMag: 0, maximum: null })).toEqual(none);
+    expect(wireVariability({ periodDays: Number.NaN, amplitudeMag: 1, maximum: { jd: J2000_JD, from: 'gcvs' } })).toEqual(none);
   });
 
   it('keeps the shortest periods and smallest amplitudes variable', () => {
-    expect(wireVariability({ periodDays: 0.0043, amplitudeMag: 0.004 })).toEqual({ ampUnits: 4, periodDays: Math.fround(0.0043) });
+    expect(wireVariability({ periodDays: 0.0043, amplitudeMag: 0.004, maximum: null }))
+      .toEqual({ ampUnits: 4, periodDays: Math.fround(0.0043), phaseAtJ2000: NO_PHASE });
+  });
+
+  it('forms the phase from the period as stored, so it is exact at the anchor', () => {
+    const maximum = { jd: 2_442_923.4193, from: 'gcvs' } as const;
+    const { periodDays, phaseAtJ2000 } = wireVariability({ periodDays: 0.56686776, amplitudeMag: 1.06, maximum });
+    const atAnchor = phaseAtJ2000 + (maximum.jd - J2000_JD) / periodDays;
+    expect(Math.abs(atAnchor - Math.round(atAnchor))).toBeLessThan(1e-9);
   });
 });
 

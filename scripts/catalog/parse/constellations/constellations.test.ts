@@ -77,7 +77,7 @@ describe('assertFigureVerticesInFirstChunk', () => {
 describe('figuresCounts', () => {
   it('counts every polyline and each constellation carrying one', () => {
     const counts = figuresCounts(new Map([[conIndexOf('ori'), [[0, 5], [5, 9]]], [conIndexOf('uma'), [[3, 4]]]]));
-    expect(counts).toEqual({ figureCount: 3, figureConstellations: 2 });
+    expect(counts).toEqual({ figureCount: 3, figureConstellations: 2, figureHighestRecord: 9 });
     expect(figuresSummary(counts)).toBe('3 stick-figure polylines across 2');
   });
 });

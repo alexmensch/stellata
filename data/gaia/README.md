@@ -32,6 +32,11 @@ gaia_dr3_magnitude_pull.tsv            ~220 MB, LFS. Every gaia_source row at
                                        request set: its selection is the
                                        magnitude bound itself.
 gaia_dr3_nss_two_body.tsv              ~90 MB, LFS. NSS two-body orbits.
+gaia_dr3_vari_cepheid.tsv              ~1 MB, LFS. Every DR3 Cepheid (15,021):
+                                       pulsation periods and the time of a
+                                       G-band maximum.
+gaia_dr3_vari_rrlyrae.tsv              ~15 MB, LFS. The same for every DR3
+                                       RR Lyrae star (271,779).
 gaia_dr3_apsis.tsv                     ~70 MB, LFS. gspphot ∪ gspspec
                                        Teff/logg/[M/H]/A0 + spectraltype_esphs,
                                        over the deep population (1,288,721).
@@ -94,6 +99,9 @@ gaia_dr2_neighbourhood.tsv             ~320 KB, LFS. DR2 ↔ DR3 cross-match
   - `gaia_dr3_magnitude_pull.tsv` ← `gaia_source` (same schema again,
     selected on `phot_g_mean_mag` rather than on a source_id list).
   - `gaia_dr3_nss_two_body.tsv` ← `nss_two_body_orbit`.
+  - `gaia_dr3_vari_cepheid.tsv` ← `vari_cepheid`;
+    `gaia_dr3_vari_rrlyrae.tsv` ← `vari_rrlyrae`. Both whole. `epoch_g`
+    is a barycentric Julian Date less 2,455,197.5.
   - `gaia_dr3_apsis.tsv` ← `astrophysical_parameters` (gspphot ∪
     gspspec; scoped like the magnitude pull plus the astrometry request —
     [The deep population](../../scripts/refresh/magnitude/README.md#the-deep-population--a-bounded-leg-plus-a-request-leg)).
@@ -302,7 +310,9 @@ re-deriving:
 
 ## Consumed by
 
-- `scripts/catalog/stages/sorted-stage.ts` — `gaia_dr3_hip_xmatch.tsv` bridges the
+- `scripts/catalog/parse/pulsation-anchor/` — the two `vari_*` tables give
+  Cepheids and RR Lyrae their time of maximum.
+- `scripts/catalog/parse/gcvs/gcvs-index.ts` — `gaia_dr3_hip_xmatch.tsv` bridges the
   GCVS cross-reference onto `gaia_source_id`, so a record carrying no HIP
   still resolves a variable-star designation. It no longer backfills
   `gaia_source_id` itself: the record build reads each binding off the

@@ -190,6 +190,7 @@ export function parseMscOrbits(text: string, from: Declared & RowKeyed<MscOrbitK
 export interface MscVelocityCorrection {
   /** The corrected row, as `velocityRowKey` keys it. */
   readonly key: string;
+  readonly printed: VelocityAmplitudes;
   readonly velocities: VelocityAmplitudes;
 }
 
@@ -200,10 +201,12 @@ function velocityRowKey(wdsId: string, syst: string, per: number | null): string
 
 export function parseMscVelocityCorrections(text: string, from: Declared): MscVelocityCorrection[] {
   const out: MscVelocityCorrection[] = [];
-  for (const row of readTable({ ...from, columns: ['wds_id', 'syst', 'per', 'k1_kms', 'k2_kms', 'evidence'] as const, comments: true }, text)) {
+  for (const row of readTable({ ...from, columns: ['wds_id', 'syst', 'per', 'printed_k1_kms', 'printed_k2_kms', 'k1_kms', 'k2_kms', 'evidence'] as const, comments: true }, text)) {
     const key = velocityRowKey(row.requiredText('wds_id'), row.requiredText('syst'), row.float('per'));
     evidenceOf(row, 'evidence', key);
-    out.push({ key, velocities: velocityAmplitudes(row.float('k1_kms'), row.float('k2_kms')) ?? row.fail(`row ${key} states no pair of positive velocities`) });
+    const pair = (k1: 'k1_kms' | 'printed_k1_kms', k2: 'k2_kms' | 'printed_k2_kms'): VelocityAmplitudes => (
+      velocityAmplitudes(row.float(k1), row.float(k2)) ?? row.fail(`row ${key} states no pair of positive velocities`));
+    out.push({ key, printed: pair('printed_k1_kms', 'printed_k2_kms'), velocities: pair('k1_kms', 'k2_kms') });
   }
   return out;
 }
@@ -221,7 +224,9 @@ export function applyMscVelocityCorrections(
   const cells = Object.keys(VELOCITY_CELLS) as (keyof typeof VELOCITY_CELLS)[];
   return applyCellSets(
     rows,
-    corrections.flatMap(({ key, velocities }) => cells.map((cell) => ({ key, cell, value: String(velocities[VELOCITY_CELLS[cell]]) }))),
+    corrections.flatMap(({ key, printed, velocities }) => cells.map((cell) => ({
+      key, cell, was: String(printed[VELOCITY_CELLS[cell]]), value: String(velocities[VELOCITY_CELLS[cell]]),
+    }))),
     {
       file, target: 'MSC orbit',
       keyOf: (r) => velocityRowKey(r.wdsId, r.syst, r.per),

@@ -87,6 +87,8 @@
       "photometry_printed_hip": 365,
       "photometry_tycho2": 11,
       "photometry_gliese": 5,
+      "photometry_gcvs_max": 0,
+      "photometry_published": 0,
       "photometry_system_inherited": 4438,
       "photometry_none": 18456,
       "spect_curated": 9,

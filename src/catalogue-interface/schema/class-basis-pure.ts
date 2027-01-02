@@ -15,6 +15,8 @@ export function classBasis(spectral: SpectralClass, route: Route): ClassBasis {
   switch (route.tag) {
     case 'apsis-gspphot':
     case 'apsis-gspspec':
+    case 'published':
+    case 'published-teff':
     case 'white-dwarf':
     case 'non-finite-luminosity':
       return 'unread';

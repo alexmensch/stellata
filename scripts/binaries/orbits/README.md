@@ -19,6 +19,7 @@ scripts/binaries/orbits/
                                  measuredA, measuredAu); thieleInnesToCampbell;
                                  nssToCanonicalElements; nssInRegime, the
                                  detectability regime (P < 3 yr or a0 < 1″).
+  orbit-fixture.ts               Test-only: orbitOn, a PairOrbit from its route.
   nss-fixture.ts                 Test-only: tiFromCampbell (the forward
                                  transform) and NSS row builders.
   catalog-elements-pure.ts       ORB6 and MSC rows as OrbitElements (the

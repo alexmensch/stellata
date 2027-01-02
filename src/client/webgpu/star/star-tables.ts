@@ -46,7 +46,7 @@ export function staticFieldSources(s: StarLayerSources): StaticFieldSources {
     iLumClass: s.lumClassF32,
     iDistSol: s.distSol,
     iTeffApsis: s.teffApsis,
-    iVarType: s.catalog.varType,
+    iPulsationCode: s.catalog.pulsationCode,
     iPhasePerBlock: s.catalog.phasePerBlock,
     iNoLight: s.noLight,
   };

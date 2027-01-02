@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
+import { TRUNCATED_JD_TO_JD_OFFSET } from '../../src/astro-core/astronomy-constants';
 import { jdOfJulianYear } from '../../src/astro-core/precession';
 import {
-  T0_MAX_PLAUSIBLE_JD, T0_MIN_PLAUSIBLE_JD, TRUNCATED_JD_TO_JD_OFFSET, isPlausibleT0Jd, plausibleTruncatedJd, yearElseTruncatedJd,
+  T0_MAX_PLAUSIBLE_JD, T0_MIN_PLAUSIBLE_JD, isPlausibleT0Jd, plausibleTruncatedJd, yearElseTruncatedJd,
 } from './epochs-pure';
 
 describe('epoch readings', () => {

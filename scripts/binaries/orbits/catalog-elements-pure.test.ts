@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { measuredAu } from './nss-elements-pure';
 
-import { DAYS_PER_JULIAN_YEAR, DEG_TO_RAD } from '../../../src/astro-core/astronomy-constants';
+import { DAYS_PER_JULIAN_YEAR, DEG_TO_RAD, TRUNCATED_JD_TO_JD_OFFSET } from '../../../src/astro-core/astronomy-constants';
 import { jdOfJulianYear } from '../../../src/astro-core/precession';
 import { orb6Entry } from '../../wds/wds-fixture';
 import { mscOrbit } from '../load/load-fixture';
 import type { MscSemimajorAxis } from '../load/msc-pure';
-import { MJD_TO_JD_OFFSET, TRUNCATED_JD_TO_JD_OFFSET } from '../epochs-pure';
+import { MJD_TO_JD_OFFSET } from '../epochs-pure';
 import {
   mscToCanonicalElements, orb6OffsetAt, orb6ToCanonicalElements, pickBestMsc, pickBestOrb6,
 } from './catalog-elements-pure';
