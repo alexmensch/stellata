@@ -75,7 +75,7 @@ carry), so trace joins it to promotion and component-binding on the key.
 
 | Code | Written for |
 | --- | --- |
-| `runtime-pairs.emitted` | a pair kept as a relation, so `binaries.bin` carries it |
+| `runtime-pairs.emitted` | a pair kept as a relation between two records, so `binaries.bin` carries it |
 | `runtime-pairs.dropped.primary-unresolved` / `.secondary-unresolved` | a pair with an end the catalogue holds no record for |
 | `runtime-pairs.dropped.degenerate-idx` | a pair whose two ends are one record |
 | `runtime-pairs.dropped.same-relation-alias` / `.duplicate-relation` | a pair whose relation another pair won ([Shared slots and duplicate relations](#shared-slots-and-duplicate-relations)); its evidence is the kept pair's row |

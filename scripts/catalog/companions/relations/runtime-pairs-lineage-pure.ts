@@ -1,4 +1,4 @@
-// Every multiples.tsv pair's fate in binaries.bin, keyed on its secondary row, as the `runtime-pairs` lineage stage. See README.md#runtime-pairs-lineage.
+// Every multiples.tsv pair's fate, kept as a relation or dropped, keyed on its secondary row, as the `runtime-pairs` lineage stage. See README.md#runtime-pairs-lineage.
 
 import { namedExceptionsInvariant, type LineageInvariant } from '../../lineage/invariants/lineage-invariant-pure';
 import { stageLineageLine, stageRow, type LineageLine } from '../../lineage/lineage-row-pure';
@@ -10,7 +10,7 @@ import { RUNTIME_PAIRS_LINEAGE } from '../../../../src/catalog-format/pipeline-o
 export const RUNTIME_PAIRS_LINEAGE_BUDGET = { gzipBytes: 175_000, writeMs: 1_000 };
 
 export const RUNTIME_PAIRS_CODES = stageCodes(RUNTIME_PAIRS_LINEAGE.stage, {
-  emitted: outcomeCode('2026-11-15', 'A pair emitted to the runtime orbit file as a record of its own.'),
+  emitted: outcomeCode('2026-11-15', 'A pair kept as a relation between two catalogue records.'),
   'dropped.primary-unresolved': outcomeCode('2026-11-15', 'A pair whose primary resolves to no catalogue record.'),
   'dropped.secondary-unresolved': outcomeCode('2026-11-15', 'A pair whose secondary resolves to no catalogue record.'),
   'dropped.degenerate-idx': outcomeCode('2026-11-15', 'A pair whose two ends resolve to one catalogue record.'),

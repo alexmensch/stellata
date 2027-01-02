@@ -933,7 +933,7 @@ runtime-pairs.dropped.duplicate-relation	runtime-pairs	none	outcome	live	2026-11
 runtime-pairs.dropped.primary-unresolved	runtime-pairs	none	outcome	live	2026-11-15		A pair whose primary resolves to no catalogue record.
 runtime-pairs.dropped.same-relation-alias	runtime-pairs	none	outcome	live	2026-11-15		A pair naming the same physical link as the kept pair of its (primary, secondary) records, at another granularity.
 runtime-pairs.dropped.secondary-unresolved	runtime-pairs	none	outcome	live	2026-11-15		A pair whose secondary resolves to no catalogue record.
-runtime-pairs.emitted	runtime-pairs	none	outcome	live	2026-11-15		A pair emitted to the runtime orbit file as a record of its own.
+runtime-pairs.emitted	runtime-pairs	none	outcome	live	2026-11-15		A pair kept as a relation between two catalogue records.
 size.apsis-teff	size	none	outcome	live	2026-11-11		Stefan-Boltzmann from the record's de-extincted absmag and its own Gaia DR3 Apsis Teff, with the class-table bolometric correction.
 size.class-teff	size	none	outcome	live	2026-11-11		Stefan-Boltzmann from the record's de-extincted absmag and the class-table Teff and bolometric correction.
 size.non-finite-luminosity	size	none	outcome	live	2026-11-11		The absmag gives a luminosity no float holds, so the record ships the 1 R☉ stand-in.
