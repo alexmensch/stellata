@@ -104,7 +104,7 @@ Two kinds of variable leave this order: a star [its own dust dims](#dust-dimmed-
 and a [pulsating one](#pulsating-stars) GCVS prints a V range for.
 
 Per-tier routing, the stage's count block over every row that reached the V step
-([Brightness-colour lineage](#brightness-colour-lineage)): `gaia_riello` **<!-- count:build-catalog/brightness-colour.v.gaia-riello.gaia-colour -->954,947<!-- /count -->** at Gaia's own colour and
+([Brightness-colour lineage](#brightness-colour-lineage)): `gaia_riello` **<!-- count:build-catalog/brightness-colour.v.gaia-riello.gaia-colour -->954,949<!-- /count -->** at Gaia's own colour and
 **<!-- count:build-catalog/brightness-colour.v.gaia-riello.combined-colour -->7,230<!-- /count -->** combined with Tycho-2's ·
 `printed_hip` **<!-- count:build-catalog/brightness-colour.v.printed-hip.gaia-not-applicable -->770<!-- /count -->** where Gaia's relation does not apply
 and **<!-- count:build-catalog/brightness-colour.v.printed-hip.brightest-of-dust-dimmed -->2<!-- /count -->** as a dust-dimmed star's brightest reading · `tycho2` **<!-- count:build-catalog/brightness-colour.v.tycho2.inside-bt-vt-range -->126<!-- /count -->** inside its counted
@@ -181,7 +181,7 @@ as it draws any other from its Apsis one.
 A star the viewer pulses ships the middle of the V range GCVS prints for it
 (`gcvs_middle`), ahead of every tier above, so the drawn maximum and minimum are
 GCVS's, with the light of any companion inside them
-([A pulsating anchor](../companions/post-passes/README.md#a-pulsating-anchor)): <!-- count:build-catalog/brightness-colour.v.gcvs-middle -->1,902<!-- /count --> records.
+([A pulsating anchor](../companions/post-passes/README.md#a-pulsating-anchor)): <!-- count:build-catalog/brightness-colour.v.gcvs-middle -->1,900<!-- /count --> records.
 Gaia's V is a mean over 2014–2017, and for a star that spends most of its
 cycle faint, or changed little in those years, a mean is not the middle. Measured 2027-01-02, half the amplitude either side of the ordinary
 cascade's V put the peak more than 1 mag from GCVS's on 111 of 268 Miras, 7 of

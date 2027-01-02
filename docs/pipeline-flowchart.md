@@ -329,7 +329,7 @@ across the model.
 **Brightness and colour index.** A star's visual (Johnson V) magnitude is
 transformed from Gaia's own broadband measurements through a published
 relation ([Riello 2021](/data/papers/index.md#riello2021)), which covers
-<!-- count:build-catalog/brightness-colour.v.gaia-riello.gaia-colour -->954,947<!-- /count --> stars at Gaia's own colour and
+<!-- count:build-catalog/brightness-colour.v.gaia-riello.gaia-colour -->954,949<!-- /count --> stars at Gaia's own colour and
 <!-- count:build-catalog/brightness-colour.v.gaia-riello.combined-colour -->7,230<!-- /count --> more at Gaia's and Tycho-2's combined, where a close neighbour's
 light may be mixed into Gaia's. Gaia's detectors saturate on the brightest stars, so
 those fall back to Hipparcos's printed V (<!-- count:build-catalog/brightness-colour.v.printed-hip.gaia-not-applicable -->770<!-- /count -->), then Tycho-2
@@ -342,7 +342,7 @@ stars and FG Sge) instead takes the V a paper says it holds between fades,
 or its brightest reading where none does, GCVS's V at maximum light among them, and the colour of whichever of Gaia and Hipparcos saw it
 brighter; its temperature, and so its drawn colour and size, is a published one
 ([published values](/data/dust-dimmed/README.md)). A pulsating star GCVS prints a V
-range for takes the middle of it (<!-- count:build-catalog/brightness-colour.v.gcvs-middle -->1,902<!-- /count -->), so it is drawn between the
+range for takes the middle of it (<!-- count:build-catalog/brightness-colour.v.gcvs-middle -->1,900<!-- /count -->), so it is drawn between the
 extremes GCVS gives. Intrinsic brightness is always *derived* from the
 magnitude and the distance above, never read from a table, so a star
 cannot be placed at one distance and lit for another.
