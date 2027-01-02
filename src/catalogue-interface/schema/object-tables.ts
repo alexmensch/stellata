@@ -72,6 +72,9 @@ export const IDENTIFIERS = {
   ],
 } as const satisfies Table;
 
+/** The catalogues a `pair` can be first listed by. */
+export const PAIR_SOURCES = ['wds', 'orb6', 'msc', 'gaia_nss'] as const;
+
 export const RELATIONS = {
   name: 'relations',
   fields: {
@@ -84,7 +87,7 @@ export const RELATIONS = {
     }),
     a_sid: reference('objects'),
     b_sid: reference('objects'),
-    source: tag('wds', 'orb6', 'msc', 'gaia_nss', 'ccdm', 'geometric'),
+    source: tag(...PAIR_SOURCES, 'ccdm', 'geometric'),
   },
   primaryKey: ['relation_id'],
   indexes: [{ on: ['a_sid'] }, { on: ['b_sid'] }],
