@@ -205,7 +205,7 @@ export interface VariableFields {
   periodDays: number;       // 0 = not a variable known to GCVS
   amplitudeMag: number;     // 0 if not variable
   varType: number;          // VAR_TYPE_* enum from classifyGcvsVarType
-  gcvsEpochJd: number | null; // GCVS's M0: a maximum on a pulsator, a minimum on an eclipser; null when not stated
+  gcvsEpochJd: number | null; // GCVS's M0, whose meaning varies by class (/data/gcvs/README.md#ingest); null when not stated
   pairComponent: boolean;   // its GCVS type names a close pair, whichever component varType took
   gcvsName: string | null;  // GCVS designation (R CrB, VY CMa, V0645 Cen); null when not cross-matched
 }

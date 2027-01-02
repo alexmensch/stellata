@@ -27,7 +27,10 @@ crossid.txt    ~12 MB, LFS. Hip/HD/Tyc/etc. → GCVS name mappings.
 
 - `parseGcvsMain` extracts GCVS designation, period (days),
   magnitude amplitude (max-mag → min-mag-I) and epoch (`M0`, JD less
-  2,400,000: a maximum on a pulsator, a minimum on an eclipser) per row.
+  2,400,000) per row. `M0` is a maximum on Cepheids and RR Lyrae, by its
+  agreement with Gaia's
+  ([Which maximum](/scripts/catalog/parse/pulsation-anchor/README.md#which-maximum));
+  GCVS's own definition of it has not been read.
 - `parseGcvsCrossref` reads `crossid.txt`; only `Hip` and `HD`
   prefixes are extracted, the two the join keys on.
 - `applyVariability` walks the post-sort catalog and looks up each
