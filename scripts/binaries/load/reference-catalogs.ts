@@ -43,7 +43,8 @@ import {
   dedupWdsPairRows, type Orb6Entry, type Orb6GradeOutcome, type Orb6Parse, type WdsDedupDecision,
   type WdsPair,
 } from '../../wds/wds-pure';
-import { ORB6, WDS_SUMM } from '../../wds/wds-source';
+import { ORB6 } from '../../wds/orb6-source';
+import { WDS_SUMM } from '../../wds/wds-source';
 import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
 import { calibrateGaiaRows } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
 import { MEMBERSHIP_MANIFEST, type ManifestRecord } from '../../catalog/membership/membership-manifest-tsv';

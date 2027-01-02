@@ -4,7 +4,7 @@ One `<from>_<to>.tsv` per Gaia data-release transition (`gaia_dr3_dr4.tsv`, …)
 the carried one-to-one source matches `pnpm run sid:dr-reconcile` drafts into
 `build/sid/dr-reconcile-bridges.tsv`, reviewed by hand and committed here
 when a release bump lands ([§ 6](/docs/sid.md#6-gaia-data-release-reconciliation)).
-Each file has the same `a`, `b`, `note` columns as `../sameas-overrides.tsv`,
+Each file has the `a`, `b`, `note` columns of `../sameas-overrides.tsv`,
 and every SID read takes the union of that file and every bridge here as the
 stored same-as edges ([§ 4.1](/docs/sid.md#41-same-as-equivalence-graph)).
 

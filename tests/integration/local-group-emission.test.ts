@@ -31,7 +31,7 @@ import {
   type SersicComponent,
 } from '../../src/client/local-group/emission/local-group-emission-pure';
 import { LocalGroupEmission } from '../../src/client/local-group/emission/local-group-emission';
-import { LG_OVERRIDES } from '../../scripts/local-group/local-group-source';
+import { LG_OVERRIDES } from '../../scripts/local-group/lg-overrides-source';
 import { SB_ZERO_POINT, lumaNormalisedTint } from '../../src/astro-core/emission/emission-pure';
 import {
   OLD_SPHEROID_COLOR_RGB,

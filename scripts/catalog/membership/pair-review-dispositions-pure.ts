@@ -6,7 +6,7 @@ import { evidenceOf } from '../../util/tsv/cell-corrections-pure';
 import type { PrintedVLookups } from '../photometry/v-magnitude-pure';
 import type { WitnessVerdict } from './positional-witness/positional-witness-pure';
 
-export const PAIR_DISPOSITION_COLUMNS = ['hip', 'entries', 'keep_entry', 'basis', 'evidence'] as const;
+export const PAIR_DISPOSITION_COLUMNS = ['hip', 'entries', 'keep_entry', 'basis', 'fault', 'evidence'] as const;
 /** Meanings: merge-derivation/pair-rule/README.md#disposing-a-queued-pair. */
 export const PAIR_DISPOSITION_BASES = ['tycho2_photometry', 'hip2_position', 'pair_component'] as const;
 export type PairDispositionBasis = (typeof PAIR_DISPOSITION_BASES)[number];

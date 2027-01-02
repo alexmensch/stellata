@@ -31,7 +31,7 @@ const duplicate = wdsPair({ wdsId: '17247-3412', discoverer: 'WSI  62', componen
 const mergedInto = wdsPair({ wdsId: '00010+0010', discoverer: 'BAL   1', components: 'AB' });
 const merged = wdsPair({ wdsId: '00010+0010', discoverer: 'DAM   1', components: 'AC' });
 const oneStar = {
-  verdict: { wdsId: '00010+0010', first: companionEntry('AB')!, second: companionEntry('AC')!, verdict: 'one-star', magnitudesFrom: 'first' }, dropped: merged, kept: mergedInto,
+  verdict: { wdsId: '00010+0010', first: companionEntry('AB')!, second: companionEntry('AC')!, verdict: 'one-star', magnitudesFrom: 'first', reason: 'why' }, dropped: merged, kept: mergedInto,
 } as const;
 const donor = blankPair('00003+0003', 'HO    3');
 

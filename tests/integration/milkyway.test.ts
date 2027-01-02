@@ -45,7 +45,7 @@ import {
   ABSOLUTE_MAGNITUDE_DISTANCE_PC,
   fluxNumber,
 } from '../../src/astro-core/emission/density0-solver-pure';
-import { LG_OVERRIDES } from '../../scripts/local-group/local-group-source';
+import { LG_OVERRIDES } from '../../scripts/local-group/lg-overrides-source';
 import { AV_PER_EZGR } from '../../src/astro-core/baker-constants';
 import {
   BULGE_COLOUR_INDEX_BV,

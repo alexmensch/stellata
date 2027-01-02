@@ -64,7 +64,7 @@ layout, its codec, the chunk plan and the search-index wire entry — is
   the build and the runtime both render display names with.
 - `multiplicity/` — multiplicity status, geometric binary inference, the
   CCDM double-star cross-match with its optical-double suppression
-  cascade, and system distance coherence.
+  cascade, system distance coherence, and the `multiplicity` lineage stage.
 - `system-membership/` — `public/system-membership.json`: those passes' and
   the pair resolution's evidence unioned into one tree per physical system,
   plus each record's companions with no record.
@@ -81,6 +81,9 @@ layout, its codec, the chunk plan and the search-index wire entry — is
   build takes only the designation-constellation cascade, over `readStars`.
 - `flamsteed/` — which Flamsteed number a star carries: one rule over his
   own catalogue, the IAU list, IV/27A and SIMBAD, and the numbers it refuses.
+- `errata/` — the register of errors in published catalogues, generated from
+  every correction file (`pnpm run build:errata` → `data/errata/`), and the
+  drafts of reports to their maintainers.
 - `sources/` — the Gaia DR3 astrometry, HIP2 and Gaia NSS tables: each row
   schema with its parse and declaration, imported by every cascade that reads
   those rows.
@@ -135,7 +138,7 @@ scripts/catalog/
                                   ledgers, the catalogue's SID registry
                                   partition (registryFiles), the files of
                                   CATALOG_LINEAGE, the one list of its
-                                  eight lineage stages
+                                  lineage stages
                                   (stagesOutputFiles), and
                                   the transport chunks and the lineage
                                   baseline and diff as families, the last

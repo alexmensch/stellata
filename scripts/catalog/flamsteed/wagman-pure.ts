@@ -31,7 +31,7 @@ export interface FlamsteedCatalogue {
 }
 
 const STAR_COLUMNS = ['con', 'number', 'object', 'hr', 'hd', 'v', 'second_of', 'page'] as const;
-const CORRECTION_COLUMNS = ['designation', 'column', 'printed', 'value', 'evidence'] as const;
+const CORRECTION_COLUMNS = ['designation', 'column', 'printed', 'value', 'fault', 'evidence'] as const;
 const CORRECTED_CELLS = ['hd'] as const;
 type CorrectedCell = (typeof CORRECTED_CELLS)[number];
 const LIST_SEPARATOR = '|';

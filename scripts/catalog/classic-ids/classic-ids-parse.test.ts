@@ -96,10 +96,10 @@ describe('classic-ids-parse / cross-index corrections', () => {
     '172167\t7001\t91262\talf\t3\tLyr',
   ].join('\n');
   const corrections = (body: string): ReturnType<typeof parseCrossIndexCorrectionsTsv> =>
-    parseCrossIndexCorrectionsTsv(`hd\tbelongs_to\n${body}`, FROM);
+    parseCrossIndexCorrectionsTsv(`hd\tbelongs_to\tevidence\n${body}`, FROM);
 
   it('skips the comment lines the curated file carries', () => {
-    expect(corrections('# a note\n35148\t35149\n')).toEqual([{ hd: 35148, belongsTo: 35149 }]);
+    expect(corrections('# a note\n35148\t35149\twhy\n')).toEqual([{ hd: 35148, belongsTo: 35149, evidence: 'why' }]);
   });
 
   // A curated row this parser skipped in silence is the fault the two throws
@@ -107,25 +107,26 @@ describe('classic-ids-parse / cross-index corrections', () => {
   // than wrong, and no count moves to say so.
   it('throws on a row that states no hd / belongs_to pair', () => {
     expect(() => corrections('35148\t\n')).toThrow(/states no hd \/ belongs_to pair/);
+    expect(() => corrections('35148\t35149\n')).toThrow(/states no evidence/);
     expect(() => corrections('notanumber\t35149\n')).toThrow(/hd: "notanumber" is not an integer/);
   });
 
   it('drops the corrected row and leaves every other', () => {
     const kept = applyCrossIndexCorrections(
-      parseCrossIndexTsv(PAIR, FROM), corrections('35148\t35149\n'), FROM,
+      parseCrossIndexTsv(PAIR, FROM), corrections('35148\t35149\twhy\n'), FROM,
     );
     expect(kept.map((r) => r.hd)).toEqual([35149, 172167]);
   });
 
   it('throws when the correction would do nothing', () => {
     expect(() => applyCrossIndexCorrections(
-      parseCrossIndexTsv(PAIR, FROM), corrections('99999\t35149\n'), FROM,
+      parseCrossIndexTsv(PAIR, FROM), corrections('99999\t35149\twhy\n'), FROM,
     )).toThrow(/states no IV\/27A designation/);
   });
 
   it('throws when the correction would orphan the designation', () => {
     expect(() => applyCrossIndexCorrections(
-      parseCrossIndexTsv(PAIR, FROM), corrections('35148\t172167\n'), FROM,
+      parseCrossIndexTsv(PAIR, FROM), corrections('35148\t172167\twhy\n'), FROM,
     )).toThrow(/orphan the designation/);
   });
 });

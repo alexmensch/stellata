@@ -58,7 +58,9 @@ scripts/util/sources/
   bare CI test job derives input sets over LFS pointer stubs. `read` opens
   every member and hands them to the parse as `input.members` (in declared
   order) and `input.member(file)`, which refuses a file the list did not
-  name; no parse opens a file itself, so one it reads cannot escape the
+  name. A member that is a declared source of its own (each corrections file) is
+  read through its `.read()`, which makes its own presence check; it is listed so
+  `files()` names it. No parse opens a file itself, so one it reads cannot escape the
   presence check or the input set. `tests/source-declarations.test.ts` fails
   on an `openDeclared` call outside `source.ts`.
 
@@ -73,7 +75,9 @@ deleted.
 
 `source.read(...)` and `readArtifact(artifact)` / `artifactRows(artifact)`
 (a generator) / `streamArtifact(artifact, onRecord)` are the reads;
-`artifactText(artifact)` is the file as written, for a reader that hashes its
+`sourceText(source)` is a source's own file as written, for a reader that
+needs what the catalogue prints before its corrections, or a column the parse
+drops; `artifactText(artifact)` is an artifact's, for a reader that hashes its
 lines (the SID ledger's head).
 
 `isReadable(declared)` is the presence predicate itself (present and not an
@@ -139,7 +143,7 @@ to it, and the report and on-demand writers of the step table's
 line names, and audits and validators are not steps. A writer whose commands
 `scriptParts` cannot classify fails the test. `declaredInputs(closure)` classifies each reached
 declaration by the calls in the closure's other modules: `read` (a source's
-`.read(`, an artifact read, a snapshot named), `written` (an artifact's `serialize` /
+`.read(` or `sourceText(`, an artifact read, a snapshot named), `written` (an artifact's `serialize` /
 `encodeLine`), `both`, or `unused`. A step's data inputs are the `read` and
 `both` ones (`isRead`), so a step never depends on its own output and an
 artifact it reads and rewrites stays an input; the test fails any step with
@@ -192,7 +196,8 @@ founded on ([The origin key](../../catalog/lineage/identity/README.md#the-origin
 — Tycho-2 (`i259:<tyc>`), I/239 (`i239:<hip>`), CNS5
 (`cns5:<cns5 id>`) and V/70A (`v70a:<number+comp>`) — the tables classic-ID lineage keys a designation on,
 IV/25 (`iv25:<tyc>`), V/50 (`v50:<hr>`), IV/27A (`iv27a:<hd>`) and Gaia's HIP cross-match
-(`gaia-dr3-hip:<hip>`), and the tables placement cites: the Gaia DR3
+(`gaia-dr3-hip:<hip>`), the HIP–CCDM cross-reference multiplicity cites
+(`i239-ccdm:<hip>`), and the tables placement cites: the Gaia DR3
 astrometry catalogue (`gaia-dr3-astrometry:<source_id>`) and NSS two-body
 table (`gaia-dr3-nss:<source_id>`), HIP2 (`i311:<hip>`), SIMBAD's values pull
 (`simbad:<simbad_oid>`) and Bailer-Jones 2021 (`i352:<source_id>`), and the

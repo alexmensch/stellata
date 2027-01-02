@@ -9,8 +9,9 @@
 #                       (/scripts/wds/README.md#the-components-field).
 #   simbad_oid        — SIMBAD basic.oid; the pull reads its main_id, Gaia
 #                       DR3 source_id and HIP through it.
+#   fault             — /data/errata/README.md#the-fault-column
 #   reason            — why, so the row can be audited; required.
 
-wds_id	component	simbad_oid	reason
-19290+4758	A	232913	HAT-P-7 (BD+47 2846, Gaia DR3 2129256395211984000). SIMBAD carries no WDS J19290+4758 ident any more (checked 2026-10-31) and the star has no HD/HIP for the cascade.
-19290+4758	C	8043003	HAT-P-7 C: SIMBAD names it BD+47 2846B ("HAT-P-7 East", Gaia DR3 2129256395213382272), lettered B in the BD sense; WDS AC at PA 90 deg, 3.9 arcsec. No WDS ident any more (checked 2026-10-31).
+wds_id	component	simbad_oid	fault	reason
+19290+4758	A	232913	simbad/oid 232913/WDS ident	HAT-P-7 (BD+47 2846, Gaia DR3 2129256395211984000). SIMBAD carries no WDS J19290+4758 ident any more (checked 2026-10-31) and the star has no HD/HIP for the cascade.
+19290+4758	C	8043003	simbad/oid 8043003/WDS ident	HAT-P-7 C: SIMBAD names it BD+47 2846B ("HAT-P-7 East", Gaia DR3 2129256395213382272), lettered B in the BD sense; WDS AC at PA 90 deg, 3.9 arcsec. No WDS ident any more (checked 2026-10-31).
