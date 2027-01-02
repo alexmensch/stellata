@@ -24,7 +24,8 @@ scripts/catalog/companions/eclipsing-pair/
   eclipse-geometry-pure.ts         Whether an orbit of known tilt brings its
     (+ test)                       two stars in line as seen from Sol.
   eclipse-geometry-gate.test.ts    That, on the built file's eclipsing pairs
-                                   (#the-geometry-check).
+                                   (#the-geometry-check). Pins how many have no
+                                   tilt in eclipse-geometry-expected.json.
 ```
 
 `../../stages/sorted-stage.ts` runs it after the pair resolution, and the
@@ -87,8 +88,8 @@ those, `eclipsingPeriodDisagrees` the disagreements, which the build log names.
 ## The geometry check
 
 An eclipse needs the stars to line up as seen from Sol, so a pair's own tilt
-and radii test the choice. They cannot make it: 17 of the 40 true eclipsing
-orbits measured had no tilt. `eclipse-geometry-gate.test.ts` holds every
+and radii test the choice. They cannot make it:
+<!-- count:eclipse-geometry/withoutTilt -->16<!-- /count --> of the <!-- count:build-runtime-binaries/pairs_eclipsing -->37<!-- /count --> named pairs have no measured tilt. `eclipse-geometry-gate.test.ts` holds every
 eclipsing pair of known tilt to it and names the ones that do not line up. Each
 is a suspect tilt or radius rather than a wrong companion, since its period is
 the eclipses': υ Sgr at 50°, W Ser, and two whose companion's size is not
