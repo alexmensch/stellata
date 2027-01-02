@@ -12,8 +12,9 @@ scripts/catalog/distance/refinement/
   bailer-jones-source.ts (+ test) BAILER_JONES, Layer 1's posteriors
                                   declared (../../../util/sources/), with
                                   their parse.
-  distance-overrides-pure.ts      refineDistance, Layers 1 and 2 over one
-    (+ test)                      star's own parallax, and their algebra:
+  distance-overrides-pure.ts      refineDistance, a published distance, then
+    (+ test)                      Layers 1 and 2 over one star's own parallax,
+                                  and winningLayer, their order; the algebra:
                                   Bailer-Jones eligibility and lookup, the
                                   LMC cone, kinematic gates and constants.
   distance-regression-check.ts    Post-build check that no override layer
@@ -41,6 +42,10 @@ diagram below is the build-side view:
 1000 / resolveParallax(...)          the /docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers parallax cascade — ../parallax/
    │                                   README.md. No owned parallax parks the
    │                                   row: it builds no record at all.
+   ▼
+[ A published distance               ]   ships past Layers 1 and 2, whichever
+   │                                       tier measured the parallax
+   │                                       (#a-published-distance-comes-first)
    ▼
 [ Layer 1: Bailer-Jones DR3 override ]   only where the cascade resolved
    │                                       gaia_dr3_inversion (its posterior
@@ -120,6 +125,17 @@ the dimensions the gate depends on and count them.
 is the after-the-fact detector for the same class of bug; this section is
 the write-time complement.
 
+## A published distance comes first
+
+A star its own dust dims whose Gaia fit a paper finds not valid ships that
+paper's distance, tier `published`: R CrB alone, at 1,250 pc
+([`dist_pc`](/data/dust-dimmed/README.md#what-each-quantity-is)).
+`refineDistance` takes it as the required `published` of `StarParallax`, from
+the walk's row and from a binaries component alike, and `winningLayer` ranks it
+over Layers 1 and 2 and over every parallax tier: the paper judges the star,
+not one catalogue's fit. Its one lineage row is `placement.distance.published`;
+neither layer below writes one beside it.
+
 ## Layer 1 — Bailer-Jones (DR3) override
 
 The record walk (`readStars`, `scripts/catalog/parse/stars-parse.ts`) swaps the cascade's naive `1 / π`
@@ -138,10 +154,8 @@ The pipeline:
    ([which ones](../../parse/gcvs/README.md#dust-dimmed-stars)) takes
    `r_med_geo` alone: the photogeometric posterior assumes the G and colour
    Gaia saw are the star's own, and puts R CrB at 953 pc where the geometric
-   one puts it at 736. A star whose Gaia fit a paper finds not valid takes that
-   paper's distance in the posterior's place, tier `published`: R CrB alone, at
-   1,250 pc ([`dist_pc`](/data/dust-dimmed/README.md#what-each-quantity-is)). The
-   read takes those stars as its argument (`dustDimmedStars` over the manifest),
+   one puts it at 736. The
+   read takes those stars' sources as its argument (`dustDimmedStars` over the manifest),
    so neither build can leave them out.
 2. During `readStars`, every row with a non-empty `gaia` source_id
    whose parallax cascade resolved `gaia_dr3_inversion` is looked up
@@ -152,8 +166,8 @@ The pipeline:
 3. On a hit, `applyBailerJonesOverride` returns the posterior and the row it
    is read off.
 4. Coverage is `placement.distance.bailer-jones` plus
-   `placement.distance.bailer-jones-geometric` (the dust-dimmed stars) and
-   `placement.distance.published` over every eligible row,
+   `placement.distance.bailer-jones-geometric` (the dust-dimmed stars) over
+   every eligible row that ships no published distance,
    printed per build and pinned in `../../build-catalog-expected.json`. An eligible row with no posterior
    writes `placement.distance.bailer-jones-absent`, and placement's invariant
    fails the build on any such row, naming it

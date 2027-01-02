@@ -70,6 +70,11 @@ export function dustDimmedStars(records: Iterable<GcvsKeys>, gcvs: GcvsIndex): D
   return { bySource, bySourcelessHip };
 }
 
+/** The dust-dimmed star a component's own identifiers name; null for every other. */
+export function dustDimmedAt({ bySource, bySourcelessHip }: DustDimmedStars, gaiaSourceId: string | null, hip: number | null): DustDimmed | null {
+  return (gaiaSourceId === null ? null : bySource.get(gaiaSourceId)) ?? (hip === null ? null : bySourcelessHip.get(hip)) ?? null;
+}
+
 /** GCVS's two files and the published values as one lookup, its HIPs bridged to Gaia sources by the DR3 ↔ HIP cross-walk. */
 export function readGcvsIndex(hipToGaia: ReadonlyMap<number, string>): GcvsIndex {
   const xref = GCVS_CROSSID.read();

@@ -1,12 +1,11 @@
 // Where each component of each WDS system sits in depth: the one placement Stages 4, 5 and 6 read. See README.md.
 
 import type { StatedProperMotion, UnitVector } from '../../../src/astro-core/equatorial-basis';
-import type { BailerJonesIndex } from '../../catalog/distance/refinement/distance-overrides-pure';
 import type { AnySourceRowRef } from '../../util/sources/row-ref-pure';
 import { measuredParallax, type Parallax } from '../astrometry/parallax-pure';
 import { sceneDirection, type ComponentAstrometry } from '../astrometry/routes-pure';
 import { canonicalCompLetter, componentKey, type ComponentKey } from '../component-tokens-pure';
-import { chosenGaiaSource, distanceAlone, type PlacedDistance } from './distance-alone-pure';
+import { chosenGaiaSource, distanceAlone, type PlacedDistance, type StatedDistances } from './distance-alone-pure';
 import type { ParallaxReading } from './star-measurements-pure';
 import type { DecomposedPair } from '../resolve/components-pure';
 
@@ -78,12 +77,12 @@ export function sidePlacements({ components }: SystemPlacement, p: DecomposedPai
 
 /** Where a component no kept pair emits sits: its group's distance, else its own, else, where no pair row names it, its system's primary's. */
 export function standalonePlacement(
-  { components, systems }: SystemPlacement, { wdsId, component }: { readonly wdsId: string; readonly component: string }, a: ComponentAstrometry, bailerJones: BailerJonesIndex,
+  { components, systems }: SystemPlacement, { wdsId, component }: { readonly wdsId: string; readonly component: string }, a: ComponentAstrometry, stated: StatedDistances,
 ): Pick<ComponentPlacement, 'distPc' | 'direction'> | null {
   const named = components.get(componentKey(wdsId, component));
   if (named != null) return named;
   const own = measuredParallax(a);
-  if (own !== null && a.astrometryVia !== 'unresolved') return { distPc: distanceAlone(a, own, chosenGaiaSource(a), bailerJones).distPc, direction: sceneDirection(a) };
+  if (own !== null && a.astrometryVia !== 'unresolved') return { distPc: distanceAlone(a, own, chosenGaiaSource(a), stated).distPc, direction: sceneDirection(a) };
   return named === undefined ? systems.get(wdsId) ?? null : null;
 }
 

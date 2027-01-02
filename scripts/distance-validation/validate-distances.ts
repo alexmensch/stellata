@@ -9,7 +9,7 @@ import {
 import { VAIDMAN_SUPERGIANTS } from './vaidman-tsv';
 
 export function main(): number {
-  const report = buildReport(readArtifact(VAIDMAN_SUPERGIANTS), BAILER_JONES.read(new Map()).distPc);
+  const report = buildReport(readArtifact(VAIDMAN_SUPERGIANTS), BAILER_JONES.read(new Set()).distPc);
   console.log(formatReport(report));
   if (passesAcceptanceBars(report)) {
     console.log('validate-distances: PASS');

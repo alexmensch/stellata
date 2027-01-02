@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { SOL_ABSOLUTE_V_MAGNITUDE } from '../../../src/catalog-format/record/catalog-pure';
-import { sourceRowRef } from '../../util/sources/row-ref-pure';
+import { sourceRowRef, sourceRowRefText, type AnySourceRowRef } from '../../util/sources/row-ref-pure';
 import { MAGNITUDE_PULL } from '../membership/magnitude-term/magnitude-pull-source';
 import { GAIA_ASTROMETRY } from '../sources/gaia-astrometry-source';
 import { HIP2 } from '../sources/hip2-source';
@@ -45,6 +45,7 @@ describe('placementLineageRows', () => {
         refusals: [{ tier: 'gaia_5p', reason: 'pm_disagrees_with_hip2', ref: GAIA }],
       },
       pmRescue: null,
+      published: null,
       bailerJones: { kind: 'override', ref: BJ, basis: 'preferred' },
       lmc: 'outside_cone',
       rv: {
@@ -101,6 +102,7 @@ describe('placementLineageRows', () => {
       parallax: { via: 'pair_member_parallax', value: { mas: 2, errMas: 0.1 }, evidence: [GAIA], refusals: [] },
       direction: { via, value: SOLUTION, evidence: [GAIA], refusals: [] },
       pmRescue: { via: 'none', refusals: [] },
+      published: null,
       bailerJones: { kind: 'not-applied' },
       lmc: 'outside_cone',
       rv: { kind: 'kept', rv: { via: 'none', refusals: [] } },
@@ -118,6 +120,7 @@ describe('placementLineageRows', () => {
       parallax: { via: 'pair_member_parallax', value: { mas: 2, errMas: 0.1 }, evidence: [GAIA], refusals: [] },
       direction: { via: 'gaia_5p', value: SOLUTION, evidence: [GAIA], refusals: [] },
       pmRescue: null,
+      published: null,
       bailerJones: { kind: 'not-applied' },
       lmc: 'outside_cone',
       rv: { kind: 'kept', rv: { via: 'none', refusals: [] } },
@@ -157,6 +160,7 @@ describe('placementLineageRows', () => {
       parallax: { via: 'pair_member_parallax', value: { mas: 2, errMas: 0.1 }, evidence: [GAIA], refusals: [] },
       direction: { via: 'gaia_5p', value: SOLUTION, evidence: [GAIA], refusals: [] },
       pmRescue: null,
+      published: null,
       bailerJones: { kind: 'not-applied' },
       lmc,
       rv: { kind: 'kept', rv: { via: 'none', refusals: [] } },
@@ -178,6 +182,7 @@ describe('placementLineageRows', () => {
       parallax: { via: 'curated', value: { absoluteVMagnitude: SOL_ABSOLUTE_V_MAGNITUDE }, evidence: [], refusals: [] },
       direction: { via: 'curated', value: SOLUTION, evidence: [], refusals: [] },
       pmRescue: null,
+      published: null,
       bailerJones: { kind: 'absent' },
       lmc: 'parallax_rules_out',
       rv: {
@@ -260,12 +265,13 @@ describe('parkedLedgerView', () => {
 });
 
 describe('PLACEMENT_INVARIANTS', () => {
-  const placed = (key: string, bailerJones: BailerJonesStep): Placement => ({
+  const placed = (key: string, bailerJones: BailerJonesStep, published: AnySourceRowRef | null = null): Placement => ({
     kind: 'placed',
     key,
     parallax: { via: 'gaia_dr3_inversion', value: { mas: 2, errMas: 0.1 }, evidence: [GAIA], refusals: [] },
     direction: { via: 'gaia_5p', value: SOLUTION, evidence: [GAIA], refusals: [] },
     pmRescue: null,
+    published,
     bailerJones,
     lmc: 'outside_cone',
     rv: { kind: 'kept', rv: { via: 'none', refusals: [] } },
@@ -285,10 +291,10 @@ describe('PLACEMENT_INVARIANTS', () => {
   });
 
   it('codes a dust-dimmed star\'s geometric posterior and a published distance apart', () => {
-    const distanceRows = (basis: PosteriorBasis) => placementLineageRows(placed('i259:4', { kind: 'override', ref: BJ, basis }))
+    const distanceRows = (basis: PosteriorBasis, published: AnySourceRowRef | null = null) => placementLineageRows(placed('i259:4', { kind: 'override', ref: BJ, basis }, published))
       .filter((r) => r.code.startsWith('placement.distance.')).map((r) => [r.code, r.evidence]);
     expect(distanceRows('geometric')).toEqual([['placement.distance.bailer-jones-geometric', [`i352:${SOURCE}`]]]);
-    expect(distanceRows('published')).toEqual([['placement.distance.published', [`i352:${SOURCE}`]]]);
+    expect(distanceRows('geometric', SIMBAD)).toEqual([['placement.distance.published', [sourceRowRefText(SIMBAD)]]]);
     expect(distanceRows('preferred')).toEqual([['placement.distance.bailer-jones', [`i352:${SOURCE}`]]]);
   });
 });
@@ -300,6 +306,7 @@ describe('the shipped tiers read off a placed row', () => {
     parallax: { via: 'gaia_dr3_inversion', value: { mas: 2, errMas: 0.1 }, evidence: [GAIA], refusals: [] },
     direction: { via: 'gaia_2p', value: { ...SOLUTION, velVia: 'zero' }, evidence: [GAIA], refusals: [] },
     pmRescue: { via: 'tycho2', value: movingAt(0, 0, 2016, [1, 1]).motion, evidence: [], refusals: [] },
+    published: null,
     bailerJones: { kind: 'override', ref: BJ, basis: 'preferred' },
     lmc: 'outside_cone',
     rv: {
@@ -313,6 +320,7 @@ describe('the shipped tiers read off a placed row', () => {
     expect(distViaBeforeLmc(placed)).toBe('bailer_jones');
     expect(shippedDistVia(placed)).toBe('bailer_jones');
     expect(shippedDistVia({ ...placed, lmc: 'snap' })).toBe('lmc_kinematic');
+    expect(shippedDistVia({ ...placed, published: SIMBAD, lmc: 'snap' })).toBe('published');
     expect(distViaBeforeLmc({ ...placed, lmc: 'snap' })).toBe('bailer_jones');
     expect(shippedDistVia({ ...placed, bailerJones: { kind: 'absent' } })).toBe('gaia_dr3_inversion');
   });

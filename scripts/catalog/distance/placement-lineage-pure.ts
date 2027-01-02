@@ -117,7 +117,6 @@ export const RV_SIMBAD_BRANCHES = {
 export const BAILER_JONES_BRANCHES = {
   preferred: 'distance.bailer-jones',
   geometric: 'distance.bailer-jones-geometric',
-  published: 'distance.published',
   absent: 'distance.bailer-jones-absent',
 } as const satisfies Record<PosteriorBasis | 'absent', string>;
 
@@ -271,6 +270,8 @@ export type Placement =
     readonly direction: Exclude<DirectionResolution, { via: 'none' }>;
     /** Null where the direction tier stated its own proper motion. */
     readonly pmRescue: PmRescueResolution | null;
+    /** The published distance it ships, past both layers below; null where none is stated. */
+    readonly published: AnySourceRowRef | null;
     readonly bailerJones: BailerJonesStep;
     readonly lmc: LmcStep;
     readonly rv: RvStep;
@@ -281,11 +282,11 @@ export type ParkedPlacement = Exclude<Placement, { kind: 'placed' | 'deferred-to
 export type DeferredPlacement = Extract<Placement, { kind: 'deferred-to-component' }>;
 export type PlacedPlacement = Extract<Placement, { kind: 'placed' }>;
 
-type DistanceLayers = Pick<PlacedPlacement, 'parallax' | 'bailerJones' | 'lmc'>;
+type DistanceLayers = Pick<PlacedPlacement, 'parallax' | 'published' | 'bailerJones' | 'lmc'>;
 
 /** The tier a placed row's distance stood on when the LMC override weighed it. */
 export function distViaBeforeLmc(p: DistanceLayers): Exclude<DistVia, 'lmc_kinematic'> {
-  const layer = winningLayer({ bailerJones: p.bailerJones, lmc: 'outside_cone' });
+  const layer = winningLayer({ ...p, lmc: 'outside_cone' });
   return layer === 'bailer_jones' || layer === 'published' ? layer : p.parallax.via;
 }
 
@@ -380,9 +381,12 @@ export function placementLineageRows(p: Placement): LineageRow[] {
         row(PM_RESCUE_BRANCHES[pmRescueOutcome(p.pmRescue)], none,
           p.pmRescue.via === 'none' ? [] : p.pmRescue.evidence);
       }
-      if (p.bailerJones.kind === 'override') row(BAILER_JONES_BRANCHES[p.bailerJones.basis], none, [p.bailerJones.ref]);
-      if (p.bailerJones.kind === 'absent') row(BAILER_JONES_BRANCHES.absent, none, []);
-      if (p.lmc !== 'outside_cone') row(LMC_BRANCHES[p.lmc], none, []);
+      if (p.published !== null) row('distance.published', none, [p.published]);
+      else {
+        if (p.bailerJones.kind === 'override') row(BAILER_JONES_BRANCHES[p.bailerJones.basis], none, [p.bailerJones.ref]);
+        if (p.bailerJones.kind === 'absent') row(BAILER_JONES_BRANCHES.absent, none, []);
+        if (p.lmc !== 'outside_cone') row(LMC_BRANCHES[p.lmc], none, []);
+      }
       const { rv } = p.rv;
       for (const r of rv.refusals) refused(RV_REFUSAL_BRANCHES[r.reason], r);
       if (p.rv.kind === 'rejected') {

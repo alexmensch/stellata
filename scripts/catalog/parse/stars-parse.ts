@@ -95,7 +95,7 @@ import {
 import { walkStatsFold, type WalkStats } from './walk-stats-pure';
 
 /** The one curated placement is Sol, with no parallax to refine. */
-const AT_ORIGIN: RefinedDistance = { distPc: 0, bailerJones: { kind: 'not-applied' }, lmc: 'outside_cone' };
+const AT_ORIGIN: RefinedDistance = { distPc: 0, published: null, bailerJones: { kind: 'not-applied' }, lmc: 'outside_cone' };
 
 // A row still farther than this after every override fails the walk. Every
 // kinematic-override target distance must stay below it or its population
@@ -495,13 +495,11 @@ export function rowResolver({
       gaiaSourceId: isBailerJonesEligible(gaiaSourceId, plxRes.via) ? gaiaSourceId : null, parallax: plxRes.value,
       raDeg: dirRes.position.raDeg, decDeg: dirRes.position.decDeg,
       pmRaMasyr: pm.motion?.pmRaMasyr ?? null, pmDecMasyr: pm.motion?.pmDecMasyr ?? null,
+      published: vSources.dustDimmed?.published.dist_pc ?? null,
     }, bailerJones);
     const dist = refined.distPc;
-    const distVia = shippedDistVia({ parallax: plxRes, bailerJones: refined.bailerJones, lmc: refined.lmc });
+    const distVia = shippedDistVia({ ...refined, parallax: plxRes });
 
-    if (vSources.dustDimmed?.published.dist_pc !== undefined && distVia !== 'published') {
-      throw new Error(`readStars: ${row.originKey} has a published distance, yet ships ${distVia}'s (/data/dust-dimmed/README.md)`);
-    }
     if (dist > MAX_DIST_PC) {
       throw new Error(
         `readStars: ${row.originKey} settles at ${dist.toFixed(0)} pc via ${distVia}, past ` +
@@ -619,6 +617,7 @@ export function rowResolver({
         parallax: plxRes,
         direction,
         pmRescue: pm.rescue,
+        published: refined.published,
         bailerJones: refined.bailerJones,
         lmc: refined.lmc,
         rv: rv.rejected && rv.resolution.via !== 'none' ? { kind: 'rejected', rv: rv.resolution } : { kind: 'kept', rv: rv.resolution },

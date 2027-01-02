@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { BAILER_JONES, parseBailerJonesTsv } from './bailer-jones-source';
 
-const parse = (tsv: string, dustDimmed: readonly string[] = []) => parseBailerJonesTsv(tsv, BAILER_JONES, new Map(dustDimmed.map((s) => [s, { published: {} }]))).distPc;
+const parse = (tsv: string, geometric: readonly string[] = []) => parseBailerJonesTsv(tsv, BAILER_JONES, new Set(geometric)).distPc;
 
 describe('parseBailerJonesTsv', () => {
   it('parses source_id as string and prefers r_med_photogeo', () => {

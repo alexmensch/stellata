@@ -33,6 +33,7 @@ const PLACED: PlacedPlacement = {
     refusals: [],
   },
   pmRescue: null,
+  published: null,
   bailerJones: { kind: 'not-applied' },
   lmc: 'outside_cone',
   rv: { kind: 'kept', rv: { via: 'none', refusals: [] } },

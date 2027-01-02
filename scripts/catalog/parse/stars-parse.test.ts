@@ -64,7 +64,7 @@ const readStarsDiscarding = (
 const placement = (code: string): keyof PlacementCounts => `placement.${code}` as keyof PlacementCounts;
 
 const CON_ASSIGNMENT = createConstellationAssignment(iauEdgeRecords(STELLARIUM.read()));
-const BASE_OPTIONS = { conAssignment: CON_ASSIGNMENT, bailerJones: { source: BAILER_JONES, dustDimmed: new Map(), distPc: new Map<string, number>() } };
+const BASE_OPTIONS = { conAssignment: CON_ASSIGNMENT, bailerJones: { source: BAILER_JONES, geometric: new Set<string>(), distPc: new Map<string, number>() } };
 const conIndexOf = (code: string): number =>
   CONSTELLATIONS.findIndex((c) => c.code.toLowerCase() === code);
 
@@ -199,7 +199,7 @@ describe('readStars Gaia source_id', () => {
       }]),
       {
         ...BASE_OPTIONS,
-        bailerJones: { source: BAILER_JONES, dustDimmed: new Map(), distPc: new Map([[sourceId, 100]]) },
+        bailerJones: { source: BAILER_JONES, geometric: new Set<string>(), distPc: new Map([[sourceId, 100]]) },
         // Gaia places it (outranking Tycho-2); Tycho-2 still has to light it,
         // since this Gaia row carries no BP/RP for the Riello 2021
         // (/data/papers/index.md#riello2021) transform.
@@ -612,7 +612,7 @@ describe('readStars PM rescue', () => {
       manifestRows([{ ...MANIFEST_ROW, gaia_source_id: SOURCE_ID }]),
       {
         ...BASE_OPTIONS,
-        bailerJones: { source: BAILER_JONES, dustDimmed: new Map(), distPc: new Map([[SOURCE_ID, 20]]) },
+        bailerJones: { source: BAILER_JONES, geometric: new Set<string>(), distPc: new Map([[SOURCE_ID, 20]]) },
         gliese: PARALLAXES,
         directions: sources(TYCHO2_PM, {
           gaiaAstrometry: gaiaRow({
@@ -814,7 +814,7 @@ describe('the walk\'s V, colour and distance for a dust-dimmed star', () => {
     const outcome = rowResolver({
       ...BASE_OPTIONS, gcvs, hipVMag: printedHipTable([[hip, hipV]]), hipBv: printedHipTable([[hip, hipBv]]),
       bailerJones: parseBailerJonesTsv(
-        `source_id\tr_med_geo\tr_med_photogeo\n${source}\t${posterior}\n`, BAILER_JONES, dustDimmedStars(records, gcvs).bySource,
+        `source_id\tr_med_geo\tr_med_photogeo\n${source}\t${posterior}\n`, BAILER_JONES, new Set(dustDimmedStars(records, gcvs).bySource.keys()),
       ),
       directions: tycho2Sources([], { gaiaAstrometry: new Map([[source, calibratedGaiaRow({ parallaxMas: 1, gMag, bpMag, rpMag })]]) }),
     })(records[0]);

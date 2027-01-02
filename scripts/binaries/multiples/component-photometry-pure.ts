@@ -2,6 +2,7 @@
 
 import { absoluteMagnitude } from '../../../src/astro-core/perceptual-magnitude';
 import type { CalibratedGaiaRow } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
+import { dustDimmedAt } from '../../catalog/parse/gcvs/gcvs-index';
 import { resolveColourIndex } from '../../catalog/photometry/colour-index-pure';
 import { tycho2ColourOf } from '../../catalog/photometry/gaia-photometry/star-colour-pure';
 import { clearerCatalogue, printedV, resolveVMagnitude, type VMagnitudeSources } from '../../catalog/photometry/v-magnitude-pure';
@@ -42,12 +43,12 @@ interface Light {
 }
 
 /** README.md#photometry */
-function lightOf({ gaia, hip, tyc, gl }: PhotometryKeys, { light: { photometry }, values, matchedTycs, dustDimmed: { bySource, bySourcelessHip } }: LitIndices): Light | null {
+function lightOf({ gaia, hip, tyc, gl }: PhotometryKeys, { light: { photometry }, values, matchedTycs, dustDimmed }: LitIndices): Light | null {
   const listed = <T>(key: T | null): T[] => (key === null ? [] : [key]);
   const tycho2Colour = tycho2ColourOf({ sourceId: gaia?.ref.row ?? null, tyc }, { tycho2: values.directions.tycho2, matched: matchedTycs });
-  const dustDimmed = (gaia === null ? null : bySource.get(gaia.ref.row)) ?? (hip === null ? null : bySourcelessHip.get(hip)) ?? null;
   const sources: VMagnitudeSources = {
-    photometry: gaia, tycho2Colour, printed: printedV({ printed_hip: listed(hip), tycho2: listed(tyc), gliese: listed(gl) }, photometry.printedV), curatedV: null, dustDimmed,
+    photometry: gaia, tycho2Colour, printed: printedV({ printed_hip: listed(hip), tycho2: listed(tyc), gliese: listed(gl) }, photometry.printedV), curatedV: null,
+    dustDimmed: dustDimmedAt(dustDimmed, gaia?.ref.row ?? null, hip),
   };
   const v = resolveVMagnitude(sources);
   if (v.via === 'curated') throw new Error('component photometry: the curated tier answered without being offered');
