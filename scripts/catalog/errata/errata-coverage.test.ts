@@ -61,7 +61,7 @@ describe('errata feeds', () => {
     const files = new Set(outputs.flatMap((o) => o.files.map(underData)));
     const folders = outputs.flatMap((o) => o.families.map((f) => `${underData(f.dir)}/`));
     isWritten = (file) => files.has(file) || folders.some((dir) => file.startsWith(dir));
-  }, 60_000);
+  });
 
   const uncovered = (files: readonly string[]): string[] => (
     files.filter((f) => (!isWritten(f) || CORRECTIONS_TYPE.test(f)) && !named.includes(f)));
