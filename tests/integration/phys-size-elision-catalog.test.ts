@@ -49,8 +49,8 @@ describe.skipIf(skip)('the physical-size elision over the built catalog', () => 
 
   it('leaves the worst gated star three orders inside the tolerance', () => {
     const { worstPhysSizePx, worstExponentMove } = measure();
-    expect(worstPhysSizePx).toBeCloseTo(2.139e-4, 7);
-    expect(worstExponentMove).toBeCloseTo(2.897e-7, 10);
+    expect(worstPhysSizePx).toBeCloseTo(2.047e-4, 7);
+    expect(worstExponentMove).toBeCloseTo(2.653e-7, 10);
     expect(worstExponentMove).toBeLessThan(DISC_EXPONENT_TOLERANCE / 1000);
   });
 });

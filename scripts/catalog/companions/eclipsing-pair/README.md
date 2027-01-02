@@ -66,9 +66,9 @@ rate on the built catalogue:
 | Rate | Unrelated orbits under 30 d passing | Companions a flag names | Flagged stars the period answers otherwise or not at all | Companions the period alone names |
 | --- | --- | --- | --- | --- |
 | 0.3 % | <!-- count:coincidence-rate/0.3pct.shortPassingPct d1 -->2.9<!-- /count --> % | <!-- count:coincidence-rate/0.3pct.namedByFlag -->26<!-- /count --> | <!-- count:coincidence-rate/0.3pct.disagrees -->0<!-- /count --> | <!-- count:coincidence-rate/0.3pct.namedByPeriod -->10<!-- /count --> |
-| 0.5 % | <!-- count:coincidence-rate/0.5pct.shortPassingPct d1 -->4.7<!-- /count --> % | <!-- count:coincidence-rate/0.5pct.namedByFlag -->26<!-- /count --> | <!-- count:coincidence-rate/0.5pct.disagrees -->0<!-- /count --> | <!-- count:coincidence-rate/0.5pct.namedByPeriod -->11<!-- /count --> |
-| 1 % | <!-- count:coincidence-rate/1pct.shortPassingPct d1 -->9.1<!-- /count --> % | <!-- count:coincidence-rate/1pct.namedByFlag -->26<!-- /count --> | <!-- count:coincidence-rate/1pct.disagrees -->0<!-- /count --> | <!-- count:coincidence-rate/1pct.namedByPeriod -->11<!-- /count --> |
-| 5 % | <!-- count:coincidence-rate/5pct.shortPassingPct d1 -->44.6<!-- /count --> % | <!-- count:coincidence-rate/5pct.namedByFlag -->26<!-- /count --> | <!-- count:coincidence-rate/5pct.disagrees -->0<!-- /count --> | <!-- count:coincidence-rate/5pct.namedByPeriod -->12<!-- /count --> |
+| 0.5 % | <!-- count:coincidence-rate/0.5pct.shortPassingPct d1 -->4.6<!-- /count --> % | <!-- count:coincidence-rate/0.5pct.namedByFlag -->26<!-- /count --> | <!-- count:coincidence-rate/0.5pct.disagrees -->0<!-- /count --> | <!-- count:coincidence-rate/0.5pct.namedByPeriod -->11<!-- /count --> |
+| 1 % | <!-- count:coincidence-rate/1pct.shortPassingPct d1 -->9.0<!-- /count --> % | <!-- count:coincidence-rate/1pct.namedByFlag -->26<!-- /count --> | <!-- count:coincidence-rate/1pct.disagrees -->0<!-- /count --> | <!-- count:coincidence-rate/1pct.namedByPeriod -->11<!-- /count --> |
+| 5 % | <!-- count:coincidence-rate/5pct.shortPassingPct d1 -->44.2<!-- /count --> % | <!-- count:coincidence-rate/5pct.namedByFlag -->26<!-- /count --> | <!-- count:coincidence-rate/5pct.disagrees -->0<!-- /count --> | <!-- count:coincidence-rate/5pct.namedByPeriod -->12<!-- /count --> |
 
 ## The double check
 
