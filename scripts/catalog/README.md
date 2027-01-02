@@ -135,7 +135,7 @@ scripts/catalog/
                                   ledgers, the catalogue's SID registry
                                   partition (registryFiles), the files of
                                   CATALOG_LINEAGE, the one list of its
-                                  eight lineage stages
+                                  lineage stages
                                   (stagesOutputFiles), and
                                   the transport chunks and the lineage
                                   baseline and diff as families, the last

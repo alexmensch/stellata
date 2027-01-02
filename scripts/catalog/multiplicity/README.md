@@ -247,10 +247,9 @@ same predicate to every member of a group
 
 `parseHipCcdm` returns systems grouped by `CCDM_ID`, **real CCDM strings
 only** — it skips any HIP the curated list already claims, and mints no
-key of its own for one. `doublesEvidence` unions the two as bare component
-lists rather than keyed groups, so a curated system never needs a CCDM
-identifier it does not have (its group's `id` is null), and resolves each to its catalogue records
-once (`resolveGroups`: deduplicated, ascending, empty groups dropped) for
+key of its own for one. `doublesEvidence` unions the two as `RecordGroup`s,
+a CCDM group under its CCDM id and a curated system under none, and resolves
+each to its catalogue records once (`resolveGroups`: deduplicated, ascending, empty groups dropped) for
 both the wings claim and system membership.
 `ccdmClaims` (`visual-doubles.ts`, over `groupPrimaryClaims`) then walks
 each group, skips it when any member is already claimed, picks the
